@@ -42,7 +42,7 @@ function notaAlto(el){ if (!el) return; el.style.height = 'auto'; el.style.heigh
 document.addEventListener('input', e => { if (e.target.id === 'f-note') notaAlto(e.target); });
 document.addEventListener('keydown', e => { if (e.target.id === 'f-note' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }); /* Enter termina la nota */
 function drawForm(){
-  splitIgual();
+  ajenaIgual(Math.abs(F.amount || 0)); splitIgual();
   const types = ['gasto', 'ingreso', 'transferencia'].concat(F.type === 'ajuste' ? ['ajuste'] : []).map(k => [k, TIPOS[k].nombre]);
   /* cada cuenta con su saldo de hoy; los bolsillos junto a su cuenta */
   const fb = balances();
@@ -198,7 +198,7 @@ function cambiarTipo(tipo){
 })();
 function readAmt(){ return leerPesos($('#f-amt').value); }
 function syncForm(){ const a = $('#f-amt'); if (!a) return; const v = readAmt(); F.amount = F.type === 'ajuste' && F.amount < 0 ? -v : v; F.date = $('#f-date').value || F.date; F.note = $('#f-note').value;
-  const aj = $('#f-aj'); if (aj && F.ajena) F.ajena.monto = leerPesos(aj.value); }
+  ajenaSync(); }
 function submitForm(){
   syncForm();
   const err = m => { $('#f-err').textContent = m; };
@@ -206,7 +206,7 @@ function submitForm(){
   if ((F.type === 'gasto' || F.type === 'ingreso') && !F.parent) return err('Elige una categoría.');
   if (!F.accountId) return err('Elige una cuenta.');
   if (F.type === 'transferencia' && (!F.toAccountId || F.toAccountId === F.accountId)) return err('Elige una cuenta de destino distinta.');
-  splitIgual();
+  ajenaIgual(Math.abs(F.amount)); splitIgual();
   const parts = F.type === 'gasto' ? (F.parts || []) : [];
   if (parts.length) {
     if (parts.some(p => !p.amount)) return err('Escribe el valor de cada parte o quítala.');
@@ -215,9 +215,9 @@ function submitForm(){
   }
   const aj = F.type === 'gasto' && !esDeuda(accById(F.accountId)) ? ajenaMonto() : 0;
   if (F.type === 'gasto' && F.ajena && F.ajena.on && !esDeuda(accById(F.accountId))) {
-    if (!aj) return err('Escribe cuánto era de la otra persona, o quita esa opción.');
-    if (Math.abs(F.amount) - aj - partsSum() <= 0) return err('La parte de la otra persona no puede ser todo el gasto.');
-    if (F.ajena.devuelto && !F.ajena.abonos && !F.ajena.acc) return err('Elige a qué cuenta te llegó lo que te devolvió.');
+    if (F.ajena.ps.some(p => !p.monto)) return err(F.ajena.ps.length > 1 ? 'Escribe cuánto le toca a cada persona, o quita esa opción.' : 'Escribe cuánto era de la otra persona, o quita esa opción.');
+    if (Math.abs(F.amount) - aj - partsSum() <= 0) return err('Las partes de los demás no pueden ser todo el gasto.');
+    if (F.ajena.ps.some(p => p.devuelto && !p.abonos && !p.acc)) return err('Elige a qué cuenta te llegó lo de cada persona que ya te pagó.');
   }
   const t = { id: F.id || uid(), type:F.type, amount: F.type === 'ajuste' ? F.amount : Math.abs(F.amount), date:F.date, ts:Date.now(), accountId:F.accountId, note:notaCanon(F.note) };
   if (F.type === 'gasto' || F.type === 'ingreso') t.categoryId = F.sub || F.parent;
@@ -237,7 +237,7 @@ function submitForm(){
       if (t.pending) x.pending = true; keep.add(x.id);
       const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); syncFund(x); }
     excGuardar(t, grp, keep);
-    ajenaGuardar(t, aj ? F.ajena : F.ajena && { id:F.ajena.id }, keep);
+    ajenaGuardar(t, aj ? F.ajena : null, keep, F.grp);
     const gone = new Set(S.transactions.filter(y => F.grp && y.grp === F.grp && !keep.has(y.id)).map(y => y.id));
     S.transactions = S.transactions.filter(y => !gone.has(y.id) && !(gone.has(y.auto) && y.pending && y.type === 'transferencia'));
   }
