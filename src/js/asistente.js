@@ -304,13 +304,17 @@ function hoyPuntos(){
   for (const m of metasList()) { const x = metaState(m); if (x.estado === 'atrasada') P.push({ k:'meta:' + m.name + ':' + p.s, t:'aviso', txt:'Meta <b>' + esc(m.name) + '</b> va atrasada: necesitas ' + money(x.porMes) + ' por mes y vienes aportando ' + money(x.aporte) + '.', go:'plan' }); }
   return P;
 }
-function paraHoyCard(){
+/* plegado (con conversación abierta): una sola línea con cuántos pendientes hay; al tocarla se abre (ui.hoyOpen) */
+function paraHoyCard(plegado){
   const p = period(0), pl = planFor(p), off = IAN.hoyOff || {}, todos = hoyPuntos(), P = todos.filter(x => !off[x.k]);
   let titular = '';
   if (pl) { const R = planReal(pl, p), items = pl.items.filter(isGastoItem), bud = items.reduce((a, i) => a + itemBudget(pl, i, p), 0), used = items.reduce((a, i) => a + (R.r[i.id] || 0), 0), dias = daysIn(p) - todayIdx(p);
     titular = 'Te quedan <b>' + money(Math.max(0, bud - used)) + '</b> del plan para ' + dias + (dias === 1 ? ' día.' : ' días.'); }
   const ico = { alerta:['!', 'var(--neg)'], aviso:['!', 'var(--warn)'], pendiente:['○', 'var(--muted)'] }, ver = { plan:'Ver plan', inicio:'Ver en Inicio' };
-  let h = '<section class="card"><div class="card-h"><h2>Para hoy</h2></div>' + (titular ? '<p class="insight" style="margin:0 0 6px">' + titular + '</p>' : '');
+  const cerrado = plegado && !ui.hoyOpen;
+  let h = '<section class="card' + (plegado ? ' hoyp' : '') + '">' + (plegado ? '<button type="button" class="card-h hoy-h" data-hoytog aria-expanded="' + !cerrado + '"><h2>Para hoy</h2><span class="aside">' + (P.length ? P.length + (P.length === 1 ? ' pendiente' : ' pendientes') : 'Todo en orden') + '</span>' + ASK_CHEV + '</button>' : '<div class="card-h"><h2>Para hoy</h2></div>');
+  if (cerrado) return h + '</section>';
+  h += titular ? '<p class="insight" style="margin:0 0 6px">' + titular + '</p>' : '';
   if (!P.length) return h + '<div class="ase-p"><span class="ase-i" style="color:var(--pos)">✓</span><div class="ase-t"><span>Nada pendiente: el plan va en orden y no hay pagos en los próximos días.</span></div></div></section>';
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
@@ -318,6 +322,7 @@ function paraHoyCard(){
       '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">No aplica</button></div></div></div>'; }).join('');
   return h + '</section>';
 }
+document.addEventListener('click', e => { if (!e.target.closest('[data-hoytog]')) return; e.stopPropagation(); ui.hoyOpen = !ui.hoyOpen; render(); }, true);
 /* "No aplica": se guarda en la nube; las llaves que ya no existen se limpian para no acumular */
 document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation();
   const vivas = new Set(hoyPuntos().map(x => x.k)), off = {};
