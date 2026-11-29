@@ -4,7 +4,8 @@ function vAsistente(){
   const head = '<div class="hello"><h1>Tu <em>asistente</em></h1><p>Lo que pide tu atención hoy y una conversación sobre tu plata</p></div>';
   /* Para hoy no usa IA: se ve siempre. La conversación y el cierre sí la necesitan */
   if (!aiOn() || S.demo) return head + paraHoyCard() + '<section class="card"><p class="insight">La conversación funciona cuando inicias sesión con tu cuenta. Tus datos de ejemplo no se le envían.</p></section>';
-  return head + paraHoyCard() + chatCard() + aiCard();
+  /* con conversación abierta, Para hoy se pliega en una línea para que el chat no quede apretado */
+  return head + paraHoyCard(ASK.msgs.length > 0) + chatCard() + aiCard();
 }
 
 /* ----- chat con tus gastos, como en Monai: un solo campo para preguntar o registrar.
@@ -80,15 +81,39 @@ function msgHTML(m, k){
   if (m.role === 'reg') return regHTML(m, k);
   if (m.role === 'user') return '<div class="msg me">' + esc(m.content) + '</div>';
   const { txt, inf } = informeDe(m.content);
-  return '<div class="msg ai">' + (txt ? mdLite(txt) : '') + (inf ? informeHTML(inf) : '') + ttsBtn('msg' + k, txt) + '</div>';
+  return '<div class="msg ai">' + (txt ? '<div class="ai-t">' + mdLite(txt) + '</div>' : '') + (inf ? informeHTML(inf) : '') + ttsBtn('msg' + k, txt) + '</div>';
+}
+/* la conversación en turnos: cada pregunta con lo que respondió. Los turnos anteriores quedan plegados en una
+   línea (tu pregunta y el inicio de la respuesta) y se abren al tocarlos; el último siempre se ve completo.
+   ui.askOpen guarda cuáles abriste (por el índice de su pregunta). */
+function askTurnos(){
+  const T = [];
+  ASK.msgs.forEach((m, k) => { if (m.role === 'user' || !T.length) T.push({ k, q:m.role === 'user' ? m : null, r:[] }); else T[T.length - 1].r.push([m, k]); });
+  return T;
+}
+function askResumen(r){
+  const m = r[0] && r[0][0]; if (!m) return ASK.busy ? 'Pensando…' : '';
+  if (m.role === 'reg') return m.undone ? 'Registro deshecho' : '✓ Registrado';
+  const { txt, inf } = informeDe(m.content);
+  return (txt || (inf && inf.titulo) || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').slice(0, 90);
+}
+const ASK_CHEV = '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+function turnoHTML(t, ultimo){
+  const cuerpo = t.r.map(([m, k]) => msgHTML(m, k)).join('') + (ultimo && ASK.busy ? '<div class="msg ai muted">' + esc(ASK.busy === 'reg' ? 'Registrando…' : 'Pensando…') + '</div>' : '');
+  if (ultimo) return '<div class="turno ult" id="ask-ult">' + (t.q ? msgHTML(t.q, t.k) : '') + cuerpo + '</div>';
+  const abierto = !!(ui.askOpen && ui.askOpen[t.k]);
+  return '<div class="turno' + (abierto ? ' on' : '') + '"><button type="button" class="turno-h" data-askturn="' + t.k + '" aria-expanded="' + abierto + '">' +
+    '<span class="turno-q">' + esc(t.q ? t.q.content : 'Respuesta') + '</span>' + (abierto ? '' : '<span class="turno-a">' + esc(askResumen(t.r)) + '</span>') + ASK_CHEV + '</button>' +
+    (abierto ? '<div class="turno-b">' + cuerpo + '</div>' : '') + '</div>';
 }
 function chatCard(){
   askCaducar();
-  const ms = ASK.msgs.slice(-ASK_GUARDA), base = ASK.msgs.length - ms.length;
+  const T = askTurnos();
   const auto = ttsOk() ? '<button class="pill" data-ttsauto aria-pressed="' + TTS.auto + '" title="Leer las respuestas en voz alta">' + ICO_SPK + (TTS.auto ? ' Voz' : '') + '</button>' : '';
-  return '<section class="card glow chat chatv"><div class="card-h"><h2>Conversa</h2><span class="hbtns">' + auto + (ASK.msgs.length ? '<button class="pill" data-asknew>Nueva</button>' : '') + '</span></div>' +
-    (ms.length ? '<div class="chat-log" id="ask-out">' + ms.map((m, k) => msgHTML(m, base + k)).join('') + (ASK.busy ? '<div class="msg ai muted">' + esc(ASK.busy === 'reg' ? 'Registrando…' : 'Pensando…') + '</div>' : '') + '</div>'
-      : '<p class="insight" style="margin:0">Pregúntale por tu plata o cuéntale un gasto y lo registro de una. Si le cuentas cómo manejas algo, lo aprende.</p><div class="pills">' + ASK_EX.map((x, i) => '<button class="pill" data-askex="' + i + '">' + esc(x) + '</button>').join('') + '</div>') +
+  return '<section class="chatv"><div class="card-h chat-h"><h2>Conversa</h2><span class="hbtns">' + auto + (ASK.msgs.length ? '<button class="pill" data-asknew>Nueva</button>' : '') + '</span></div>' +
+    (T.length ? (T.length > 1 ? '<span class="chat-ant">' + (T.length === 2 ? 'Pregunta anterior' : (T.length - 1) + ' preguntas anteriores') + '</span>' : '') +
+        '<div class="chat-log" id="ask-out">' + T.map((t, i) => turnoHTML(t, i === T.length - 1)).join('') + '</div>'
+      : '<p class="insight" style="margin:0">Pregúntale por tu plata o cuéntale un gasto y lo registro de una. Si le cuentas cómo manejas algo, lo aprende.</p><div class="pills chat-sug">' + ASK_EX.map((x, i) => '<button class="pill" data-askex="' + i + '">' + esc(x) + '</button>').join('') + '</div>') +
     '<form class="ask askfix" id="askf"><button type="button" class="ask-mic' + (ASK_REC ? ' rec' : '') + '" data-askmic aria-label="' + (ASK_REC ? 'Detener dictado' : 'Dictar') + '">' + MIC + '</button>' +
     '<input class="ask-in" id="ask-q" placeholder="' + (ASK_REC ? 'Escuchando…' : 'Pregunta o registra') + '" autocomplete="off" aria-label="Tu mensaje">' +
     '<button class="ask-ic" type="submit" aria-label="Enviar"' + (ASK.busy ? ' disabled' : '') + '><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></section>';
@@ -139,11 +164,12 @@ function askVoz(){
     ASK_REC = r; r.start(); render();
   } catch (_) { ASK_REC = null; if (inp) inp.focus(); }
 }
-/* baja hasta el último mensaje: la conversación vive en su propio espacio con scroll */
-function askScroll(){ requestAnimationFrame(() => { const l = document.getElementById('ask-out'); if (l) l.scrollTop = l.scrollHeight; const f = document.getElementById('askf'); if (f) f.scrollIntoView({ block:'end' }); const i = document.getElementById('ask-q'); if (i && isDesk()) i.focus(); }); }
+/* lleva la página al comienzo del último turno: se lee la respuesta desde arriba, no desde su final */
+function askScroll(){ requestAnimationFrame(() => { const u = document.getElementById('ask-ult'); if (u) u.scrollIntoView({ block:'start', behavior:'smooth' }); const i = document.getElementById('ask-q'); if (i && isDesk()) i.focus(); }); }
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-asknew]')) { e.stopPropagation(); ASK = { msgs:[], busy:false, ctx:'', at:0 }; askGuardar(); return render(); }
+  if (e.target.closest('[data-asknew]')) { e.stopPropagation(); ASK = { msgs:[], busy:false, ctx:'', at:0 }; ui.askOpen = {}; askGuardar(); return render(); }
   if (e.target.closest('[data-askmic]')) { e.stopPropagation(); return askVoz(); }
+  const tb = e.target.closest('[data-askturn]'); if (tb) { e.stopPropagation(); const k = tb.dataset.askturn; ui.askOpen = ui.askOpen || {}; ui.askOpen[k] = !ui.askOpen[k]; return render(); }
   const u = e.target.closest('[data-askundo]'); if (u) { e.stopPropagation(); const m = ASK.msgs[+u.dataset.askundo]; if (!m || m.undone) return;
     txBorrar(m.ids || []); m.undone = true; save(); askGuardar(); render(); return toast('Registro deshecho'); }
 }, true);

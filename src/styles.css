@@ -666,21 +666,42 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8)}
 .set.ase{align-items:flex-start;gap:10px}
 .set.ase .t{flex:1;text-align:left}
 .set.ase .pill{flex:none}
-.chat-log{display:flex;flex-direction:column;gap:8px;padding:2px;max-height:52vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-.chat-log::-webkit-scrollbar{display:none}
-/* en iPhone los mensajes se encogían al alto del recuadro y su contenido se salía por debajo */
-.chat-log>*{flex-shrink:0}
-/* vista Asistente: la conversación crece con la página y la caja de escribir queda fija sobre la barra */
-.chatv{overflow:clip}
-/* clip y no hidden: con hidden la tarjeta se vuelve el marco del sticky y la caja de escribir quedaba flotando a mitad de la conversación */
+/* vista Asistente: la conversación va suelta en la página (sin recuadro ni scroll propio) y crece con ella;
+   la caja de escribir queda fija sobre la barra. Cada pregunta con su respuesta es un turno; los anteriores van plegados */
+.chatv{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px}
+.chat-h{padding-inline:4px;margin-bottom:0}
+.chat-ant{padding-inline:4px;font-size:13px;color:var(--muted)}
+.chat-log{display:flex;flex-direction:column;gap:8px}
+.chat-sug{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chat-sug::-webkit-scrollbar{display:none}
+.chat-sug .pill{flex:none}
+.turno{display:flex;flex-direction:column;gap:10px}
+.turno:not(.ult){border-radius:18px;background:var(--surface)}
+.turno.ult{padding-top:8px;scroll-margin-top:84px}
+.turno-h{display:grid;grid-template-columns:minmax(0,1fr) 16px;column-gap:10px;align-items:center;width:100%;padding:12px 16px;text-align:left}
+.turno-q{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turno-a{grid-row:2;font-size:13.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turno-h .chev{grid-row:1 / span 2;grid-column:2;color:var(--muted);transition:transform .2s}
+.turno.on .turno-h .chev{transform:rotate(90deg)}
+.turno-b{display:flex;flex-direction:column;gap:10px;padding:0 16px 14px}
+.hoy-h{width:100%;text-align:left;gap:8px}
+.hoy-h .aside{margin-left:auto}
+.hoy-h .chev{color:var(--muted);transition:transform .2s}
+.hoy-h[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.hoyp .hoy-h{margin-bottom:0}
+.hoyp .hoy-h[aria-expanded="true"]{margin-bottom:10px}
 .askfix{position:sticky;bottom:calc(var(--nav-h) + var(--safe-b) + 14px);z-index:2;margin-top:4px;padding:6px;border-radius:999px}
 .askfix .ask-in{background:transparent}
-.msg{max-width:84%;padding:9px 14px;border-radius:20px;white-space:pre-wrap;font-size:16px;line-height:1.4}
-.msg.me{align-self:flex-end;border-bottom-right-radius:6px;background:var(--tint);color:#fff}
-.msg.ai{align-self:flex-start;border-bottom-left-radius:6px;background:var(--surface-2)}
-/* respuesta con informe: la tarjeta ocupa todo el ancho del mensaje y se lee como un reporte */
-.msg.ai:has(.inf),.msg.reg{width:88%}
-.inf{white-space:normal;margin-top:10px;padding:14px;border-radius:16px;background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.msg{max-width:84%;font-size:16px;line-height:1.45}
+.msg.me{align-self:flex-end;padding:9px 14px;border-radius:20px;border-bottom-right-radius:6px;background:var(--tint);color:#fff;white-space:pre-wrap}
+/* la respuesta va como texto limpio a todo el ancho, sin burbuja; el informe es su propia tarjeta debajo */
+.msg.ai{align-self:stretch;max-width:none;padding:0 4px;display:flex;flex-direction:column;gap:12px}
+.ai-t{white-space:pre-wrap}
+.turno-b .msg.ai{padding:0}
+.msg.ai.muted{color:var(--muted)}
+.msg.reg{align-self:stretch;max-width:none;padding:12px 16px;border-radius:18px;background:var(--surface)}
+.inf{white-space:normal;padding:16px;border-radius:18px;background:var(--surface);display:flex;flex-direction:column;gap:12px}
+.turno-b .inf{background:var(--surface-2)}
 .inf-t{font-size:14px;font-weight:600}
 .inf-ley{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}
 .inf-ley span{display:inline-flex;align-items:center;gap:6px}
@@ -715,7 +736,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8)}
 .tts{flex:none;width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;background:var(--surface-2);color:var(--ink)}
 .tts.lbl{width:auto;display:inline-flex;gap:6px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:500}
 .tts[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
-.msg.ai .tts{width:28px;height:28px;margin-top:6px;display:grid;background:var(--surface-3)}
+.msg.ai .tts{width:28px;height:28px;align-self:flex-start;display:grid;background:var(--surface-2)}
 [data-ttsauto]{gap:4px}
 /* resumen semanal: una tarjeta por viñeta, con un punto de color al lado */
 .semintro{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
