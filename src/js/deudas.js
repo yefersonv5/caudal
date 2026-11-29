@@ -108,23 +108,41 @@ function deudaVerSheet(id){
   pintarHoja(h);
 }
 
-/* ----- pagar una deuda o registrar que te pagaron (también pagos parciales) ----- */
+/* ----- pagar una deuda o registrar que te pagaron (completo, por abonos o repartido en varias cuentas) -----
+   DP.filas = [{ acc, monto }]: con una sola fila se usa el valor grande y los botones de cuenta; con varias
+   ("una parte por Nequi y otra en efectivo") cada fila lleva su cuenta y su valor y se guarda como un abono propio. */
 let DP = null;
 function deudaPagarSheet(id){
   const it = deudasAbiertas().find(x => x.t.id === id); if (!it) return toast('Esa deuda ya está saldada');
   const pl = planFor(period(0)), pref = (pl && pl.from) || lastAccount();
-  DP = { it, acc:accById(pref) && !esDeuda(accById(pref)) ? pref : null };
+  DP = { it, filas:[{ acc:accById(pref) && !esDeuda(accById(pref)) ? pref : null, monto:it.falta }] };
   deudaPagarDraw();
 }
+const dpOpts = () => S.accounts.filter(a => !a.hidden && !esDeuda(a) && !isCard(a));
+const dpSuma = () => DP.filas.reduce((s, f) => s + (f.monto || 0), 0);
+/* lee del formulario los valores escritos antes de volver a pintarlo */
+function dpSync(){ document.querySelectorAll('[data-dpm]').forEach(i => { const f = DP.filas[+i.dataset.dpm]; if (f) f.monto = leerPesos(i.value); }); }
+function dpNota(){
+  const s = dpSuma(), falta = DP.it.falta;
+  return s > falta ? '<b class="neg">Suman ' + money(s) + ': es más de lo que falta (' + money(falta) + ').</b>' : 'Suman <b>' + money(s) + '</b> de ' + money(falta) + (s < falta ? '; lo demás queda pendiente.' : '.');
+}
 function deudaPagarDraw(){
-  const { it, acc } = DP, pagar = it.k === 'pagar';
-  const opts = S.accounts.filter(a => !a.hidden && !esDeuda(a) && !isCard(a));
-  const h = '<div class="sheet-h"><b id="sheet-title">' + (pagar ? 'Pagar deuda' : 'Te pagaron') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dpay">' +
-    '<section class="card glow" style="padding:16px"><span class="label">' + esc(deudaNombre(it.t)) + '</span><div class="tile-v num">' + money(it.falta) + '</div><span class="tile-s">' + (pagar ? 'Te falta pagar' : 'Te falta recibir') + (it.pagado ? ' · ya van ' + money(it.pagado) + ' de ' + money(it.t.amount) : '') + '</span></section>' +
-    '<div class="field"><label class="label" for="dp-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="dp-amt" inputmode="numeric" class="num" value="' + nf.format(it.falta) + '" style="font-size:28px"></div></div>' +
-    '<div class="field"><span class="label">' + (pagar ? 'Sale de' : 'Llega a') + '</span><div class="cgrid">' + opts.map(a => '<button type="button" class="ctile sm" data-dpacc="' + esc(a.id) + '" aria-pressed="' + (acc === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div></div>' +
-    '<div class="err" id="dp-err"></div><button class="btn accent block" type="button" data-dpgo>Registrar</button></div>';
-  pintarHoja(h);
+  const { it, filas } = DP, pagar = it.k === 'pagar', opts = dpOpts();
+  let h = '<div class="sheet-h"><b id="sheet-title">' + (pagar ? 'Pagar deuda' : 'Te pagaron') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dpay">' +
+    '<section class="card glow" style="padding:16px"><span class="label">' + esc(deudaNombre(it.t)) + '</span><div class="tile-v num">' + money(it.falta) + '</div><span class="tile-s">' + (pagar ? 'Te falta pagar' : 'Te falta recibir') + (it.pagado ? ' · ya van ' + money(it.pagado) + ' de ' + money(it.t.amount) : '') + '</span></section>';
+  if (filas.length === 1) { const f = filas[0];
+    h += '<div class="field"><label class="label" for="dp-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="dp-amt" data-dpm="0" inputmode="numeric" class="num" value="' + (f.monto ? nf.format(f.monto) : '') + '" style="font-size:28px"></div></div>' +
+      '<div class="field"><span class="label">' + (pagar ? 'Sale de' : 'Llega a') + '</span><div class="cgrid">' + opts.map(a => '<button type="button" class="ctile sm" data-dpacc="' + esc(a.id) + '" aria-pressed="' + (f.acc === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div>' +
+      '<button type="button" class="xtog" data-dpmas>+ ' + (pagar ? 'Lo pagaste desde varias cuentas' : 'Te pagaron en varias cuentas') + '</button></div>';
+  } else {
+    h += '<div class="field ajena"><span class="label">' + (pagar ? 'Sale de varias cuentas' : 'Llega a varias cuentas') + '</span>' +
+      filas.map((f, i) => '<div class="ajp"><div class="lrow dpf"><select class="inp" data-dpsel="' + i + '" aria-label="Cuenta ' + (i + 1) + '">' + (f.acc ? '' : '<option value="">Elige la cuenta…</option>') +
+        opts.map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select>' +
+        '<input class="inp num" data-dpm="' + i + '" inputmode="numeric" autocomplete="off" placeholder="$ 0" aria-label="Valor en la cuenta ' + (i + 1) + '" value="' + (f.monto ? nf.format(f.monto) : '') + '">' +
+        '<button type="button" class="x" data-dpquita="' + i + '" aria-label="Quitar la cuenta ' + (i + 1) + '">✕</button></div></div>').join('') +
+      '<button type="button" class="xtog" data-dpmas>+ Otra cuenta</button><p class="note" id="dp-sum" style="padding:0;margin:0">' + dpNota() + '</p></div>';
+  }
+  pintarHoja(h + '<div class="err" id="dp-err"></div><button class="btn accent block" type="button" data-dpgo>Registrar</button></div>');
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
@@ -132,17 +150,33 @@ document.addEventListener('click', e => {
   if (d.dver) { e.stopPropagation(); return deudaVerSheet(d.dver); }
   if (d.dsal !== undefined) { e.stopPropagation(); ui.dsal = !ui.dsal; return render(); }
   if (!DP || !el.closest('.dpay')) return;
-  if (d.dpacc) { e.stopPropagation(); const v = $('#dp-amt').value; DP.acc = d.dpacc; deudaPagarDraw(); $('#dp-amt').value = v; return; }
-  if (d.dpgo !== undefined) { e.stopPropagation();
-    const v = leerPesos($('#dp-amt').value), { it } = DP, err = m => { $('#dp-err').textContent = m; };
-    if (!v) return err('Escribe el valor.'); if (v > it.falta) return err('Es más de lo que falta (' + money(it.falta) + ').'); if (!DP.acc) return err('Elige la cuenta.');
-    const D = deudaAcc(it.k), pagar = it.k === 'pagar';
-    S.transactions.push({ id:uid(), type:'transferencia', amount:v, date:iso(new Date()), ts:Date.now(), accountId:pagar ? DP.acc : D.id, toAccountId:pagar ? D.id : DP.acc,
-      note:(pagar ? 'Pago de deuda' : 'Te pagaron') + ': ' + deudaNombre(it.t), src:'deuda', auto:it.t.id });
+  const F0 = DP.filas;
+  if (d.dpacc) { e.stopPropagation(); dpSync(); F0[0].acc = d.dpacc; return deudaPagarDraw(); }
+  /* otra cuenta: al pasar de una a dos con el valor completo, lo parte en dos mitades (la primera con el
+     sobrante del redondeo); después propone lo que falta por repartir o queda vacía para escribir */
+  if (d.dpmas !== undefined) { e.stopPropagation(); dpSync();
+    if (F0.length === 1 && F0[0].monto === DP.it.falta) { const m = Math.floor(DP.it.falta / 2); F0[0].monto -= m; F0.push({ acc:null, monto:m }); }
+    else F0.push({ acc:null, monto:Math.max(0, DP.it.falta - dpSuma()) });
+    deudaPagarDraw();
+    const v = document.querySelector('[data-dpm="' + (F0.length - 1) + '"]'); if (v && !F0[F0.length - 1].monto) v.focus(); return; }
+  if (d.dpquita !== undefined) { e.stopPropagation(); dpSync(); F0.splice(+d.dpquita, 1); return deudaPagarDraw(); }
+  if (d.dpgo !== undefined) { e.stopPropagation(); dpSync();
+    const { it } = DP, v = dpSuma(), err = m => { $('#dp-err').textContent = m; };
+    if (F0.some(f => !f.monto)) return err(F0.length > 1 ? 'Escribe el valor de cada cuenta o quítala.' : 'Escribe el valor.');
+    if (v > it.falta) return err('Es más de lo que falta (' + money(it.falta) + ').');
+    if (F0.some(f => !f.acc)) return err(F0.length > 1 ? 'Elige la cuenta de cada valor.' : 'Elige la cuenta.');
+    const D = deudaAcc(it.k), pagar = it.k === 'pagar', hoy = iso(new Date()), ts = Date.now();
+    F0.forEach((f, i) => S.transactions.push({ id:uid(), type:'transferencia', amount:f.monto, date:hoy, ts:ts + i, accountId:pagar ? f.acc : D.id, toAccountId:pagar ? D.id : f.acc,
+      note:(pagar ? 'Pago de deuda' : 'Te pagaron') + ': ' + deudaNombre(it.t), src:'deuda', auto:it.t.id }));
     sortTx(S); save(); DP = null; closeSheet(); render(); dpVolver();
     return toast(v === it.falta ? (pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v)); }
 }, true);
-document.addEventListener('input', e => { if (e.target.id === 'dp-amt') pesosCampo(e.target); });
+document.addEventListener('change', e => { const s = e.target.closest('[data-dpsel]'); if (s && DP) { const f = DP.filas[+s.dataset.dpsel]; if (f) f.acc = s.value || null; } });
+document.addEventListener('input', e => {
+  const t = e.target; if (!DP || t.dataset.dpm === undefined) return;
+  pesosCampo(t); const f = DP.filas[+t.dataset.dpm]; if (f) f.monto = leerPesos(t.value);
+  const n = $('#dp-sum'); if (n) n.innerHTML = dpNota(); $('#dp-err').textContent = '';
+});
 
 /* en el formulario de préstamo: de qué presupuesto sale (se guarda como la categoría del rubro) */
 function deudaRubro(){
