@@ -2,7 +2,10 @@
 const isCard = a => !!(a && a.card && a.card.pocket);
 const cardOf = id => { const a = accById(id); return isCard(a) ? a : null; };
 const cardPocket = a => (a && a.card && accById(a.card.pocket)) ? a.card.pocket : null;
-const pendingMoves = () => S.transactions.filter(t => t.type === 'transferencia' && t.pending);
+/* un traslado por mover que no aplica se omite: queda guardado con src 'omitido', no mueve plata
+   ni cuenta como pendiente, y se puede volver a mostrar desde el gasto que lo generó */
+const movOmitido = t => t.src === 'omitido';
+const pendingMoves = () => S.transactions.filter(t => t.type === 'transferencia' && t.pending && !movOmitido(t));
 function nextDay(day){ // próxima fecha (hoy incluido) con ese día del mes
   const t = new Date(); t.setHours(12, 0, 0, 0);
   let d = new Date(t.getFullYear(), t.getMonth(), Math.min(day, daysInMonth(t.getFullYear(), t.getMonth())), 12);
@@ -18,7 +21,8 @@ function syncFund(t){
   const need = card && pk && t.fund && t.fund !== pk && accById(t.fund);
   if (!need) { if (t.fund && (!card || t.fund === pk)) delete t.fund; if (ex && ex.pending) S.transactions = S.transactions.filter(x => x !== ex); return; }
   const note = 'Para la tarjeta: ' + (t.note || catPath(t.categoryId));
-  if (ex) { if (ex.pending) Object.assign(ex, { amount:t.amount, accountId:t.fund, toAccountId:pk, note }); return; }
+  if (ex) { if (ex.pending) { if (movOmitido(ex) && ex.accountId !== t.fund) ex.src = 'tarjeta'; /* otro bolsillo: vuelve a avisar */
+    Object.assign(ex, { amount:t.amount, accountId:t.fund, toAccountId:pk, note }); } return; }
   S.transactions.push({ id:uid(), type:'transferencia', amount:t.amount, date:t.date, ts:Date.now(), accountId:t.fund, toAccountId:pk, note, src:'tarjeta', auto:t.id, pending:true });
 }
 
@@ -26,17 +30,20 @@ function syncFund(t){
 function fundField(){
   const card = F.type === 'gasto' ? cardOf(F.accountId) : null; if (!card) return '';
   const pk = cardPocket(card); if (!F.fund) F.fund = pk;
+  const omitido = F.id && S.transactions.find(x => x.auto === F.id && x.pending && movOmitido(x) && x.accountId === F.fund);
   const opts = S.accounts.filter(a => !a.hidden && !isCard(a) && (a.id === pk || /ahorro/i.test(a.group || '')));
   return '<div class="field"><span class="label">Se paga con</span><div class="cgrid">' + opts.map(a => '<button type="button" class="ctile sm" data-fa="fund" data-id="' + esc(a.id) + '" aria-pressed="' + (F.fund === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div>' +
-    (F.fund && F.fund !== pk ? '<p class="note" style="padding:0;margin:4px 0 0">Te queda pendiente pasar el valor de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + ' para pagar la tarjeta.</p>' : '') + '</div>';
+    (F.fund && F.fund !== pk ? '<p class="note" style="padding:0;margin:4px 0 0">' + (omitido ? 'Omitiste el traslado de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + '. <button type="button" class="xtog" data-movvolver="' + esc(omitido.id) + '">Volver a mostrarlo</button>'
+      : 'Te queda pendiente pasar el valor de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + ' para pagar la tarjeta.') + '</p>' : '') + '</div>';
 }
 
 /* Inicio: traslados pendientes */
 function movesCard(){
   const list = pendingMoves(); if (!list.length) return '';
   return '<section class="card"><div class="card-h"><h2>Por mover</h2><span class="pill">' + list.length + '</span></div>' +
-    '<p class="insight">Compras con la tarjeta que se pagan desde otro bolsillo. Haz el traslado en Lulo y toca Listo.</p>' +
-    list.map(t => '<div class="set"><div class="t"><b>' + money(t.amount) + ' de ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</b><span>' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></div><button class="btn sm" type="button" data-movedone="' + esc(t.id) + '">Listo</button></div>').join('') + '</section>';
+    '<p class="insight">Compras con la tarjeta que se pagan desde otro bolsillo. Haz el traslado en Lulo y toca Listo; si no aplica, Omitir lo quita de aquí sin mover plata.</p>' +
+    list.map(t => '<div class="set"><div class="t"><b>' + money(t.amount) + ' de ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</b><span>' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></div>' +
+      '<div class="mvb"><button class="btn sm ghost" type="button" data-movomit="' + esc(t.id) + '">Omitir</button><button class="btn sm" type="button" data-movedone="' + esc(t.id) + '">Listo</button></div></div>').join('') + '</section>';
 }
 
 /* Cuentas: resumen de la tarjeta */
@@ -123,6 +130,8 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
   if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) { delete t.pending; t.date = iso(new Date()); t.ts = Date.now(); sortTx(S); save(); render(); toast('Traslado registrado'); } return; }
+  if (d.movomit) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movomit); if (t) { t.src = 'omitido'; save(); render(); toast(t.auto ? 'Omitido. Si lo necesitas, vuelve a mostrarlo desde el gasto' : 'Omitido', 3200); } return; }
+  if (d.movvolver) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movvolver); if (t) { t.src = 'tarjeta'; save(); render(); if (F) { syncForm(); drawForm(); } toast('Vuelve a aparecer en Por mover'); } return; }
   if (d.cardpay) { e.stopPropagation(); const a = accById(d.cardpay), pk = cardPocket(a), debt = Math.max(0, -(balances()[a.id] || 0));
     txForm(null); F.type = 'transferencia'; F.accountId = pk; F.toAccountId = a.id; F.amount = debt; F.note = 'Pago tarjeta'; return drawForm(); }
   if (d.foto !== undefined) { e.stopPropagation(); return fotoOpen(); }

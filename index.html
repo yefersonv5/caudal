@@ -274,6 +274,8 @@ body.lock>.fab{visibility:hidden}
 .btn.sm{height:34px;padding-inline:15px;font-size:14px}
 .btn.block{width:100%}
 .btn.ghost{background:var(--surface-2);color:var(--ink)}
+/* Por mover: Omitir y Listo juntos a la derecha */
+.mvb{display:flex;gap:6px;flex:none}
 .btn.danger{background:color-mix(in srgb,var(--out) 14%,transparent);color:var(--out)}
 .lnk{padding:0;font:inherit;color:var(--tint)}
 .lnk2{padding:4px 2px;font-size:14px;color:var(--muted)}
@@ -1081,7 +1083,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261129004311';
+const BUILD = '20261129005947';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (claro u oscuro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1431,7 +1433,7 @@ function txRow(t){
   const note = t.note && t.type !== 'ajuste' ? t.note : '';
   if (t.src === 'programado') icon = icon.replace('</div>', REPITE + '</div>'); /* lo registró un pago programado */
   /* como MonAi: arriba en gris la categoría, abajo en negrita lo que fue y el valor en una píldora */
-  return '<button class="row tx" data-tx="' + esc(t.id) + '">' + icon + '<div class="rmain"><span>' + esc(note ? title : sub) + '</span><b>' + esc(note || title) + (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? 'por mover' : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</b>' + (note && sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><div class="ramt num"><span class="cap ' + cls + '">' + amt + '</span></div></button>';
+  return '<button class="row tx" data-tx="' + esc(t.id) + '">' + icon + '<div class="rmain"><span>' + esc(note ? title : sub) + '</span><b>' + esc(note || title) + (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? (movOmitido(t) ? 'omitido' : 'por mover') : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</b>' + (note && sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><div class="ramt num"><span class="cap ' + cls + '">' + amt + '</span></div></button>';
 }
 
 
@@ -1516,7 +1518,7 @@ function txCells(t){
 function txTRow(t, day){
   const x = txCells(t);
   return '<button class="trow' + (day ? ' newday' : '') + '" data-tx="' + esc(t.id) + '"><span class="tday">' + esc(day || '') + '</span><span class="td1"><span class="ico sm"' + tonoDe((parentOf(cat(t.categoryId)) || {}).id) + '>' + esc(x.ico) + '</span><span class="tdesc">' + esc(x.desc) +
-    (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? 'por mover' : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</span></span>' +
+    (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? (movOmitido(t) ? 'omitido' : 'por mover') : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</span></span>' +
     '<span class="tc">' + esc(x.cat) + '</span><span class="tc">' + esc(x.acc) + '</span><span class="tv num ' + x.cls + '">' + x.amt + '</span></button>';
 }
 function txMatch(t, q){
@@ -3989,7 +3991,7 @@ function sobranteInfo(){
   for (const a of S.accounts) if (!a.hidden && !a.apart && esEfectivo(a.id)) ids.add(a.id);
   const v = {}; ids.forEach(id => v[id] = Bp[id] || 0);
   /* traslados por mover hacia el bolsillo de la tarjeta: esa plata ya es suya */
-  for (const t of S.transactions) if (t.pending && t.type === 'transferencia' && ids.has(t.toAccountId) && t.date <= p.s) v[t.toAccountId] += t.amount;
+  for (const t of S.transactions) if (t.pending && t.type === 'transferencia' && !movOmitido(t) && ids.has(t.toAccountId) && t.date <= p.s) v[t.toAccountId] += t.amount;
   for (const c of cards) {
     const aj = S.transactions.filter(t => t.type === 'ajuste' && t.accountId === c.id && inP(t, p)).reduce((a, t) => a + t.amount, 0);
     v[c.card.pocket] -= Math.max(0, -((Bp[c.id] || 0) + aj));
@@ -4500,7 +4502,7 @@ function cqCompare(){
   if (same.length) pistas.push(['Tienen el mismo valor de la diferencia', same]);
   const other = S.transactions.filter(t => t.date >= since && t.amount === D && (t.type === 'gasto' || t.type === 'ingreso') && t.accountId !== id);
   if (other.length) pistas.push(['¿Quedó anotado en otra cuenta?', other]);
-  const pend = S.transactions.filter(t => t.pending && (t.accountId === id || t.toAccountId === id));
+  const pend = S.transactions.filter(t => t.pending && !movOmitido(t) && (t.accountId === id || t.toAccountId === id));
   if (pend.length) pistas.push(['Por confirmar: el valor real puede ser otro', pend]);
   /* en la tarjeta, un gasto anotado a mano que nunca pasó por ella infla la deuda; ajustarlo deja plata que no existe en otra cuenta */
   const tc = isCard(accById(id)), mano = tc ? mv.filter(t => t.accountId === id && t.type === 'gasto' && t.src !== 'banco' && !dups.includes(t)) : [];
@@ -4996,7 +4998,10 @@ document.addEventListener('click', e => {
 const isCard = a => !!(a && a.card && a.card.pocket);
 const cardOf = id => { const a = accById(id); return isCard(a) ? a : null; };
 const cardPocket = a => (a && a.card && accById(a.card.pocket)) ? a.card.pocket : null;
-const pendingMoves = () => S.transactions.filter(t => t.type === 'transferencia' && t.pending);
+/* un traslado por mover que no aplica se omite: queda guardado con src 'omitido', no mueve plata
+   ni cuenta como pendiente, y se puede volver a mostrar desde el gasto que lo generó */
+const movOmitido = t => t.src === 'omitido';
+const pendingMoves = () => S.transactions.filter(t => t.type === 'transferencia' && t.pending && !movOmitido(t));
 function nextDay(day){ // próxima fecha (hoy incluido) con ese día del mes
   const t = new Date(); t.setHours(12, 0, 0, 0);
   let d = new Date(t.getFullYear(), t.getMonth(), Math.min(day, daysInMonth(t.getFullYear(), t.getMonth())), 12);
@@ -5012,7 +5017,8 @@ function syncFund(t){
   const need = card && pk && t.fund && t.fund !== pk && accById(t.fund);
   if (!need) { if (t.fund && (!card || t.fund === pk)) delete t.fund; if (ex && ex.pending) S.transactions = S.transactions.filter(x => x !== ex); return; }
   const note = 'Para la tarjeta: ' + (t.note || catPath(t.categoryId));
-  if (ex) { if (ex.pending) Object.assign(ex, { amount:t.amount, accountId:t.fund, toAccountId:pk, note }); return; }
+  if (ex) { if (ex.pending) { if (movOmitido(ex) && ex.accountId !== t.fund) ex.src = 'tarjeta'; /* otro bolsillo: vuelve a avisar */
+    Object.assign(ex, { amount:t.amount, accountId:t.fund, toAccountId:pk, note }); } return; }
   S.transactions.push({ id:uid(), type:'transferencia', amount:t.amount, date:t.date, ts:Date.now(), accountId:t.fund, toAccountId:pk, note, src:'tarjeta', auto:t.id, pending:true });
 }
 
@@ -5020,17 +5026,20 @@ function syncFund(t){
 function fundField(){
   const card = F.type === 'gasto' ? cardOf(F.accountId) : null; if (!card) return '';
   const pk = cardPocket(card); if (!F.fund) F.fund = pk;
+  const omitido = F.id && S.transactions.find(x => x.auto === F.id && x.pending && movOmitido(x) && x.accountId === F.fund);
   const opts = S.accounts.filter(a => !a.hidden && !isCard(a) && (a.id === pk || /ahorro/i.test(a.group || '')));
   return '<div class="field"><span class="label">Se paga con</span><div class="cgrid">' + opts.map(a => '<button type="button" class="ctile sm" data-fa="fund" data-id="' + esc(a.id) + '" aria-pressed="' + (F.fund === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div>' +
-    (F.fund && F.fund !== pk ? '<p class="note" style="padding:0;margin:4px 0 0">Te queda pendiente pasar el valor de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + ' para pagar la tarjeta.</p>' : '') + '</div>';
+    (F.fund && F.fund !== pk ? '<p class="note" style="padding:0;margin:4px 0 0">' + (omitido ? 'Omitiste el traslado de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + '. <button type="button" class="xtog" data-movvolver="' + esc(omitido.id) + '">Volver a mostrarlo</button>'
+      : 'Te queda pendiente pasar el valor de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + ' para pagar la tarjeta.') + '</p>' : '') + '</div>';
 }
 
 /* Inicio: traslados pendientes */
 function movesCard(){
   const list = pendingMoves(); if (!list.length) return '';
   return '<section class="card"><div class="card-h"><h2>Por mover</h2><span class="pill">' + list.length + '</span></div>' +
-    '<p class="insight">Compras con la tarjeta que se pagan desde otro bolsillo. Haz el traslado en Lulo y toca Listo.</p>' +
-    list.map(t => '<div class="set"><div class="t"><b>' + money(t.amount) + ' de ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</b><span>' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></div><button class="btn sm" type="button" data-movedone="' + esc(t.id) + '">Listo</button></div>').join('') + '</section>';
+    '<p class="insight">Compras con la tarjeta que se pagan desde otro bolsillo. Haz el traslado en Lulo y toca Listo; si no aplica, Omitir lo quita de aquí sin mover plata.</p>' +
+    list.map(t => '<div class="set"><div class="t"><b>' + money(t.amount) + ' de ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</b><span>' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></div>' +
+      '<div class="mvb"><button class="btn sm ghost" type="button" data-movomit="' + esc(t.id) + '">Omitir</button><button class="btn sm" type="button" data-movedone="' + esc(t.id) + '">Listo</button></div></div>').join('') + '</section>';
 }
 
 /* Cuentas: resumen de la tarjeta */
@@ -5117,6 +5126,8 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
   if (d.movedone) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movedone); if (t) { delete t.pending; t.date = iso(new Date()); t.ts = Date.now(); sortTx(S); save(); render(); toast('Traslado registrado'); } return; }
+  if (d.movomit) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movomit); if (t) { t.src = 'omitido'; save(); render(); toast(t.auto ? 'Omitido. Si lo necesitas, vuelve a mostrarlo desde el gasto' : 'Omitido', 3200); } return; }
+  if (d.movvolver) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.movvolver); if (t) { t.src = 'tarjeta'; save(); render(); if (F) { syncForm(); drawForm(); } toast('Vuelve a aparecer en Por mover'); } return; }
   if (d.cardpay) { e.stopPropagation(); const a = accById(d.cardpay), pk = cardPocket(a), debt = Math.max(0, -(balances()[a.id] || 0));
     txForm(null); F.type = 'transferencia'; F.accountId = pk; F.toAccountId = a.id; F.amount = debt; F.note = 'Pago tarjeta'; return drawForm(); }
   if (d.foto !== undefined) { e.stopPropagation(); return fotoOpen(); }

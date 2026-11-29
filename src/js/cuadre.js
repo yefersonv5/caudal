@@ -60,7 +60,7 @@ function cqCompare(){
   if (same.length) pistas.push(['Tienen el mismo valor de la diferencia', same]);
   const other = S.transactions.filter(t => t.date >= since && t.amount === D && (t.type === 'gasto' || t.type === 'ingreso') && t.accountId !== id);
   if (other.length) pistas.push(['¿Quedó anotado en otra cuenta?', other]);
-  const pend = S.transactions.filter(t => t.pending && (t.accountId === id || t.toAccountId === id));
+  const pend = S.transactions.filter(t => t.pending && !movOmitido(t) && (t.accountId === id || t.toAccountId === id));
   if (pend.length) pistas.push(['Por confirmar: el valor real puede ser otro', pend]);
   /* en la tarjeta, un gasto anotado a mano que nunca pasó por ella infla la deuda; ajustarlo deja plata que no existe en otra cuenta */
   const tc = isCard(accById(id)), mano = tc ? mv.filter(t => t.accountId === id && t.type === 'gasto' && t.src !== 'banco' && !dups.includes(t)) : [];

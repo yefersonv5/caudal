@@ -53,7 +53,7 @@ function txRow(t){
   const note = t.note && t.type !== 'ajuste' ? t.note : '';
   if (t.src === 'programado') icon = icon.replace('</div>', REPITE + '</div>'); /* lo registró un pago programado */
   /* como MonAi: arriba en gris la categoría, abajo en negrita lo que fue y el valor en una píldora */
-  return '<button class="row tx" data-tx="' + esc(t.id) + '">' + icon + '<div class="rmain"><span>' + esc(note ? title : sub) + '</span><b>' + esc(note || title) + (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? 'por mover' : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</b>' + (note && sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><div class="ramt num"><span class="cap ' + cls + '">' + amt + '</span></div></button>';
+  return '<button class="row tx" data-tx="' + esc(t.id) + '">' + icon + '<div class="rmain"><span>' + esc(note ? title : sub) + '</span><b>' + esc(note || title) + (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? (movOmitido(t) ? 'omitido' : 'por mover') : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</b>' + (note && sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><div class="ramt num"><span class="cap ' + cls + '">' + amt + '</span></div></button>';
 }
 
 
@@ -138,7 +138,7 @@ function txCells(t){
 function txTRow(t, day){
   const x = txCells(t);
   return '<button class="trow' + (day ? ' newday' : '') + '" data-tx="' + esc(t.id) + '"><span class="tday">' + esc(day || '') + '</span><span class="td1"><span class="ico sm"' + tonoDe((parentOf(cat(t.categoryId)) || {}).id) + '>' + esc(x.ico) + '</span><span class="tdesc">' + esc(x.desc) +
-    (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? 'por mover' : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</span></span>' +
+    (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? (movOmitido(t) ? 'omitido' : 'por mover') : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</span></span>' +
     '<span class="tc">' + esc(x.cat) + '</span><span class="tc">' + esc(x.acc) + '</span><span class="tv num ' + x.cls + '">' + x.amt + '</span></button>';
 }
 function txMatch(t, q){
