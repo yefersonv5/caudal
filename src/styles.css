@@ -607,6 +607,9 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8)}
 .ajp{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:18px;background:var(--surface-2)}
 .ajp .inp{width:140px;height:40px;text-align:right;background:var(--surface-3)}
 .ajp select.inp{width:auto;min-width:130px;max-width:60%;text-align:left}
+/* pago repartido en varias cuentas: cuenta, valor y quitar en una fila */
+.dpf select.inp{flex:1;min-width:0;max-width:none}
+.dpf .inp.num{width:120px;flex:none}
 /* gasto dividido: una fila por parte, en una lista agrupada */
 .xlist{display:flex;flex-direction:column;border-radius:18px;background:var(--surface-2);overflow:hidden}
 .xrow{display:grid;grid-template-columns:26px minmax(0,1fr) 108px 28px;align-items:center;gap:8px;padding:10px 14px;border-top:.5px solid var(--line)}
