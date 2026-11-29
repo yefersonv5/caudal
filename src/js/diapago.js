@@ -11,7 +11,8 @@
    Cada paso se marca solo cuando los datos lo muestran hecho. Lo que no se puede deducir (gastos del día,
    sueldo distinto) se guarda en S.settings.cierres[inicio del periodo], que se sincroniza entre dispositivos.
    Cuando los cuatro pasos quedan hechos, el mes se marca cerrado ahí mismo y la lista no vuelve a pedir nada,
-   aunque después se registren gastos con fecha del día de pago. Al terminar una acción que abre otra hoja, se vuelve aquí. */
+   aunque después se registren gastos con fecha del día de pago. Al terminar una acción que abre otra hoja, se vuelve aquí.
+   El aviso de Inicio se puede omitir por periodo (cierres[p.s].omitido): no cierra nada, solo deja de avisar. */
 let DPV = false;
 const dpVolver = () => { if (!DPV) return; DPV = false; setTimeout(diaPagoOpen, 320); };
 const dpEstado = p => ((S.settings.cierres || {})[p.s]) || {};
@@ -111,14 +112,17 @@ function diaPagoBanner(){
   if (d >= 24 && hoy >= 25 && !lsGet('dp.luego.' + iso(new Date())))
     return '<div class="banner"><span><b>¿Ya te pagaron?</b> Registra el sueldo y Caudal te lleva paso a paso por el cierre del mes.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-dpluego>Aún no</button><button class="btn sm" data-dpsueldo>Registrar</button></span></div>';
   if (d > 7) return '';
+  /* omitido: no aplica este mes; el cierre sigue a mano en Plan › Repartir el sueldo */
+  if (dpEstado(p).omitido) return '';
   const D = diaPagoPasos(); if (!D || D.listo) return '';
   const n = D.P.filter(x => !x.ok).length;
-  return '<div class="banner"><span><b>Día de pago.</b> ' + (n === 1 ? 'Falta un paso' : 'Faltan ' + n + ' pasos') + ' para cerrar el mes y repartir el sueldo.</span><button class="btn sm" data-dpopen>Continuar</button></div>';
+  return '<div class="banner"><span><b>Día de pago.</b> ' + (n === 1 ? 'Falta un paso' : 'Faltan ' + n + ' pasos') + ' para cerrar el mes y repartir el sueldo.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-dpomit>Omitir</button><button class="btn sm" data-dpopen>Continuar</button></span></div>';
 }
 
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.dpopen !== undefined) { e.stopPropagation(); return diaPagoOpen(); }
+  if (d.dpomit !== undefined) { e.stopPropagation(); dpMarcar(period(0), 'omitido'); render(); return toast('Omitido este mes. Si lo necesitas, está en Plan › Día de pago', 3400); }
   if (d.dpluego !== undefined) { e.stopPropagation(); lsSet('dp.luego.' + iso(new Date()), '1'); return render(); }
   if (d.dpsueldo !== undefined) { e.stopPropagation(); const sc = salaryCat(), acc = cuentaSueldo();
     txForm(null, 'ingreso'); if (sc) { F.parent = sc.id; F.sub = null; F.catOpen = false; } if (acc) F.accountId = acc;
