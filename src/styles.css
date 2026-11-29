@@ -598,6 +598,15 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8)}
 .nsug .chip{flex:none;height:32px;font-size:14px}
 .bq-d{font-size:13px;color:var(--muted);margin:10px 0 2px}
 .split{display:flex;flex-direction:column;gap:8px}
+/* gasto compartido: cuántas personas y una fila por cada otra persona con su parte y dónde te pagó */
+.ajena{display:flex;flex-direction:column;gap:8px}
+.ajn{display:flex;align-items:center;gap:10px}
+.ajn .pill{width:36px;padding:0;justify-content:center;font-size:18px}
+.ajn .pill:disabled{opacity:.35}
+.ajn b{min-width:20px;text-align:center;font-size:18px;font-family:var(--round)}
+.ajp{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:18px;background:var(--surface-2)}
+.ajp .inp{width:140px;height:40px;text-align:right;background:var(--surface-3)}
+.ajp select.inp{width:auto;min-width:130px;max-width:60%;text-align:left}
 /* gasto dividido: una fila por parte, en una lista agrupada */
 .xlist{display:flex;flex-direction:column;border-radius:18px;background:var(--surface-2);overflow:hidden}
 .xrow{display:grid;grid-template-columns:26px minmax(0,1fr) 108px 28px;align-items:center;gap:8px;padding:10px 14px;border-top:.5px solid var(--line)}

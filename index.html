@@ -618,6 +618,15 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.8)}
 .nsug .chip{flex:none;height:32px;font-size:14px}
 .bq-d{font-size:13px;color:var(--muted);margin:10px 0 2px}
 .split{display:flex;flex-direction:column;gap:8px}
+/* gasto compartido: cuántas personas y una fila por cada otra persona con su parte y dónde te pagó */
+.ajena{display:flex;flex-direction:column;gap:8px}
+.ajn{display:flex;align-items:center;gap:10px}
+.ajn .pill{width:36px;padding:0;justify-content:center;font-size:18px}
+.ajn .pill:disabled{opacity:.35}
+.ajn b{min-width:20px;text-align:center;font-size:18px;font-family:var(--round)}
+.ajp{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:18px;background:var(--surface-2)}
+.ajp .inp{width:140px;height:40px;text-align:right;background:var(--surface-3)}
+.ajp select.inp{width:auto;min-width:130px;max-width:60%;text-align:left}
 /* gasto dividido: una fila por parte, en una lista agrupada */
 .xlist{display:flex;flex-direction:column;border-radius:18px;background:var(--surface-2);overflow:hidden}
 .xrow{display:grid;grid-template-columns:26px minmax(0,1fr) 108px 28px;align-items:center;gap:8px;padding:10px 14px;border-top:.5px solid var(--line)}
@@ -1069,7 +1078,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261124003834';
+const BUILD = '20261129002139';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (claro u oscuro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2335,11 +2344,16 @@ function localParse(text){
 function catList(){
   return S.categories.filter(c => !c.hidden).map(c => { const p = c.parentId ? cat(c.parentId) : null; return c.id + ' | ' + c.type + ' | ' + (p ? p.name + ' > ' : '') + c.name; }).join('\n');
 }
-/* parte de otra persona que leyó la IA: solo en gastos y menor que el total */
+/* partes de otras personas que leyó la IA: solo en gastos y entre todas menores que el total.
+   Acepta la lista nueva (ajenas) y el formato viejo de una sola parte (ajena, ajenaPaid, ajenaTo). */
 function ajenaIA(x, type, amount){
-  const v = Math.round(Math.abs(+(x && x.ajena) || 0)); if (type !== 'gasto' || !v || v >= amount) return {};
-  return { ajena:v, ajenaPaid:!!x.ajenaPaid, ajenaTo:accById(x.ajenaTo) && !isCard(accById(x.ajenaTo)) && !esDeuda(accById(x.ajenaTo)) ? x.ajenaTo : null };
+  if (type !== 'gasto' || !x) return {};
+  const lista = Array.isArray(x.ajenas) ? x.ajenas : x.ajena ? [{ monto:x.ajena, paid:x.ajenaPaid, to:x.ajenaTo }] : [];
+  const okTo = id => accById(id) && !isCard(accById(id)) && !esDeuda(accById(id)) ? id : null;
+  const ajenas = lista.map(q => ({ monto:Math.round(Math.abs(+(q && q.monto) || 0)), paid:!!(q && q.paid), to:okTo(q && q.to) })).filter(q => q.monto);
+  return ajenas.length && ajenas.reduce((s, q) => s + q.monto, 0) < amount ? { ajenas } : {};
 }
+const ajenasSuma = it => (it.ajenas || []).reduce((s, q) => s + q.monto, 0);
 function clean1(x, L){
   const type = ['gasto','ingreso','transferencia'].includes(x && x.type) ? x.type : 'gasto';
   const amount = Math.round(Math.abs(+(x && x.amount) || 0)); if (!amount) return null;
@@ -2372,11 +2386,11 @@ async function aiParse(text, files){
     '- note: descripción corta en español (comercio o concepto), sin el monto.\n' +
     '- Foto de recibo o factura: un solo movimiento por recibo con el TOTAL pagado, note = nombre del comercio, date = fecha del recibo si aparece.\n' +
     '- Notificación bancaria: monto del movimiento (nunca el saldo disponible), comercio y fecha.\n' +
-    '- ajena: si pagó algo y una parte era de otra persona ("200 eran de Juan", "me pasaron 200 de eso", "le tocaba la mitad a mi hermano"), amount es el TOTAL que pagó y ajena el valor de la parte de la otra persona; ajenaPaid true si ya se la devolvió, y ajenaTo el id de la cuenta donde le llegó si lo dice (si no, null). Si no aplica, ajena 0. No crees un ingreso aparte por esa devolución.\n' +
+    '- ajenas: si pagó algo compartido con una o varias personas ("200 eran de Juan", "le tocaba la mitad a mi hermano", "100 mil entre 3"), amount es el TOTAL que pagó y ajenas trae una entrada por cada otra persona con monto (su parte; si es entre N en partes iguales, total/N redondeado hacia abajo), paid true si ya le pagó y to el id de la cuenta donde le llegó si lo dice ("uno por Nequi y otro en efectivo"; si no, null). Si no aplica, ajenas []. No crees ingresos aparte por esas devoluciones.\n' +
     '- pending: true si el usuario no está seguro del valor ("como", "más o menos", "aprox", "por ahí", "no me acuerdo bien"); si no, false.\n\n' +
     'Categorías (id | tipo | nombre):\n' + catList() + '\n\nCuentas (id | nombre | grupo):\n' + S.accounts.filter(a => !a.hidden).map(a => a.id + ' | ' + a.name + ' | ' + a.group).join('\n') +
     '\n\nAsí suele clasificar el usuario (nota → categoría):\n' + hints +
-    '\n\nResponde SOLO con JSON: {"items":[{"type":"gasto","amount":0,"date":"YYYY-MM-DD","categoryId":"","accountId":null,"toAccountId":null,"note":"","pending":false,"ajena":0,"ajenaPaid":false,"ajenaTo":null}]}\n\nContenido del usuario:\n<<<\n' + (text || '(sin texto, ver imagen)') + '\n>>>';
+    '\n\nResponde SOLO con JSON: {"items":[{"type":"gasto","amount":0,"date":"YYYY-MM-DD","categoryId":"","accountId":null,"toAccountId":null,"note":"","pending":false,"ajenas":[]}]}\n\nContenido del usuario:\n<<<\n' + (text || '(sin texto, ver imagen)') + '\n>>>';
   const opts = { modelTier:files.length ? 'default' : 'quick', cache:false };
   if (files.length) opts.images = await Promise.all(files.map(shrink));
   const r = await iaCall(prompt, true, opts.images);
@@ -2471,7 +2485,9 @@ function drawReview(msg){
       (it.type === 'transferencia'
         ? '<div class="two"><select class="inp" data-rv="' + i + '" data-f="accountId" aria-label="Desde">' + accOptions(it.accountId) + '</select><select class="inp" data-rv="' + i + '" data-f="toAccountId" aria-label="Hacia">' + accOptions(it.toAccountId, 'Hacia…') + '</select></div>'
         : (() => { const c = cat(it.categoryId); return gridPicker(it.type, c ? (c.parentId || c.id) : null, c && c.parentId ? c.id : null, !!it._open || !it.categoryId, it._expand, 'rv' + i); })() + rvAccFields(it, i)) +
-      (it.type === 'gasto' && it.ajena ? '<p class="note" style="padding:0;margin:0">🤝 ' + money(it.ajena) + ' eran de otra persona' + (it.ajenaPaid ? ' y ya te los devolvió' : ': quedan en Por cobrar') + '. Tu gasto queda en <b>' + money(Math.max(0, it.amount - it.ajena)) + '</b>. <button type="button" class="xtog" data-rvaj="' + i + '">Quitar</button></p>' : '') +
+      (it.type === 'gasto' && ajenasSuma(it) ? (() => { const k = it.ajenas.length, pag = it.ajenas.filter(q => q.paid).length;
+        return '<p class="note" style="padding:0;margin:0">🤝 ' + money(ajenasSuma(it)) + (k > 1 ? ' eran de otras ' + k + ' personas' : ' eran de otra persona') +
+          (pag === k ? ' y ya te pagaron' : pag ? ': ' + pag + ' ya te pagó y el resto queda en Por cobrar' : ': quedan en Por cobrar') + '. Tu gasto queda en <b>' + money(Math.max(0, it.amount - ajenasSuma(it))) + '</b>. <button type="button" class="xtog" data-rvaj="' + i + '">Quitar</button></p>'; })() : '') +
       '<input class="inp" type="date" data-rv="' + i + '" data-f="date" value="' + it.date + '" aria-label="Fecha">' +
       (it.err ? '<span class="err" style="margin:0">' + esc(it.err) + '</span>' : isDup(it) ? '<span class="dup">Puede estar repetido: ya hay uno igual cerca de esa fecha.</span>' : '') + '</div>';
   });
@@ -2494,7 +2510,7 @@ function rvAccFields(it, i){
 }
 document.addEventListener('click', e => {
   const q = e.target.closest('[data-rvaj]'); if (!q || !SM || !SM.items) return;
-  const it = SM.items[+q.dataset.rvaj]; if (it) { delete it.ajena; drawReview(); }
+  const it = SM.items[+q.dataset.rvaj]; if (it) { delete it.ajenas; drawReview(); }
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rvacc],[data-rvfund]'); if (!b || !SM || !SM.items) return;
@@ -2511,10 +2527,10 @@ function guardarItems(items){
     const t = { id:uid(), type:it.type, amount:it.amount, date:it.date, ts:Date.now(), accountId:it.accountId, note:(it.note || '').trim(), src:it.src || 'ia' };
     if (it.type === 'transferencia') t.toAccountId = it.toAccountId; else { t.categoryId = it.categoryId; if (it.pending) t.pending = true; }
     if (it.type === 'gasto' && it.fund && cardOf(it.accountId)) t.fund = it.fund;
-    const aj = it.type === 'gasto' && it.ajena && !esDeuda(accById(t.accountId)) ? it.ajena : 0;
+    const aj = it.type === 'gasto' && !esDeuda(accById(t.accountId)) ? ajenasSuma(it) : 0;
     if (aj) { t.grp = uid(); t.amount -= aj; }
     S.transactions.push(t); hechos.push(t); syncFund(t);
-    if (aj) ajenaGuardar(t, { on:true, monto:aj, devuelto:!!it.ajenaPaid, acc:it.ajenaTo || ajenaCuentaPago(t.accountId) });
+    if (aj) ajenaGuardar(t, { on:true, ps:it.ajenas.map(q => ({ monto:q.monto, devuelto:q.paid, acc:q.to || ajenaCuentaPago(t.accountId) })) });
     if (it.last4 && it.accountId) S.cardMap[it.last4] = it.accountId;
     if (it.inboxId) S.inbox = (S.inbox || []).filter(x => x.id !== it.inboxId);
   }
@@ -2535,7 +2551,7 @@ function reviewSave(){
     if (!it.amount) it.err = 'Falta el valor.';
     else if (it.type !== 'transferencia' && !it.categoryId) it.err = 'Elige una categoría.';
     else if (it.type === 'transferencia' && (!it.toAccountId || it.toAccountId === it.accountId)) it.err = 'Elige una cuenta de destino distinta.';
-    else if (it.type === 'gasto' && it.ajena && it.ajena >= it.amount) it.err = 'La parte de la otra persona no puede ser todo el gasto.';
+    else if (it.type === 'gasto' && ajenasSuma(it) && ajenasSuma(it) >= it.amount) it.err = 'Las partes de los demás no pueden ser todo el gasto.';
     if (it.err) bad = true; });
   if (bad) return drawReview();
   const hechos = guardarItems(SM.items), last = hechos[hechos.length - 1];
@@ -5412,61 +5428,103 @@ document.addEventListener('click', e => {
   drawForm();
 }, true);
 
-/* ----- parte de otra persona: pagaste el total, pero una parte era de alguien más ----- 
-   El gasto queda solo con tu parte. La parte ajena sale de la misma cuenta hacia Por cobrar, sin categoría,
-   así nunca toca tu presupuesto; si ya te la devolvieron, el cobro se registra de una vez y queda saldada.
-   Se reconoce por src 'ajena' y el mismo grp del gasto. F.ajena = { on, monto, devuelto, acc, id, pagoId, abonos } */
-const ajenaMonto = () => F && F.ajena && F.ajena.on ? F.ajena.monto || 0 : 0;
+/* ----- gasto compartido: pagaste el total, pero una parte era de una o varias personas -----
+   El gasto queda solo con tu parte. Cada parte ajena es una transferencia propia de la misma cuenta hacia
+   Por cobrar, sin categoría: nunca toca tu presupuesto y cada una se cobra por separado (una por Nequi,
+   otra en efectivo). Si ya te la devolvieron, el cobro se registra de una vez y queda saldada.
+   Se reconocen por src 'ajena' y el mismo grp del gasto.
+   F.ajena = { on, igual, ps:[{ id, monto, devuelto, acc, pagoId, abonos }] }: con igual, el total se reparte
+   en partes iguales entre todos (tú incluido) y lo que sobra del redondeo queda en tu parte. */
+const AJ_MAX = 9; /* hasta 10 personas contándote */
+const ajenaMonto = () => F && F.ajena && F.ajena.on ? F.ajena.ps.reduce((s, p) => s + (p.monto || 0), 0) : 0;
 /* dónde suele llegar lo que te devuelven: al bolsillo que paga la tarjeta, o a la misma cuenta del gasto */
 const ajenaCuentaPago = accId => { const c = cardOf(accId); return c ? cardPocket(c) : esDeuda(accById(accId)) ? null : accId; };
 function ponTx(x){ const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); }
-/* guarda la parte ajena de un gasto ya armado (t trae su grp). Con a.on falso borra la que hubiera. */
-function ajenaGuardar(t, a, keep){
-  const pagosDe = id => S.transactions.filter(y => y.type === 'transferencia' && y.src === 'deuda' && y.auto === id);
-  if (!a || !a.on || !a.monto) { if (a && a.id) { const quitar = new Set(pagosDe(a.id).map(y => y.id)); S.transactions = S.transactions.filter(y => !quitar.has(y.id)); } return; }
-  const x = { id:a.id || uid(), type:'transferencia', amount:a.monto, date:t.date, ts:t.ts, accountId:t.accountId, toAccountId:deudaCrear('cobrar').id,
-    note:'Parte de otra persona' + (t.note ? ': ' + t.note : ''), src:'ajena', grp:t.grp };
-  ponTx(x); if (keep) keep.add(x.id);
-  if (a.abonos) return; /* con abonos parciales el cobro se maneja en Cuentas › Deudas */
-  if (a.devuelto && a.acc) ponTx({ id:a.pagoId || uid(), type:'transferencia', amount:a.monto, date:t.date, ts:t.ts + 1, accountId:x.toAccountId, toAccountId:a.acc, note:'Te pagaron: ' + x.note, src:'deuda', auto:x.id });
-  else if (a.pagoId) S.transactions = S.transactions.filter(y => y.id !== a.pagoId);
+/* en partes iguales, cada persona lleva total / personas redondeado hacia abajo */
+function ajenaIgual(total){
+  const a = F && F.ajena; if (!a || !a.on || !a.igual) return;
+  const c = Math.floor(total / (a.ps.length + 1)); a.ps.forEach(p => { p.monto = c; });
 }
-/* al abrir un gasto guardado: suma la parte ajena al total y recupera si ya te la devolvieron */
+/* lee del formulario los valores que escribiste para cada persona */
+function ajenaSync(){ document.querySelectorAll('[data-ajm]').forEach(i => { const p = F.ajena && F.ajena.ps[+i.dataset.ajm]; if (p) p.monto = leerPesos(i.value); }); }
+/* guarda las partes ajenas de un gasto ya armado (t trae su grp). Las que ya no están se borran con sus cobros.
+   grpViejo: el grp que tenía el gasto al abrirlo, por si al editar quedó sin grupo. */
+function ajenaGuardar(t, a, keep, grpViejo){
+  const g = grpViejo || t.grp, ps = a && a.on ? a.ps.filter(p => p.monto) : [], quedan = new Set();
+  const antes = g ? S.transactions.filter(y => y.grp === g && y.src === 'ajena').map(y => y.id) : [];
+  ps.forEach((p, i) => {
+    const x = { id:p.id || uid(), type:'transferencia', amount:p.monto, date:t.date, ts:t.ts, accountId:t.accountId, toAccountId:deudaCrear('cobrar').id,
+      note:'Parte de otra persona' + (ps.length > 1 ? ' ' + (i + 1) + ' de ' + ps.length : '') + (t.note ? ': ' + t.note : ''), src:'ajena', grp:t.grp };
+    ponTx(x); quedan.add(x.id); if (keep) keep.add(x.id);
+    if (p.abonos) return; /* con abonos parciales el cobro se maneja en Cuentas › Deudas */
+    if (p.devuelto && p.acc) ponTx({ id:p.pagoId || uid(), type:'transferencia', amount:p.monto, date:t.date, ts:t.ts + 1, accountId:x.toAccountId, toAccountId:p.acc, note:'Te pagaron: ' + x.note, src:'deuda', auto:x.id });
+    else if (p.pagoId) S.transactions = S.transactions.filter(y => y.id !== p.pagoId);
+  });
+  const fuera = new Set(antes.filter(id => !quedan.has(id)));
+  if (fuera.size) S.transactions = S.transactions.filter(y => !fuera.has(y.id) && !(y.src === 'deuda' && fuera.has(y.auto)));
+}
+/* al abrir un gasto guardado: suma las partes ajenas al total y recupera quién ya te pagó */
 function ajenaCargar(t){
-  const x = t.grp && S.transactions.find(y => y.grp === t.grp && y.src === 'ajena'); if (!x) return;
-  const pagos = S.transactions.filter(y => y.type === 'transferencia' && y.src === 'deuda' && y.auto === x.id), uno = pagos.length === 1 && pagos[0].amount === x.amount ? pagos[0] : null;
-  F.ajena = { on:true, monto:x.amount, id:x.id, devuelto:!!uno, acc:uno ? uno.toAccountId : null, pagoId:uno ? uno.id : null, abonos:uno ? 0 : pagos.reduce((s, y) => s + y.amount, 0) };
-  F.amount += x.amount;
+  const xs = t.grp ? S.transactions.filter(y => y.grp === t.grp && y.src === 'ajena') : []; if (!xs.length) return;
+  xs.sort((a, b) => (a.note || '').localeCompare(b.note || '', 'es', { numeric:true }));
+  const ps = xs.map(x => {
+    const pagos = S.transactions.filter(y => y.type === 'transferencia' && y.src === 'deuda' && y.auto === x.id), uno = pagos.length === 1 && pagos[0].amount === x.amount ? pagos[0] : null;
+    return { id:x.id, monto:x.amount, devuelto:!!uno, acc:uno ? uno.toAccountId : null, pagoId:uno ? uno.id : null, abonos:uno ? 0 : pagos.reduce((s, y) => s + y.amount, 0) };
+  });
+  /* sigue en partes iguales si todos llevan lo mismo (tu parte puede tener el sobrante del redondeo) */
+  const vs = ps.map(p => p.monto).concat(F.amount);
+  F.ajena = { on:true, igual:Math.max(...vs) - Math.min(...vs) <= vs.length, ps };
+  F.amount += ps.reduce((s, p) => s + p.monto, 0);
 }
 function ajenaNota(total){
-  const a = F.ajena, mio = total - (a.monto || 0);
-  if (!a.monto) return 'Escribe cuánto era de la otra persona.';
-  if (mio <= 0) return '<b class="neg">La parte de la otra persona no puede ser todo el gasto.</b> Si todo era suyo, regístralo como transferencia con "¿Es un préstamo?".';
-  return 'Tu gasto: <b>' + money(mio) + '</b>. ' + (a.devuelto ? 'Los ' + money(a.monto) + ' quedan cobrados de una vez.' : 'Los ' + money(a.monto) + ' quedan en Por cobrar hasta que te los devuelva.') + ' No tocan tu presupuesto.';
+  const a = F.ajena, aj = ajenaMonto(), mio = total - aj, k = a.ps.length;
+  if (a.ps.some(p => !p.monto)) return k === 1 ? 'Escribe cuánto era de la otra persona.' : 'Escribe cuánto le toca a cada persona.';
+  if (mio <= 0) return '<b class="neg">Las partes de los demás no pueden ser todo el gasto.</b> Si todo era de otra persona, regístralo como transferencia con "¿Es un préstamo?".';
+  const dev = a.ps.filter(p => p.devuelto && !p.abonos).length;
+  return 'Tu parte: <b>' + money(mio) + '</b>. Los ' + money(aj) + (k > 1 ? ' de las otras ' + k + ' personas' : '') +
+    (dev === k ? ' quedan cobrados de una vez.' : dev ? ': lo que ya te pagaron queda cobrado y el resto en Por cobrar.' : ' quedan en Por cobrar hasta que te paguen.') +
+    ' No tocan tu presupuesto.' + (cardOf(F.accountId) ? ' La tarjeta queda con el total de ' + money(total) + '.' : '');
 }
 function ajenaField(){
   const a = F.ajena;
-  if (!a || !a.on) return '<button type="button" class="pill pendt" data-faj="on" aria-pressed="false">🤝 ¿Una parte es de otra persona?</button>';
-  const opts = S.accounts.filter(x => !x.hidden && !esDeuda(x) && !isCard(x));
-  return '<div class="field"><button type="button" class="pill pendt" data-faj="on" aria-pressed="true">🤝 Una parte es de otra persona</button>' +
-    '<label class="label" for="f-aj">Parte de la otra persona</label><input id="f-aj" class="inp num" inputmode="numeric" autocomplete="off" placeholder="$ 0" value="' + (a.monto ? nf.format(a.monto) : '') + '">' +
-    '<p class="note" id="f-ajn" style="padding:0;margin:0">' + ajenaNota(Math.abs(F.amount)) + '</p>' +
-    (a.abonos ? '<p class="note" style="padding:0;margin:0">Ya te abonó ' + money(a.abonos) + '; lo que falta se cobra en Cuentas › Deudas.</p>'
-      : '<button type="button" class="pill pendt" data-faj="dev" aria-pressed="' + !!a.devuelto + '">' + (a.devuelto ? '✓ Ya te lo devolvió' : '¿Ya te lo devolvió?') + '</button>' +
-        (a.devuelto ? '<span class="label">Te llegó a</span><div class="cgrid">' + opts.map(x => '<button type="button" class="ctile sm" data-faja="' + esc(x.id) + '" aria-pressed="' + (a.acc === x.id) + '"><span class="nm">' + esc(accShort(x.id)) + '</span></button>').join('') + '</div>' : '')) + '</div>';
+  if (!a || !a.on) return '<button type="button" class="pill pendt" data-faj="on" aria-pressed="false">🤝 ¿Lo compartiste? Una parte es de otras personas</button>';
+  const opts = S.accounts.filter(x => !x.hidden && !esDeuda(x) && !isCard(x)), n = a.ps.length + 1, quitable = a.ps.some(p => !p.abonos) && a.ps.length > 1;
+  let h = '<div class="field ajena"><button type="button" class="pill pendt" data-faj="on" aria-pressed="true">🤝 Compartido con otras personas</button>' +
+    '<div class="lrow"><span class="label">Entre cuántos, contándote</span><div class="ajn"><button type="button" class="pill" data-faj="menos" aria-label="Una persona menos"' + (quitable ? '' : ' disabled') + '>−</button>' +
+    '<b class="num">' + n + '</b><button type="button" class="pill" data-faj="mas" aria-label="Una persona más"' + (a.ps.length < AJ_MAX ? '' : ' disabled') + '>+</button></div></div>';
+  a.ps.forEach((p, i) => {
+    const quien = a.ps.length > 1 ? 'Otra persona ' + (i + 1) : 'La otra persona';
+    h += '<div class="ajp"><div class="lrow"><label class="label" for="f-aj' + i + '">' + quien + '</label>' +
+      '<input id="f-aj' + i + '" data-ajm="' + i + '" class="inp num" inputmode="numeric" autocomplete="off" placeholder="$ 0" value="' + (p.monto ? nf.format(p.monto) : '') + '"></div>' +
+      (p.abonos ? '<p class="note" style="padding:0;margin:0">Ya te abonó ' + money(p.abonos) + '; lo que falta se cobra en Cuentas › Deudas.</p>'
+        : '<div class="lrow"><button type="button" class="pill pendt" data-faj="dev" data-i="' + i + '" aria-pressed="' + !!p.devuelto + '">' + (p.devuelto ? '✓ Ya te pagó en' : '¿Ya te pagó?') + '</button>' +
+          (p.devuelto ? '<select class="inp" data-aja="' + i + '" aria-label="Cuenta donde te pagó ' + quien.toLowerCase() + '">' + (p.acc ? '' : '<option value="">Elige…</option>') + opts.map(x => '<option value="' + esc(x.id) + '"' + (p.acc === x.id ? ' selected' : '') + '>' + esc(accShort(x.id)) + '</option>').join('') + '</select>' : '') + '</div>') + '</div>';
+  });
+  return h + (a.igual || a.ps.length < 2 ? '' : '<button type="button" class="xtog" data-faj="igual">÷ Repartir en partes iguales</button>') +
+    '<p class="note" id="f-ajn" style="padding:0;margin:0">' + ajenaNota(Math.abs(F.amount)) + '</p></div>';
 }
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-faj],[data-faja]'); if (!el || !F) return; e.stopPropagation(); syncForm();
-  const a = F.ajena = F.ajena || { on:false, monto:0 };
-  if (el.dataset.faja) a.acc = el.dataset.faja;
-  else if (el.dataset.faj === 'on') a.on = !a.on;
-  else { a.devuelto = !a.devuelto; if (a.devuelto && !a.acc) a.acc = ajenaCuentaPago(F.accountId); }
-  drawForm(); if (a.on && !a.monto) setTimeout(() => { const i = $('#f-aj'); if (i) i.focus(); }, 50);
+  const el = e.target.closest('[data-faj]'); if (!el || !F) return; e.stopPropagation(); syncForm();
+  const a = F.ajena = F.ajena || { on:false, igual:true, ps:[] }, k = el.dataset.faj;
+  if (k === 'on') { a.on = !a.on; if (a.on && !a.ps.length) { a.ps = [{ monto:0 }]; a.igual = true; } }
+  else if (k === 'mas' && a.ps.length < AJ_MAX) a.ps.push({ monto:0 });
+  else if (k === 'menos') { const j = a.ps.map(p => !p.abonos).lastIndexOf(true); if (j >= 0 && a.ps.length > 1) a.ps.splice(j, 1); }
+  else if (k === 'igual') a.igual = true;
+  else if (k === 'dev') { const p = a.ps[+el.dataset.i]; if (p) { p.devuelto = !p.devuelto; if (p.devuelto && !p.acc) p.acc = ajenaCuentaPago(F.accountId); } }
+  /* con partes iguales y el total escrito, se reparte solo; si no, el cursor va a la primera parte vacía */
+  drawForm(); if (a.on) setTimeout(() => { const i = document.querySelector('[data-ajm][value=""]'); if (i && !a.igual) i.focus(); }, 50);
 }, true);
+document.addEventListener('change', e => { const s = e.target.closest('[data-aja]'); if (s && F && F.ajena) { const p = F.ajena.ps[+s.dataset.aja]; if (p) p.acc = s.value || null; } });
 document.addEventListener('input', e => {
-  if (e.target.id !== 'f-aj' && e.target.id !== 'f-amt') return; const box = $('#f-ajn'); if (!box) return;
-  if (e.target.id === 'f-aj') pesosCampo(e.target);
-  F.ajena.monto = leerPesos($('#f-aj').value); box.innerHTML = ajenaNota(leerPesos($('#f-amt').value)); fbudRefrescar();
+  const t = e.target; if (!F || !F.ajena || !F.ajena.on || (t.id !== 'f-amt' && t.dataset.ajm === undefined)) return;
+  const a = F.ajena, total = leerPesos($('#f-amt').value);
+  if (t.dataset.ajm !== undefined) { pesosCampo(t); a.ps[+t.dataset.ajm].monto = leerPesos(t.value); a.igual = false; }
+  else { ajenaIgual(total); if (a.igual) a.ps.forEach((p, i) => { const el = document.querySelector('[data-ajm="' + i + '"]'); if (el) el.value = p.monto ? nf.format(p.monto) : ''; }); }
+  const box = $('#f-ajn'); if (box) box.innerHTML = ajenaNota(total);
+  if (t.dataset.ajm === undefined) return; /* con el total, lo demás lo refresca eventos.js */
+  const r = $('#f-rest'); if (r) r.innerHTML = splitMainTxt();
+  const xr = $('#f-xres'); if (xr) xr.innerHTML = splitCuentas();
+  fbudRefrescar();
 });
 
 /* Cómo va el mes: un solo bloque en Inicio que junta lo que entró, lo que salió y lo que quedó, con los porcentajes
@@ -6648,7 +6706,7 @@ function notaAlto(el){ if (!el) return; el.style.height = 'auto'; el.style.heigh
 document.addEventListener('input', e => { if (e.target.id === 'f-note') notaAlto(e.target); });
 document.addEventListener('keydown', e => { if (e.target.id === 'f-note' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }); /* Enter termina la nota */
 function drawForm(){
-  splitIgual();
+  ajenaIgual(Math.abs(F.amount || 0)); splitIgual();
   const types = ['gasto', 'ingreso', 'transferencia'].concat(F.type === 'ajuste' ? ['ajuste'] : []).map(k => [k, TIPOS[k].nombre]);
   /* cada cuenta con su saldo de hoy; los bolsillos junto a su cuenta */
   const fb = balances();
@@ -6804,7 +6862,7 @@ function cambiarTipo(tipo){
 })();
 function readAmt(){ return leerPesos($('#f-amt').value); }
 function syncForm(){ const a = $('#f-amt'); if (!a) return; const v = readAmt(); F.amount = F.type === 'ajuste' && F.amount < 0 ? -v : v; F.date = $('#f-date').value || F.date; F.note = $('#f-note').value;
-  const aj = $('#f-aj'); if (aj && F.ajena) F.ajena.monto = leerPesos(aj.value); }
+  ajenaSync(); }
 function submitForm(){
   syncForm();
   const err = m => { $('#f-err').textContent = m; };
@@ -6812,7 +6870,7 @@ function submitForm(){
   if ((F.type === 'gasto' || F.type === 'ingreso') && !F.parent) return err('Elige una categoría.');
   if (!F.accountId) return err('Elige una cuenta.');
   if (F.type === 'transferencia' && (!F.toAccountId || F.toAccountId === F.accountId)) return err('Elige una cuenta de destino distinta.');
-  splitIgual();
+  ajenaIgual(Math.abs(F.amount)); splitIgual();
   const parts = F.type === 'gasto' ? (F.parts || []) : [];
   if (parts.length) {
     if (parts.some(p => !p.amount)) return err('Escribe el valor de cada parte o quítala.');
@@ -6821,9 +6879,9 @@ function submitForm(){
   }
   const aj = F.type === 'gasto' && !esDeuda(accById(F.accountId)) ? ajenaMonto() : 0;
   if (F.type === 'gasto' && F.ajena && F.ajena.on && !esDeuda(accById(F.accountId))) {
-    if (!aj) return err('Escribe cuánto era de la otra persona, o quita esa opción.');
-    if (Math.abs(F.amount) - aj - partsSum() <= 0) return err('La parte de la otra persona no puede ser todo el gasto.');
-    if (F.ajena.devuelto && !F.ajena.abonos && !F.ajena.acc) return err('Elige a qué cuenta te llegó lo que te devolvió.');
+    if (F.ajena.ps.some(p => !p.monto)) return err(F.ajena.ps.length > 1 ? 'Escribe cuánto le toca a cada persona, o quita esa opción.' : 'Escribe cuánto era de la otra persona, o quita esa opción.');
+    if (Math.abs(F.amount) - aj - partsSum() <= 0) return err('Las partes de los demás no pueden ser todo el gasto.');
+    if (F.ajena.ps.some(p => p.devuelto && !p.abonos && !p.acc)) return err('Elige a qué cuenta te llegó lo de cada persona que ya te pagó.');
   }
   const t = { id: F.id || uid(), type:F.type, amount: F.type === 'ajuste' ? F.amount : Math.abs(F.amount), date:F.date, ts:Date.now(), accountId:F.accountId, note:notaCanon(F.note) };
   if (F.type === 'gasto' || F.type === 'ingreso') t.categoryId = F.sub || F.parent;
@@ -6843,7 +6901,7 @@ function submitForm(){
       if (t.pending) x.pending = true; keep.add(x.id);
       const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); syncFund(x); }
     excGuardar(t, grp, keep);
-    ajenaGuardar(t, aj ? F.ajena : F.ajena && { id:F.ajena.id }, keep);
+    ajenaGuardar(t, aj ? F.ajena : null, keep, F.grp);
     const gone = new Set(S.transactions.filter(y => F.grp && y.grp === F.grp && !keep.has(y.id)).map(y => y.id));
     S.transactions = S.transactions.filter(y => !gone.has(y.id) && !(gone.has(y.auto) && y.pending && y.type === 'transferencia'));
   }
