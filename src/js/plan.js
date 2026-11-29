@@ -453,7 +453,7 @@ function sobranteInfo(){
   for (const a of S.accounts) if (!a.hidden && !a.apart && esEfectivo(a.id)) ids.add(a.id);
   const v = {}; ids.forEach(id => v[id] = Bp[id] || 0);
   /* traslados por mover hacia el bolsillo de la tarjeta: esa plata ya es suya */
-  for (const t of S.transactions) if (t.pending && t.type === 'transferencia' && ids.has(t.toAccountId) && t.date <= p.s) v[t.toAccountId] += t.amount;
+  for (const t of S.transactions) if (t.pending && t.type === 'transferencia' && !movOmitido(t) && ids.has(t.toAccountId) && t.date <= p.s) v[t.toAccountId] += t.amount;
   for (const c of cards) {
     const aj = S.transactions.filter(t => t.type === 'ajuste' && t.accountId === c.id && inP(t, p)).reduce((a, t) => a + t.amount, 0);
     v[c.card.pocket] -= Math.max(0, -((Bp[c.id] || 0) + aj));

@@ -254,6 +254,8 @@ body.lock>.fab{visibility:hidden}
 .btn.sm{height:34px;padding-inline:15px;font-size:14px}
 .btn.block{width:100%}
 .btn.ghost{background:var(--surface-2);color:var(--ink)}
+/* Por mover: Omitir y Listo juntos a la derecha */
+.mvb{display:flex;gap:6px;flex:none}
 .btn.danger{background:color-mix(in srgb,var(--out) 14%,transparent);color:var(--out)}
 .lnk{padding:0;font:inherit;color:var(--tint)}
 .lnk2{padding:4px 2px;font-size:14px;color:var(--muted)}
