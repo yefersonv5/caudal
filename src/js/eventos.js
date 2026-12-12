@@ -126,6 +126,19 @@ $('#scrim').addEventListener('click', closeSheet);
 (() => { let y0 = 0;
   addEventListener('scroll', () => { const y = scrollY; document.body.classList.toggle('fab-min', y > 80 && y >= y0); y0 = y; }, { passive:true });
 })();
+/* Falla de iOS 26 y posteriores: al cerrar el teclado, Safari no devuelve el área visible a su sitio y
+   lo que es position:fixed (barra inferior y Registrar) queda flotando a mitad de pantalla hasta mover la página.
+   Al cerrarse el teclado se mueve la página un píxel y se devuelve, lo que obliga a Safari a recolocarlos. */
+(() => {
+  const escribiendo = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  let t;
+  const recolocar = () => { clearTimeout(t); t = setTimeout(() => {
+    if (escribiendo() || document.body.classList.contains('lock')) return;
+    const y = scrollY; scrollTo(scrollX, y + 1); requestAnimationFrame(() => scrollTo(scrollX, y));
+  }, 350); };
+  document.addEventListener('focusout', recolocar);
+  if (window.visualViewport) visualViewport.addEventListener('resize', recolocar);
+})();
 /* en Automático, si el iPhone cambia entre claro y oscuro, la app cambia con él */
 TEMA_MQ.addEventListener('change', () => { try { if (temaPref() === 'auto') { aplicarTema(); render(); } } catch (e) {} });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
