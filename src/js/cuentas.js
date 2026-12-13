@@ -53,6 +53,11 @@ function porGrupo(b, marcada){
     return { k:x.acc ? x.acc.id : 'banco:' + x.banco, nombre:x.acc ? accShort(x.acc.id) : x.banco, v:l.filter(marcada).reduce((s, a) => s + (b[a.id] || 0), 0) }; })
     .filter(g => g.v > 0).sort((x, y) => y.v - x.v);
 }
+/* "Qué cuenta en este total" siempre aparece recogido; si lo abres, sigue abierto mientras marcas cuentas
+   y se vuelve a recoger al salir de Cuentas */
+let dselAbierto = false;
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('dsel-box')) dselAbierto = e.target.open; }, true);
+document.addEventListener('click', e => { if (e.target.closest('[data-v]')) dselAbierto = false; }, true);
 function dispCard(b){
   const sel = dispSel(), todas = S.accounts.filter(a => !a.hidden), marcada = a => dispCuenta(a, sel);
   const marcadas = todas.filter(marcada), total = marcadas.reduce((x, a) => x + (b[a.id] || 0), 0);
@@ -70,7 +75,7 @@ function dispCard(b){
     /* la barra va por banco (con sus bolsillos), no bolsillo por bolsillo: el detalle está en la lista de abajo */
     '<div class="dist" aria-hidden="true">' + gr.map((g, i) => '<i style="width:' + (g.v / grTotal * 100).toFixed(1) + '%;background:' + serieColor(i) + '"></i>').join('') + '</div>' +
     '<div class="distlg">' + gr.map((g, i) => '<div><i style="background:' + serieColor(i) + '"></i><span>' + esc(g.nombre) + '</span><b class="num">' + Math.round(g.v / grTotal * 100) + '%</b></div>').join('') + '</div>' +
-    '<details class="fold dsel-box"' + (cambiado ? ' open' : '') + '><summary>Qué cuenta en este total<span>' + marcadas.length + ' de ' + todas.length + '</span></summary>' +
+    '<details class="fold dsel-box"' + (dselAbierto ? ' open' : '') + '><summary>Qué cuenta en este total<span>' + marcadas.length + ' de ' + todas.length + '</span></summary>' +
       grupo('Efectivo', orden.filter(a => esEfectivoAcc(madreDe(a) || a)), true) + grupo('Cuentas', orden.filter(a => !esEfectivoAcc(madreDe(a) || a)), true) +
       grupo('Tarjetas de crédito', todas.filter(isCard)) + grupo('Deudas', todas.filter(esDeuda)) +
       '<p class="note" style="padding:0;margin:4px 0 0">Marca o desmarca para ver cuánto tendrías. Solo cambia este total, en este celular: tus cuentas no se tocan.</p></details></section>';
