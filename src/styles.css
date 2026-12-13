@@ -375,21 +375,22 @@ body.lock>.fab{visibility:hidden}
 .acc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .acc .nm small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted);white-space:normal}
 .acc .am{font-weight:600;font-variant-numeric:tabular-nums}
-/* fila de cuenta en la pestaña Cuentas: la cuenta (abre movimientos) y su botón Editar */
-.accrow{display:flex;align-items:center;gap:10px;border-top:.5px solid var(--line)}
-.accrow:first-child{border-top:0}
-.accrow .acc{flex:1;min-width:0;border-top:0}
+/* pestaña Cuentas: una lista con Efectivo y Bancos; cada banco con bolsillos es un bloque que se abre y se cierra */
+.acc-t{display:flex;justify-content:space-between;margin:14px 0 2px;font-size:13px;color:var(--muted)}
+.card-h+.acc-t{margin-top:4px}
+.acc-t+.acc,.acc-t+.accgrp{border-top:0}
 .set.subacc{padding-left:18px}
-/* cuenta con bolsillos: un bloque con su total y, debajo, cada bolsillo unido por una línea vertical */
-.accgrp{margin:6px 0;padding:2px 14px 10px;border-radius:18px;background:var(--surface-2)}
-.accrow+.accgrp,.accgrp+.accrow,.accgrp>.accrow{border-top:0}
-.accgrp .pill{background:var(--surface-3)}
-.bols{margin-left:4px;padding-left:14px;border-left:2px solid var(--line-2)}
-.accrow.bol{border-top:.5px solid var(--line)}
-.accrow.bol:first-child{border-top:0}
-.accrow.bol .acc{padding:9px 0}
-.accrow.bol .acc .nm{font-size:15px}
-.bol-add{display:block;margin:6px 0 0;font-size:14px}
+.accgrp{border-top:.5px solid var(--line)}
+.acc-t+.accgrp .acc-h{border-top:0}
+.acc-h{border-top:0}
+.acc-h .chev{width:8px;height:8px;margin:0 4px 0 2px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(-45deg);transition:transform .2s}
+.acc-h[aria-expanded="true"] .chev{transform:rotate(45deg) translate(-2px,-2px)}
+.bols{margin:-4px 0 10px 20px;padding-left:20px;border-left:2px solid var(--line-2)}
+.acc.bol{padding:10px 0}
+.bols>.acc.bol:first-child{border-top:0}
+.acc.bol .nm{font-size:15px}
+.acc.bol .am{font-weight:500}
+.bol-add{display:block;margin:4px 0 0;font-size:14px}
 /* Disponible: qué cuentas suman (marcar y desmarcar con el círculo de selección de iOS) */
 .dsel-box{margin-top:6px}
 .dsel-g{display:flex;flex-direction:column;margin-top:10px}

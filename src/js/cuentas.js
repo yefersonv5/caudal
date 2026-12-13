@@ -46,12 +46,18 @@ function dispMarcar(id){
   try { localStorage.setItem(DSEL, JSON.stringify(sel)); } catch (_) {}
   render();
 }
+/* lo que suma cada banco o cuenta suelta (con sus bolsillos), para la barra del Disponible */
+function porGrupo(b, marcada){
+  const tops = cuentasOrden().filter(a => !madreDe(a) && !isCard(a));
+  return agruparPorBanco(tops).map(x => { const l = x.acc ? [x.acc, ...subsDe(x.acc.id)] : x.list;
+    return { k:x.acc ? x.acc.id : 'banco:' + x.banco, nombre:x.acc ? accShort(x.acc.id) : x.banco, v:l.filter(marcada).reduce((s, a) => s + (b[a.id] || 0), 0) }; })
+    .filter(g => g.v > 0).sort((x, y) => y.v - x.v);
+}
 function dispCard(b){
-  const sel = dispSel(), todas = S.accounts.filter(a => !a.hidden);
-  const marcadas = todas.filter(a => dispCuenta(a, sel)), total = marcadas.reduce((x, a) => x + (b[a.id] || 0), 0);
+  const sel = dispSel(), todas = S.accounts.filter(a => !a.hidden), marcada = a => dispCuenta(a, sel);
+  const marcadas = todas.filter(marcada), total = marcadas.reduce((x, a) => x + (b[a.id] || 0), 0);
   const patrimonio = todas.reduce((x, a) => x + (b[a.id] || 0), 0), cambiado = todas.some(a => a.id in sel);
-  const pos = marcadas.filter(a => (b[a.id] || 0) > 0).sort((x, y) => b[y.id] - b[x.id]), posTotal = pos.reduce((x, a) => x + b[a.id], 0) || 1;
-  const col = a => serieColor(pos.indexOf(a));
+  const gr = porGrupo(b, marcada), grTotal = gr.reduce((x, g) => x + g.v, 0) || 1;
   const chip = a => { const on = dispCuenta(a, sel), v = b[a.id] || 0;
     return '<button type="button" class="dsel' + (madreDe(a) ? ' sub' : '') + '" data-dsel="' + esc(a.id) + '" aria-pressed="' + on + '"><span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
       '<span class="nm">' + esc(madreDe(a) ? a.name : accShort(a.id)) + '</span><b class="num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</b></button>'; };
@@ -60,9 +66,10 @@ function dispCard(b){
     (porBanco ? agruparPorBanco(l.filter(a => !madreDe(a))).map(x => x.acc ? chip(x.acc) + subsDe(x.acc.id).map(chip).join('') : '<span class="dsel-banco">' + esc(x.banco) + '</span>' + x.list.map(chipBol).join('')).join('') : l.map(chip).join('')) + '</div>' : '';
   const orden = cuentasOrden().filter(a => !isCard(a));
   return '<section class="card glow"><span class="label">Disponible</span><div class="big num">' + (total < 0 ? '<small>−</small>' : '') + '<small>$</small>' + nf.format(Math.abs(total)) + '</div>' +
-    '<p class="note" style="padding:0;margin:-4px 0 10px">Suma ' + plural(marcadas.length, 'cuenta marcada', 'cuentas marcadas') + ' · Patrimonio total ' + money(patrimonio) + (cambiado ? ' · <button class="lnk" data-dselreset>Volver a lo normal</button>' : '') + '</p>' +
-    '<div class="dist" aria-hidden="true">' + pos.map(a => '<i style="width:' + (b[a.id] / posTotal * 100).toFixed(1) + '%;background:' + col(a) + '"></i>').join('') + '</div>' +
-    '<div class="distlg">' + pos.map(a => '<div><i style="background:' + col(a) + '"></i><span>' + esc(accShort(a.id)) + '</span><b class="num">' + Math.round(b[a.id] / posTotal * 100) + '% · ' + money(b[a.id]) + '</b></div>').join('') + '</div>' +
+    (patrimonio !== total || cambiado ? '<p class="note" style="padding:0;margin:-4px 0 10px">Patrimonio total ' + money(patrimonio) + (cambiado ? ' · <button class="lnk" data-dselreset>Volver a lo normal</button>' : '') + '</p>' : '') +
+    /* la barra va por banco (con sus bolsillos), no bolsillo por bolsillo: el detalle está en la lista de abajo */
+    '<div class="dist" aria-hidden="true">' + gr.map((g, i) => '<i style="width:' + (g.v / grTotal * 100).toFixed(1) + '%;background:' + serieColor(i) + '"></i>').join('') + '</div>' +
+    '<div class="distlg">' + gr.map((g, i) => '<div><i style="background:' + serieColor(i) + '"></i><span>' + esc(g.nombre) + '</span><b class="num">' + Math.round(g.v / grTotal * 100) + '%</b></div>').join('') + '</div>' +
     '<details class="fold dsel-box"' + (cambiado ? ' open' : '') + '><summary>Qué cuenta en este total<span>' + marcadas.length + ' de ' + todas.length + '</span></summary>' +
       grupo('Efectivo', orden.filter(a => esEfectivoAcc(madreDe(a) || a)), true) + grupo('Cuentas', orden.filter(a => !esEfectivoAcc(madreDe(a) || a)), true) +
       grupo('Tarjetas de crédito', todas.filter(isCard)) + grupo('Deudas', todas.filter(esDeuda)) +
@@ -74,38 +81,42 @@ document.addEventListener('click', e => {
   try { localStorage.removeItem(DSEL); } catch (_) {} render();
 }, true);
 
+/* abrir o cerrar un banco en la lista; lo cerrado se recuerda mientras la app esté abierta */
+const accCerr = new Set();
+document.addEventListener('click', e => { const t = e.target.closest('[data-acctog]'); if (!t) return;
+  const k = t.dataset.acctog; accCerr.has(k) ? accCerr.delete(k) : accCerr.add(k); render(); });
+
+/* Una sola lista, como Wallet de iOS: Efectivo y Bancos; cada banco con su total y sus bolsillos debajo.
+   Tocar una cuenta abre sus movimientos, el cuadre y Editar (ya no hay un botón Editar por fila). */
 function vCuentas(){
   const b = balances(), tops = cuentasOrden().filter(a => !madreDe(a) && !isCard(a));
-  const efectivo = tops.filter(esEfectivoAcc), resto = tops.filter(a => !esEfectivoAcc(a));
   const totalDe = a => (b[a.id] || 0) + subsDe(a.id).reduce((x, s) => x + (b[s.id] || 0), 0);
-  const editar = a => '<button class="pill" data-accedit="' + esc(a.id) + '" aria-label="Editar ' + esc(a.name) + '">Editar</button>';
-  const fila = a => '<div class="accrow"><button class="acc" data-accsheet="' + esc(a.id) + '"><span class="nm">' + esc(a.name) + '<small>' + (a.apart ? 'Apartada · ' : '') + cuadreTxt(a.id) + '</small></span>' +
-    '<span class="am num ' + ((b[a.id] || 0) < 0 ? 'neg' : '') + '">' + money(b[a.id] || 0) + '</span></button>' + editar(a) + '</div>';
-  /* cuenta con bolsillos: un bloque con su total y, debajo, cada bolsillo unido por una línea */
-  const bloque = a => { const subs = subsDe(a.id); if (!subs.length) return fila(a);
-    const propia = b[a.id] || 0, tot = totalDe(a);
-    return '<div class="accgrp"><div class="accrow"><button class="acc" data-accsheet="' + esc(a.id) + '"><span class="nm">' + esc(a.name) + '<small>' + (a.apart ? 'Apartada · ' : '') + plural(subs.length, 'bolsillo', 'bolsillos') + '</small></span>' +
-      '<span class="am num ' + (tot < 0 ? 'neg' : '') + '">' + money(tot) + '</span></button>' + editar(a) + '</div><div class="bols">' +
-      subs.map(s => '<div class="accrow bol"><button class="acc" data-accsheet="' + esc(s.id) + '"><span class="nm">' + esc(s.name) + '<small>' + (s.apart ? 'Apartado · ' : '') + cuadreTxt(s.id) + '</small></span>' +
-        '<span class="am num ' + ((b[s.id] || 0) < 0 ? 'neg' : '') + '">' + money(b[s.id] || 0) + '</span></button>' + editar(s) + '</div>').join('') +
-      (propia ? '<div class="accrow bol"><div class="acc"><span class="nm">Sin bolsillo<small>En ' + esc(a.name) + ', fuera de los bolsillos</small></span><span class="am num ' + (propia < 0 ? 'neg' : '') + '">' + money(propia) + '</span></div></div>' : '') +
-      '<button class="lnk bol-add" data-accedit="" data-madre="' + esc(a.id) + '">+ Bolsillo en ' + esc(a.name) + '</button></div></div>'; };
-  /* banco con varios bolsillos por nombre: el banco arriba con su total y cada bolsillo debajo */
-  const banco = g => { const tot = g.list.reduce((x, a) => x + totalDe(a), 0);
-    return '<div class="accgrp"><div class="accrow"><div class="acc"><span class="nm">' + esc(g.banco) + '<small>' + plural(g.list.length, 'bolsillo', 'bolsillos') + '</small></span>' +
-      '<span class="am num ' + (tot < 0 ? 'neg' : '') + '">' + money(tot) + '</span></div></div><div class="bols">' +
-      g.list.map(a => '<div class="accrow bol"><button class="acc" data-accsheet="' + esc(a.id) + '"><span class="nm">' + esc(nombreBolsillo(a)) + '<small>' + (a.apart ? 'Apartado · ' : '') + cuadreTxt(a.id) + '</small></span>' +
-        '<span class="am num ' + (totalDe(a) < 0 ? 'neg' : '') + '">' + money(totalDe(a)) + '</span></button>' + editar(a) + '</div>').join('') + '</div></div>'; };
-  const lista = l => agruparPorBanco(l).map(x => x.acc ? bloque(x.acc) : banco(x)).join('');
-  const seccion = (tit, l, nuevo) => '<section class="card"><div class="card-h"><h2>' + tit + '</h2>' + (nuevo ? '<button class="pill" data-newacc>+ Nueva</button>' : '<span class="aside num">' + money(l.reduce((x, a) => x + totalDe(a), 0)) + '</span>') + '</div>' +
-    (l.length ? '<div>' + lista(l) + '</div>' : '<p class="insight">Aún no tienes cuentas aquí.</p>') +
-    (nuevo && l.length ? '<p class="note" style="padding:0;margin:0">Total ' + money(l.reduce((x, a) => x + totalDe(a), 0)) + '</p>' : '') + '</section>';
+  const ico = a => '<span class="ico"' + tonoDe(a.id) + '>' + (esEfectivoAcc(a) ? '💵' : /ahorro/i.test(a.group || '') ? '💰' : '🏦') + '</span>';
+  const monto = v => '<span class="am num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</span>';
+  /* debajo del nombre solo lo que sirve: apartada y cuándo se cuadró (si nunca, nada) */
+  const sub = (a, extra) => { const l = [extra, a.apart ? 'No suma en el disponible' : '', lastCuadre(a.id) ? cuadreTxt(a.id) : ''].filter(Boolean);
+    return l.length ? '<small>' + esc(l.join(' · ')) + '</small>' : ''; };
+  const fila = (a, nombre, cls) => '<button class="acc' + (cls || '') + '" data-accsheet="' + esc(a.id) + '">' + (cls ? '' : ico(a)) +
+    '<span class="nm">' + esc(nombre || a.name) + sub(a) + '</span>' + monto(cls ? totalDe(a) : b[a.id] || 0) + '</button>';
+  /* banco con bolsillos (por parentAcc o por nombre): cabecera que abre y cierra, total y bolsillos */
+  const banco = (k, a0, nombre, bols, libre, madre) => { const abierto = !accCerr.has(k), tot = bols.reduce((x, s) => x + totalDe(s), 0) + (libre ? b[libre.id] || 0 : 0);
+    return '<div class="accgrp"><button class="acc acc-h" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + ico(a0) +
+      '<span class="nm">' + esc(nombre) + '<small>' + plural(bols.length, 'bolsillo', 'bolsillos') + '</small></span>' + monto(tot) + '<span class="chev" aria-hidden="true"></span></button>' +
+      (abierto ? '<div class="bols">' + bols.map(s => fila(s, madre ? s.name : nombreBolsillo(s), ' bol')).join('') +
+        (libre ? '<button class="acc bol" data-accsheet="' + esc(libre.id) + '"><span class="nm">Saldo libre<small>En ' + esc(libre.name) + ', fuera de los bolsillos</small></span>' + monto(b[libre.id] || 0) + '</button>' : '') +
+        (madre ? '<button class="lnk bol-add" data-accedit="" data-madre="' + esc(madre.id) + '">+ Bolsillo</button>' : '') + '</div>' : '') + '</div>'; };
+  const lista = l => agruparPorBanco(l).map(x => {
+    if (!x.acc) return banco('banco:' + x.banco, x.list[0], x.banco, x.list, null, null);
+    const subs = subsDe(x.acc.id); return subs.length ? banco(x.acc.id, x.acc, x.acc.name, subs, x.acc, x.acc) : fila(x.acc);
+  }).join('');
+  const efectivo = tops.filter(esEfectivoAcc), resto = tops.filter(a => !esEfectivoAcc(a));
+  const grupo = (tit, l) => l.length ? '<div class="acc-t"><span>' + tit + '</span><span class="num">' + money(l.reduce((x, a) => x + totalDe(a), 0)) + '</span></div>' + lista(l) : '';
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + plural(agruparPorBanco(tops).length, 'cuenta activa', 'cuentas activas') + '</p></div>';
   out += dispCard(b);
-  if (efectivo.length) out += seccion('Efectivo', efectivo, false);
-  out += seccion('Cuentas', resto, true);
+  out += '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-newacc>+ Nueva</button></div>' +
+    (tops.length ? grupo('Efectivo', efectivo) + grupo('Bancos y billeteras', resto) : '<p class="insight">Aún no tienes cuentas.</p>') + '</section>';
   out += cardSummary() + deudasCard();
   if (aiOn()) out += '<button class="btn block ghost" data-foto>Cuadrar con captura</button>';
-  out += '<p class="note">Toca una cuenta para ver sus movimientos o cuadrarla con el saldo real del banco. Con Editar le cambias el nombre o el orden, o le creas bolsillos.</p>';
+  out += '<p class="note">Toca una cuenta para ver sus movimientos, cuadrarla con el banco o editarla. Toca un banco para mostrar u ocultar sus bolsillos.</p>';
   return out;
 }
