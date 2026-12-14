@@ -28,11 +28,11 @@ Deno.serve(async () => {
       const { data: hoy } = await admin.from("transactions").select("amount,note,type").eq("user_id", q.user_id).eq("date", bogota()).eq("type", "gasto");
       const n = (hoy ?? []).length, tot = (hoy ?? []).reduce((a: number, t: { amount: number }) => a + Number(t.amount), 0);
       const fmt = (v: number) => "$" + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-      if (!n) { q.title = "¿Qué gastaste hoy?"; q.body = "Aún no registras nada hoy. Anótalo ahora que te acuerdas."; }
+      if (!n) { q.title = "¿Qué gastaste hoy?"; q.body = "Aún no registras nada hoy. ¿Pagaste algo en efectivo? Toca y lo anotas en un toque."; }
       else {
         const names = (hoy ?? []).map((t: { note: string | null }) => t.note).filter(Boolean).slice(0, 4).join(", ");
         q.title = "Hoy llevas " + n + (n === 1 ? " gasto" : " gastos") + " por " + fmt(tot);
-        q.body = (names ? names + ". " : "") + "¿Se te quedó algo por anotar?";
+        q.body = (names ? names + ". " : "") + "¿Pagaste algo en efectivo? Toca y lo anotas en un toque.";
       }
     }
     if (!skip) {
