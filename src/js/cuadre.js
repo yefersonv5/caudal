@@ -68,6 +68,10 @@ function cqCompare(){
   if (pistas.length) h += '<section class="card" style="padding:16px"><h2 style="margin:0 0 6px;font-size:15px">Pistas</h2>' +
     pistas.map(([tt, list]) => '<p class="note" style="padding:0;margin:10px 0 2px">' + tt + '</p>' + list.slice(0, 8).map(txRow).join('')).join('') + '</section>';
 
+  /* en efectivo lo que falta casi siempre es un gasto de los de siempre que no se anotó: anotarlo en un toque */
+  const habituales = falta && esEfectivo(id) ? gastosEfectivo(id) : [];
+  if (habituales.length) h += '<section class="card" style="padding:16px"><h2 style="margin:0 0 4px;font-size:15px">¿Fue alguno de estos?</h2><p class="note" style="padding:0;margin:0 0 8px">Cada toque lo anota hoy y vuelve a comparar.</p>' + efChips(habituales) + '</section>';
+
   /* acciones */
   h += falta
     ? '<button class="btn accent block" type="button" data-cqadd="gasto">Registrar el gasto que falta</button><button class="btn block" type="button" data-cqunk>Anotarlo como gasto sin identificar</button>'
