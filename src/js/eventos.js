@@ -100,8 +100,8 @@ document.addEventListener('click', e => {
     F.parent = st.parent; F.sub = st.sub; F.catOpen = st.open; F.expand = st.expand; return drawForm(); }
 
   if (d.fa) { syncForm(); F[d.fa] = d.id; return drawForm(); }
-  if (d.xmode !== undefined) { syncForm(); /* dividir: empieza con una segunda parte en partes iguales */
-    if (F.splitMode) { F.splitMode = null; F.parts = []; } else { F.splitMode = 'multi'; F.igual = true; F.parts = [{ cat:'', acc:F.accountId, amount:0, _open:true }]; }
+  if (d.xmode !== undefined) { syncForm(); /* dividir: empieza con una segunda parte; el gasto en partes iguales, el ingreso con valores exactos */
+    if (F.splitMode) { F.splitMode = null; F.parts = []; } else { F.splitMode = 'multi'; F.igual = F.type === 'gasto'; F.parts = [{ cat:'', acc:F.accountId, amount:0, _open:true }]; }
     $('#f-err') && ($('#f-err').textContent = ''); return drawForm(); }
   if (d.xadd !== undefined) { syncForm(); F.parts.forEach(p => { p._open = false; p._expand = null; }); F.parts.push({ cat:'', acc:F.accountId, amount:0, _open:true }); return drawForm(); }
   if (d.xpick !== undefined) { syncForm(); const i = +d.xpick, ab = F.parts[i]._open; F.parts.forEach(p => { p._open = false; p._expand = null; }); F.parts[i]._open = !ab; return drawForm(); }

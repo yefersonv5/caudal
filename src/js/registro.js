@@ -27,7 +27,7 @@ function txForm(t, tipo){
   if (t) { const c = cat(t.categoryId);
     F = { id:t.id, type:t.type, amount:t.amount, date:t.date, note:t.note || '', accountId:t.accountId, toAccountId:t.toAccountId || null,
       parent: c ? (c.parentId || c.id) : null, sub: c && c.parentId ? c.id : null, pending:!!t.pending, fund:t.fund || null };
-    if (t.grp) { const all = S.transactions.filter(x => x.grp === t.grp && x.id !== t.id && x.type === 'gasto'), sib = excCargar(t, all);
+    if (t.grp) { const all = S.transactions.filter(x => x.grp === t.grp && x.id !== t.id && x.type === t.type), sib = t.type === 'gasto' ? excCargar(t, all) : all;
       F.grp = t.grp; F.amount += all.filter(x => !sib.includes(x)).reduce((a, x) => a + x.amount, 0); F.parts = sib.map(x => ({ id:x.id, cat:x.categoryId || '', acc:x.accountId, amount:x.amount })); F.amount += sib.reduce((a, x) => a + x.amount, 0);
       F.splitMode = F.parts.length ? 'multi' : null;
       /* si las partes y la principal valen lo mismo (con diferencia de redondeo), sigue en partes iguales */
@@ -55,15 +55,15 @@ function drawForm(){
   h += freqChips();
   h += '<div class="amount"><span>' + (F.type === 'ajuste' ? (F.amount < 0 ? '−' : '+') : TIPOS[F.type].signo) + '$' + '</span><input id="f-amt" class="num" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (F.amount ? nf.format(Math.abs(F.amount)) : '') + '" aria-label="Valor"></div><div class="err" id="f-err"></div>';
   if (F.type === 'gasto' || F.type === 'ingreso') {
-    const g = F.type === 'gasto', m = g ? F.splitMode : null;
-    const tog = g && !excMonto() ? '<button type="button" class="xtog" data-xmode aria-pressed="' + !!m + '">' + (m ? '✕ No dividir' : '÷ Dividir') + '</button>' : '';
+    const g = F.type === 'gasto', m = F.splitMode; /* gastos e ingresos se pueden dividir en varias categorías */
+    const tog = !excMonto() ? '<button type="button" class="xtog" data-xmode aria-pressed="' + !!m + '">' + (m ? '✕ No dividir' : '÷ Dividir') + '</button>' : '';
     h += '<div class="field"><div class="lrow"><span class="label">Categoría</span>' + tog + '</div>' + catPicker();
     h += formBud();
     /* las partes van justo debajo de la categoría principal */
     if (m) h += '</div>' + splitField() + '<div>';
     const deu = g && esDeuda(accById(F.accountId));
     /* dividido: cada fila trae su cuenta, así que aquí solo se resume de dónde sale la plata */
-    h += m ? '</div><div class="field"><span class="label">Sale de</span><div class="xres" id="f-xres">' + splitCuentas() + '</div></div>' + fundField() + ajenaField()
+    h += m ? '</div><div class="field"><span class="label">' + (g ? 'Sale de' : 'Llega a') + '</span><div class="xres" id="f-xres">' + splitCuentas() + '</div></div>' + (g ? fundField() + ajenaField() : '')
       : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + (g ? deudaToggle() : '') + '</div>' + (deu ? '' : fundField() + excField() + (g ? ajenaField() : ''));
   } else if (F.type === 'transferencia') {
     const deu = esDeuda(accById(F.toAccountId));
@@ -76,7 +76,7 @@ function drawForm(){
     '<div class="field"><label class="label" for="f-date">Fecha</label><input class="inp" type="date" id="f-date" value="' + F.date + '"></div>';
   if (F.type === 'gasto' || F.type === 'ingreso') h += '<button type="button" class="pill pendt" id="f-pend" aria-pressed="' + !!F.pending + '">' + (F.pending ? '◐ Valor aproximado: por confirmar' : '◐ ¿No recuerdas el valor exacto? Márcalo por confirmar') + '</button>';
   h += '<button class="btn accent block" type="submit">' + (F.id ? (F.pending ? 'Guardar' : 'Guardar cambios') : 'Registrar') + '</button>';
-  if (F.id) h += '<button class="btn block ' + (ui.delArm ? 'danger' : 'ghost') + '" type="button" id="f-del">' + (ui.delArm ? 'Toca otra vez para eliminar' : (F.grp ? 'Eliminar el gasto completo' : 'Eliminar movimiento')) + '</button>';
+  if (F.id) h += '<button class="btn block ' + (ui.delArm ? 'danger' : 'ghost') + '" type="button" id="f-del">' + (ui.delArm ? 'Toca otra vez para eliminar' : (F.grp ? 'Eliminar el ' + F.type + ' completo' : 'Eliminar movimiento')) + '</button>';
   h += '</div></form>';
   pintarHoja(h);
   { const cl = $('#sheet').classList; cl.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste'); cl.add('t-' + F.type); }
@@ -109,7 +109,7 @@ function gridTap(st, d){
   if (d.gs) { st.sub = d.gs; st.parent = (cat(d.gs) || {}).parentId || st.parent; st.open = false; st.expand = null; return; }
   if (d.gopen) { st.open = true; st.expand = st.parent; }
 }
-/* gasto dividido: la parte principal es la de arriba (categoría y cuenta elegidas) y se queda con lo que
+/* gasto o ingreso dividido: la parte principal es la de arriba (categoría y cuenta elegidas) y se queda con lo que
    no asignes a las demás partes. Cada parte se guarda como un movimiento propio con el mismo grp. */
 const partsSum = () => (F.parts || []).reduce((a, p) => a + (p.amount || 0), 0);
 /* valor de la parte principal: lo que no se llevan las demás */
@@ -144,13 +144,13 @@ function splitField(){
       '<button type="button" class="xdel" data-xdel="' + i + '" aria-label="Quitar esta parte">✕</button></div>';
   });
   if (abierta >= 0) { const p = F.parts[abierta], c = cat(p.cat);
-    h += '<div class="xpick">' + gridPicker('gasto', c ? (c.parentId || c.id) : null, c && c.parentId ? c.id : null, true, p._expand || null, 'x' + abierta) + '</div>'; }
+    h += '<div class="xpick">' + gridPicker(F.type, c ? (c.parentId || c.id) : null, c && c.parentId ? c.id : null, true, p._expand || null, 'x' + abierta) + '</div>'; }
   return h + '<button type="button" class="xadd" data-xadd>+ Agregar categoría</button></div></div>';
 }
 /* cambia el tipo del formulario conservando el valor escrito */
 function cambiarTipo(tipo){
   syncForm(); if (F.type === tipo) return drawForm();
-  F.type = tipo; if (tipo !== 'gasto') { F.parts = []; F.splitMode = null; F.ajena = null; } F.parent = null; F.sub = null; F.catOpen = true; F.expand = null;
+  F.type = tipo; F.parts = []; F.splitMode = null; if (tipo !== 'gasto') F.ajena = null; /* las partes llevan categorías del tipo anterior */ F.parent = null; F.sub = null; F.catOpen = true; F.expand = null;
   if (tipo !== 'ajuste') F.amount = Math.abs(F.amount);
   if (esDeuda(accById(F.accountId))) F.accountId = F.prevAcc || lastAccount();
   if (esDeuda(accById(F.toAccountId))) F.toAccountId = null;
@@ -207,11 +207,11 @@ function submitForm(){
   if (!F.accountId) return err('Elige una cuenta.');
   if (F.type === 'transferencia' && (!F.toAccountId || F.toAccountId === F.accountId)) return err('Elige una cuenta de destino distinta.');
   ajenaIgual(Math.abs(F.amount)); splitIgual();
-  const parts = F.type === 'gasto' ? (F.parts || []) : [];
+  const parts = F.type === 'gasto' || F.type === 'ingreso' ? (F.parts || []) : [];
   if (parts.length) {
     if (parts.some(p => !p.amount)) return err('Escribe el valor de cada parte o quítala.');
     if (parts.some(p => !p.cat)) return err('Elige la categoría de cada parte o quítala.');
-    if (Math.abs(F.amount) - ajenaMonto() - partsSum() <= 0) return err('Las partes suman todo el gasto: deja algo para ' + ((cat(F.sub || F.parent) || {}).name || 'la categoría de arriba') + ' o quita una parte.');
+    if (Math.abs(F.amount) - ajenaMonto() - partsSum() <= 0) return err('Las partes suman todo el ' + F.type + ': deja algo para ' + ((cat(F.sub || F.parent) || {}).name || 'la categoría de arriba') + ' o quita una parte.');
   }
   const aj = F.type === 'gasto' && !esDeuda(accById(F.accountId)) ? ajenaMonto() : 0;
   if (F.type === 'gasto' && F.ajena && F.ajena.on && !esDeuda(accById(F.accountId))) {
@@ -231,9 +231,9 @@ function submitForm(){
   const i = S.transactions.findIndex(x => x.id === t.id);
   if (i >= 0) { const o = S.transactions[i]; t.ts = o.ts || t.ts; if (o.src) t.src = o.src; if (o.auto) t.auto = o.auto; if (o.pending && t.type === 'transferencia') t.pending = true; S.transactions[i] = t; } else S.transactions.push(t);
   syncFund(t);
-  if (grp || F.grp) { /* partes del gasto dividido: crea, actualiza y borra las que quitaste */
+  if (grp || F.grp) { /* partes del gasto o ingreso dividido: crea, actualiza y borra las que quitaste */
     const keep = new Set([t.id]);
-    for (const p of parts) { const x = { id:p.id || uid(), type:'gasto', amount:p.amount, date:t.date, ts:t.ts, accountId:p.acc, categoryId:p.cat, note:t.note, grp };
+    for (const p of parts) { const x = { id:p.id || uid(), type:t.type, amount:p.amount, date:t.date, ts:t.ts, accountId:p.acc, categoryId:p.cat, note:t.note, grp };
       if (t.pending) x.pending = true; keep.add(x.id);
       const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); syncFund(x); }
     excGuardar(t, grp, keep);

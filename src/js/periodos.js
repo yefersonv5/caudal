@@ -5,21 +5,30 @@
    solo cuenta la categoría de sueldo (no sus subcategorías), montos de al menos 40% del sueldo típico y
    con 24 días o más desde el anterior. Si un mes no se registró, se asume un mes después del anterior.
    Mientras no llegue el sueldo nuevo, el periodo actual sigue abierto y se planea hasta la víspera del día más
-   tardío en que puede llegar (S.settings.payLast, por defecto el 30). */
+   tardío en que puede llegar (S.settings.payLast, por defecto el 30).
+   Día de pago adelantado: si el pago llega antes (o llega otro ingreso con el que se quiere cerrar el mes), el día de
+   pago se adelanta a mano y esa fecha empieza periodo aunque no hayan pasado 24 días. Se guarda en
+   S.settings.cierres[fecha].adelanto = id del ingreso (así se sincroniza sin cambiar la base); si ese ingreso se borra
+   o cambia de fecha, el adelanto deja de contar. */
 const PAY_LAST = 30;
 const salaryCat = () => S.categories.find(c => c.type === 'ingreso' && !c.parentId && /salari|sueldo|n[oó]mina/i.test(c.name)) || null;
 const addMonth = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); if (x.getDate() !== d.getDate()) x.setDate(0); return x; };
 const fixedStart = d => { const sd = S.settings.startDay || 1; return d.getDate() >= sd ? new Date(d.getFullYear(), d.getMonth(), sd) : new Date(d.getFullYear(), d.getMonth() - 1, sd); };
 var PCACHE = null;
+/* fechas con día de pago adelantado cuyo ingreso sigue existiendo en esa fecha */
+function adelantos(){
+  const c = S.settings.cierres || {};
+  return Object.keys(c).filter(d => c[d] && c[d].adelanto && S.transactions.some(t => t.id === c[d].adelanto && t.type === 'ingreso' && t.date === d));
+}
 function salaryAnchors(){
-  const sc = salaryCat(); if (!sc) return [];
-  const tx = S.transactions.filter(t => t.type === 'ingreso' && t.categoryId === sc.id && !t.pending && t.amount > 0);
-  if (!tx.length) return [];
-  const am = tx.map(t => t.amount).sort((a, b) => a - b), med = am[Math.floor(am.length / 2)];
-  const ds = [...new Set(tx.filter(t => t.amount >= med * 0.4).map(t => t.date))].sort(), out = [];
+  const sc = salaryCat(), forz = new Set(adelantos());
+  const tx = sc ? S.transactions.filter(t => t.type === 'ingreso' && t.categoryId === sc.id && !t.pending && t.amount > 0) : [];
+  if (!tx.length && !forz.size) return [];
+  const am = tx.map(t => t.amount).sort((a, b) => a - b), med = am[Math.floor(am.length / 2)] || 0;
+  const ds = [...new Set(tx.filter(t => t.amount >= med * 0.4).map(t => t.date).concat([...forz]))].sort(), out = [];
   for (const d of ds) {
     const prev = out[out.length - 1];
-    if (prev) { if (Math.round((parseISO(d) - parseISO(prev)) / 864e5) < 24) continue;
+    if (prev) { if (!forz.has(d) && Math.round((parseISO(d) - parseISO(prev)) / 864e5) < 24) continue;
       let f = addMonth(parseISO(prev), 1); while (Math.round((parseISO(d) - f) / 864e5) > 15) { out.push(iso(f)); f = addMonth(f, 1); } }
     out.push(d);
   }
@@ -27,7 +36,7 @@ function salaryAnchors(){
 }
 /* inicios de periodo (ISO) desde el primer sueldo hasta el periodo actual; null en modo día fijo */
 function periodStarts(){
-  const today = iso(new Date()), key = (S.settings.periodMode || '') + '|' + today + '|' + S.transactions.length;
+  const today = iso(new Date()), key = (S.settings.periodMode || '') + '|' + today + '|' + S.transactions.length + '|' + adelantos().join();
   if (PCACHE && PCACHE.key === key && PCACHE.tx === S.transactions) return PCACHE.v;
   let v = null;
   if (S.settings.periodMode === 'sueldo') {

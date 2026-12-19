@@ -61,7 +61,7 @@ function planReal(pl, p){
     } else if (t.type === 'transferencia') {
       const pr = prestamoEnPeriodo(t, p), ir = pr && itemOfCat(pl, t.categoryId); /* préstamo: cuenta en el rubro de donde salió */
       if (ir) { r[ir.id] += pr; continue; }
-      if (t.src === 'sobrante') continue; /* lo que sobró del periodo anterior no es el ahorro de este mes */
+      if (fueraDelPlan(t)) continue; /* lo que sobró del periodo anterior o llegó aparte no es el ahorro de este mes */
       const it = pl.items.find(i => !isGastoItem(i) && i.acc === t.toAccountId && t.accountId !== i.acc);
       if (it) r[it.id] += t.amount;
     }
@@ -78,10 +78,13 @@ function planQueda(pl, p, R){
 
 /* repartir el sueldo: cuánto debe salir de la cuenta del sueldo hacia cada cuenta.
    El sobrante del periodo anterior que llega a una cuenta no cuenta como parte del reparto del mes. */
+/* traslados que no son el ahorro del mes: el reparto del sobrante (src 'sobrante') y lo que llegó aparte del sueldo,
+   como la prima o lo que el sueldo trajo de más (src 'extra', desde el Día de pago) */
+const fueraDelPlan = t => t.src === 'sobrante' || t.src === 'extra';
 function planDests(pl, p){
   const m = {};
   for (const i of pl.items) if (i.acc && i.acc !== pl.from) { const d = m[i.acc] = m[i.acc] || { acc:i.acc, amount:0, names:[] }; d.amount += i.amount; d.names.push(i.name); }
-  for (const d of Object.values(m)) d.done = S.transactions.filter(t => t.type === 'transferencia' && t.src !== 'sobrante' && t.toAccountId === d.acc && t.accountId !== d.acc && inP(t, p)).reduce((a, t) => a + t.amount, 0);
+  for (const d of Object.values(m)) d.done = S.transactions.filter(t => t.type === 'transferencia' && !fueraDelPlan(t) && t.toAccountId === d.acc && t.accountId !== d.acc && inP(t, p)).reduce((a, t) => a + t.amount, 0);
   return Object.values(m).sort((a, b) => b.amount - a.amount);
 }
 function donut(segs, size){
@@ -183,7 +186,7 @@ function repartirCard(pl, p, R, isCur){
   const ds = planDests(pl, p); if (!ds.length) return '';
   const pend = ds.filter(d => d.done < d.amount), si = isCur ? sobranteInfo() : null, left = si && si.cerca ? si.left : 0;
   /* el sobrante solo se ofrece en los primeros 5 días del periodo: es lo que quedó del periodo anterior */
-  let h = '<section class="card"><div class="card-h"><h2>Repartir el sueldo</h2>' + (isCur && todayIdx(p) <= 7 ? '<button class="pill" data-dpopen>Día de pago</button>' : '<span class="aside">desde ' + esc(accShort(pl.from)) + '</span>') + '</div>' +
+  let h = '<section class="card"><div class="card-h"><h2>Repartir el sueldo</h2>' + (isCur && todayIdx(p) <= 7 ? '<button class="pill" data-dpopen>Día de pago</button>' : isCur ? '<button class="pill" data-dpadelantar>¿Te pagaron antes?</button>' : '<span class="aside">desde ' + esc(accShort(pl.from)) + '</span>') + '</div>' +
     '<p class="insight">' + (pend.length ? (isCur ? 'Mueve cada parte a su cuenta. Un toque y queda registrada la transferencia.' : 'Esto quedó sin mover en ese periodo.') : '<b>Todo repartido.</b> Cada cuenta recibió lo de su plan.') + '</p><div>';
   for (const d of ds) {
     const ok = d.done >= d.amount, falta = d.amount - d.done;
