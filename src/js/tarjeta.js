@@ -59,7 +59,9 @@ function cardSummary(){
       '<div><span>' + (left >= 0 ? 'Te sobran' : 'Te faltan') + '</span><b class="num ' + (left < 0 ? 'neg' : 'pos') + '">' + money(Math.abs(left)) + '</b></div></div>' +
       (mv ? '<p class="note" style="padding:0">Cuenta ' + money(mv) + ' que tienes pendiente por mover a ' + esc(accShort(pk)) + '.</p>' : '') +
       (cut ? '<p class="note" style="padding:0">Próximo corte: ' + cut.getDate() + ' de ' + MESL[cut.getMonth()] + '. Lo de ' + esc(accShort(pk)) + ' después de pagar es lo que te queda libre.</p>' : '') +
-      '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-foto>Cuadrar con captura</button></div></section>';
+      '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-cot="' + esc(a.id) + '">Revisar compras</button></div>' +
+      /* otras formas de confirmar la deuda: escribir el valor del banco o leerlo de una captura */
+      '<div class="pills" style="margin-top:10px"><button class="pill" type="button" data-accsheet="' + esc(a.id) + '">Escribir lo que dice el banco</button>' + (aiOn() ? '<button class="pill" type="button" data-foto>Con captura</button>' : '') + '</div></section>';
   }).join('');
 }
 

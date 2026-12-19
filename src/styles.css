@@ -515,6 +515,13 @@ body.lock>.fab{visibility:hidden}
 /* día de pago: las tareas de cada paso se leen completas */
 .dp .rmain span{white-space:normal;margin-top:2px}
 .dp .pill{height:auto;min-height:32px;padding-block:6px;white-space:normal;text-align:left;max-width:100%}
+/* revisar la tarjeta compra por compra (cotejo.js): cada movimiento con Está / No está */
+.cotrow{border-top:.5px solid var(--line);padding-bottom:10px}
+.cotrow .tx{border-top:0}
+.cotrow .pills{align-items:center}
+.cotv{font-size:13px;color:var(--muted);margin-right:auto}
+.cotrow.si .tx{opacity:.55}
+.cotrow.no .tx b{color:var(--neg)}
 .pchk{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--in) 16%,transparent);color:var(--pos);font-weight:600}
 
 /* ---------- 7. Formularios y hoja inferior ---------- */

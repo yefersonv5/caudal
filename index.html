@@ -535,6 +535,13 @@ body.lock>.fab{visibility:hidden}
 /* día de pago: las tareas de cada paso se leen completas */
 .dp .rmain span{white-space:normal;margin-top:2px}
 .dp .pill{height:auto;min-height:32px;padding-block:6px;white-space:normal;text-align:left;max-width:100%}
+/* revisar la tarjeta compra por compra (cotejo.js): cada movimiento con Está / No está */
+.cotrow{border-top:.5px solid var(--line);padding-bottom:10px}
+.cotrow .tx{border-top:0}
+.cotrow .pills{align-items:center}
+.cotv{font-size:13px;color:var(--muted);margin-right:auto}
+.cotrow.si .tx{opacity:.55}
+.cotrow.no .tx b{color:var(--neg)}
 .pchk{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--in) 16%,transparent);color:var(--pos);font-weight:600}
 
 /* ---------- 7. Formularios y hoja inferior ---------- */
@@ -1105,7 +1112,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261219020035';
+const BUILD = '20261219022400';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (claro u oscuro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -5136,7 +5143,9 @@ function cardSummary(){
       '<div><span>' + (left >= 0 ? 'Te sobran' : 'Te faltan') + '</span><b class="num ' + (left < 0 ? 'neg' : 'pos') + '">' + money(Math.abs(left)) + '</b></div></div>' +
       (mv ? '<p class="note" style="padding:0">Cuenta ' + money(mv) + ' que tienes pendiente por mover a ' + esc(accShort(pk)) + '.</p>' : '') +
       (cut ? '<p class="note" style="padding:0">Próximo corte: ' + cut.getDate() + ' de ' + MESL[cut.getMonth()] + '. Lo de ' + esc(accShort(pk)) + ' después de pagar es lo que te queda libre.</p>' : '') +
-      '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-foto>Cuadrar con captura</button></div></section>';
+      '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-cot="' + esc(a.id) + '">Revisar compras</button></div>' +
+      /* otras formas de confirmar la deuda: escribir el valor del banco o leerlo de una captura */
+      '<div class="pills" style="margin-top:10px"><button class="pill" type="button" data-accsheet="' + esc(a.id) + '">Escribir lo que dice el banco</button>' + (aiOn() ? '<button class="pill" type="button" data-foto>Con captura</button>' : '') + '</div></section>';
   }).join('');
 }
 
@@ -5223,6 +5232,66 @@ document.addEventListener('click', e => {
     sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsver) { const r = FS.res[+d.fsver]; FS = null; return accSheet(r.a.id, r.real); } /* el cuadre de esa cuenta trae las pistas */
   if (d.fsall !== undefined) { const pend = FS.res.filter(r => !r.done && fsGrande(r)).length; FS.res.filter(r => !r.done && !fsGrande(r)).forEach(fsMark); lsSet('foto', iso(new Date())); sortTx(S); save(); FS = null; closeSheet(); render(); toast(pend ? 'Cuadradas. Quedan ' + pend + ' por revisar' : 'Cuentas cuadradas'); return dpVolver(); }
+}, true);
+
+/* ---------- Revisar la tarjeta compra por compra: confirmar cuánto debes sin captura ----------
+   Se parte de la deuda del último cuadre (que ya coincidía con el banco) y se repasan, de la más vieja a la
+   más nueva, las compras y pagos de la tarjeta que vinieron después, al lado de los movimientos de la tarjeta
+   en la app del banco. Cada uno se marca "Está" o "No está". Lo que no está en el banco es lo que descuadra:
+   se toca para corregirlo o eliminarlo, y lo que falta en Caudal se registra. Cuando todo está y nada sobra,
+   la deuda queda confirmada con un cuadre (ajuste en cero, como "Sí, coincide").
+   Las marcas se guardan solo en el celular (caudal.cotejo.<id>) para poder hacerlo por partes; se borran al cuadrar. */
+let COT = null;
+/* cuánto mueve un movimiento el saldo de esta cuenta (positivo sube, negativo baja) */
+function efectoEn(t, id){
+  if (t.type === 'ingreso' || t.type === 'ajuste') return t.accountId === id ? t.amount : 0;
+  if (t.type === 'gasto') return t.accountId === id ? -t.amount : 0;
+  if (t.type === 'transferencia' && !t.pending) return (t.toAccountId === id ? t.amount : 0) - (t.accountId === id ? t.amount : 0);
+  return 0;
+}
+/* movimientos de la tarjeta posteriores al último cuadre (o de los últimos 45 días si nunca se cuadró) */
+function cotMovs(id){
+  const l = lastCuadre(id), desde = iso(new Date(Date.now() - 45 * 864e5));
+  const despues = t => l ? (t.date > l.date || (t.date === l.date && (t.ts || 0) > (l.ts || 0))) : t.date >= desde;
+  return { l, mv:S.transactions.filter(t => t !== l && despues(t) && efectoEn(t, id) && !hiddenTx(t)).sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0)) };
+}
+const cotMarcas = id => { try { return JSON.parse(lsGet('cotejo.' + id) || '{}'); } catch (_) { return {}; } };
+function cotOpen(id){
+  const a = accById(id); if (!isCard(a)) return;
+  COT = { id }; const M = cotMarcas(id), { l, mv } = cotMovs(id);
+  const hoy = -(balances()[id] || 0), base = hoy + mv.reduce((s, t) => s + efectoEn(t, id), 0);
+  const est = t => M[t.id] || '', no = mv.filter(t => est(t) === 'no'), sin = mv.filter(t => !est(t));
+  const sinNo = hoy + no.reduce((s, t) => s + efectoEn(t, id), 0); /* lo que debería decir el banco si lo que no está se quita */
+  let h = '<div class="sheet-h"><b id="sheet-title">Revisar compra por compra</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form cot">' +
+    '<p class="insight" style="margin:0">Abre en Lulo los movimientos de la tarjeta y compáralos uno a uno con estos. Lo que no esté en el banco es lo que descuadra.</p>';
+  h += '<section class="card glow" style="padding:16px"><div class="stats3"><div><span>' + (l ? 'Al cuadre del ' + fmtShort(parseISO(l.date)) : 'Hace 45 días') + '</span><b class="num">' + money(base) + '</b></div>' +
+    '<div><span>Debes en Caudal</span><b class="num">' + money(hoy) + '</b></div><div><span>Sin revisar</span><b class="num">' + sin.length + ' de ' + mv.length + '</b></div></div>' +
+    (no.length ? '<p class="note" style="padding:0">Si quitas lo que no está en el banco, deberías ' + money(sinNo) + '. Toca cada uno para corregirlo o eliminarlo.</p>' : '') +
+    (!l ? '<p class="note" style="padding:0">La tarjeta nunca se ha cuadrado: el punto de partida no está confirmado con el banco.</p>' : '') + '</section>';
+  h += mv.length ? '<div>' + mv.map(t => { const e = est(t), v = efectoEn(t, id);
+    return '<div class="cotrow' + (e ? ' ' + e : '') + '">' + txRow(t) + '<div class="pills"><span class="cotv">' + (v < 0 ? 'Sube la deuda' : 'Baja la deuda') + '</span>' +
+      '<button class="pill' + (e === 'si' ? ' solid' : '') + '" data-cotm="' + esc(t.id) + '" data-v="si" aria-pressed="' + (e === 'si') + '">✓ Está</button>' +
+      '<button class="pill' + (e === 'no' ? ' solid' : '') + '" data-cotm="' + esc(t.id) + '" data-v="no" aria-pressed="' + (e === 'no') + '">✕ No está</button></div></div>'; }).join('') + '</div>'
+    : '<div class="empty">No hay movimientos de la tarjeta desde ' + (l ? 'el último cuadre' : 'hace 45 días') + '.</div>';
+  h += '<button class="btn block" data-cotadd>Falta una compra que sí está en el banco</button>';
+  if (!sin.length && !no.length) h += '<button class="btn accent block" data-cotok>Todo coincide: debo ' + money(hoy) + '</button>';
+  else h += '<p class="note" style="padding:0">' + (sin.length ? 'Cuando marques todos' : 'Cuando corrijas lo que no está') + ' podrás confirmar la deuda. Si al final el banco dice otro valor, usa "Escribir lo que dice el banco".</p>';
+  h += '<button class="btn ghost block" data-accsheet="' + esc(id) + '">Escribir lo que dice el banco</button></div>';
+  pintarHoja(h);
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
+  if (d.cot) { e.stopPropagation(); DPV = !!el.closest('.dp'); return cotOpen(d.cot); }
+  if (!COT || !el.closest('.cot')) return;
+  const id = COT.id;
+  if (d.tx) { CQ_RET = () => cotOpen(id); return; } /* el manejador general abre el movimiento; al guardar vuelve aquí */
+  if (d.accsheet) return; /* lo abre cuadre.js */
+  e.stopPropagation();
+  if (d.cotm) { const M = cotMarcas(id); M[d.cotm] = M[d.cotm] === d.v ? '' : d.v; lsSet('cotejo.' + id, JSON.stringify(M)); return cotOpen(id); }
+  if (d.cotadd !== undefined) { CQ_RET = () => cotOpen(id); txForm(null, 'gasto'); F.accountId = id; return drawForm(); }
+  if (d.cotok !== undefined) { lsSet('cotejo.' + id, '');
+    S.transactions.push({ id:uid(), type:'ajuste', amount:0, date:iso(new Date()), ts:Date.now(), accountId:id, note:'Cuadre de cuenta', src:'cuadre' });
+    sortTx(S); save(); COT = null; closeSheet(); render(); toast('Deuda confirmada con el banco'); return dpVolver(); }
 }, true);
 
 /* Excedentes con techo: el sobrante de cada periodo se barre entre Excedentes (hasta un techo) y el Ahorro general,
@@ -5804,7 +5873,7 @@ function diaPagoPasos(){
   for (const c of S.accounts.filter(a => a.card && !a.hidden)) {
     const debe = Math.max(0, -(B[c.id] || 0));
     t2.push({ ok:!debe, txt:debe ? accShort(c.id) + ': Caudal dice que debes ' + money(debe) + '. Sale de ' + accShort(c.card.pocket) + ', con la plata del mes que cierra.' : accShort(c.id) + ' pagada.',
-      acc:debe ? btn('data-dppay="' + esc(c.id) + '"', 'Pagar ' + money(debe), true) + btn('data-dpcq="' + esc(c.id) + '"', 'El banco dice otro valor') : '' });
+      acc:debe ? btn('data-dppay="' + esc(c.id) + '"', 'Pagar ' + money(debe), true) + btn('data-dpcq="' + esc(c.id) + '"', 'El banco dice otro valor') + btn('data-cot="' + esc(c.id) + '"', 'Revisar compra por compra') : '' });
   }
   paso('Quedar al día', t2);
 
