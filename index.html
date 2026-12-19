@@ -1105,7 +1105,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261213044550';
+const BUILD = '20261219020035';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (claro u oscuro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1270,21 +1270,30 @@ function sortTx(s){ s.transactions.sort((a, b) => b.date.localeCompare(a.date) |
    solo cuenta la categoría de sueldo (no sus subcategorías), montos de al menos 40% del sueldo típico y
    con 24 días o más desde el anterior. Si un mes no se registró, se asume un mes después del anterior.
    Mientras no llegue el sueldo nuevo, el periodo actual sigue abierto y se planea hasta la víspera del día más
-   tardío en que puede llegar (S.settings.payLast, por defecto el 30). */
+   tardío en que puede llegar (S.settings.payLast, por defecto el 30).
+   Día de pago adelantado: si el pago llega antes (o llega otro ingreso con el que se quiere cerrar el mes), el día de
+   pago se adelanta a mano y esa fecha empieza periodo aunque no hayan pasado 24 días. Se guarda en
+   S.settings.cierres[fecha].adelanto = id del ingreso (así se sincroniza sin cambiar la base); si ese ingreso se borra
+   o cambia de fecha, el adelanto deja de contar. */
 const PAY_LAST = 30;
 const salaryCat = () => S.categories.find(c => c.type === 'ingreso' && !c.parentId && /salari|sueldo|n[oó]mina/i.test(c.name)) || null;
 const addMonth = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); if (x.getDate() !== d.getDate()) x.setDate(0); return x; };
 const fixedStart = d => { const sd = S.settings.startDay || 1; return d.getDate() >= sd ? new Date(d.getFullYear(), d.getMonth(), sd) : new Date(d.getFullYear(), d.getMonth() - 1, sd); };
 var PCACHE = null;
+/* fechas con día de pago adelantado cuyo ingreso sigue existiendo en esa fecha */
+function adelantos(){
+  const c = S.settings.cierres || {};
+  return Object.keys(c).filter(d => c[d] && c[d].adelanto && S.transactions.some(t => t.id === c[d].adelanto && t.type === 'ingreso' && t.date === d));
+}
 function salaryAnchors(){
-  const sc = salaryCat(); if (!sc) return [];
-  const tx = S.transactions.filter(t => t.type === 'ingreso' && t.categoryId === sc.id && !t.pending && t.amount > 0);
-  if (!tx.length) return [];
-  const am = tx.map(t => t.amount).sort((a, b) => a - b), med = am[Math.floor(am.length / 2)];
-  const ds = [...new Set(tx.filter(t => t.amount >= med * 0.4).map(t => t.date))].sort(), out = [];
+  const sc = salaryCat(), forz = new Set(adelantos());
+  const tx = sc ? S.transactions.filter(t => t.type === 'ingreso' && t.categoryId === sc.id && !t.pending && t.amount > 0) : [];
+  if (!tx.length && !forz.size) return [];
+  const am = tx.map(t => t.amount).sort((a, b) => a - b), med = am[Math.floor(am.length / 2)] || 0;
+  const ds = [...new Set(tx.filter(t => t.amount >= med * 0.4).map(t => t.date).concat([...forz]))].sort(), out = [];
   for (const d of ds) {
     const prev = out[out.length - 1];
-    if (prev) { if (Math.round((parseISO(d) - parseISO(prev)) / 864e5) < 24) continue;
+    if (prev) { if (!forz.has(d) && Math.round((parseISO(d) - parseISO(prev)) / 864e5) < 24) continue;
       let f = addMonth(parseISO(prev), 1); while (Math.round((parseISO(d) - f) / 864e5) > 15) { out.push(iso(f)); f = addMonth(f, 1); } }
     out.push(d);
   }
@@ -1292,7 +1301,7 @@ function salaryAnchors(){
 }
 /* inicios de periodo (ISO) desde el primer sueldo hasta el periodo actual; null en modo día fijo */
 function periodStarts(){
-  const today = iso(new Date()), key = (S.settings.periodMode || '') + '|' + today + '|' + S.transactions.length;
+  const today = iso(new Date()), key = (S.settings.periodMode || '') + '|' + today + '|' + S.transactions.length + '|' + adelantos().join();
   if (PCACHE && PCACHE.key === key && PCACHE.tx === S.transactions) return PCACHE.v;
   let v = null;
   if (S.settings.periodMode === 'sueldo') {
@@ -3663,7 +3672,7 @@ function planReal(pl, p){
     } else if (t.type === 'transferencia') {
       const pr = prestamoEnPeriodo(t, p), ir = pr && itemOfCat(pl, t.categoryId); /* préstamo: cuenta en el rubro de donde salió */
       if (ir) { r[ir.id] += pr; continue; }
-      if (t.src === 'sobrante') continue; /* lo que sobró del periodo anterior no es el ahorro de este mes */
+      if (fueraDelPlan(t)) continue; /* lo que sobró del periodo anterior o llegó aparte no es el ahorro de este mes */
       const it = pl.items.find(i => !isGastoItem(i) && i.acc === t.toAccountId && t.accountId !== i.acc);
       if (it) r[it.id] += t.amount;
     }
@@ -3680,10 +3689,13 @@ function planQueda(pl, p, R){
 
 /* repartir el sueldo: cuánto debe salir de la cuenta del sueldo hacia cada cuenta.
    El sobrante del periodo anterior que llega a una cuenta no cuenta como parte del reparto del mes. */
+/* traslados que no son el ahorro del mes: el reparto del sobrante (src 'sobrante') y lo que llegó aparte del sueldo,
+   como la prima o lo que el sueldo trajo de más (src 'extra', desde el Día de pago) */
+const fueraDelPlan = t => t.src === 'sobrante' || t.src === 'extra';
 function planDests(pl, p){
   const m = {};
   for (const i of pl.items) if (i.acc && i.acc !== pl.from) { const d = m[i.acc] = m[i.acc] || { acc:i.acc, amount:0, names:[] }; d.amount += i.amount; d.names.push(i.name); }
-  for (const d of Object.values(m)) d.done = S.transactions.filter(t => t.type === 'transferencia' && t.src !== 'sobrante' && t.toAccountId === d.acc && t.accountId !== d.acc && inP(t, p)).reduce((a, t) => a + t.amount, 0);
+  for (const d of Object.values(m)) d.done = S.transactions.filter(t => t.type === 'transferencia' && !fueraDelPlan(t) && t.toAccountId === d.acc && t.accountId !== d.acc && inP(t, p)).reduce((a, t) => a + t.amount, 0);
   return Object.values(m).sort((a, b) => b.amount - a.amount);
 }
 function donut(segs, size){
@@ -3785,7 +3797,7 @@ function repartirCard(pl, p, R, isCur){
   const ds = planDests(pl, p); if (!ds.length) return '';
   const pend = ds.filter(d => d.done < d.amount), si = isCur ? sobranteInfo() : null, left = si && si.cerca ? si.left : 0;
   /* el sobrante solo se ofrece en los primeros 5 días del periodo: es lo que quedó del periodo anterior */
-  let h = '<section class="card"><div class="card-h"><h2>Repartir el sueldo</h2>' + (isCur && todayIdx(p) <= 7 ? '<button class="pill" data-dpopen>Día de pago</button>' : '<span class="aside">desde ' + esc(accShort(pl.from)) + '</span>') + '</div>' +
+  let h = '<section class="card"><div class="card-h"><h2>Repartir el sueldo</h2>' + (isCur && todayIdx(p) <= 7 ? '<button class="pill" data-dpopen>Día de pago</button>' : isCur ? '<button class="pill" data-dpadelantar>¿Te pagaron antes?</button>' : '<span class="aside">desde ' + esc(accShort(pl.from)) + '</span>') + '</div>' +
     '<p class="insight">' + (pend.length ? (isCur ? 'Mueve cada parte a su cuenta. Un toque y queda registrada la transferencia.' : 'Esto quedó sin mover en ese periodo.') : '<b>Todo repartido.</b> Cada cuenta recibió lo de su plan.') + '</p><div>';
   for (const d of ds) {
     const ok = d.done >= d.amount, falta = d.amount - d.done;
@@ -5717,12 +5729,37 @@ function mesCard(p){
    sueldo distinto) se guarda en S.settings.cierres[inicio del periodo], que se sincroniza entre dispositivos.
    Cuando los cuatro pasos quedan hechos, el mes se marca cerrado ahí mismo y la lista no vuelve a pedir nada,
    aunque después se registren gastos con fecha del día de pago. Al terminar una acción que abre otra hoja, se vuelve aquí.
-   El aviso de Inicio se puede omitir por periodo (cierres[p.s].omitido): no cierra nada, solo deja de avisar. */
+   El aviso de Inicio se puede omitir por periodo (cierres[p.s].omitido): no cierra nada, solo deja de avisar.
+   Día de pago adelantado: si el pago (u otro ingreso con el que se quiere cerrar) llega antes de lo normal, se
+   adelanta a mano y ese ingreso abre el periodo nuevo (cierres[fecha].adelanto, ver periodos.js). Si el ingreso trae
+   el sueldo junto con otra cosa (la prima, por ejemplo), se divide en categorías y aquí cuenta solo la de sueldo;
+   lo demás que llegó ese día sale en Repartir para decidir a dónde va. */
 let DPV = false;
 const dpVolver = () => { if (!DPV) return; DPV = false; setTimeout(diaPagoOpen, 320); };
 const dpEstado = p => ((S.settings.cierres || {})[p.s]) || {};
 function dpMarcar(p, k){ const c = S.settings.cierres = S.settings.cierres || {}; c[p.s] = { ...(c[p.s] || {}), [k]:k === 'cerrado' ? iso(new Date()) : true }; save(); }
-const sueldosDe = p => { const sc = salaryCat(); return sc ? S.transactions.filter(t => t.type === 'ingreso' && t.categoryId === sc.id && !t.pending && inP(t, p)) : []; };
+/* el sueldo del periodo; si el día de pago se adelantó con un ingreso de otra categoría, ese ingreso */
+const sueldosDe = p => {
+  const sc = salaryCat(), l = sc ? S.transactions.filter(t => t.type === 'ingreso' && t.categoryId === sc.id && !t.pending && inP(t, p)) : [];
+  if (l.length) return l;
+  const t = S.transactions.find(x => x.id === dpEstado(p).adelanto && x.date === p.s); return t ? [t] : [];
+};
+/* ingresos del periodo que sirven para adelantar el día de pago: de los últimos 10 días y de al menos 40% del sueldo del plan */
+function dpCandidatos(p, pl){
+  const desde = iso(new Date(Date.now() - 10 * 864e5));
+  return S.transactions.filter(t => t.type === 'ingreso' && !t.pending && t.date > p.s && t.date >= desde && inP(t, p) && t.amount >= pl.income * 0.4)
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
+/* elegir con qué ingreso empieza el periodo nuevo */
+function dpAdelantarOpen(){
+  const p = period(0), pl = planFor(p); if (!pl || !pl.from) return toast('Arma primero tu plan del mes');
+  const ls = dpCandidatos(p, pl);
+  let h = '<div class="sheet-h"><b id="sheet-title">Adelantar el día de pago</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dpad">' +
+    '<p class="insight" style="margin:0">El mes que va cierra y empieza uno nuevo desde el ingreso que elijas. Después sigues los pasos del día de pago como siempre.</p>';
+  h += ls.length ? '<div>' + ls.map(t => '<button class="row" data-dpad="' + esc(t.id) + '"><div class="rmain"><b>' + esc(t.note || catPath(t.categoryId)) + '</b><span>' + esc(catPath(t.categoryId)) + ' · ' + fmtShort(parseISO(t.date)) + ' · ' + esc(accShort(t.accountId)) + '</span></div><div class="ramt num"><span class="cap">' + money(t.amount) + '</span></div></button>').join('') + '</div>'
+    : '<p class="note">No hay ingresos grandes de los últimos 10 días. Registra primero el pago y vuelve aquí.</p><button class="btn block" data-dpsueldo="ad">Registrar el pago</button>';
+  pintarHoja(h + '</div>');
+}
 const cuadradaDesde = (id, p) => { const l = lastCuadre(id); return !!l && l.date >= p.s; };
 /* cuenta donde suele llegar el sueldo: la del último sueldo registrado */
 function cuentaSueldo(){
@@ -5756,6 +5793,9 @@ function diaPagoPasos(){
   if (delDia.length) { const ok = !!dpEstado(p).dia;
     t1.push({ ok, txt:ok ? 'Los gastos de hoy quedaron en el mes nuevo.' : 'Gastos de hoy: si los cubriste con el presupuesto del mes que cierra, pásalos a ese mes.',
       acc:ok ? '' : delDia.map(t => btn('data-dpprev="' + esc(t.id) + '"', esc((t.note || catPath(t.categoryId)).slice(0, 28)) + ' ' + money(t.amount) + ' al mes anterior')).join('') + btn('data-dpdia', 'Son del mes nuevo') }); }
+  const sc = salaryCat();
+  if (sal.length === 1 && (!sc || sal[0].categoryId !== sc.id))
+    t1.push({ ok:true, opc:true, txt:'¿Trae el sueldo junto con otra cosa, como la prima? Divídelo y la parte de ' + (sc ? sc.name : 'sueldo') + ' será la del mes.', acc:btn('data-dpdiv="' + esc(sal[0].id) + '"', 'Dividir el ingreso') });
   paso('Sueldo', t1);
 
   /* 2. quedar al día: deudas y tarjeta (por lo que dice el banco, desde su bolsillo) */
@@ -5788,6 +5828,14 @@ function diaPagoPasos(){
     t4.push({ ok, txt:ok ? 'Diferencia del sueldo resuelta.' : dif > 0 ? 'El sueldo trajo ' + money(dif) + ' de más que el plan.' : 'El sueldo llegó ' + money(-dif) + ' por debajo del plan: a ' + accShort(pl.from) + ' le queda menos para el mes.',
       acc:ok ? '' : (dif > 0 && ah ? btn('data-dpextra="' + esc(ah) + '"', 'A ' + accShort(ah), true) : '') + btn('data-dpincome', 'Mi sueldo ahora es ' + money(sueldo)) + btn('data-dpok', dif > 0 ? 'Dejar en ' + accShort(pl.from) : 'Entendido') });
   }
+  /* lo que llegó el día de pago además del sueldo (la prima, por ejemplo): decidir a dónde va */
+  const salIds = new Set(sal.map(t => t.id)), otros = S.transactions.filter(t => t.type === 'ingreso' && !t.pending && t.date === p.s && !salIds.has(t.id));
+  if (otros.length) {
+    const ah = (excRule() || {}).ahorro, tot = otros.reduce((a, t) => a + t.amount, 0), ok = !!dpEstado(p).otros;
+    const dest = id => btn('data-dpotros="' + esc(id) + '"', 'A ' + accShort(id), id === ah);
+    t4.push({ ok, txt:ok ? 'Lo que llegó además del sueldo ya tiene destino.' : 'Además del sueldo llegó ' + otros.map(t => catPath(t.categoryId) + ' ' + money(t.amount) + ' en ' + accShort(t.accountId)).join(' y ') + (otros.length > 1 ? ' (' + money(tot) + ')' : '') + '. ¿A dónde va?',
+      acc:ok ? '' : (ah ? dest(ah) : '') + (pl.from !== ah ? dest(pl.from) : '') + btn('data-dpotrosok', 'Ya lo repartí') });
+  }
   paso('Repartir', t4);
   const listo = P.every(x => x.ok);
   if (listo) dpMarcar(p, 'cerrado'); /* queda cerrado para siempre: no se vuelve a revisar */
@@ -5801,12 +5849,14 @@ function diaPagoOpen(){
     '<p class="insight" style="margin:0">' + (D.sinSueldo ? 'El mes cierra cuando llega el sueldo.' : D.listo ? '<b class="pos">Mes cerrado ✓</b> ' + (D.cerrado && D.cerrado !== true ? 'Lo cerraste el ' + fmtShort(parseISO(D.cerrado)) + ': quedaste al día y todo quedó repartido.' : 'Quedaste al día y todo está repartido.') : n + ' de ' + D.P.length + ' pasos. Hazlos en orden, igual que en Lulo.') + '</p><div>';
   D.P.forEach((x, i) => {
     h += '<div class="prep' + (x.ok ? ' ok' : '') + '" style="flex-wrap:wrap"><div class="rmain"><b>' + (i + 1) + '. ' + esc(x.titulo) + '</b>' +
-      x.tareas.map(t => '<span>' + (x.ok ? '' : t.ok ? '✓ ' : '· ') + esc(t.txt) + '</span>' + (!t.ok && t.acc ? '<div class="pills" style="margin:6px 0 4px">' + t.acc + '</div>' : '')).join('') + '</div>' +
+      x.tareas.map(t => '<span>' + (x.ok ? '' : t.ok && !t.opc ? '✓ ' : '· ') + esc(t.txt) + '</span>' + ((!t.ok || t.opc) && t.acc ? '<div class="pills" style="margin:6px 0 4px">' + t.acc + '</div>' : '')).join('') + '</div>' +
       (x.ok ? '<span class="pchk" aria-label="Hecho">✓</span>' : '') + '</div>';
   });
   /* comprobación final opcional: otra captura con todo repartido */
   if (D.listo && aiOn()) h += '<button class="btn ghost block" data-foto>Comprobar con una captura</button>';
-  h += '</div></div>';
+  h += '</div>';
+  if (!D.cerrado && dpEstado(D.p).adelanto) h += '<button class="btn ghost block" data-dpdeshacer>No era el día de pago: deshacer el adelanto</button>';
+  h += '</div>';
   pintarHoja(h);
 }
 
@@ -5816,7 +5866,9 @@ function diaPagoBanner(){
   const d = todayIdx(p), hoy = new Date().getDate();
   if (d >= 24 && hoy >= 25 && !lsGet('dp.luego.' + iso(new Date())))
     return '<div class="banner"><span><b>¿Ya te pagaron?</b> Registra el sueldo y Caudal te lleva paso a paso por el cierre del mes.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-dpluego>Aún no</button><button class="btn sm" data-dpsueldo>Registrar</button></span></div>';
-  if (d > 7) return '';
+  /* un ingreso grande a mitad de mes: ¿te pagaron antes? */
+  if (d > 7) { const c = dpCandidatos(p, pl).find(t => !lsGet('dp.noad.' + t.id)); if (!c) return '';
+    return '<div class="banner"><span><b>¿Te pagaron antes?</b> Llegaron ' + money(c.amount) + ' el ' + fmtShort(parseISO(c.date)) + '. Si es tu pago, adelanta el día de pago y empieza el mes nuevo desde ahí.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-dpnoad="' + esc(c.id) + '">No</button><button class="btn sm" data-dpad="' + esc(c.id) + '">Adelantar</button></span></div>'; }
   /* omitido: no aplica este mes; el cierre sigue a mano en Plan › Repartir el sueldo */
   if (dpEstado(p).omitido) return '';
   const D = diaPagoPasos(); if (!D || D.listo) return '';
@@ -5828,10 +5880,15 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.dpopen !== undefined) { e.stopPropagation(); return diaPagoOpen(); }
   if (d.dpomit !== undefined) { e.stopPropagation(); dpMarcar(period(0), 'omitido'); render(); return toast('Omitido este mes. Si lo necesitas, está en Plan › Día de pago', 3400); }
+  if (d.dpnoad) { e.stopPropagation(); lsSet('dp.noad.' + d.dpnoad, '1'); return render(); }
+  if (d.dpadelantar !== undefined) { e.stopPropagation(); return dpAdelantarOpen(); }
+  if (d.dpad) { e.stopPropagation(); const t = S.transactions.find(x => x.id === d.dpad); if (!t) return;
+    const c = S.settings.cierres = S.settings.cierres || {}; c[t.date] = { ...(c[t.date] || {}), adelanto:t.id };
+    save(); render(); toast('Mes nuevo desde el ' + fmtShort(parseISO(t.date))); return diaPagoOpen(); }
   if (d.dpluego !== undefined) { e.stopPropagation(); lsSet('dp.luego.' + iso(new Date()), '1'); return render(); }
   if (d.dpsueldo !== undefined) { e.stopPropagation(); const sc = salaryCat(), acc = cuentaSueldo();
     txForm(null, 'ingreso'); if (sc) { F.parent = sc.id; F.sub = null; F.catOpen = false; } if (acc) F.accountId = acc;
-    CQ_RET = () => diaPagoOpen(); return drawForm(); }
+    CQ_RET = d.dpsueldo === 'ad' ? dpAdelantarOpen : () => diaPagoOpen(); return drawForm(); }
   /* desde aquí, solo botones de la lista o de las hojas que abre */
   const enLista = el.closest('.dp');
   if (enLista && (d.dpay || d.sobra !== undefined || d.foto !== undefined)) { DPV = true; return; } /* sus manejadores abren la hoja; al terminar vuelve aquí */
@@ -5848,10 +5905,19 @@ document.addEventListener('click', e => {
     return diaPagoOpen(); }
   if (d.dpreparto !== undefined) { const n = planRepartir(pl, p); save(); render(); toast(n === 1 ? 'Movido' : n + ' transferencias registradas'); return diaPagoOpen(); }
   if (d.dpextra) { const dif = sueldosDe(p).reduce((a, t) => a + t.amount, 0) - pl.income;
-    if (dif > 0) { S.transactions.push({ id:uid(), type:'transferencia', amount:dif, date:iso(new Date()), ts:Date.now(), accountId:pl.from, toAccountId:d.dpextra, note:'Extra del sueldo', src:'diapago' }); sortTx(S); save(); render(); }
+    if (dif > 0) { S.transactions.push({ id:uid(), type:'transferencia', amount:dif, date:iso(new Date()), ts:Date.now(), accountId:pl.from, toAccountId:d.dpextra, note:'Extra del sueldo', src:'extra' }); sortTx(S); save(); render(); }
     return diaPagoOpen(); }
   if (d.dpincome !== undefined) { pl.income = sueldosDe(p).reduce((a, t) => a + t.amount, 0); save(); render(); toast('Plan actualizado'); return diaPagoOpen(); }
   if (d.dpok !== undefined) { dpMarcar(p, 'extra'); return diaPagoOpen(); }
+  if (d.dpdiv) { const t = S.transactions.find(x => x.id === d.dpdiv); if (!t) return;
+    txForm(t); syncForm(); F.splitMode = 'multi'; F.igual = false; F.parts = [{ cat:'', acc:t.accountId, amount:0, _open:true }];
+    CQ_RET = () => diaPagoOpen(); return drawForm(); }
+  if (d.dpotros) { const salIds = new Set(sueldosDe(p).map(t => t.id));
+    for (const t of S.transactions.filter(x => x.type === 'ingreso' && !x.pending && x.date === p.s && !salIds.has(x.id) && x.accountId !== d.dpotros))
+      S.transactions.push({ id:uid(), type:'transferencia', amount:t.amount, date:iso(new Date()), ts:Date.now(), accountId:t.accountId, toAccountId:d.dpotros, note:catPath(t.categoryId) + ' a ' + accShort(d.dpotros), src:'extra' });
+    dpMarcar(p, 'otros'); sortTx(S); save(); render(); return diaPagoOpen(); }
+  if (d.dpotrosok !== undefined) { dpMarcar(p, 'otros'); return diaPagoOpen(); }
+  if (d.dpdeshacer !== undefined) { const c = S.settings.cierres || {}; if (c[p.s]) delete c[p.s].adelanto; save(); render(); closeSheet(); return toast('Listo: el mes sigue como antes'); }
 }, true);
 
 /* ---------- Intereses del mes ----------
@@ -6812,7 +6878,7 @@ function txForm(t, tipo){
   if (t) { const c = cat(t.categoryId);
     F = { id:t.id, type:t.type, amount:t.amount, date:t.date, note:t.note || '', accountId:t.accountId, toAccountId:t.toAccountId || null,
       parent: c ? (c.parentId || c.id) : null, sub: c && c.parentId ? c.id : null, pending:!!t.pending, fund:t.fund || null };
-    if (t.grp) { const all = S.transactions.filter(x => x.grp === t.grp && x.id !== t.id && x.type === 'gasto'), sib = excCargar(t, all);
+    if (t.grp) { const all = S.transactions.filter(x => x.grp === t.grp && x.id !== t.id && x.type === t.type), sib = t.type === 'gasto' ? excCargar(t, all) : all;
       F.grp = t.grp; F.amount += all.filter(x => !sib.includes(x)).reduce((a, x) => a + x.amount, 0); F.parts = sib.map(x => ({ id:x.id, cat:x.categoryId || '', acc:x.accountId, amount:x.amount })); F.amount += sib.reduce((a, x) => a + x.amount, 0);
       F.splitMode = F.parts.length ? 'multi' : null;
       /* si las partes y la principal valen lo mismo (con diferencia de redondeo), sigue en partes iguales */
@@ -6840,15 +6906,15 @@ function drawForm(){
   h += freqChips();
   h += '<div class="amount"><span>' + (F.type === 'ajuste' ? (F.amount < 0 ? '−' : '+') : TIPOS[F.type].signo) + '$' + '</span><input id="f-amt" class="num" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (F.amount ? nf.format(Math.abs(F.amount)) : '') + '" aria-label="Valor"></div><div class="err" id="f-err"></div>';
   if (F.type === 'gasto' || F.type === 'ingreso') {
-    const g = F.type === 'gasto', m = g ? F.splitMode : null;
-    const tog = g && !excMonto() ? '<button type="button" class="xtog" data-xmode aria-pressed="' + !!m + '">' + (m ? '✕ No dividir' : '÷ Dividir') + '</button>' : '';
+    const g = F.type === 'gasto', m = F.splitMode; /* gastos e ingresos se pueden dividir en varias categorías */
+    const tog = !excMonto() ? '<button type="button" class="xtog" data-xmode aria-pressed="' + !!m + '">' + (m ? '✕ No dividir' : '÷ Dividir') + '</button>' : '';
     h += '<div class="field"><div class="lrow"><span class="label">Categoría</span>' + tog + '</div>' + catPicker();
     h += formBud();
     /* las partes van justo debajo de la categoría principal */
     if (m) h += '</div>' + splitField() + '<div>';
     const deu = g && esDeuda(accById(F.accountId));
     /* dividido: cada fila trae su cuenta, así que aquí solo se resume de dónde sale la plata */
-    h += m ? '</div><div class="field"><span class="label">Sale de</span><div class="xres" id="f-xres">' + splitCuentas() + '</div></div>' + fundField() + ajenaField()
+    h += m ? '</div><div class="field"><span class="label">' + (g ? 'Sale de' : 'Llega a') + '</span><div class="xres" id="f-xres">' + splitCuentas() + '</div></div>' + (g ? fundField() + ajenaField() : '')
       : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + (g ? deudaToggle() : '') + '</div>' + (deu ? '' : fundField() + excField() + (g ? ajenaField() : ''));
   } else if (F.type === 'transferencia') {
     const deu = esDeuda(accById(F.toAccountId));
@@ -6861,7 +6927,7 @@ function drawForm(){
     '<div class="field"><label class="label" for="f-date">Fecha</label><input class="inp" type="date" id="f-date" value="' + F.date + '"></div>';
   if (F.type === 'gasto' || F.type === 'ingreso') h += '<button type="button" class="pill pendt" id="f-pend" aria-pressed="' + !!F.pending + '">' + (F.pending ? '◐ Valor aproximado: por confirmar' : '◐ ¿No recuerdas el valor exacto? Márcalo por confirmar') + '</button>';
   h += '<button class="btn accent block" type="submit">' + (F.id ? (F.pending ? 'Guardar' : 'Guardar cambios') : 'Registrar') + '</button>';
-  if (F.id) h += '<button class="btn block ' + (ui.delArm ? 'danger' : 'ghost') + '" type="button" id="f-del">' + (ui.delArm ? 'Toca otra vez para eliminar' : (F.grp ? 'Eliminar el gasto completo' : 'Eliminar movimiento')) + '</button>';
+  if (F.id) h += '<button class="btn block ' + (ui.delArm ? 'danger' : 'ghost') + '" type="button" id="f-del">' + (ui.delArm ? 'Toca otra vez para eliminar' : (F.grp ? 'Eliminar el ' + F.type + ' completo' : 'Eliminar movimiento')) + '</button>';
   h += '</div></form>';
   pintarHoja(h);
   { const cl = $('#sheet').classList; cl.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste'); cl.add('t-' + F.type); }
@@ -6894,7 +6960,7 @@ function gridTap(st, d){
   if (d.gs) { st.sub = d.gs; st.parent = (cat(d.gs) || {}).parentId || st.parent; st.open = false; st.expand = null; return; }
   if (d.gopen) { st.open = true; st.expand = st.parent; }
 }
-/* gasto dividido: la parte principal es la de arriba (categoría y cuenta elegidas) y se queda con lo que
+/* gasto o ingreso dividido: la parte principal es la de arriba (categoría y cuenta elegidas) y se queda con lo que
    no asignes a las demás partes. Cada parte se guarda como un movimiento propio con el mismo grp. */
 const partsSum = () => (F.parts || []).reduce((a, p) => a + (p.amount || 0), 0);
 /* valor de la parte principal: lo que no se llevan las demás */
@@ -6929,13 +6995,13 @@ function splitField(){
       '<button type="button" class="xdel" data-xdel="' + i + '" aria-label="Quitar esta parte">✕</button></div>';
   });
   if (abierta >= 0) { const p = F.parts[abierta], c = cat(p.cat);
-    h += '<div class="xpick">' + gridPicker('gasto', c ? (c.parentId || c.id) : null, c && c.parentId ? c.id : null, true, p._expand || null, 'x' + abierta) + '</div>'; }
+    h += '<div class="xpick">' + gridPicker(F.type, c ? (c.parentId || c.id) : null, c && c.parentId ? c.id : null, true, p._expand || null, 'x' + abierta) + '</div>'; }
   return h + '<button type="button" class="xadd" data-xadd>+ Agregar categoría</button></div></div>';
 }
 /* cambia el tipo del formulario conservando el valor escrito */
 function cambiarTipo(tipo){
   syncForm(); if (F.type === tipo) return drawForm();
-  F.type = tipo; if (tipo !== 'gasto') { F.parts = []; F.splitMode = null; F.ajena = null; } F.parent = null; F.sub = null; F.catOpen = true; F.expand = null;
+  F.type = tipo; F.parts = []; F.splitMode = null; if (tipo !== 'gasto') F.ajena = null; /* las partes llevan categorías del tipo anterior */ F.parent = null; F.sub = null; F.catOpen = true; F.expand = null;
   if (tipo !== 'ajuste') F.amount = Math.abs(F.amount);
   if (esDeuda(accById(F.accountId))) F.accountId = F.prevAcc || lastAccount();
   if (esDeuda(accById(F.toAccountId))) F.toAccountId = null;
@@ -6992,11 +7058,11 @@ function submitForm(){
   if (!F.accountId) return err('Elige una cuenta.');
   if (F.type === 'transferencia' && (!F.toAccountId || F.toAccountId === F.accountId)) return err('Elige una cuenta de destino distinta.');
   ajenaIgual(Math.abs(F.amount)); splitIgual();
-  const parts = F.type === 'gasto' ? (F.parts || []) : [];
+  const parts = F.type === 'gasto' || F.type === 'ingreso' ? (F.parts || []) : [];
   if (parts.length) {
     if (parts.some(p => !p.amount)) return err('Escribe el valor de cada parte o quítala.');
     if (parts.some(p => !p.cat)) return err('Elige la categoría de cada parte o quítala.');
-    if (Math.abs(F.amount) - ajenaMonto() - partsSum() <= 0) return err('Las partes suman todo el gasto: deja algo para ' + ((cat(F.sub || F.parent) || {}).name || 'la categoría de arriba') + ' o quita una parte.');
+    if (Math.abs(F.amount) - ajenaMonto() - partsSum() <= 0) return err('Las partes suman todo el ' + F.type + ': deja algo para ' + ((cat(F.sub || F.parent) || {}).name || 'la categoría de arriba') + ' o quita una parte.');
   }
   const aj = F.type === 'gasto' && !esDeuda(accById(F.accountId)) ? ajenaMonto() : 0;
   if (F.type === 'gasto' && F.ajena && F.ajena.on && !esDeuda(accById(F.accountId))) {
@@ -7016,9 +7082,9 @@ function submitForm(){
   const i = S.transactions.findIndex(x => x.id === t.id);
   if (i >= 0) { const o = S.transactions[i]; t.ts = o.ts || t.ts; if (o.src) t.src = o.src; if (o.auto) t.auto = o.auto; if (o.pending && t.type === 'transferencia') t.pending = true; S.transactions[i] = t; } else S.transactions.push(t);
   syncFund(t);
-  if (grp || F.grp) { /* partes del gasto dividido: crea, actualiza y borra las que quitaste */
+  if (grp || F.grp) { /* partes del gasto o ingreso dividido: crea, actualiza y borra las que quitaste */
     const keep = new Set([t.id]);
-    for (const p of parts) { const x = { id:p.id || uid(), type:'gasto', amount:p.amount, date:t.date, ts:t.ts, accountId:p.acc, categoryId:p.cat, note:t.note, grp };
+    for (const p of parts) { const x = { id:p.id || uid(), type:t.type, amount:p.amount, date:t.date, ts:t.ts, accountId:p.acc, categoryId:p.cat, note:t.note, grp };
       if (t.pending) x.pending = true; keep.add(x.id);
       const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); syncFund(x); }
     excGuardar(t, grp, keep);
@@ -7456,8 +7522,8 @@ document.addEventListener('click', e => {
     F.parent = st.parent; F.sub = st.sub; F.catOpen = st.open; F.expand = st.expand; return drawForm(); }
 
   if (d.fa) { syncForm(); F[d.fa] = d.id; return drawForm(); }
-  if (d.xmode !== undefined) { syncForm(); /* dividir: empieza con una segunda parte en partes iguales */
-    if (F.splitMode) { F.splitMode = null; F.parts = []; } else { F.splitMode = 'multi'; F.igual = true; F.parts = [{ cat:'', acc:F.accountId, amount:0, _open:true }]; }
+  if (d.xmode !== undefined) { syncForm(); /* dividir: empieza con una segunda parte; el gasto en partes iguales, el ingreso con valores exactos */
+    if (F.splitMode) { F.splitMode = null; F.parts = []; } else { F.splitMode = 'multi'; F.igual = F.type === 'gasto'; F.parts = [{ cat:'', acc:F.accountId, amount:0, _open:true }]; }
     $('#f-err') && ($('#f-err').textContent = ''); return drawForm(); }
   if (d.xadd !== undefined) { syncForm(); F.parts.forEach(p => { p._open = false; p._expand = null; }); F.parts.push({ cat:'', acc:F.accountId, amount:0, _open:true }); return drawForm(); }
   if (d.xpick !== undefined) { syncForm(); const i = +d.xpick, ab = F.parts[i]._open; F.parts.forEach(p => { p._open = false; p._expand = null; }); F.parts[i]._open = !ab; return drawForm(); }
