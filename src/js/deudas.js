@@ -48,6 +48,36 @@ function enRubro(t, pl, p){
   return prestamoEnPeriodo(t, p);
 }
 
+/* ----- lo que pagaste con la tarjeta por otra persona (préstamo o parte ajena de un gasto) -----
+   La tarjeta se paga desde su bolsillo (GTC), así que lo que te devuelvan debe terminar ahí. Si el cobro llega
+   a otra cuenta, queda un traslado en Por mover hacia ese bolsillo, igual que una compra que se paga con otro. */
+const tcDeDeuda = t => { const c = t && t.type === 'transferencia' && t.src !== 'deuda' ? cardOf(t.accountId) : null; return c && cardPocket(c) ? c : null; };
+const deudaDeCobro = x => x && x.src === 'deuda' && x.auto ? S.transactions.find(y => y.id === x.auto) : null;
+/* lo que aún te deben de compras hechas con esa tarjeta */
+const teDebenTc = c => deudasAbiertas().filter(x => x.k === 'cobrar' && (tcDeDeuda(x.t) || {}).id === c.id).reduce((s, x) => s + x.falta, 0);
+/* deja al día el traslado pendiente de un cobro (x: transferencia src 'deuda'). Con nuevo lo crea si falta (cobros
+   nuevos o cuando cambias su cuenta); si no, solo actualiza o quita el que ya existe, para no llenar Por mover con
+   cobros viejos que ya moviste en Lulo. */
+function syncCobroTc(x, nuevo){
+  const ex = S.transactions.find(y => y.type === 'transferencia' && y.pending && y.auto === x.id);
+  const d = deudaDeCobro(x), c = tcDeDeuda(d), pk = c && cardPocket(c), dest = accById(x.toAccountId);
+  if (!pk || x.toAccountId === pk || !dest || esDeuda(dest) || isCard(dest)) { if (ex) S.transactions = S.transactions.filter(y => y !== ex); return; }
+  const note = 'Para la tarjeta: te pagaron ' + deudaNombre(d).replace(/^Parte de otra persona( \d+ de \d+)?: /, '');
+  if (ex) { if (movOmitido(ex) && ex.accountId !== x.toAccountId) ex.src = 'tarjeta'; /* otra cuenta: vuelve a avisar */
+    Object.assign(ex, { amount:x.amount, accountId:x.toAccountId, toAccountId:pk, note }); return; }
+  if (nuevo) S.transactions.push({ id:uid(), type:'transferencia', amount:x.amount, date:x.date, ts:Date.now(), accountId:x.toAccountId, toAccountId:pk, note, src:'tarjeta', auto:x.id, pending:true });
+}
+/* traslados pendientes cuyo movimiento de origen ya no existe (por ejemplo, un cobro que se borró con su gasto) */
+function limpiarMovHuerfanos(){
+  const ids = new Set(S.transactions.map(y => y.id));
+  S.transactions = S.transactions.filter(y => !(y.type === 'transferencia' && y.pending && y.auto && (y.src === 'tarjeta' || movOmitido(y)) && !ids.has(y.auto)));
+}
+/* en el formulario de préstamo hecho con la tarjeta: a dónde debe llegar lo que te devuelvan */
+function deudaTcNota(){
+  const c = F.type === 'transferencia' ? cardOf(F.accountId) : null, pk = c && cardPocket(c); if (!pk) return '';
+  return '<p class="note" style="padding:0;margin:0">Lo pagaste con la tarjeta, que se paga desde ' + esc(accShort(pk)) + '. Cuando te devuelvan, Caudal te propone ' + esc(accShort(pk)) + '; si llega a otra cuenta, te queda en Por mover. Si al cierre no te han pagado, sale de ' + esc(accShort(pk)) + ' igual: el presupuesto que elijas es el que lo cubre mientras tanto.</p>';
+}
+
 /* filas de deudas abiertas con su botón de pago (Cuentas e Inicio) */
 const deudaFilas = ab => '<div>' + ab.map(({ t, k, falta, pagado }) =>
   '<div class="set deuda"><button class="t" data-dver="' + esc(t.id) + '"><b>' + esc(deudaNombre(t)) + '</b><span>' + (k === 'pagar' ? 'Debes' : 'Te deben') + ' · ' + fmtShort(parseISO(t.date)) + (pagado ? ' · abonado ' + money(pagado) + ' de ' + money(t.amount) : '') + '</span></button>' +
@@ -114,7 +144,7 @@ function deudaVerSheet(id){
 let DP = null;
 function deudaPagarSheet(id){
   const it = deudasAbiertas().find(x => x.t.id === id); if (!it) return toast('Esa deuda ya está saldada');
-  const pl = planFor(period(0)), pref = (pl && pl.from) || lastAccount();
+  const pl = planFor(period(0)), tc = it.k === 'cobrar' && tcDeDeuda(it.t), pref = tc ? cardPocket(tc) : (pl && pl.from) || lastAccount();
   DP = { it, filas:[{ acc:accById(pref) && !esDeuda(accById(pref)) ? pref : null, monto:it.falta }] };
   deudaPagarDraw();
 }
@@ -129,7 +159,9 @@ function dpNota(){
 function deudaPagarDraw(){
   const { it, filas } = DP, pagar = it.k === 'pagar', opts = dpOpts();
   let h = '<div class="sheet-h"><b id="sheet-title">' + (pagar ? 'Pagar deuda' : 'Te pagaron') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dpay">' +
-    '<section class="card glow" style="padding:16px"><span class="label">' + esc(deudaNombre(it.t)) + '</span><div class="tile-v num">' + money(it.falta) + '</div><span class="tile-s">' + (pagar ? 'Te falta pagar' : 'Te falta recibir') + (it.pagado ? ' · ya van ' + money(it.pagado) + ' de ' + money(it.t.amount) : '') + '</span></section>';
+    '<section class="card glow" style="padding:16px"><span class="label">' + esc(deudaNombre(it.t)) + '</span><div class="tile-v num">' + money(it.falta) + '</div><span class="tile-s">' + (pagar ? 'Te falta pagar' : 'Te falta recibir') + (it.pagado ? ' · ya van ' + money(it.pagado) + ' de ' + money(it.t.amount) : '') + '</span></section>'
+  const tc = !pagar && tcDeDeuda(it.t);
+  if (tc) h += '<p class="note" style="padding:0;margin:0">Lo pagaste con ' + esc(accShort(tc.id)) + ': lo que te devuelvan va a ' + esc(accShort(cardPocket(tc))) + ' para pagarla. Si te llega a otra cuenta, te queda en Por mover.</p>';
   if (filas.length === 1) { const f = filas[0];
     h += '<div class="field"><label class="label" for="dp-amt">Valor</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="dp-amt" data-dpm="0" inputmode="numeric" class="num" value="' + (f.monto ? nf.format(f.monto) : '') + '" style="font-size:28px"></div></div>' +
       '<div class="field"><span class="label">' + (pagar ? 'Sale de' : 'Llega a') + '</span><div class="cgrid">' + opts.map(a => '<button type="button" class="ctile sm" data-dpacc="' + esc(a.id) + '" aria-pressed="' + (f.acc === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div>' +
@@ -166,8 +198,9 @@ document.addEventListener('click', e => {
     if (v > it.falta) return err('Es más de lo que falta (' + money(it.falta) + ').');
     if (F0.some(f => !f.acc)) return err(F0.length > 1 ? 'Elige la cuenta de cada valor.' : 'Elige la cuenta.');
     const D = deudaAcc(it.k), pagar = it.k === 'pagar', hoy = iso(new Date()), ts = Date.now();
-    F0.forEach((f, i) => S.transactions.push({ id:uid(), type:'transferencia', amount:f.monto, date:hoy, ts:ts + i, accountId:pagar ? f.acc : D.id, toAccountId:pagar ? D.id : f.acc,
-      note:(pagar ? 'Pago de deuda' : 'Te pagaron') + ': ' + deudaNombre(it.t), src:'deuda', auto:it.t.id }));
+    F0.forEach((f, i) => { const x = { id:uid(), type:'transferencia', amount:f.monto, date:hoy, ts:ts + i, accountId:pagar ? f.acc : D.id, toAccountId:pagar ? D.id : f.acc,
+      note:(pagar ? 'Pago de deuda' : 'Te pagaron') + ': ' + deudaNombre(it.t), src:'deuda', auto:it.t.id };
+      S.transactions.push(x); if (!pagar) syncCobroTc(x, true); });
     sortTx(S); save(); DP = null; closeSheet(); render(); dpVolver();
     return toast(v === it.falta ? (pagar ? 'Deuda pagada' : 'Préstamo saldado') : 'Abono registrado · faltan ' + money(it.falta - v)); }
 }, true);
@@ -248,11 +281,14 @@ function ajenaGuardar(t, a, keep, grpViejo){
       note:'Parte de otra persona' + (ps.length > 1 ? ' ' + (i + 1) + ' de ' + ps.length : '') + (t.note ? ': ' + t.note : ''), src:'ajena', grp:t.grp };
     ponTx(x); quedan.add(x.id); if (keep) keep.add(x.id);
     if (p.abonos) return; /* con abonos parciales el cobro se maneja en Cuentas › Deudas */
-    if (p.devuelto && p.acc) ponTx({ id:p.pagoId || uid(), type:'transferencia', amount:p.monto, date:t.date, ts:t.ts + 1, accountId:x.toAccountId, toAccountId:p.acc, note:'Te pagaron: ' + x.note, src:'deuda', auto:x.id });
+    if (p.devuelto && p.acc) { const viejo = p.pagoId && S.transactions.find(y => y.id === p.pagoId);
+      const y = { id:p.pagoId || uid(), type:'transferencia', amount:p.monto, date:t.date, ts:t.ts + 1, accountId:x.toAccountId, toAccountId:p.acc, note:'Te pagaron: ' + x.note, src:'deuda', auto:x.id };
+      ponTx(y); syncCobroTc(y, !viejo || viejo.toAccountId !== p.acc); }
     else if (p.pagoId) S.transactions = S.transactions.filter(y => y.id !== p.pagoId);
   });
   const fuera = new Set(antes.filter(id => !quedan.has(id)));
   if (fuera.size) S.transactions = S.transactions.filter(y => !fuera.has(y.id) && !(y.src === 'deuda' && fuera.has(y.auto)));
+  limpiarMovHuerfanos();
 }
 /* al abrir un gasto guardado: suma las partes ajenas al total y recupera quién ya te pagó */
 function ajenaCargar(t){
