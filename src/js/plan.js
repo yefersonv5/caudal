@@ -109,7 +109,7 @@ function vPlan(p){
   const isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1;
   const total = planTotal(pl);
   const left = planQueda(pl, p, R);
-  const free = pl.income - total;
+  const free = pl.income - total, prox = planesOrden().find(v => v.start > p.e) || null; /* la versión que viene, si ya la creaste */
 
   /* en computador las secciones se reacomodan en columnas: se marcan los cortes */
   const mk = [out.length];
@@ -118,7 +118,10 @@ function vPlan(p){
     '<div class="big num ' + (left < 0 ? 'neg' : '') + '">' + (left < 0 ? '<small>−</small>' : '') + '<small>$</small>' + nf.format(Math.abs(left)) + '</div>' +
     '<div class="flowbar" aria-hidden="true">' + CLS.map(([k, col]) => { const v = pl.items.filter(i => i.cls === k).reduce((a, i) => a + i.amount, 0); return v ? '<i style="width:' + (v / Math.max(total, pl.income) * 100).toFixed(1) + '%;background:' + col + '"></i>' : ''; }).join('') + '</div>' +
     '<div class="stats3"><div><span>Ingreso del plan</span><b class="num">' + money(pl.income) + '</b></div><div><span>Ha entrado</span><b class="num ' + (R.inc >= pl.income ? 'pos' : '') + '">' + money(R.inc) + '</b></div>' +
-    '<div><span>' + (free >= 0 ? 'Sin asignar' : 'Asignas de más') + '</span><b class="num ' + (free < 0 ? 'neg' : '') + '">' + money(Math.abs(free)) + '</b></div></div></section>';
+    '<div><span>' + (free >= 0 ? 'Sin asignar' : 'Asignas de más') + '</span><b class="num ' + (free < 0 ? 'neg' : '') + '">' + money(Math.abs(free)) + '</b></div></div>' +
+    /* qué versión rige, la que viene si ya la creaste y el acceso a todas */
+    '<p class="note" style="padding:0;margin:0">' + ((S.plans || []).length > 1 ? 'Versión <b>' + esc(pl.name || 'Plan') + '</b> · ' : '') +
+      (isCur && prox ? 'Desde el ' + fechaLarga(prox.start) + ' rige <b>' + esc(prox.name || 'Plan') + '</b> · ' : '') + '<button class="lnk" data-pvers>' + ((S.plans || []).length > 1 ? 'Versiones' : 'Crear una versión nueva') + '</button></p></section>';
 
   mk.push(out.length);
   out += repartirCard(pl, p, R, isCur);
@@ -221,27 +224,61 @@ function newPlan(fromBudgets){
   return pl;
 }
 /* hoja del plan: primero los rubros (lo que más se ajusta); ingreso, cuentas y Excedentes plegados;
-   las versiones al final, solo para cuando el plan cambie de fondo */
+   con varias versiones, su nombre y desde cuándo rige */
 function planSheet(pl){
   PF = pl;
   ajIniciar(pl);
-  const vs = (S.plans || []).slice().sort((a, b) => b.start.localeCompare(a.start)), varias = vs.length > 1, p0 = period(0);
+  const varias = (S.plans || []).length > 1;
   let h = '<div class="sheet-h"><b id="sheet-title">' + (varias ? esc(pl.name || 'Plan') : 'Tu plan') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     ajBloque() +
     '<details class="fold"><summary>Ingreso, cuentas y Excedentes<span class="num">' + money(pl.income) + '</span></summary><div class="form">' +
     '<div class="field"><label class="label" for="p-inc">Ingreso mensual</label><input class="inp num" id="p-inc" inputmode="numeric" value="' + (pl.income ? nf.format(pl.income) : '') + '" placeholder="0"></div>' +
     '<div class="field"><label class="label" for="p-from">Cuenta donde llega el sueldo</label><select class="inp" id="p-from">' + accOptions(pl.from, 'Elige una cuenta') + '</select></div>' +
     '<div class="field"><label class="label" for="p-sur">Cuenta para lo que sobre</label><select class="inp" id="p-sur">' + accOptions(pl.surplus, 'Ninguna') + '</select></div>' + excAjustes(pl) + '</div></details>' +
-    '<details class="fold"' + (varias ? ' open' : '') + '><summary>Versiones<span>' + (varias ? vs.length + ' versiones' : 'Solo esta') + '</span></summary><div class="form">' +
-    '<p class="note" style="padding:0">Tus ajustes se guardan sobre este mismo plan. Crea una versión solo si tu plan cambia de fondo (otro sueldo, otro reparto): desde ese periodo rige la nueva y los meses anteriores se siguen comparando con la que tenían.</p>' +
-    (varias ? '<div class="two"><div class="field"><label class="label" for="p-name">Nombre de esta versión</label><input class="inp" id="p-name" value="' + esc(pl.name || '') + '" autocomplete="off"></div>' +
-      '<div class="field"><label class="label" for="p-start">Vigente desde</label><input class="inp" type="date" id="p-start" value="' + esc(pl.start) + '"></div></div>' +
-      '<div>' + vs.map(v => '<button class="acc" type="button" data-pedit="' + esc(v.id) + '"' + (v === pl ? ' aria-current="true"' : '') + '><span class="nm">' + esc(v.name || 'Plan') + (v === pl ? ' · abierta' : '') + '<br><span class="tile-s">Desde el ' + fmtShort(parseISO(v.start)) + ' de ' + v.start.slice(0, 4) + '</span></span><span class="am num">' + money(planTotal(v)) + '</span></button>').join('') + '</div>' +
-      '<button class="btn ghost block" type="button" id="p-del">Eliminar esta versión</button>' : '') +
-    (pl.start < p0.s ? '<button class="btn ghost block" type="button" data-pver>Crear versión desde el ' + fmtShort(p0.start) + '</button>' : '') + '</div></details>' +
+    /* nombre, vigencia y borrar la versión; la lista y las versiones nuevas viven en Plan › Versiones */
+    (varias ? '<details class="fold"><summary>Nombre y vigencia<span>Desde el ' + fechaLarga(pl.start) + '</span></summary><div class="form">' +
+      '<div class="field"><label class="label" for="p-name">Nombre de esta versión</label><input class="inp" id="p-name" value="' + esc(pl.name || '') + '" autocomplete="off"></div>' +
+      '<div class="field"><label class="label" for="p-start">Rige desde</label><input class="inp" type="date" id="p-start" value="' + esc(pl.start) + '"></div>' +
+      '<button class="btn ghost block" type="button" id="p-del">Eliminar esta versión</button></div></details>' : '') +
+    '<button class="btn ghost block" type="button" data-pvers>' + (varias ? 'Ver todas las versiones' : 'Crear otra versión del plan') + '</button>' +
     '<button class="btn block" type="button" id="p-listo" data-close>Listo</button></div>';
   openSheet(h); ajRefresh();
 }
+/* ----- versiones del plan: cuál rige hoy, cuál viene y cuáles quedaron atrás. Una versión rige desde su fecha
+   hasta el día antes de la siguiente; los periodos pasados se siguen comparando con la que tenían. ----- */
+const planesOrden = () => (S.plans || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+const fechaLarga = ds => fmtShort(parseISO(ds)) + ' ' + ds.slice(0, 4);
+const diaAntes = ds => iso(new Date(parseISO(ds).getTime() - 864e5));
+const proxInicio = () => iso(new Date(parseISO(period(0).e).getTime() + 864e5));
+function verEstado(v){ const p0 = period(0); return v === planFor(p0) ? 'vigente' : v.start > p0.e ? 'proxima' : 'anterior'; }
+const VER_CHIP = { vigente:['on', 'Vigente'], proxima:['next', 'Próxima'], anterior:['', 'Anterior'] };
+function versionesHoja(){
+  const vs = planesOrden(), filas = vs.slice().reverse().map(v => { const k = vs.indexOf(v), sig = vs[k + 1], [c, t] = VER_CHIP[verEstado(v)];
+    return '<button class="acc ver" type="button" data-pedit="' + esc(v.id) + '"><span class="nm">' + esc(v.name || 'Plan') + ' <span class="vchip ' + c + '">' + t + '</span>' +
+      '<small>Desde el ' + fechaLarga(v.start) + (sig ? ' hasta el ' + fechaLarga(diaAntes(sig.start)) : '') + '</small></span><span class="am num">' + money(planTotal(v)) + '</span></button>'; }).join('');
+  pintarHoja('<div class="sheet-h"><b id="sheet-title">Versiones del plan</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+    '<p class="insight" style="margin:0">Cada versión rige desde su fecha hasta que empieza la siguiente. Crea una cuando tu plan cambie de fondo, como el plan del año nuevo; los meses que ya pasaron se siguen comparando con la que tenían.</p>' +
+    '<section class="card" style="padding:4px 16px">' + filas + '</section>' +
+    '<button class="btn accent block" type="button" data-pvnueva>+ Nueva versión</button></div>');
+}
+/* nueva versión: desde cuándo rige y de cuál se copia (por defecto, la vigente) */
+let VN = null;
+function versionNueva(){
+  const p0 = period(0), prox = proxInicio(), cur = planFor(p0);
+  VN = VN || { desde:'prox', fecha:prox, base:cur ? cur.id : '', name:'' };
+  const ini = VN.desde === 'prox' ? prox : VN.desde === 'este' ? p0.s : VN.fecha, mesN = parseISO(VN.desde === 'prox' ? iso(new Date(parseISO(prox).getTime() + 10 * 864e5)) : ini);
+  const sug = 'Plan ' + MESL[mesN.getMonth()] + ' ' + mesN.getFullYear();
+  const op = (k, t, sub) => '<button type="button" class="ctile sm" data-pvdesde="' + k + '" aria-pressed="' + (VN.desde === k) + '"><span class="nm">' + t + '</span><span class="tile-s">' + sub + '</span></button>';
+  pintarHoja('<div class="sheet-h"><b id="sheet-title">Nueva versión</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form vnueva">' +
+    '<div class="field"><span class="label">¿Desde cuándo rige?</span><div class="cgrid">' + op('prox', 'Próximo periodo', 'Desde el ' + fechaLarga(prox)) + op('este', 'Este periodo', 'Desde el ' + fechaLarga(p0.s)) + op('otra', 'Otra fecha', 'La eliges tú') + '</div>' +
+    (VN.desde === 'otra' ? '<input class="inp" type="date" id="vn-fecha" value="' + esc(VN.fecha) + '" style="margin-top:8px">' : '') +
+    (VN.desde === 'prox' ? '<p class="note" style="padding:0;margin:6px 0 0">Si te pagan antes, igual rige desde el periodo que abra ese sueldo.</p>' : '') + '</div>' +
+    '<div class="field"><label class="label" for="vn-base">Copiar rubros y valores de</label><select class="inp" id="vn-base">' + planesOrden().reverse().map(v => '<option value="' + esc(v.id) + '"' + (v.id === VN.base ? ' selected' : '') + '>' + esc(v.name || 'Plan') + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label class="label" for="vn-name">Nombre</label><input class="inp" id="vn-name" value="' + esc(VN.name || sug) + '" autocomplete="off"></div>' +
+    '<button class="btn accent block" type="button" data-pvcrear>Crear y ajustar rubros</button></div>');
+}
+function vnLeer(){ const n = $('#vn-name'), f = $('#vn-fecha'), b = $('#vn-base'); if (n) VN.name = n.value.trim(); if (f && f.value) VN.fecha = f.value; if (b) VN.base = b.value; }
+
 /* ----- hoja de un rubro: arriba lo esencial (para qué es, nombre, valor y qué gastos cuentan); lo demás plegado ----- */
 /* rubro de la versión donde ya cuenta una categoría, sin contar el que se edita */
 const rubroDeCat = (pl, cid, sinId) => pl.items.find(i => i.id !== sinId && (i.cats || []).includes(cid)) || null;
@@ -307,10 +344,15 @@ document.addEventListener('click', e => {
   if (d.pmode) { ui.pmode = d.pmode; return render(); }
   if (d.pnew !== undefined) { const pl = newPlan(Object.keys(S.budgets || {}).length > 0); (S.plans = S.plans || []).push(pl); save(); render(); return planSheet(pl); }
   if (d.pedit !== undefined) { const pl = d.pedit ? S.plans.find(x => x.id === d.pedit) : planFor(period(ui.offset)); if (pl) planSheet(pl); return; }
-  if (d.pver !== undefined) { const cur = planFor(period(0)) || planFor(period(ui.offset)); const p0 = period(0);
-    if (cur && cur.start === p0.s) { toast('Ya tienes una versión desde el ' + fmtShort(p0.start) + ': edítala aquí', 3000); return planSheet(cur); }
-    const pl = cur ? { ...JSON.parse(JSON.stringify(cur)), id:uid(), name:'Plan ' + MESL[p0.start.getMonth()] + ' ' + p0.start.getFullYear(), start:p0.s } : newPlan(false);
-    pl.items.forEach(i => i.id = uid()); (S.plans = S.plans || []).push(pl); save(); render(); toast('Versión creada desde el ' + fmtShort(p0.start)); return planSheet(pl); }
+  if (d.pvers !== undefined) return versionesHoja();
+  if (d.pvnueva !== undefined) { VN = null; return versionNueva(); }
+  if (d.pvdesde && VN) { vnLeer(); VN.desde = d.pvdesde; return versionNueva(); }
+  if (d.pvcrear !== undefined && VN) { vnLeer();
+    const p0 = period(0), ini = VN.desde === 'prox' ? proxInicio() : VN.desde === 'este' ? p0.s : VN.fecha;
+    const igual = (S.plans || []).find(x => x.start === ini); if (igual) { VN = null; toast('Ya tienes una versión desde el ' + fechaLarga(ini) + ': edítala aquí', 3000); return planSheet(igual); }
+    const base = S.plans.find(x => x.id === VN.base);
+    const pl = base ? { ...JSON.parse(JSON.stringify(base)), id:uid(), name:VN.name || 'Plan', start:ini } : { ...newPlan(false), name:VN.name || 'Plan', start:ini };
+    pl.items.forEach(i => i.id = uid()); S.plans.push(pl); VN = null; save(); render(); toast('Versión creada desde el ' + fechaLarga(ini)); return planSheet(pl); }
   if (d.pitem) { const pl = (PF && PF.items.some(i => i.id === d.pitem)) ? PF : planFor(period(ui.offset)); if (!pl) return; PF = pl; return itemSheet(pl.items.find(i => i.id === d.pitem)); }
   if (d.padd !== undefined) { if (!PF) PF = planFor(period(ui.offset)); return itemSheet(null); }
   if (d.prep || d.prepall !== undefined || d.pexc) {
