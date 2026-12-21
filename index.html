@@ -395,22 +395,22 @@ body.lock>.fab{visibility:hidden}
 .acc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .acc .nm small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted);white-space:normal}
 .acc .am{font-weight:600;font-variant-numeric:tabular-nums}
-/* pestaña Cuentas: una lista con Efectivo y Bancos; cada banco con bolsillos es un bloque que se abre y se cierra */
+/* pestaña Cuentas: una lista con Efectivo y Bancos; cada banco con bolsillos muestra sus bolsillos en mosaicos */
 .acc-t{display:flex;justify-content:space-between;margin:14px 0 2px;font-size:13px;color:var(--muted)}
 .card-h+.acc-t{margin-top:4px}
-.acc-t+.acc,.acc-t+.accgrp{border-top:0}
+.acc-t+.acc,.acc-t+.banco{border-top:0}
 .set.subacc{padding-left:18px}
-.accgrp{border-top:.5px solid var(--line)}
-.acc-t+.accgrp .acc-h{border-top:0}
-.acc-h{border-top:0}
-.acc-h .chev{width:8px;height:8px;margin:0 4px 0 2px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(-45deg);transition:transform .2s}
-.acc-h[aria-expanded="true"] .chev{transform:rotate(45deg) translate(-2px,-2px)}
-.bols{margin:-4px 0 10px 20px;padding-left:20px;border-left:2px solid var(--line-2)}
-.acc.bol{padding:10px 0}
-.bols>.acc.bol:first-child{border-top:0}
-.acc.bol .nm{font-size:15px}
-.acc.bol .am{font-weight:500}
-.bol-add{display:block;margin:4px 0 0;font-size:14px}
+/* banco con bolsillos: cabecera y los bolsillos como mosaicos de dos, cada uno teñido con su pastel */
+.banco{border-top:.5px solid var(--line);padding-bottom:14px}
+.banco .acc-h{border-top:0}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:12px 14px 13px;border-radius:20px;text-align:left;background:color-mix(in srgb,var(--tono) calc(var(--tono-k) * .35),var(--surface-2))}
+.btile .bt-e{width:36px;height:36px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--tono) var(--tono-k),var(--surface))}
+.btile .bt-p{position:absolute;top:14px;right:14px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.btile .bt-n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:500}
+.btile .bt-v{font-family:var(--round);font-size:19px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.btile small{font-size:12px;color:var(--muted);line-height:1.3}
+.btile.add{align-items:center;justify-content:center;min-height:86px;background:transparent;border:1px dashed var(--line-2);color:var(--muted);font-size:14.5px}
 /* Disponible: qué cuentas suman (marcar y desmarcar con el círculo de selección de iOS) */
 .dsel-box{margin-top:6px}
 .dsel-g{display:flex;flex-direction:column;margin-top:10px}
@@ -435,6 +435,8 @@ body.lock>.fab{visibility:hidden}
 .catline{display:flex;align-items:center;gap:10px}
 .catline .em{width:24px;text-align:center;font-size:18px}
 .catline .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:500}
+.bpct{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:700;background:var(--surface-2);color:var(--ink)}
+.bpct.neg{color:var(--neg)} .bpct.warn{color:var(--warn)} .bpct.pos{color:var(--pos)}
 .catline .am{font-size:15.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .subs{display:flex;flex-direction:column;gap:5px;padding:2px 0 2px 34px}
 .subs div{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
@@ -1112,7 +1114,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261220210212';
+const BUILD = '20261221014432';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (claro u oscuro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1957,13 +1959,19 @@ function vCuentas(){
     return l.length ? '<small>' + esc(l.join(' · ')) + '</small>' : ''; };
   const fila = (a, nombre, cls) => '<button class="acc' + (cls || '') + '" data-accsheet="' + esc(a.id) + '">' + (cls ? '' : ico(a)) +
     '<span class="nm">' + esc(nombre || a.name) + sub(a) + '</span>' + monto(cls ? totalDe(a) : b[a.id] || 0) + '</button>';
-  /* banco con bolsillos (por parentAcc o por nombre): cabecera que abre y cierra, total y bolsillos */
+  /* banco con bolsillos (por parentAcc o por nombre): cabecera con su total y los bolsillos como mosaicos de dos
+     en fondo, cada uno con su emoji, su saldo grande y qué parte del banco es. Se ocultan con "Ocultar". */
+  const mosaico = (a, nombre, v, tot, nota) => { const n = partirEmoji(nombre), pct = tot > 0 && v / tot >= .005 ? Math.round(v / tot * 100) : null;
+    const txt = nota || [a.apart ? 'Apartada' : '', lastCuadre(a.id) ? cuadreTxt(a.id) : ''].filter(Boolean).join(' · ');
+    return '<button class="btile" data-accsheet="' + esc(a.id) + '"' + tonoDe(a.id) + '><span class="bt-e" aria-hidden="true">' + esc(n.emoji === '•' ? '💰' : n.emoji) + '</span>' +
+      (pct !== null ? '<span class="bt-p num">' + pct + '%</span>' : '') + '<span class="bt-n">' + esc(n.name) + '</span>' +
+      '<b class="bt-v num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</b>' + (txt ? '<small>' + esc(txt) + '</small>' : '') + '</button>'; };
   const banco = (k, a0, nombre, bols, libre, madre) => { const abierto = !accCerr.has(k), tot = bols.reduce((x, s) => x + totalDe(s), 0) + (libre ? b[libre.id] || 0 : 0);
-    return '<div class="accgrp"><button class="acc acc-h" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + ico(a0) +
-      '<span class="nm">' + esc(nombre) + '<small>' + plural(bols.length, 'bolsillo', 'bolsillos') + '</small></span>' + monto(tot) + '<span class="chev" aria-hidden="true"></span></button>' +
-      (abierto ? '<div class="bols">' + bols.map(s => fila(s, madre ? s.name : nombreBolsillo(s), ' bol')).join('') +
-        (libre ? '<button class="acc bol" data-accsheet="' + esc(libre.id) + '"><span class="nm">Saldo libre<small>En ' + esc(libre.name) + ', fuera de los bolsillos</small></span>' + monto(b[libre.id] || 0) + '</button>' : '') +
-        (madre ? '<button class="lnk bol-add" data-accedit="" data-madre="' + esc(madre.id) + '">+ Bolsillo</button>' : '') + '</div>' : '') + '</div>'; };
+    return '<div class="banco"><div class="acc acc-h">' + ico(a0) +
+      '<span class="nm">' + esc(nombre) + '<small>' + plural(bols.length, 'bolsillo', 'bolsillos') + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver bolsillos') + '</button></small></span>' + monto(tot) + '</div>' +
+      (abierto ? '<div class="bgrid">' + bols.map(s => mosaico(s, madre ? s.name : nombreBolsillo(s), totalDe(s), tot)).join('') +
+        (libre ? mosaico(libre, 'Saldo libre', b[libre.id] || 0, tot, 'Fuera de los bolsillos') : '') +
+        (madre ? '<button class="btile add" data-accedit="" data-madre="' + esc(madre.id) + '">+ Bolsillo</button>' : '') + '</div>' : '') + '</div>'; };
   const lista = l => agruparPorBanco(l).map(x => {
     if (!x.acc) return banco('banco:' + x.banco, x.list[0], x.banco, x.list, null, null);
     const subs = subsDe(x.acc.id); return subs.length ? banco(x.acc.id, x.acc, x.acc.name, subs, x.acc, x.acc) : fila(x.acc);
@@ -1976,7 +1984,7 @@ function vCuentas(){
     (tops.length ? grupo('Efectivo', efectivo) + grupo('Bancos y billeteras', resto) : '<p class="insight">Aún no tienes cuentas.</p>') + '</section>';
   out += cardSummary() + deudasCard();
   if (aiOn()) out += '<button class="btn block ghost" data-foto>Cuadrar con captura</button>';
-  out += '<p class="note">Toca una cuenta para ver sus movimientos, cuadrarla con el banco o editarla. Toca un banco para mostrar u ocultar sus bolsillos.</p>';
+  out += '<p class="note">Toca una cuenta o un bolsillo para ver sus movimientos, cuadrarlo con el banco o editarlo. El porcentaje de cada bolsillo es la parte del banco que tiene.</p>';
   return out;
 }
 
@@ -3777,7 +3785,7 @@ function vPlan(p){
       const c0 = g ? cat(i.cats[0]) : null;
       out += '<button class="bullet pitem" data-pitem="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc(g ? ((c0 && c0.emoji) || '•') : '⤵') + '</span><span class="nm">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
         '<div class="btrack"><div class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%' + (g ? '' : ';background:var(--in)') + '"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCur && g && !isFijo(i) ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
-        '<div class="meta num"><span>' + sobra + ((i.every || 1) > 1 ? ' · se paga ' + everyTxt(i.every) + ', apartas ' + money(i.amount) + ' al mes' : g && isFijo(i) ? ' · pago fijo' : '') + '</span><span>' + esc(accShort(i.acc)) + '</span></div></button>';
+        '<div class="meta num"><span>' + (g ? pctPill(s, b, cls) : '') + sobra + ((i.every || 1) > 1 ? ' · se paga ' + everyTxt(i.every) + ', apartas ' + money(i.amount) + ' al mes' : g && isFijo(i) ? ' · pago fijo' : '') + '</span><span>' + esc(accShort(i.acc)) + '</span></div></button>';
     }
   }
   out += '</div></section>';
@@ -3984,6 +3992,9 @@ document.addEventListener('change', e => {
 /* proyección de cierre del periodo: los rubros de gasto frecuente (3 o más movimientos) siguen su ritmo;
    los de pago puntual (servicios, cuotas) se cuentan por su valor de plan o lo ya pagado si fue más */
 
+/* porcentaje gastado de un presupuesto: píldora al comienzo de la línea de abajo, del color del estado */
+const pctPill = (s, b, cls) => b > 0 ? '<span class="bpct num' + (cls ? ' ' + cls : '') + '">' + Math.round(s / b * 100) + '%</span>' : '';
+
 /* ----- Inicio: avance de cada presupuesto del plan ----- */
 function budCard(p){
   const pl = planFor(p); if (!pl) return '';
@@ -4007,7 +4018,7 @@ function budCard(p){
     const sub = fx ? 'Pago fijo · ' + gastado : isCur && daysLeft && left > 0 ? gastado + ' · ' + money(left / daysLeft) + ' por día' : gastado;
     h += '<button class="bullet pitem" data-pbud="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc((c0 && c0.emoji) || '•') + '</span><span class="nm">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
       '<div class="btrack"><div class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCur && !fx ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
-      '<div class="meta num"><span>' + sub + '</span>' + (cls === 'warn' ? '<span class="warn">Vas rápido</span>' : '') + '</div></button>';
+      '<div class="meta num"><span>' + pctPill(s, b, cls) + sub + '</span>' + (cls === 'warn' ? '<span class="warn">Vas rápido</span>' : '') + '</div></button>';
   }
   if (rows.length > 4) h += '<button class="btn ghost block" data-budall>' + (open ? 'Ver menos' : 'Ver los ' + rows.length + ' presupuestos') + '</button>';
   return h + '</section>';
