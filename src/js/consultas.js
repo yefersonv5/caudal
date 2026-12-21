@@ -48,6 +48,13 @@ function dailyExp(p, budgeted){
   for (const t of S.transactions) { if (t.type !== 'gasto' || !inP(t, p)) continue; if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || (budgeted === 'var' && isFijo(it))) continue; } const i = dayIdx(p, t.date); a[i] += t.amount; c[i]++; }
   a.counts = c; return a;
 }
+/* "a este mismo día": un periodo cortado en su día n (0 es el día de pago). Los periodos no duran lo mismo,
+   así que se cuenta desde el primer día de cada uno y el corte nunca pasa de su último día */
+function hastaDia(q, n){ const e = iso(new Date(q.start.getTime() + n * 864e5)); return { ...q, e:e < q.e ? e : q.e }; }
+/* corte justo para comparar el periodo p con otro q: si p va en curso, q solo hasta el mismo día; si p ya cerró, q completo */
+const corteDe = (p, q) => iso(new Date()) <= p.e ? hastaDia(q, todayIdx(p)) : q;
+/* los n periodos anteriores al que se ve que tienen movimientos (para promedios) */
+function previosConDatos(n){ const r = []; for (let o = 1; o <= n; o++) { const q = period(ui.offset - o); if (S.transactions.some(t => inP(t, q))) r.push(q); } return r; }
 const cum = a => { let s = 0; return a.map(v => (s += v)); };
 const short = v => { const a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',') + ' M' : a >= 1e3 ? Math.round(v / 1e3) + ' mil' : String(Math.round(v)); };
 function niceStep(x){ const e = Math.pow(10, Math.floor(Math.log10(x || 1))); const f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; }

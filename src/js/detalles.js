@@ -12,16 +12,17 @@ function catSheet(id, sub){
   }
   const c = cat(id), x = m[id] || { total:0, subs:{} };
   const inCat = t => { const tc = cat(t.categoryId), pc = parentOf(tc); return (pc ? pc.id : '_') === id; };
-  const prevP = period(ui.offset - 1), prevT = S.transactions.filter(t => t.type === 'gasto' && inP(t, prevP) && inCat(t)).reduce((a, t) => a + t.amount, 0);
-  let avg3 = 0, n3 = 0; for (let o = 1; o <= 3; o++) { const q = period(ui.offset - o); const v = S.transactions.filter(t => t.type === 'gasto' && inP(t, q) && inCat(t)).reduce((a, t) => a + t.amount, 0); if (S.transactions.some(t => inP(t, q))) { avg3 += v; n3++; } }
-  avg3 = n3 ? avg3 / n3 : 0;
+  /* periodo anterior y promedio de 3, cortados en el mismo día si este periodo va en curso */
+  const enCat = q => S.transactions.filter(t => t.type === 'gasto' && inP(t, q) && inCat(t)).reduce((a, t) => a + t.amount, 0);
+  const prevT = enCat(corteDe(p, period(ui.offset - 1))), p3 = previosConDatos(3), vivo = iso(new Date()) <= p.e;
+  const avg3 = p3.length ? p3.reduce((a, q) => a + enCat(corteDe(p, q)), 0) / p3.length : 0;
   const pl = planFor(p), it = pl ? itemOfCat(pl, id) : null;
   const dl = (a, b) => !b ? '' : Math.abs(a - b) / b < .05 ? '≈ igual' : (a > b ? '↑ ' : '↓ ') + Math.round(Math.abs(a - b) / b * 100) + '%';
   let h = '<div class="sheet-h"><b id="sheet-title">' + esc((c && c.emoji ? c.emoji + ' ' : '') + (c ? c.name : 'Sin categoría')) + '</b>' + (c ? '<button class="pill" data-cated="' + esc(c.id) + '">Editar</button>' : '') + '<button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
   h += '<section class="card glow" style="padding:16px"><span class="label">' + esc(pLabel(p)) + '</span><div class="tile-v num">' + money(x.total) + '</div>' +
     '<div class="stats3" style="margin-top:6px"><div><span>Del gasto total</span><b class="num">' + (total ? Math.round(x.total / total * 100) : 0) + '%</b></div>' +
     '<div><span>Periodo anterior</span><b class="num">' + money(prevT) + '</b><span class="' + (x.total > prevT ? 'neg' : 'pos') + '" style="font-size:11.5px">' + dl(x.total, prevT) + '</span></div>' +
-    '<div><span>Promedio 3 meses</span><b class="num">' + money(avg3) + '</b><span class="' + (x.total > avg3 ? 'neg' : 'pos') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>';
+    '<div><span>Promedio 3 meses</span><b class="num">' + money(avg3) + '</b><span class="' + (x.total > avg3 ? 'neg' : 'pos') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>' + (vivo ? '<p class="note" style="padding:0;margin:8px 0 0">Comparado hasta el día ' + (todayIdx(p) + 1) + ' de cada periodo.</p>' : '');
   if (it) { const b = itemBudget(pl, it, p), s0 = planReal(pl, p).r[it.id], s = quietItem(it) ? Math.min(s0, b) : s0;
     h += '<div class="bullet" style="border-top:0;padding-bottom:0"><div class="catline"><span class="nm">Rubro del plan: ' + esc(it.name) + '</span><span class="am num ' + (s > b ? 'neg' : '') + '">' + (s > b ? 'Te pasaste ' + money(s - b) : 'Quedan ' + money(b - s)) + '</span></div><div class="btrack"><div class="fill ' + (s > b ? 'neg' : '') + '" style="width:' + Math.min(100, s / Math.max(b, 1) * 100).toFixed(1) + '%"></div></div></div>'; }
   h += '</section>';

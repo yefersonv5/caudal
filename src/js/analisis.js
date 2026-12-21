@@ -101,7 +101,7 @@ function squarify(items, rect){
   return out;
 }
 function chartCategorias(p){
-  const m = spentByParent(p, 'gasto'), pm = spentByParent(period(ui.offset - 1), 'gasto');
+  const m = spentByParent(p, 'gasto'), pm = spentByParent(corteDe(p, period(ui.offset - 1)), 'gasto'), vivo = iso(new Date()) <= p.e;
   const rows = Object.entries(m).sort((a, b) => b[1].total - a[1].total);
   const total = rows.reduce((a, r) => a + r[1].total, 0);
   let out = '<section class="card"><div class="card-h"><h2>En qué se va</h2><span class="aside num">' + money(total) + '</span></div>';
@@ -132,7 +132,7 @@ function chartCategorias(p){
     if (open) out += '<div class="subs">' + Object.entries(x.subs).sort((a, b) => b[1] - a[1]).map(([sid, v]) => '<div><span>' + esc(sid === '_self' ? 'Sin subcategoría' : (((cat(sid) || {}).emoji || '') + ' ' + ((cat(sid) || {}).name || ''))) + '</span><span class="num">' + money(v) + '</span></div>').join('') + '</div>';
     out += '</button>';
   }
-  return out + '</div><p class="insight">Toca un recuadro del mapa para explorar esa categoría. La flecha compara con el periodo anterior.</p></section>';
+  return out + '</div><p class="insight">Toca un recuadro del mapa para explorar esa categoría. La flecha compara con el periodo anterior' + (vivo ? ' a este mismo día' : '') + '.</p></section>';
 }
 
 /* ----- presupuestos con ritmo ----- */
@@ -240,6 +240,31 @@ function chartPeriodos(){
     '<p class="note" style="padding:0">Cada barra es lo que entró menos lo que gastaste. Debajo del mes, el porcentaje de lo que entró que te quedó.' + (isLive ? ' * Periodo en curso.' : '') + ' Toca una barra para ver el detalle.</p></section>';
 }
 
+/* a este mismo día: lo gastado hasta hoy frente al periodo anterior y al promedio de los anteriores, cortados en el mismo día */
+function mismoDiaCard(p){
+  const ti = todayIdx(p), prevs = previosConDatos(6);
+  if (ti < 0 || !prevs.length) return '';
+  const vivo = iso(new Date()) <= p.e, gasto = q => totals(q).exp;
+  const hoy = gasto(p), ant = gasto(corteDe(p, period(ui.offset - 1)));
+  const prom = prevs.reduce((a, q) => a + gasto(corteDe(p, q)), 0) / prevs.length;
+  /* diferencia en palabras y en píldora: menos de 5% cuenta como lo mismo */
+  const dif = b => !b ? null : (hoy - b) / b;
+  const palabra = d => d === null ? '' : Math.abs(d) < .05 ? 'casi lo mismo que' : '<b class="' + (d > 0 ? 'neg' : 'pos') + '">' + Math.round(Math.abs(d) * 100) + '% ' + (d > 0 ? 'más' : 'menos') + '</b> que';
+  const pild = d => d === null ? '' : Math.abs(d) < .05 ? '<span class="delta muted">≈ igual</span>' : '<span class="delta ' + (d > 0 ? 'neg' : 'pos') + '">' + (d > 0 ? '↑ ' : '↓ ') + Math.round(Math.abs(d) * 100) + '%</span>';
+  const dA = dif(ant), dP = dif(prom), cuando = vivo ? 'a este día' : 'en todo el periodo';
+  const frase = (vivo ? 'Llevas ' : 'Gastaste ') + '<b>' + money(hoy) + '</b>.' +
+    (dA !== null ? ' Es ' + palabra(dA) + ' el periodo anterior ' + cuando : '') +
+    (dP !== null ? (dA !== null ? ' y ' : ' Es ') + palabra(dP) + ' tu promedio' : '') + (dA !== null || dP !== null ? '.' : '');
+  const mx = Math.max(1, hoy, ant, prom);
+  const fila = (lbl, v, col, d) => '<div class="mdia-r"><span>' + lbl + '</span><b class="num">' + pild(d) + money(v) + '</b><div class="mdia-bar"><i style="width:' + (v / mx * 100).toFixed(1) + '%;background:' + col + '"></i></div></div>';
+  return '<section class="card"><div class="card-h"><h2>A este mismo día</h2><span class="aside">' + (vivo ? 'Día ' + (ti + 1) + ' de ' + daysIn(p) : 'Periodo completo') + '</span></div>' +
+    '<p class="insight">' + frase + '</p><div class="mdia">' +
+    fila(vivo ? 'Este periodo, a hoy' : 'Este periodo', hoy, PAL.verde, null) +
+    fila('Periodo anterior', ant, PAL.gris, dA) +
+    fila('Tu promedio (' + prevs.length + (prevs.length === 1 ? ' periodo)' : ' periodos)'), prom, PAL.gris, dP) + '</div>' +
+    '<p class="note" style="padding:0;margin:10px 0 0">' + (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos.</p></section>';
+}
+
 /* cómo vas este periodo, en una frase y una barra: cuánto de lo que entró ya se gastó */
 function flowCard(p){
   const { inc, exp } = totals(p), rate = inc ? Math.round((inc - exp) / inc * 100) : null, pct = inc ? Math.round(exp / inc * 100) : null;
@@ -256,5 +281,5 @@ function flowCard(p){
 function vAnalisis(p){
   const { exp } = totals(p);
   return '<div class="hello"><h1>Análisis</h1><p>' + money(exp) + ' gastados del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' +
-    flowCard(p) + chartRitmo(p) + chartCategorias(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
+    flowCard(p) + mismoDiaCard(p) + chartRitmo(p) + chartCategorias(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
 }

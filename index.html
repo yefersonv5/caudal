@@ -308,6 +308,13 @@ body.lock>.fab{visibility:hidden}
 .banner b{color:var(--ink);font-weight:600}
 .filter{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;height:34px;padding:0 5px 0 14px;border-radius:999px;background:color-mix(in srgb,var(--tint) 14%,transparent);font-size:14px;font-weight:500;color:var(--tint)}
 .filter button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:color-mix(in srgb,var(--tint) 22%,transparent)}
+/* a este mismo día: tres filas con su barra (Análisis) */
+.mdia{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.mdia-r{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.mdia-r>span{font-size:14px;color:var(--muted)}
+.mdia-r>b{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
+.mdia-bar{grid-column:1/-1;height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.mdia-bar i{display:block;height:100%;border-radius:inherit}
 .delta{padding:2px 9px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500;white-space:nowrap}
 .tagp,.tagd{margin-left:6px;font-size:12px;font-style:normal;white-space:nowrap}
 .tagp{font-weight:500;color:var(--warn)}
@@ -1139,7 +1146,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261221030030';
+const BUILD = '20261221035737';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (claro u oscuro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1420,6 +1427,13 @@ function dailyExp(p, budgeted){
   for (const t of S.transactions) { if (t.type !== 'gasto' || !inP(t, p)) continue; if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || (budgeted === 'var' && isFijo(it))) continue; } const i = dayIdx(p, t.date); a[i] += t.amount; c[i]++; }
   a.counts = c; return a;
 }
+/* "a este mismo día": un periodo cortado en su día n (0 es el día de pago). Los periodos no duran lo mismo,
+   así que se cuenta desde el primer día de cada uno y el corte nunca pasa de su último día */
+function hastaDia(q, n){ const e = iso(new Date(q.start.getTime() + n * 864e5)); return { ...q, e:e < q.e ? e : q.e }; }
+/* corte justo para comparar el periodo p con otro q: si p va en curso, q solo hasta el mismo día; si p ya cerró, q completo */
+const corteDe = (p, q) => iso(new Date()) <= p.e ? hastaDia(q, todayIdx(p)) : q;
+/* los n periodos anteriores al que se ve que tienen movimientos (para promedios) */
+function previosConDatos(n){ const r = []; for (let o = 1; o <= n; o++) { const q = period(ui.offset - o); if (S.transactions.some(t => inP(t, q))) r.push(q); } return r; }
 const cum = a => { let s = 0; return a.map(v => (s += v)); };
 const short = v => { const a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace('.', ',') + ' M' : a >= 1e3 ? Math.round(v / 1e3) + ' mil' : String(Math.round(v)); };
 function niceStep(x){ const e = Math.pow(10, Math.floor(Math.log10(x || 1))); const f = x / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; }
@@ -1721,7 +1735,7 @@ function squarify(items, rect){
   return out;
 }
 function chartCategorias(p){
-  const m = spentByParent(p, 'gasto'), pm = spentByParent(period(ui.offset - 1), 'gasto');
+  const m = spentByParent(p, 'gasto'), pm = spentByParent(corteDe(p, period(ui.offset - 1)), 'gasto'), vivo = iso(new Date()) <= p.e;
   const rows = Object.entries(m).sort((a, b) => b[1].total - a[1].total);
   const total = rows.reduce((a, r) => a + r[1].total, 0);
   let out = '<section class="card"><div class="card-h"><h2>En qué se va</h2><span class="aside num">' + money(total) + '</span></div>';
@@ -1752,7 +1766,7 @@ function chartCategorias(p){
     if (open) out += '<div class="subs">' + Object.entries(x.subs).sort((a, b) => b[1] - a[1]).map(([sid, v]) => '<div><span>' + esc(sid === '_self' ? 'Sin subcategoría' : (((cat(sid) || {}).emoji || '') + ' ' + ((cat(sid) || {}).name || ''))) + '</span><span class="num">' + money(v) + '</span></div>').join('') + '</div>';
     out += '</button>';
   }
-  return out + '</div><p class="insight">Toca un recuadro del mapa para explorar esa categoría. La flecha compara con el periodo anterior.</p></section>';
+  return out + '</div><p class="insight">Toca un recuadro del mapa para explorar esa categoría. La flecha compara con el periodo anterior' + (vivo ? ' a este mismo día' : '') + '.</p></section>';
 }
 
 /* ----- presupuestos con ritmo ----- */
@@ -1860,6 +1874,31 @@ function chartPeriodos(){
     '<p class="note" style="padding:0">Cada barra es lo que entró menos lo que gastaste. Debajo del mes, el porcentaje de lo que entró que te quedó.' + (isLive ? ' * Periodo en curso.' : '') + ' Toca una barra para ver el detalle.</p></section>';
 }
 
+/* a este mismo día: lo gastado hasta hoy frente al periodo anterior y al promedio de los anteriores, cortados en el mismo día */
+function mismoDiaCard(p){
+  const ti = todayIdx(p), prevs = previosConDatos(6);
+  if (ti < 0 || !prevs.length) return '';
+  const vivo = iso(new Date()) <= p.e, gasto = q => totals(q).exp;
+  const hoy = gasto(p), ant = gasto(corteDe(p, period(ui.offset - 1)));
+  const prom = prevs.reduce((a, q) => a + gasto(corteDe(p, q)), 0) / prevs.length;
+  /* diferencia en palabras y en píldora: menos de 5% cuenta como lo mismo */
+  const dif = b => !b ? null : (hoy - b) / b;
+  const palabra = d => d === null ? '' : Math.abs(d) < .05 ? 'casi lo mismo que' : '<b class="' + (d > 0 ? 'neg' : 'pos') + '">' + Math.round(Math.abs(d) * 100) + '% ' + (d > 0 ? 'más' : 'menos') + '</b> que';
+  const pild = d => d === null ? '' : Math.abs(d) < .05 ? '<span class="delta muted">≈ igual</span>' : '<span class="delta ' + (d > 0 ? 'neg' : 'pos') + '">' + (d > 0 ? '↑ ' : '↓ ') + Math.round(Math.abs(d) * 100) + '%</span>';
+  const dA = dif(ant), dP = dif(prom), cuando = vivo ? 'a este día' : 'en todo el periodo';
+  const frase = (vivo ? 'Llevas ' : 'Gastaste ') + '<b>' + money(hoy) + '</b>.' +
+    (dA !== null ? ' Es ' + palabra(dA) + ' el periodo anterior ' + cuando : '') +
+    (dP !== null ? (dA !== null ? ' y ' : ' Es ') + palabra(dP) + ' tu promedio' : '') + (dA !== null || dP !== null ? '.' : '');
+  const mx = Math.max(1, hoy, ant, prom);
+  const fila = (lbl, v, col, d) => '<div class="mdia-r"><span>' + lbl + '</span><b class="num">' + pild(d) + money(v) + '</b><div class="mdia-bar"><i style="width:' + (v / mx * 100).toFixed(1) + '%;background:' + col + '"></i></div></div>';
+  return '<section class="card"><div class="card-h"><h2>A este mismo día</h2><span class="aside">' + (vivo ? 'Día ' + (ti + 1) + ' de ' + daysIn(p) : 'Periodo completo') + '</span></div>' +
+    '<p class="insight">' + frase + '</p><div class="mdia">' +
+    fila(vivo ? 'Este periodo, a hoy' : 'Este periodo', hoy, PAL.verde, null) +
+    fila('Periodo anterior', ant, PAL.gris, dA) +
+    fila('Tu promedio (' + prevs.length + (prevs.length === 1 ? ' periodo)' : ' periodos)'), prom, PAL.gris, dP) + '</div>' +
+    '<p class="note" style="padding:0;margin:10px 0 0">' + (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos.</p></section>';
+}
+
 /* cómo vas este periodo, en una frase y una barra: cuánto de lo que entró ya se gastó */
 function flowCard(p){
   const { inc, exp } = totals(p), rate = inc ? Math.round((inc - exp) / inc * 100) : null, pct = inc ? Math.round(exp / inc * 100) : null;
@@ -1876,7 +1915,7 @@ function flowCard(p){
 function vAnalisis(p){
   const { exp } = totals(p);
   return '<div class="hello"><h1>Análisis</h1><p>' + money(exp) + ' gastados del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' +
-    flowCard(p) + chartRitmo(p) + chartCategorias(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
+    flowCard(p) + mismoDiaCard(p) + chartRitmo(p) + chartCategorias(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
 }
 
 /* Cuentas: el disponible (sumando las cuentas que tú marques), tus cuentas separadas en Efectivo y Cuentas,
@@ -2178,16 +2217,17 @@ function catSheet(id, sub){
   }
   const c = cat(id), x = m[id] || { total:0, subs:{} };
   const inCat = t => { const tc = cat(t.categoryId), pc = parentOf(tc); return (pc ? pc.id : '_') === id; };
-  const prevP = period(ui.offset - 1), prevT = S.transactions.filter(t => t.type === 'gasto' && inP(t, prevP) && inCat(t)).reduce((a, t) => a + t.amount, 0);
-  let avg3 = 0, n3 = 0; for (let o = 1; o <= 3; o++) { const q = period(ui.offset - o); const v = S.transactions.filter(t => t.type === 'gasto' && inP(t, q) && inCat(t)).reduce((a, t) => a + t.amount, 0); if (S.transactions.some(t => inP(t, q))) { avg3 += v; n3++; } }
-  avg3 = n3 ? avg3 / n3 : 0;
+  /* periodo anterior y promedio de 3, cortados en el mismo día si este periodo va en curso */
+  const enCat = q => S.transactions.filter(t => t.type === 'gasto' && inP(t, q) && inCat(t)).reduce((a, t) => a + t.amount, 0);
+  const prevT = enCat(corteDe(p, period(ui.offset - 1))), p3 = previosConDatos(3), vivo = iso(new Date()) <= p.e;
+  const avg3 = p3.length ? p3.reduce((a, q) => a + enCat(corteDe(p, q)), 0) / p3.length : 0;
   const pl = planFor(p), it = pl ? itemOfCat(pl, id) : null;
   const dl = (a, b) => !b ? '' : Math.abs(a - b) / b < .05 ? '≈ igual' : (a > b ? '↑ ' : '↓ ') + Math.round(Math.abs(a - b) / b * 100) + '%';
   let h = '<div class="sheet-h"><b id="sheet-title">' + esc((c && c.emoji ? c.emoji + ' ' : '') + (c ? c.name : 'Sin categoría')) + '</b>' + (c ? '<button class="pill" data-cated="' + esc(c.id) + '">Editar</button>' : '') + '<button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
   h += '<section class="card glow" style="padding:16px"><span class="label">' + esc(pLabel(p)) + '</span><div class="tile-v num">' + money(x.total) + '</div>' +
     '<div class="stats3" style="margin-top:6px"><div><span>Del gasto total</span><b class="num">' + (total ? Math.round(x.total / total * 100) : 0) + '%</b></div>' +
     '<div><span>Periodo anterior</span><b class="num">' + money(prevT) + '</b><span class="' + (x.total > prevT ? 'neg' : 'pos') + '" style="font-size:11.5px">' + dl(x.total, prevT) + '</span></div>' +
-    '<div><span>Promedio 3 meses</span><b class="num">' + money(avg3) + '</b><span class="' + (x.total > avg3 ? 'neg' : 'pos') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>';
+    '<div><span>Promedio 3 meses</span><b class="num">' + money(avg3) + '</b><span class="' + (x.total > avg3 ? 'neg' : 'pos') + '" style="font-size:11.5px">' + dl(x.total, avg3) + '</span></div></div>' + (vivo ? '<p class="note" style="padding:0;margin:8px 0 0">Comparado hasta el día ' + (todayIdx(p) + 1) + ' de cada periodo.</p>' : '');
   if (it) { const b = itemBudget(pl, it, p), s0 = planReal(pl, p).r[it.id], s = quietItem(it) ? Math.min(s0, b) : s0;
     h += '<div class="bullet" style="border-top:0;padding-bottom:0"><div class="catline"><span class="nm">Rubro del plan: ' + esc(it.name) + '</span><span class="am num ' + (s > b ? 'neg' : '') + '">' + (s > b ? 'Te pasaste ' + money(s - b) : 'Quedan ' + money(b - s)) + '</span></div><div class="btrack"><div class="fill ' + (s > b ? 'neg' : '') + '" style="width:' + Math.min(100, s / Math.max(b, 1) * 100).toFixed(1) + '%"></div></div></div>'; }
   h += '</section>';

@@ -288,6 +288,13 @@ body.lock>.fab{visibility:hidden}
 .banner b{color:var(--ink);font-weight:600}
 .filter{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;height:34px;padding:0 5px 0 14px;border-radius:999px;background:color-mix(in srgb,var(--tint) 14%,transparent);font-size:14px;font-weight:500;color:var(--tint)}
 .filter button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:color-mix(in srgb,var(--tint) 22%,transparent)}
+/* a este mismo día: tres filas con su barra (Análisis) */
+.mdia{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.mdia-r{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.mdia-r>span{font-size:14px;color:var(--muted)}
+.mdia-r>b{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
+.mdia-bar{grid-column:1/-1;height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.mdia-bar i{display:block;height:100%;border-radius:inherit}
 .delta{padding:2px 9px;border-radius:999px;background:var(--surface-2);font-size:12.5px;font-weight:500;white-space:nowrap}
 .tagp,.tagd{margin-left:6px;font-size:12px;font-style:normal;white-space:nowrap}
 .tagp{font-weight:500;color:var(--warn)}
