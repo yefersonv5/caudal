@@ -122,8 +122,9 @@ function vCuentas(){
     }).join('');
     return bancos + (sueltas.length ? '<div class="bgrid sueltas">' + sueltas.map(a => mosaico(a, a.name, b[a.id] || 0, tot)).join('') + '</div>' : ''); };
   const efectivo = tops.filter(esEfectivoAcc), resto = tops.filter(a => !esEfectivoAcc(a));
-  const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0);
-    return '<div class="acc-t"><span>' + tit + '</span><span class="num">' + money(tot) + '</span></div>' + lista(l, tot); };
+  /* cada grupo (Efectivo, Bancos y billeteras) se oculta o se muestra desde su título, como los bolsillos de un banco */
+  const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0), k = 'grupo:' + tit, abierto = !accCerr.has(k);
+    return '<div class="acc-t"><span>' + tit + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver') + '</button></span><span class="num">' + money(tot) + '</span></div>' + (abierto ? lista(l, tot) : ''); };
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + plural(agruparPorBanco(tops).length, 'cuenta activa', 'cuentas activas') + '</p></div>';
   out += dispCard(b);
   out += '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-newacc>+ Nueva</button></div>' +
