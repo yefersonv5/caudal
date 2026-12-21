@@ -394,9 +394,10 @@ body.lock>.fab{visibility:hidden}
 .btile .bt-v{font-family:var(--round);font-size:19px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .btile small{font-size:12px;color:var(--muted);line-height:1.3}
 .btile.add{align-items:center;justify-content:center;min-height:86px;background:transparent;border:1px dashed var(--line-2);color:var(--muted);font-size:14.5px}
-/* versiones del plan: etiqueta de estado junto al nombre */
+/* Mis planes: etiqueta de estado junto al nombre (Activo, Próximo, Borrador, Anterior) */
 .vchip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;vertical-align:2px;background:var(--surface-2);color:var(--muted)}
 .vchip.on{background:color-mix(in srgb,var(--pos) 18%,var(--surface-2));color:var(--pos)}
+.vchip.draft{background:color-mix(in srgb,var(--warn) 18%,var(--surface-2));color:var(--warn)}
 .vchip.next{background:color-mix(in srgb,var(--accent) 16%,var(--surface-2));color:var(--accent)}
 .acc.ver .nm{white-space:normal}
 .vnueva .ctile .tile-s{display:block;font-size:12px;color:var(--muted)}
