@@ -103,13 +103,19 @@ function vCuentas(){
     return l.length ? '<small>' + esc(l.join(' · ')) + '</small>' : ''; };
   const fila = (a, nombre, cls) => '<button class="acc' + (cls || '') + '" data-accsheet="' + esc(a.id) + '">' + (cls ? '' : ico(a)) +
     '<span class="nm">' + esc(nombre || a.name) + sub(a) + '</span>' + monto(cls ? totalDe(a) : b[a.id] || 0) + '</button>';
-  /* banco con bolsillos (por parentAcc o por nombre): cabecera que abre y cierra, total y bolsillos */
+  /* banco con bolsillos (por parentAcc o por nombre): cabecera con su total y los bolsillos como mosaicos de dos
+     en fondo, cada uno con su emoji, su saldo grande y qué parte del banco es. Se ocultan con "Ocultar". */
+  const mosaico = (a, nombre, v, tot, nota) => { const n = partirEmoji(nombre), pct = tot > 0 && v / tot >= .005 ? Math.round(v / tot * 100) : null;
+    const txt = nota || [a.apart ? 'Apartada' : '', lastCuadre(a.id) ? cuadreTxt(a.id) : ''].filter(Boolean).join(' · ');
+    return '<button class="btile" data-accsheet="' + esc(a.id) + '"' + tonoDe(a.id) + '><span class="bt-e" aria-hidden="true">' + esc(n.emoji === '•' ? '💰' : n.emoji) + '</span>' +
+      (pct !== null ? '<span class="bt-p num">' + pct + '%</span>' : '') + '<span class="bt-n">' + esc(n.name) + '</span>' +
+      '<b class="bt-v num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</b>' + (txt ? '<small>' + esc(txt) + '</small>' : '') + '</button>'; };
   const banco = (k, a0, nombre, bols, libre, madre) => { const abierto = !accCerr.has(k), tot = bols.reduce((x, s) => x + totalDe(s), 0) + (libre ? b[libre.id] || 0 : 0);
-    return '<div class="accgrp"><button class="acc acc-h" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + ico(a0) +
-      '<span class="nm">' + esc(nombre) + '<small>' + plural(bols.length, 'bolsillo', 'bolsillos') + '</small></span>' + monto(tot) + '<span class="chev" aria-hidden="true"></span></button>' +
-      (abierto ? '<div class="bols">' + bols.map(s => fila(s, madre ? s.name : nombreBolsillo(s), ' bol')).join('') +
-        (libre ? '<button class="acc bol" data-accsheet="' + esc(libre.id) + '"><span class="nm">Saldo libre<small>En ' + esc(libre.name) + ', fuera de los bolsillos</small></span>' + monto(b[libre.id] || 0) + '</button>' : '') +
-        (madre ? '<button class="lnk bol-add" data-accedit="" data-madre="' + esc(madre.id) + '">+ Bolsillo</button>' : '') + '</div>' : '') + '</div>'; };
+    return '<div class="banco"><div class="acc acc-h">' + ico(a0) +
+      '<span class="nm">' + esc(nombre) + '<small>' + plural(bols.length, 'bolsillo', 'bolsillos') + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver bolsillos') + '</button></small></span>' + monto(tot) + '</div>' +
+      (abierto ? '<div class="bgrid">' + bols.map(s => mosaico(s, madre ? s.name : nombreBolsillo(s), totalDe(s), tot)).join('') +
+        (libre ? mosaico(libre, 'Saldo libre', b[libre.id] || 0, tot, 'Fuera de los bolsillos') : '') +
+        (madre ? '<button class="btile add" data-accedit="" data-madre="' + esc(madre.id) + '">+ Bolsillo</button>' : '') + '</div>' : '') + '</div>'; };
   const lista = l => agruparPorBanco(l).map(x => {
     if (!x.acc) return banco('banco:' + x.banco, x.list[0], x.banco, x.list, null, null);
     const subs = subsDe(x.acc.id); return subs.length ? banco(x.acc.id, x.acc, x.acc.name, subs, x.acc, x.acc) : fila(x.acc);
@@ -122,6 +128,6 @@ function vCuentas(){
     (tops.length ? grupo('Efectivo', efectivo) + grupo('Bancos y billeteras', resto) : '<p class="insight">Aún no tienes cuentas.</p>') + '</section>';
   out += cardSummary() + deudasCard();
   if (aiOn()) out += '<button class="btn block ghost" data-foto>Cuadrar con captura</button>';
-  out += '<p class="note">Toca una cuenta para ver sus movimientos, cuadrarla con el banco o editarla. Toca un banco para mostrar u ocultar sus bolsillos.</p>';
+  out += '<p class="note">Toca una cuenta o un bolsillo para ver sus movimientos, cuadrarlo con el banco o editarlo. El porcentaje de cada bolsillo es la parte del banco que tiene.</p>';
   return out;
 }
