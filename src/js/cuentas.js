@@ -128,11 +128,10 @@ function vCuentas(){
   const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0), k = 'grupo:' + tit, abierto = accAbierto(k);
     return '<div class="acc-t"><span>' + tit + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver') + '</button></span><span class="num">' + money(tot) + '</span></div>' + (abierto ? lista(l, tot) : ''); };
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + plural(agruparPorBanco(tops).length, 'cuenta activa', 'cuentas activas') + '</p></div>';
-  out += dispCard(b);
+  out += dispCard(b) + cuadrarFila();
   out += '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-newacc>+ Nueva</button></div>' +
     (tops.length ? grupo('Efectivo', efectivo) + grupo('Bancos y billeteras', resto) : '<p class="insight">Aún no tienes cuentas.</p>') + '</section>';
   out += cardSummary() + deudasCard();
-  if (aiOn()) out += '<button class="btn block ghost" data-foto>Cuadrar con captura</button>';
-  out += '<p class="note">Toca una cuenta o un bolsillo para ver sus movimientos, cuadrarlo con el banco o editarlo. El porcentaje de cada bolsillo es la parte del banco que tiene.</p>';
+  out += '<p class="note">Toca una cuenta o un bolsillo para ver sus movimientos o editarlo. El porcentaje de cada bolsillo es la parte del banco que tiene.</p>';
   return out;
 }

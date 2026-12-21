@@ -414,6 +414,22 @@ body.lock>.fab{visibility:hidden}
 .btile .bt-v{font-family:var(--round);font-size:19px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .btile small{font-size:12px;color:var(--muted);line-height:1.3}
 .btile.add{align-items:center;justify-content:center;min-height:86px;background:transparent;border:1px dashed var(--line-2);color:var(--muted);font-size:14.5px}
+/* versiones del plan: etiqueta de estado junto al nombre */
+.vchip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;vertical-align:2px;background:var(--surface-2);color:var(--muted)}
+.vchip.on{background:color-mix(in srgb,var(--pos) 18%,var(--surface-2));color:var(--pos)}
+.vchip.next{background:color-mix(in srgb,var(--accent) 16%,var(--surface-2));color:var(--accent)}
+.acc.ver .nm{white-space:normal}
+.vnueva .ctile .tile-s{display:block;font-size:12px;color:var(--muted)}
+/* filas que abren una hoja (Cuadrar con el banco, Deudas): una tarjeta de una sola línea */
+.card.cqrow,.card.cqop{flex-direction:row;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left}
+.cqrow .nm,.cqop .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cqrow .nm b,.cqop .nm b{font-size:16px;font-weight:600}
+.cqrow .nm small,.cqop .nm small{font-size:13px;color:var(--muted);line-height:1.35}
+.cqrow .chev{flex:none;font-size:22px;color:var(--faint)}
+.dmini{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.dmini b{color:var(--ink);font-weight:600}
+.cqop{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.acc .nm small.warn{color:var(--warn)}
 /* Disponible: qué cuentas suman (marcar y desmarcar con el círculo de selección de iOS) */
 .dsel-box{margin-top:6px}
 .dsel-g{display:flex;flex-direction:column;margin-top:10px}
@@ -1117,7 +1133,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261221015620';
+const BUILD = '20261221021253';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (claro u oscuro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1987,12 +2003,11 @@ function vCuentas(){
   const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0), k = 'grupo:' + tit, abierto = accAbierto(k);
     return '<div class="acc-t"><span>' + tit + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver') + '</button></span><span class="num">' + money(tot) + '</span></div>' + (abierto ? lista(l, tot) : ''); };
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + plural(agruparPorBanco(tops).length, 'cuenta activa', 'cuentas activas') + '</p></div>';
-  out += dispCard(b);
+  out += dispCard(b) + cuadrarFila();
   out += '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-newacc>+ Nueva</button></div>' +
     (tops.length ? grupo('Efectivo', efectivo) + grupo('Bancos y billeteras', resto) : '<p class="insight">Aún no tienes cuentas.</p>') + '</section>';
   out += cardSummary() + deudasCard();
-  if (aiOn()) out += '<button class="btn block ghost" data-foto>Cuadrar con captura</button>';
-  out += '<p class="note">Toca una cuenta o un bolsillo para ver sus movimientos, cuadrarlo con el banco o editarlo. El porcentaje de cada bolsillo es la parte del banco que tiene.</p>';
+  out += '<p class="note">Toca una cuenta o un bolsillo para ver sus movimientos o editarlo. El porcentaje de cada bolsillo es la parte del banco que tiene.</p>';
   return out;
 }
 
@@ -3744,7 +3759,7 @@ function vPlan(p){
   const isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1;
   const total = planTotal(pl);
   const left = planQueda(pl, p, R);
-  const free = pl.income - total;
+  const free = pl.income - total, prox = planesOrden().find(v => v.start > p.e) || null; /* la versión que viene, si ya la creaste */
 
   /* en computador las secciones se reacomodan en columnas: se marcan los cortes */
   const mk = [out.length];
@@ -3753,7 +3768,10 @@ function vPlan(p){
     '<div class="big num ' + (left < 0 ? 'neg' : '') + '">' + (left < 0 ? '<small>−</small>' : '') + '<small>$</small>' + nf.format(Math.abs(left)) + '</div>' +
     '<div class="flowbar" aria-hidden="true">' + CLS.map(([k, col]) => { const v = pl.items.filter(i => i.cls === k).reduce((a, i) => a + i.amount, 0); return v ? '<i style="width:' + (v / Math.max(total, pl.income) * 100).toFixed(1) + '%;background:' + col + '"></i>' : ''; }).join('') + '</div>' +
     '<div class="stats3"><div><span>Ingreso del plan</span><b class="num">' + money(pl.income) + '</b></div><div><span>Ha entrado</span><b class="num ' + (R.inc >= pl.income ? 'pos' : '') + '">' + money(R.inc) + '</b></div>' +
-    '<div><span>' + (free >= 0 ? 'Sin asignar' : 'Asignas de más') + '</span><b class="num ' + (free < 0 ? 'neg' : '') + '">' + money(Math.abs(free)) + '</b></div></div></section>';
+    '<div><span>' + (free >= 0 ? 'Sin asignar' : 'Asignas de más') + '</span><b class="num ' + (free < 0 ? 'neg' : '') + '">' + money(Math.abs(free)) + '</b></div></div>' +
+    /* qué versión rige, la que viene si ya la creaste y el acceso a todas */
+    '<p class="note" style="padding:0;margin:0">' + ((S.plans || []).length > 1 ? 'Versión <b>' + esc(pl.name || 'Plan') + '</b> · ' : '') +
+      (isCur && prox ? 'Desde el ' + fechaLarga(prox.start) + ' rige <b>' + esc(prox.name || 'Plan') + '</b> · ' : '') + '<button class="lnk" data-pvers>' + ((S.plans || []).length > 1 ? 'Versiones' : 'Crear una versión nueva') + '</button></p></section>';
 
   mk.push(out.length);
   out += repartirCard(pl, p, R, isCur);
@@ -3856,27 +3874,61 @@ function newPlan(fromBudgets){
   return pl;
 }
 /* hoja del plan: primero los rubros (lo que más se ajusta); ingreso, cuentas y Excedentes plegados;
-   las versiones al final, solo para cuando el plan cambie de fondo */
+   con varias versiones, su nombre y desde cuándo rige */
 function planSheet(pl){
   PF = pl;
   ajIniciar(pl);
-  const vs = (S.plans || []).slice().sort((a, b) => b.start.localeCompare(a.start)), varias = vs.length > 1, p0 = period(0);
+  const varias = (S.plans || []).length > 1;
   let h = '<div class="sheet-h"><b id="sheet-title">' + (varias ? esc(pl.name || 'Plan') : 'Tu plan') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     ajBloque() +
     '<details class="fold"><summary>Ingreso, cuentas y Excedentes<span class="num">' + money(pl.income) + '</span></summary><div class="form">' +
     '<div class="field"><label class="label" for="p-inc">Ingreso mensual</label><input class="inp num" id="p-inc" inputmode="numeric" value="' + (pl.income ? nf.format(pl.income) : '') + '" placeholder="0"></div>' +
     '<div class="field"><label class="label" for="p-from">Cuenta donde llega el sueldo</label><select class="inp" id="p-from">' + accOptions(pl.from, 'Elige una cuenta') + '</select></div>' +
     '<div class="field"><label class="label" for="p-sur">Cuenta para lo que sobre</label><select class="inp" id="p-sur">' + accOptions(pl.surplus, 'Ninguna') + '</select></div>' + excAjustes(pl) + '</div></details>' +
-    '<details class="fold"' + (varias ? ' open' : '') + '><summary>Versiones<span>' + (varias ? vs.length + ' versiones' : 'Solo esta') + '</span></summary><div class="form">' +
-    '<p class="note" style="padding:0">Tus ajustes se guardan sobre este mismo plan. Crea una versión solo si tu plan cambia de fondo (otro sueldo, otro reparto): desde ese periodo rige la nueva y los meses anteriores se siguen comparando con la que tenían.</p>' +
-    (varias ? '<div class="two"><div class="field"><label class="label" for="p-name">Nombre de esta versión</label><input class="inp" id="p-name" value="' + esc(pl.name || '') + '" autocomplete="off"></div>' +
-      '<div class="field"><label class="label" for="p-start">Vigente desde</label><input class="inp" type="date" id="p-start" value="' + esc(pl.start) + '"></div></div>' +
-      '<div>' + vs.map(v => '<button class="acc" type="button" data-pedit="' + esc(v.id) + '"' + (v === pl ? ' aria-current="true"' : '') + '><span class="nm">' + esc(v.name || 'Plan') + (v === pl ? ' · abierta' : '') + '<br><span class="tile-s">Desde el ' + fmtShort(parseISO(v.start)) + ' de ' + v.start.slice(0, 4) + '</span></span><span class="am num">' + money(planTotal(v)) + '</span></button>').join('') + '</div>' +
-      '<button class="btn ghost block" type="button" id="p-del">Eliminar esta versión</button>' : '') +
-    (pl.start < p0.s ? '<button class="btn ghost block" type="button" data-pver>Crear versión desde el ' + fmtShort(p0.start) + '</button>' : '') + '</div></details>' +
+    /* nombre, vigencia y borrar la versión; la lista y las versiones nuevas viven en Plan › Versiones */
+    (varias ? '<details class="fold"><summary>Nombre y vigencia<span>Desde el ' + fechaLarga(pl.start) + '</span></summary><div class="form">' +
+      '<div class="field"><label class="label" for="p-name">Nombre de esta versión</label><input class="inp" id="p-name" value="' + esc(pl.name || '') + '" autocomplete="off"></div>' +
+      '<div class="field"><label class="label" for="p-start">Rige desde</label><input class="inp" type="date" id="p-start" value="' + esc(pl.start) + '"></div>' +
+      '<button class="btn ghost block" type="button" id="p-del">Eliminar esta versión</button></div></details>' : '') +
+    '<button class="btn ghost block" type="button" data-pvers>' + (varias ? 'Ver todas las versiones' : 'Crear otra versión del plan') + '</button>' +
     '<button class="btn block" type="button" id="p-listo" data-close>Listo</button></div>';
   openSheet(h); ajRefresh();
 }
+/* ----- versiones del plan: cuál rige hoy, cuál viene y cuáles quedaron atrás. Una versión rige desde su fecha
+   hasta el día antes de la siguiente; los periodos pasados se siguen comparando con la que tenían. ----- */
+const planesOrden = () => (S.plans || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+const fechaLarga = ds => fmtShort(parseISO(ds)) + ' ' + ds.slice(0, 4);
+const diaAntes = ds => iso(new Date(parseISO(ds).getTime() - 864e5));
+const proxInicio = () => iso(new Date(parseISO(period(0).e).getTime() + 864e5));
+function verEstado(v){ const p0 = period(0); return v === planFor(p0) ? 'vigente' : v.start > p0.e ? 'proxima' : 'anterior'; }
+const VER_CHIP = { vigente:['on', 'Vigente'], proxima:['next', 'Próxima'], anterior:['', 'Anterior'] };
+function versionesHoja(){
+  const vs = planesOrden(), filas = vs.slice().reverse().map(v => { const k = vs.indexOf(v), sig = vs[k + 1], [c, t] = VER_CHIP[verEstado(v)];
+    return '<button class="acc ver" type="button" data-pedit="' + esc(v.id) + '"><span class="nm">' + esc(v.name || 'Plan') + ' <span class="vchip ' + c + '">' + t + '</span>' +
+      '<small>Desde el ' + fechaLarga(v.start) + (sig ? ' hasta el ' + fechaLarga(diaAntes(sig.start)) : '') + '</small></span><span class="am num">' + money(planTotal(v)) + '</span></button>'; }).join('');
+  pintarHoja('<div class="sheet-h"><b id="sheet-title">Versiones del plan</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+    '<p class="insight" style="margin:0">Cada versión rige desde su fecha hasta que empieza la siguiente. Crea una cuando tu plan cambie de fondo, como el plan del año nuevo; los meses que ya pasaron se siguen comparando con la que tenían.</p>' +
+    '<section class="card" style="padding:4px 16px">' + filas + '</section>' +
+    '<button class="btn accent block" type="button" data-pvnueva>+ Nueva versión</button></div>');
+}
+/* nueva versión: desde cuándo rige y de cuál se copia (por defecto, la vigente) */
+let VN = null;
+function versionNueva(){
+  const p0 = period(0), prox = proxInicio(), cur = planFor(p0);
+  VN = VN || { desde:'prox', fecha:prox, base:cur ? cur.id : '', name:'' };
+  const ini = VN.desde === 'prox' ? prox : VN.desde === 'este' ? p0.s : VN.fecha, mesN = parseISO(VN.desde === 'prox' ? iso(new Date(parseISO(prox).getTime() + 10 * 864e5)) : ini);
+  const sug = 'Plan ' + MESL[mesN.getMonth()] + ' ' + mesN.getFullYear();
+  const op = (k, t, sub) => '<button type="button" class="ctile sm" data-pvdesde="' + k + '" aria-pressed="' + (VN.desde === k) + '"><span class="nm">' + t + '</span><span class="tile-s">' + sub + '</span></button>';
+  pintarHoja('<div class="sheet-h"><b id="sheet-title">Nueva versión</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form vnueva">' +
+    '<div class="field"><span class="label">¿Desde cuándo rige?</span><div class="cgrid">' + op('prox', 'Próximo periodo', 'Desde el ' + fechaLarga(prox)) + op('este', 'Este periodo', 'Desde el ' + fechaLarga(p0.s)) + op('otra', 'Otra fecha', 'La eliges tú') + '</div>' +
+    (VN.desde === 'otra' ? '<input class="inp" type="date" id="vn-fecha" value="' + esc(VN.fecha) + '" style="margin-top:8px">' : '') +
+    (VN.desde === 'prox' ? '<p class="note" style="padding:0;margin:6px 0 0">Si te pagan antes, igual rige desde el periodo que abra ese sueldo.</p>' : '') + '</div>' +
+    '<div class="field"><label class="label" for="vn-base">Copiar rubros y valores de</label><select class="inp" id="vn-base">' + planesOrden().reverse().map(v => '<option value="' + esc(v.id) + '"' + (v.id === VN.base ? ' selected' : '') + '>' + esc(v.name || 'Plan') + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label class="label" for="vn-name">Nombre</label><input class="inp" id="vn-name" value="' + esc(VN.name || sug) + '" autocomplete="off"></div>' +
+    '<button class="btn accent block" type="button" data-pvcrear>Crear y ajustar rubros</button></div>');
+}
+function vnLeer(){ const n = $('#vn-name'), f = $('#vn-fecha'), b = $('#vn-base'); if (n) VN.name = n.value.trim(); if (f && f.value) VN.fecha = f.value; if (b) VN.base = b.value; }
+
 /* ----- hoja de un rubro: arriba lo esencial (para qué es, nombre, valor y qué gastos cuentan); lo demás plegado ----- */
 /* rubro de la versión donde ya cuenta una categoría, sin contar el que se edita */
 const rubroDeCat = (pl, cid, sinId) => pl.items.find(i => i.id !== sinId && (i.cats || []).includes(cid)) || null;
@@ -3942,10 +3994,15 @@ document.addEventListener('click', e => {
   if (d.pmode) { ui.pmode = d.pmode; return render(); }
   if (d.pnew !== undefined) { const pl = newPlan(Object.keys(S.budgets || {}).length > 0); (S.plans = S.plans || []).push(pl); save(); render(); return planSheet(pl); }
   if (d.pedit !== undefined) { const pl = d.pedit ? S.plans.find(x => x.id === d.pedit) : planFor(period(ui.offset)); if (pl) planSheet(pl); return; }
-  if (d.pver !== undefined) { const cur = planFor(period(0)) || planFor(period(ui.offset)); const p0 = period(0);
-    if (cur && cur.start === p0.s) { toast('Ya tienes una versión desde el ' + fmtShort(p0.start) + ': edítala aquí', 3000); return planSheet(cur); }
-    const pl = cur ? { ...JSON.parse(JSON.stringify(cur)), id:uid(), name:'Plan ' + MESL[p0.start.getMonth()] + ' ' + p0.start.getFullYear(), start:p0.s } : newPlan(false);
-    pl.items.forEach(i => i.id = uid()); (S.plans = S.plans || []).push(pl); save(); render(); toast('Versión creada desde el ' + fmtShort(p0.start)); return planSheet(pl); }
+  if (d.pvers !== undefined) return versionesHoja();
+  if (d.pvnueva !== undefined) { VN = null; return versionNueva(); }
+  if (d.pvdesde && VN) { vnLeer(); VN.desde = d.pvdesde; return versionNueva(); }
+  if (d.pvcrear !== undefined && VN) { vnLeer();
+    const p0 = period(0), ini = VN.desde === 'prox' ? proxInicio() : VN.desde === 'este' ? p0.s : VN.fecha;
+    const igual = (S.plans || []).find(x => x.start === ini); if (igual) { VN = null; toast('Ya tienes una versión desde el ' + fechaLarga(ini) + ': edítala aquí', 3000); return planSheet(igual); }
+    const base = S.plans.find(x => x.id === VN.base);
+    const pl = base ? { ...JSON.parse(JSON.stringify(base)), id:uid(), name:VN.name || 'Plan', start:ini } : { ...newPlan(false), name:VN.name || 'Plan', start:ini };
+    pl.items.forEach(i => i.id = uid()); S.plans.push(pl); VN = null; save(); render(); toast('Versión creada desde el ' + fechaLarga(ini)); return planSheet(pl); }
   if (d.pitem) { const pl = (PF && PF.items.some(i => i.id === d.pitem)) ? PF : planFor(period(ui.offset)); if (!pl) return; PF = pl; return itemSheet(pl.items.find(i => i.id === d.pitem)); }
   if (d.padd !== undefined) { if (!PF) PF = planFor(period(ui.offset)); return itemSheet(null); }
   if (d.prep || d.prepall !== undefined || d.pexc) {
@@ -4557,6 +4614,27 @@ function cuadreTxt(id){
 }
 const hiddenTx = t => t.type === 'ajuste' && !t.amount; // marcas de cuadre sin diferencia
 
+/* ----- un solo punto para cuadrar con el banco (Cuentas): con capturas de Lulo, todo de una vez, o cuenta por cuenta.
+   La tarjeta de crédito va en su propio grupo para que no se confunda con los bolsillos. ----- */
+const cqVieja = id => { const l = lastCuadre(id); return !l || daysAgo(l.date) > 7; };
+const cqCuentas = () => S.accounts.filter(a => !a.hidden && !esDeuda(a));
+function cuadrarFila(){
+  const n = cqCuentas().filter(a => cqVieja(a.id)).length;
+  return '<button class="card cqrow" type="button" data-cqhub><span class="ico" aria-hidden="true">⚖️</span><span class="nm"><b>Cuadrar con el banco</b><small>' +
+    (n ? plural(n, 'cuenta sin cuadrar', 'cuentas sin cuadrar') + ' en la última semana' : 'Todo cuadrado esta semana') + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
+}
+function cuadrarHub(){
+  const b = balances(), l = cqCuentas(), tcs = l.filter(isCard), resto = l.filter(a => !isCard(a));
+  const fila = a => '<button class="acc" type="button" data-accsheet="' + esc(a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '<small' + (cqVieja(a.id) ? ' class="warn"' : '') + '>' + cuadreTxt(a.id) + '</small></span><span class="am num' + ((b[a.id] || 0) < 0 ? ' neg' : '') + '">' + money(b[a.id] || 0) + '</span></button>';
+  let h = '<div class="sheet-h"><b id="sheet-title">Cuadrar con el banco</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
+  if (aiOn()) h += '<button class="card cqop" type="button" data-foto><span class="ico" aria-hidden="true">📸</span><span class="nm"><b>Con capturas de Lulo</b><small>Sube la pantalla de tus bolsillos y, si quieres, la de la tarjeta. Comparo todo de una vez.</small></span></button>';
+  h += '<span class="label">' + (aiOn() ? 'O cuenta por cuenta' : 'Cuenta por cuenta') + '</span>' +
+    '<section class="card" style="padding:4px 16px"><div class="pgroup" style="padding-top:10px">Bolsillos, cuentas y efectivo</div>' + resto.map(fila).join('') +
+    (tcs.length ? '<div class="pgroup">Tarjeta de crédito</div>' + tcs.map(fila).join('') : '') + '</section>' +
+    '<p class="note" style="padding:0">Toca una cuenta y escribe el saldo que ves en el banco. En la tarjeta también puedes revisar compra por compra.</p></div>';
+  openSheet(h);
+}
+
 function accSheet(id, prefill){
   const a = accById(id); if (!a) return;
   if (esDeuda(a)) return deudaCuentaSheet(a.debt); /* Por pagar y Por cobrar muestran cada concepto, no un cuadre con el banco */
@@ -4570,6 +4648,7 @@ function accSheet(id, prefill){
   h += '<div class="field"><label class="label" for="cq-real">¿Cuánto tiene de verdad?</label><input class="inp num" id="cq-real" inputmode="numeric" autocomplete="off" placeholder="Mira el saldo en la app del banco" value="' + (prefill != null ? nf.format(Math.abs(prefill)) : '') + '"></div>';
   if (bal < 0) h += '<div class="seg" role="group" aria-label="Tipo de saldo"><button type="button" data-cqsign="-1" aria-pressed="true">Es deuda</button><button type="button" data-cqsign="1" aria-pressed="false">Saldo a favor</button></div>';
   h += '<button class="btn accent block" type="button" data-cqgo>Comparar</button></div><div id="cq-res"></div>';
+  if (isCard(a)) h += '<button class="btn ghost block" type="button" data-cot="' + esc(id) + '">Revisar compra por compra</button>';
   if (!isCard(a)) h += '<button type="button" class="pill" style="align-self:flex-start" data-accapart="' + esc(id) + '" aria-pressed="' + !a.apart + '">' + (a.apart ? '○ Apartada: no cuenta en tu disponible' : '● Cuenta en tu disponible') + '</button>';
   const recent = S.transactions.filter(t => (t.accountId === id || t.toAccountId === id) && !hiddenTx(t)).slice(0, 8);
   if (recent.length) h += '<section class="card" style="padding:12px 16px"><div class="card-h"><h2 style="font-size:15px">Últimos movimientos</h2></div>' + recent.map(txRow).join('') + '</section>';
@@ -4653,6 +4732,7 @@ document.addEventListener('keydown', e => { if (e.target.id === 'cq-real' && e.k
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
+  if (d.cqhub !== undefined) { e.stopPropagation(); return cuadrarHub(); }
   if (d.accsheet) { e.stopPropagation(); return accSheet(d.accsheet); }
   if (d.accapart) { e.stopPropagation(); const a = accById(d.accapart); if (a) { a.apart = !a.apart; save(); render(); accSheet(a.id); toast(a.apart ? 'Ya no cuenta en tu disponible' : 'Cuenta en tu disponible'); } return; }
   if (d.cqlater !== undefined) { e.stopPropagation(); try { localStorage.setItem('caudal.cqlater', iso(new Date())); } catch (_) {} return render(); }
@@ -5164,9 +5244,8 @@ function cardSummary(){
       (mv ? '<p class="note" style="padding:0">Cuenta ' + money(mv) + ' que tienes pendiente por mover a ' + esc(accShort(pk)) + '.</p>' : '') +
       (teDebenTc(a) ? '<p class="note" style="padding:0">Te deben ' + money(teDebenTc(a)) + ' de lo que pagaste con ella por otras personas. No cuenta aquí hasta que te paguen; cuando te paguen, va a ' + esc(accShort(pk)) + '.</p>' : '') +
       (cut ? '<p class="note" style="padding:0">Próximo corte: ' + cut.getDate() + ' de ' + MESL[cut.getMonth()] + '. Lo de ' + esc(accShort(pk)) + ' después de pagar es lo que te queda libre.</p>' : '') +
-      '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-cot="' + esc(a.id) + '">Revisar compras</button></div>' +
-      /* otras formas de confirmar la deuda: escribir el valor del banco o leerlo de una captura */
-      '<div class="pills" style="margin-top:10px"><button class="pill" type="button" data-accsheet="' + esc(a.id) + '">Escribir lo que dice el banco</button>' + (aiOn() ? '<button class="pill" type="button" data-foto>Con captura</button>' : '') + '</div></section>';
+      /* confirmar la deuda (escribir lo del banco o revisar compra por compra) vive en el cuadre de la tarjeta */
+      '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-accsheet="' + esc(a.id) + '">Cuadrar</button></div></section>';
   }).join('');
 }
 
@@ -5179,7 +5258,7 @@ function fsDraw(msg){
   const thumbs = FS.files.map((f, i) => '<span class="thumb"><img alt="Captura ' + (i + 1) + '" src="' + (f._url || (f._url = URL.createObjectURL(f))) + '"><button data-fsrm="' + i + '" aria-label="Quitar">✕</button></span>').join('');
   const int = FS.modo === 'int'; /* intereses del mes: la diferencia de cada bolsillo es su interés (intereses.js) */
   let h = '<div class="sheet-h"><b id="sheet-title">' + (int ? 'Intereses con una captura' : 'Cuadrar con una captura') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form fs">';
-  if (!FS.res) h += '<p class="insight" style="margin-top:-6px">' + (int ? 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos. Lo que cada uno tenga de más frente a Caudal es su interés del mes.' : 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos, y otra de la tarjeta. La IA lee los saldos y los compara con Caudal.') + '</p>' +
+  if (!FS.res) h += '<p class="insight" style="margin-top:-6px">' + (int ? 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos. Lo que cada uno tenga de más frente a Caudal es su interés del mes.' : 'Sube la captura de Lulo donde se ven tus bolsillos. Si también quieres cuadrar la tarjeta de crédito, agrega la de la tarjeta. Caudal lee los saldos y te dice cuáles cuadran.') + '</p>' +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="two"><label class="btn ghost" style="cursor:pointer">' + (FS.files.length ? 'Agregar otra' : 'Subir capturas') + '<input type="file" id="fs-files" accept="image/*" multiple hidden></label>' +
     '<button class="btn accent" type="button" data-fsgo' + (FS.busy || !FS.files.length ? ' disabled' : '') + '>' + (FS.busy ? 'Leyendo…' : 'Comparar') + '</button></div>';
@@ -5193,7 +5272,9 @@ function fsDraw(msg){
       (si.length ? '<button class="btn accent block" type="button" data-fsint>Registrar ' + money(tot) + ' en intereses</button>' : '');
   } else if (FS.res) {
     const rows = FS.res, ok = rows.filter(r => !r.diff && !r.done), bad = rows.filter(r => r.diff && !r.done);
-    h += '<section class="card" style="padding:12px 16px">' + rows.map((r, i) => '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>Caudal ' + money(r.cau) + ' · banco ' + money(r.real) + '</span></div>' +
+    /* bolsillos y cuentas primero; la tarjeta aparte, con su título */
+    const tit = (r, i) => !i ? '<div class="pgroup" style="padding-top:2px">' + (isCard(r.a) ? 'Tarjeta de crédito' : 'Bolsillos y cuentas') + '</div>' : isCard(r.a) && !isCard(rows[i - 1].a) ? '<div class="pgroup">Tarjeta de crédito</div>' : '';
+    h += '<section class="card" style="padding:12px 16px">' + rows.map((r, i) => tit(r, i) + '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>Caudal ' + money(r.cau) + ' · banco ' + money(r.real) + '</span></div>' +
       (r.done ? '<span class="pos">Listo ✓</span>' : !r.diff ? '<span class="pos">Cuadra ✓</span>' : '<span style="display:flex;gap:6px;align-items:center"><b class="num ' + (r.diff < 0 ? 'neg' : 'pos') + '">' + money(r.diff, true) + '</b>' + (fsGrande(r) ? '<button class="btn sm" type="button" data-fsver="' + i + '">Revisar</button>' : '') + '<button class="btn sm' + (fsGrande(r) ? ' ghost' : '') + '" type="button" data-fsadj="' + i + '">Ajustar</button></span>') + '</div>').join('') + '</section>';
     if (FS.missing && FS.missing.length) h += '<p class="note" style="padding:0">No encontré en la captura: ' + esc(FS.missing.join(', ')) + '.</p>';
     const chicas = bad.filter(r => !fsGrande(r)), grandes = bad.filter(fsGrande);
@@ -5218,7 +5299,7 @@ async function fsRun(){
     const r = await iaCall(prompt, true, await Promise.all(FS.files.map(shrink))), bal = balances(), seen = new Set();
     FS.res = (r.saldos || []).filter(x => accById(x.accountId) && !seen.has(x.accountId) && seen.add(x.accountId)).map(x => {
       const cau = bal[x.accountId] || 0, real = Math.round(+x.saldo || 0); return { a:accById(x.accountId), cau, real, diff:real - cau };
-    }).filter(r => FS.modo !== 'int' || (!isCard(r.a) && !esEfectivo(r.a.id)));
+    }).filter(r => FS.modo !== 'int' || (!isCard(r.a) && !esEfectivo(r.a.id))).sort((x, y) => isCard(x.a) - isCard(y.a));
     FS.missing = [];
     if (!FS.res.length) { FS.res = null; FS.busy = false; return fsDraw('No pude leer saldos en esas capturas. Prueba con la pantalla donde se ven los bolsillos.'); }
   } catch (e) { FS.busy = false; return fsDraw(aiErr(e)); }
@@ -5525,20 +5606,27 @@ function deudasInicio(p){
     '<button class="btn ghost block" data-go="cuentas">Ver el detalle y registrar abonos</button></section>';
 }
 
-/* ----- tarjeta en Cuentas ----- */
+/* ----- en Cuentas: una sola fila con lo que debes y te deben; el detalle se abre en su hoja ----- */
 function deudasCard(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'); if (!P && !C) return '';
-  const B = balances(), ab = deudasAbiertas(), debes = debesTotal(B), teDeben = C ? Math.max(0, B[C.id] || 0) : 0;
-  let h = '<section class="card"><div class="card-h"><h2>Deudas</h2></div>' +
+  const B = balances(), n = deudasAbiertas().length, debes = debesTotal(B), teDeben = C ? Math.max(0, B[C.id] || 0) : 0;
+  return '<button class="card cqrow" type="button" data-dhoja><span class="ico" aria-hidden="true">🤝</span><span class="nm"><b>Deudas</b><small>' +
+    (n ? plural(n, 'abierta', 'abiertas') : 'Sin deudas abiertas') + '</small></span>' +
+    (n ? '<span class="dmini num"><span>Debes <b' + (debes ? ' class="neg"' : '') + '>' + money(debes) + '</b></span><span>Te deben <b>' + money(teDeben) + '</b></span></span>' : '') +
+    '<span class="chev" aria-hidden="true">›</span></button>';
+}
+function deudasHoja(){
+  const C = deudaAcc('cobrar'), B = balances(), ab = deudasAbiertas(), debes = debesTotal(B), teDeben = C ? Math.max(0, B[C.id] || 0) : 0;
+  let h = '<div class="sheet-h"><b id="sheet-title">Deudas</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<div class="stats3 two-col"><div><span>Debes</span><b class="num' + (debes ? ' neg' : '') + '">' + money(debes) + '</b></div><div><span>Te deben</span><b class="num">' + money(teDeben) + '</b></div></div>';
-  for (const [k, tit] of [['pagar', 'Lo que debes'], ['cobrar', 'Lo que te deben']]) { const l = ab.filter(x => x.k === k); if (l.length) h += '<div class="pgroup">' + tit + '<span class="num">' + l.length + '</span></div>' + deudaFilas(l); }
+  for (const [k, tit] of [['pagar', 'Lo que debes'], ['cobrar', 'Lo que te deben']]) { const l = ab.filter(x => x.k === k); if (l.length) h += '<div><div class="pgroup">' + tit + '<span class="num">' + l.length + '</span></div>' + deudaFilas(l) + '</div>'; }
   if (!ab.length) h += '<p class="insight">No tienes deudas abiertas.</p>';
   const sal = deudasTodas().filter(x => !x.falta).reverse();
   if (sal.length) { const ver = ui.dsal ? sal : sal.slice(0, 3);
-    h += '<div class="pgroup">Saldadas<span class="num">' + sal.length + '</span></div><div>' + ver.map(({ t, k, abonos }) =>
+    h += '<div><div class="pgroup">Saldadas<span class="num">' + sal.length + '</span></div>' + ver.map(({ t, k, abonos }) =>
       '<div class="set deuda"><button class="t" data-dver="' + esc(t.id) + '"><b>' + esc(deudaNombre(t)) + '</b><span>' + (k === 'pagar' ? 'Pagaste' : 'Te pagaron') + ' ' + money(t.amount) + (abonos.length ? ' · saldada el ' + fmtShort(parseISO(abonos[abonos.length - 1].date)) + (abonos.length > 1 ? ' en ' + abonos.length + ' abonos' : '') : '') + '</span></button><span class="pos">✓</span></div>').join('') + '</div>' +
       (sal.length > 3 ? '<button class="btn ghost block" data-dsal>' + (ui.dsal ? 'Ver menos' : 'Ver las ' + sal.length + ' saldadas') + '</button>' : ''); }
-  return h + '<p class="note" style="padding:0">Lo que debes ya está descontado de tu disponible; lo que te deben no suma hasta que te paguen.</p></section>';
+  pintarHoja(h + '<p class="note" style="padding:0">Lo que debes ya está descontado de tu disponible; lo que te deben no suma hasta que te paguen. Para una deuda nueva, registra un gasto con "¿Lo pagó otra persona?" o una transferencia con "¿Es un préstamo?".</p></div>');
 }
 
 /* ----- hoja de Por pagar o Por cobrar: cada concepto por separado, con su propio pago ----- */
@@ -5608,7 +5696,8 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.dpay) { e.stopPropagation(); return deudaPagarSheet(d.dpay); }
   if (d.dver) { e.stopPropagation(); return deudaVerSheet(d.dver); }
-  if (d.dsal !== undefined) { e.stopPropagation(); ui.dsal = !ui.dsal; return render(); }
+  if (d.dsal !== undefined) { e.stopPropagation(); ui.dsal = !ui.dsal; return deudasHoja(); }
+  if (d.dhoja !== undefined) { e.stopPropagation(); return deudasHoja(); }
   if (!DP || !el.closest('.dpay')) return;
   const F0 = DP.filas;
   if (d.dpacc) { e.stopPropagation(); dpSync(); F0[0].acc = d.dpacc; return deudaPagarDraw(); }

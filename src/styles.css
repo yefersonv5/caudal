@@ -394,6 +394,22 @@ body.lock>.fab{visibility:hidden}
 .btile .bt-v{font-family:var(--round);font-size:19px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .btile small{font-size:12px;color:var(--muted);line-height:1.3}
 .btile.add{align-items:center;justify-content:center;min-height:86px;background:transparent;border:1px dashed var(--line-2);color:var(--muted);font-size:14.5px}
+/* versiones del plan: etiqueta de estado junto al nombre */
+.vchip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;vertical-align:2px;background:var(--surface-2);color:var(--muted)}
+.vchip.on{background:color-mix(in srgb,var(--pos) 18%,var(--surface-2));color:var(--pos)}
+.vchip.next{background:color-mix(in srgb,var(--accent) 16%,var(--surface-2));color:var(--accent)}
+.acc.ver .nm{white-space:normal}
+.vnueva .ctile .tile-s{display:block;font-size:12px;color:var(--muted)}
+/* filas que abren una hoja (Cuadrar con el banco, Deudas): una tarjeta de una sola línea */
+.card.cqrow,.card.cqop{flex-direction:row;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left}
+.cqrow .nm,.cqop .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cqrow .nm b,.cqop .nm b{font-size:16px;font-weight:600}
+.cqrow .nm small,.cqop .nm small{font-size:13px;color:var(--muted);line-height:1.35}
+.cqrow .chev{flex:none;font-size:22px;color:var(--faint)}
+.dmini{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.dmini b{color:var(--ink);font-weight:600}
+.cqop{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.acc .nm small.warn{color:var(--warn)}
 /* Disponible: qué cuentas suman (marcar y desmarcar con el círculo de selección de iOS) */
 .dsel-box{margin-top:6px}
 .dsel-g{display:flex;flex-direction:column;margin-top:10px}

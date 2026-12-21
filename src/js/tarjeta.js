@@ -60,9 +60,8 @@ function cardSummary(){
       (mv ? '<p class="note" style="padding:0">Cuenta ' + money(mv) + ' que tienes pendiente por mover a ' + esc(accShort(pk)) + '.</p>' : '') +
       (teDebenTc(a) ? '<p class="note" style="padding:0">Te deben ' + money(teDebenTc(a)) + ' de lo que pagaste con ella por otras personas. No cuenta aquí hasta que te paguen; cuando te paguen, va a ' + esc(accShort(pk)) + '.</p>' : '') +
       (cut ? '<p class="note" style="padding:0">Próximo corte: ' + cut.getDate() + ' de ' + MESL[cut.getMonth()] + '. Lo de ' + esc(accShort(pk)) + ' después de pagar es lo que te queda libre.</p>' : '') +
-      '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-cot="' + esc(a.id) + '">Revisar compras</button></div>' +
-      /* otras formas de confirmar la deuda: escribir el valor del banco o leerlo de una captura */
-      '<div class="pills" style="margin-top:10px"><button class="pill" type="button" data-accsheet="' + esc(a.id) + '">Escribir lo que dice el banco</button>' + (aiOn() ? '<button class="pill" type="button" data-foto>Con captura</button>' : '') + '</div></section>';
+      /* confirmar la deuda (escribir lo del banco o revisar compra por compra) vive en el cuadre de la tarjeta */
+      '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-accsheet="' + esc(a.id) + '">Cuadrar</button></div></section>';
   }).join('');
 }
 
@@ -75,7 +74,7 @@ function fsDraw(msg){
   const thumbs = FS.files.map((f, i) => '<span class="thumb"><img alt="Captura ' + (i + 1) + '" src="' + (f._url || (f._url = URL.createObjectURL(f))) + '"><button data-fsrm="' + i + '" aria-label="Quitar">✕</button></span>').join('');
   const int = FS.modo === 'int'; /* intereses del mes: la diferencia de cada bolsillo es su interés (intereses.js) */
   let h = '<div class="sheet-h"><b id="sheet-title">' + (int ? 'Intereses con una captura' : 'Cuadrar con una captura') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form fs">';
-  if (!FS.res) h += '<p class="insight" style="margin-top:-6px">' + (int ? 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos. Lo que cada uno tenga de más frente a Caudal es su interés del mes.' : 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos, y otra de la tarjeta. La IA lee los saldos y los compara con Caudal.') + '</p>' +
+  if (!FS.res) h += '<p class="insight" style="margin-top:-6px">' + (int ? 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos. Lo que cada uno tenga de más frente a Caudal es su interés del mes.' : 'Sube la captura de Lulo donde se ven tus bolsillos. Si también quieres cuadrar la tarjeta de crédito, agrega la de la tarjeta. Caudal lee los saldos y te dice cuáles cuadran.') + '</p>' +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="two"><label class="btn ghost" style="cursor:pointer">' + (FS.files.length ? 'Agregar otra' : 'Subir capturas') + '<input type="file" id="fs-files" accept="image/*" multiple hidden></label>' +
     '<button class="btn accent" type="button" data-fsgo' + (FS.busy || !FS.files.length ? ' disabled' : '') + '>' + (FS.busy ? 'Leyendo…' : 'Comparar') + '</button></div>';
@@ -89,7 +88,9 @@ function fsDraw(msg){
       (si.length ? '<button class="btn accent block" type="button" data-fsint>Registrar ' + money(tot) + ' en intereses</button>' : '');
   } else if (FS.res) {
     const rows = FS.res, ok = rows.filter(r => !r.diff && !r.done), bad = rows.filter(r => r.diff && !r.done);
-    h += '<section class="card" style="padding:12px 16px">' + rows.map((r, i) => '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>Caudal ' + money(r.cau) + ' · banco ' + money(r.real) + '</span></div>' +
+    /* bolsillos y cuentas primero; la tarjeta aparte, con su título */
+    const tit = (r, i) => !i ? '<div class="pgroup" style="padding-top:2px">' + (isCard(r.a) ? 'Tarjeta de crédito' : 'Bolsillos y cuentas') + '</div>' : isCard(r.a) && !isCard(rows[i - 1].a) ? '<div class="pgroup">Tarjeta de crédito</div>' : '';
+    h += '<section class="card" style="padding:12px 16px">' + rows.map((r, i) => tit(r, i) + '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>Caudal ' + money(r.cau) + ' · banco ' + money(r.real) + '</span></div>' +
       (r.done ? '<span class="pos">Listo ✓</span>' : !r.diff ? '<span class="pos">Cuadra ✓</span>' : '<span style="display:flex;gap:6px;align-items:center"><b class="num ' + (r.diff < 0 ? 'neg' : 'pos') + '">' + money(r.diff, true) + '</b>' + (fsGrande(r) ? '<button class="btn sm" type="button" data-fsver="' + i + '">Revisar</button>' : '') + '<button class="btn sm' + (fsGrande(r) ? ' ghost' : '') + '" type="button" data-fsadj="' + i + '">Ajustar</button></span>') + '</div>').join('') + '</section>';
     if (FS.missing && FS.missing.length) h += '<p class="note" style="padding:0">No encontré en la captura: ' + esc(FS.missing.join(', ')) + '.</p>';
     const chicas = bad.filter(r => !fsGrande(r)), grandes = bad.filter(fsGrande);
@@ -114,7 +115,7 @@ async function fsRun(){
     const r = await iaCall(prompt, true, await Promise.all(FS.files.map(shrink))), bal = balances(), seen = new Set();
     FS.res = (r.saldos || []).filter(x => accById(x.accountId) && !seen.has(x.accountId) && seen.add(x.accountId)).map(x => {
       const cau = bal[x.accountId] || 0, real = Math.round(+x.saldo || 0); return { a:accById(x.accountId), cau, real, diff:real - cau };
-    }).filter(r => FS.modo !== 'int' || (!isCard(r.a) && !esEfectivo(r.a.id)));
+    }).filter(r => FS.modo !== 'int' || (!isCard(r.a) && !esEfectivo(r.a.id))).sort((x, y) => isCard(x.a) - isCard(y.a));
     FS.missing = [];
     if (!FS.res.length) { FS.res = null; FS.busy = false; return fsDraw('No pude leer saldos en esas capturas. Prueba con la pantalla donde se ven los bolsillos.'); }
   } catch (e) { FS.busy = false; return fsDraw(aiErr(e)); }

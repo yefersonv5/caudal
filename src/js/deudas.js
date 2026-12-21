@@ -97,20 +97,27 @@ function deudasInicio(p){
     '<button class="btn ghost block" data-go="cuentas">Ver el detalle y registrar abonos</button></section>';
 }
 
-/* ----- tarjeta en Cuentas ----- */
+/* ----- en Cuentas: una sola fila con lo que debes y te deben; el detalle se abre en su hoja ----- */
 function deudasCard(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'); if (!P && !C) return '';
-  const B = balances(), ab = deudasAbiertas(), debes = debesTotal(B), teDeben = C ? Math.max(0, B[C.id] || 0) : 0;
-  let h = '<section class="card"><div class="card-h"><h2>Deudas</h2></div>' +
+  const B = balances(), n = deudasAbiertas().length, debes = debesTotal(B), teDeben = C ? Math.max(0, B[C.id] || 0) : 0;
+  return '<button class="card cqrow" type="button" data-dhoja><span class="ico" aria-hidden="true">🤝</span><span class="nm"><b>Deudas</b><small>' +
+    (n ? plural(n, 'abierta', 'abiertas') : 'Sin deudas abiertas') + '</small></span>' +
+    (n ? '<span class="dmini num"><span>Debes <b' + (debes ? ' class="neg"' : '') + '>' + money(debes) + '</b></span><span>Te deben <b>' + money(teDeben) + '</b></span></span>' : '') +
+    '<span class="chev" aria-hidden="true">›</span></button>';
+}
+function deudasHoja(){
+  const C = deudaAcc('cobrar'), B = balances(), ab = deudasAbiertas(), debes = debesTotal(B), teDeben = C ? Math.max(0, B[C.id] || 0) : 0;
+  let h = '<div class="sheet-h"><b id="sheet-title">Deudas</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<div class="stats3 two-col"><div><span>Debes</span><b class="num' + (debes ? ' neg' : '') + '">' + money(debes) + '</b></div><div><span>Te deben</span><b class="num">' + money(teDeben) + '</b></div></div>';
-  for (const [k, tit] of [['pagar', 'Lo que debes'], ['cobrar', 'Lo que te deben']]) { const l = ab.filter(x => x.k === k); if (l.length) h += '<div class="pgroup">' + tit + '<span class="num">' + l.length + '</span></div>' + deudaFilas(l); }
+  for (const [k, tit] of [['pagar', 'Lo que debes'], ['cobrar', 'Lo que te deben']]) { const l = ab.filter(x => x.k === k); if (l.length) h += '<div><div class="pgroup">' + tit + '<span class="num">' + l.length + '</span></div>' + deudaFilas(l) + '</div>'; }
   if (!ab.length) h += '<p class="insight">No tienes deudas abiertas.</p>';
   const sal = deudasTodas().filter(x => !x.falta).reverse();
   if (sal.length) { const ver = ui.dsal ? sal : sal.slice(0, 3);
-    h += '<div class="pgroup">Saldadas<span class="num">' + sal.length + '</span></div><div>' + ver.map(({ t, k, abonos }) =>
+    h += '<div><div class="pgroup">Saldadas<span class="num">' + sal.length + '</span></div>' + ver.map(({ t, k, abonos }) =>
       '<div class="set deuda"><button class="t" data-dver="' + esc(t.id) + '"><b>' + esc(deudaNombre(t)) + '</b><span>' + (k === 'pagar' ? 'Pagaste' : 'Te pagaron') + ' ' + money(t.amount) + (abonos.length ? ' · saldada el ' + fmtShort(parseISO(abonos[abonos.length - 1].date)) + (abonos.length > 1 ? ' en ' + abonos.length + ' abonos' : '') : '') + '</span></button><span class="pos">✓</span></div>').join('') + '</div>' +
       (sal.length > 3 ? '<button class="btn ghost block" data-dsal>' + (ui.dsal ? 'Ver menos' : 'Ver las ' + sal.length + ' saldadas') + '</button>' : ''); }
-  return h + '<p class="note" style="padding:0">Lo que debes ya está descontado de tu disponible; lo que te deben no suma hasta que te paguen.</p></section>';
+  pintarHoja(h + '<p class="note" style="padding:0">Lo que debes ya está descontado de tu disponible; lo que te deben no suma hasta que te paguen. Para una deuda nueva, registra un gasto con "¿Lo pagó otra persona?" o una transferencia con "¿Es un préstamo?".</p></div>');
 }
 
 /* ----- hoja de Por pagar o Por cobrar: cada concepto por separado, con su propio pago ----- */
@@ -180,7 +187,8 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.dpay) { e.stopPropagation(); return deudaPagarSheet(d.dpay); }
   if (d.dver) { e.stopPropagation(); return deudaVerSheet(d.dver); }
-  if (d.dsal !== undefined) { e.stopPropagation(); ui.dsal = !ui.dsal; return render(); }
+  if (d.dsal !== undefined) { e.stopPropagation(); ui.dsal = !ui.dsal; return deudasHoja(); }
+  if (d.dhoja !== undefined) { e.stopPropagation(); return deudasHoja(); }
   if (!DP || !el.closest('.dpay')) return;
   const F0 = DP.filas;
   if (d.dpacc) { e.stopPropagation(); dpSync(); F0[0].acc = d.dpacc; return deudaPagarDraw(); }
