@@ -67,7 +67,7 @@ function drawForm(){
       : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + (g ? deudaToggle() : '') + '</div>' + (deu ? '' : fundField() + excField() + (g ? ajenaField() : ''));
   } else if (F.type === 'transferencia') {
     const deu = esDeuda(accById(F.toAccountId));
-    h += '<div class="field"><span class="label">Desde</span>' + accChips('accountId') + '</div><div class="field"><span class="label">Hacia</span>' + (deu ? deudaNota() : accChips('toAccountId')) + deudaToggle() + '</div>' + (deu ? deudaRubro() : '');
+    h += '<div class="field"><span class="label">Desde</span>' + accChips('accountId') + '</div><div class="field"><span class="label">Hacia</span>' + (deu ? deudaNota() : accChips('toAccountId')) + deudaToggle() + '</div>' + (deu ? deudaRubro() + deudaTcNota() : '');
   } else {
     h += '<div class="field"><span class="label">Cuenta</span>' + accChips('accountId') + '</div><div class="seg" role="group" aria-label="Sentido del ajuste"><button type="button" data-sign="1" aria-pressed="' + (F.amount >= 0) + '">Sumar al saldo</button><button type="button" data-sign="-1" aria-pressed="' + (F.amount < 0) + '">Restar al saldo</button></div>';
   }
@@ -228,9 +228,10 @@ function submitForm(){
   if (grp) { t.grp = grp; t.amount = Math.abs(F.amount) - partsSum() - exA - aj; }
   if (!F.id && !F.dupOk && S.transactions.some(x => x.type === t.type && x.amount === t.amount && x.date === t.date && x.accountId === t.accountId)) {
     F.dupOk = true; return err('Ya tienes un movimiento igual ese día en esta cuenta. Si es otro distinto, toca Guardar otra vez.'); }
-  const i = S.transactions.findIndex(x => x.id === t.id);
+  const i = S.transactions.findIndex(x => x.id === t.id), viejo = i >= 0 ? S.transactions[i] : null;
   if (i >= 0) { const o = S.transactions[i]; t.ts = o.ts || t.ts; if (o.src) t.src = o.src; if (o.auto) t.auto = o.auto; if (o.pending && t.type === 'transferencia') t.pending = true; S.transactions[i] = t; } else S.transactions.push(t);
   syncFund(t);
+  if (t.src === 'deuda') syncCobroTc(t, !!viejo && viejo.toAccountId !== t.toAccountId); /* cobro de algo pagado con la tarjeta */
   if (grp || F.grp) { /* partes del gasto o ingreso dividido: crea, actualiza y borra las que quitaste */
     const keep = new Set([t.id]);
     for (const p of parts) { const x = { id:p.id || uid(), type:t.type, amount:p.amount, date:t.date, ts:t.ts, accountId:p.acc, categoryId:p.cat, note:t.note, grp };

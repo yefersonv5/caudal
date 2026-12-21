@@ -85,8 +85,8 @@ function diaPagoPasos(){
   const t2 = [], ab = deudasAbiertas();
   t2.push(ab.length ? { ok:false, txt:'Deudas abiertas: págalas o cóbralas para que el sobrante sea real.', acc:deudaFilas(ab) } : { ok:true, txt:'Sin deudas con otras personas.' });
   for (const c of S.accounts.filter(a => a.card && !a.hidden)) {
-    const debe = Math.max(0, -(B[c.id] || 0));
-    t2.push({ ok:!debe, txt:debe ? accShort(c.id) + ': Caudal dice que debes ' + money(debe) + '. Sale de ' + accShort(c.card.pocket) + ', con la plata del mes que cierra.' : accShort(c.id) + ' pagada.',
+    const debe = Math.max(0, -(B[c.id] || 0)), ajeno = isCard(c) ? teDebenTc(c) : 0;
+    t2.push({ ok:!debe, txt:debe ? accShort(c.id) + ': Caudal dice que debes ' + money(debe) + '. Sale de ' + accShort(c.card.pocket) + ', con la plata del mes que cierra.' + (ajeno ? ' Incluye ' + money(ajeno) + ' que pagaste por otras personas y aún no te devuelven: si no te pagan hoy, igual sale de ' + accShort(c.card.pocket) + '.' : '') : accShort(c.id) + ' pagada.',
       acc:debe ? btn('data-dppay="' + esc(c.id) + '"', 'Pagar ' + money(debe), true) + btn('data-dpcq="' + esc(c.id) + '"', 'El banco dice otro valor') + btn('data-cot="' + esc(c.id) + '"', 'Revisar compra por compra') : '' });
   }
   paso('Quedar al día', t2);

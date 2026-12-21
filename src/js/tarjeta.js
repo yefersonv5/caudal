@@ -41,7 +41,7 @@ function fundField(){
 function movesCard(){
   const list = pendingMoves(); if (!list.length) return '';
   return '<section class="card"><div class="card-h"><h2>Por mover</h2><span class="pill">' + list.length + '</span></div>' +
-    '<p class="insight">Compras con la tarjeta que se pagan desde otro bolsillo. Haz el traslado en Lulo y toca Listo; si no aplica, Omitir lo quita de aquí sin mover plata.</p>' +
+    '<p class="insight">Plata que debe llegar al bolsillo de la tarjeta: compras que se pagan desde otro bolsillo y lo que te devolvieron de algo que pagaste con ella. Haz el traslado en Lulo y toca Listo; si no aplica, Omitir lo quita de aquí sin mover plata.</p>' +
     list.map(t => '<div class="set"><div class="t"><b>' + money(t.amount) + ' de ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</b><span>' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></div>' +
       '<div class="mvb"><button class="btn sm ghost" type="button" data-movomit="' + esc(t.id) + '">Omitir</button><button class="btn sm" type="button" data-movedone="' + esc(t.id) + '">Listo</button></div></div>').join('') + '</section>';
 }
@@ -58,6 +58,7 @@ function cardSummary(){
       '<div class="stats3"><div><span>Debes</span><b class="num">' + money(debt) + '</b></div><div><span>En ' + esc(accShort(pk)) + '</span><b class="num">' + money(have) + '</b></div>' +
       '<div><span>' + (left >= 0 ? 'Te sobran' : 'Te faltan') + '</span><b class="num ' + (left < 0 ? 'neg' : 'pos') + '">' + money(Math.abs(left)) + '</b></div></div>' +
       (mv ? '<p class="note" style="padding:0">Cuenta ' + money(mv) + ' que tienes pendiente por mover a ' + esc(accShort(pk)) + '.</p>' : '') +
+      (teDebenTc(a) ? '<p class="note" style="padding:0">Te deben ' + money(teDebenTc(a)) + ' de lo que pagaste con ella por otras personas. No cuenta aquí hasta que te paguen; cuando te paguen, va a ' + esc(accShort(pk)) + '.</p>' : '') +
       (cut ? '<p class="note" style="padding:0">Próximo corte: ' + cut.getDate() + ' de ' + MESL[cut.getMonth()] + '. Lo de ' + esc(accShort(pk)) + ' después de pagar es lo que te queda libre.</p>' : '') +
       '<div class="two"><button class="btn" type="button" data-cardpay="' + esc(a.id) + '"' + (debt ? '' : ' disabled') + '>Pagar tarjeta</button><button class="btn ghost" type="button" data-cot="' + esc(a.id) + '">Revisar compras</button></div>' +
       /* otras formas de confirmar la deuda: escribir el valor del banco o leerlo de una captura */
