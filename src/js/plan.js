@@ -113,40 +113,25 @@ function vPlan(p){
   const left = planQueda(pl, p, R);
   const free = pl.income - total, prox = planesOrden().find(v => v.start > p.e) || null; /* el plan que viene, si ya lo programaste */
 
+  /* arriba, el plan que usas: tocarlo abre Mis planes (sus características, borradores y cambiar de plan) */
+  const nPl = (S.plans || []).length;
+  out += '<button class="card pswitch" type="button" data-pvers><span class="ico" aria-hidden="true">📋</span><span class="nm"><small>' + (isCur ? 'Plan que usas' : 'Plan de ese periodo') + '</small><b>' + esc(pl.name || 'Plan') + '</b>' +
+    (isCur && prox ? '<small>Desde el ' + fechaLarga(prox.start) + ': ' + esc(prox.name || 'Plan') + '</small>' : '') + '</span><span class="pill">' + (nPl > 1 ? 'Mis planes' : 'Ver') + '</span></button>';
   /* en computador las secciones se reacomodan en columnas: se marcan los cortes */
-  out += planesTira(p);
   const mk = [out.length];
-  /* resumen */
-  out += '<section class="card glow"><div class="card-h"><span class="label">' + (isCur ? 'Te queda por gastar del plan' : 'Quedó sin gastar del plan') + '</span><button class="pill solid" data-pedit>Editar plan</button></div>' +
+  /* resumen: lo que queda por gastar y, debajo, ingreso, lo que ha entrado y lo que no tiene destino */
+  out += '<section class="card glow"><div class="card-h"><span class="label">' + (isCur ? 'Te queda por gastar' : 'Quedó sin gastar') + '</span><button class="pill solid" data-pedit>Editar</button></div>' +
     '<div class="big num ' + (left < 0 ? 'neg' : '') + '">' + (left < 0 ? '<small>−</small>' : '') + '<small>$</small>' + nf.format(Math.abs(left)) + '</div>' +
-    '<div class="flowbar" aria-hidden="true">' + CLS.map(([k, col]) => { const v = pl.items.filter(i => i.cls === k).reduce((a, i) => a + i.amount, 0); return v ? '<i style="width:' + (v / Math.max(total, pl.income) * 100).toFixed(1) + '%;background:' + col + '"></i>' : ''; }).join('') + '</div>' +
-    '<div class="stats3"><div><span>Ingreso del plan</span><b class="num">' + money(pl.income) + '</b></div><div><span>Ha entrado</span><b class="num ' + (R.inc >= pl.income ? 'pos' : '') + '">' + money(R.inc) + '</b></div>' +
-    '<div><span>' + (free >= 0 ? 'Sin asignar' : 'Asignas de más') + '</span><b class="num ' + (free < 0 ? 'neg' : '') + '">' + money(Math.abs(free)) + '</b></div></div>' +
-    /* qué versión rige, la que viene si ya la creaste y el acceso a todas */
-    '<p class="note" style="padding:0;margin:0">Usas <b>' + esc(pl.name || 'Plan') + '</b>' + (isCur && prox ? ' · desde el ' + fechaLarga(prox.start) + ' rige <b>' + esc(prox.name || 'Plan') + '</b>' : '') + ' · <button class="lnk" data-pvers>Mis planes</button></p></section>';
+    '<div class="stats3"><div><span>Ingreso</span><b class="num">' + money(pl.income) + '</b></div><div><span>Ha entrado</span><b class="num ' + (R.inc >= pl.income ? 'pos' : '') + '">' + money(R.inc) + '</b></div>' +
+    '<div><span>' + (free >= 0 ? 'Sin asignar' : 'Asignas de más') + '</span><b class="num ' + (free < 0 ? 'neg' : '') + '">' + money(Math.abs(free)) + '</b></div></div></section>';
 
   mk.push(out.length);
   out += repartirCard(pl, p, R, isCur);
   mk.push(out.length);
 
-  /* cómo se reparte */
-  const mode = ui.pmode || 'cls';
-  let segs;
-  if (mode === 'cls') segs = CLS.map(([k, col]) => { const its = pl.items.filter(i => i.cls === k); return { name:k, color:col, v:its.reduce((a, i) => a + i.amount, 0), real:its.reduce((a, i) => a + R.r[i.id], 0) }; });
-  else if (mode === 'flujo') { const f = pl.items.filter(isGastoItem), g = pl.items.filter(i => !isGastoItem(i));
-    segs = [{ name:'En el flujo del mes', color:PAL.verde, v:f.reduce((a, i) => a + i.amount, 0), real:f.reduce((a, i) => a + R.r[i.id], 0) }, { name:'Guardado', color:PAL.amarillo, v:g.reduce((a, i) => a + i.amount, 0), real:g.reduce((a, i) => a + R.r[i.id], 0) }]; }
-  else { const m = {}; for (const i of pl.items) { const k = i.acc || '_'; m[k] = m[k] || { name:accShort(i.acc), v:0, real:0 }; m[k].v += i.amount; m[k].real += R.r[i.id]; }
-    segs = Object.values(m).sort((a, b) => b.v - a.v).map((s, k) => ({ ...s, color:serieColor(k) })); }
-  segs = segs.filter(s => s.v > 0);
-  out += '<section class="card"><div class="card-h"><h2>Cómo se reparte</h2></div><div class="pills">' + [['cls','Clasificación'],['flujo','Flujo o guardado'],['acc','Por cuenta']].map(([k, l]) => '<button class="pill" data-pmode="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') + '</div>' +
-    '<div class="pdonut">' + donut(segs, 132) + '<div class="plegend">' + segs.map(s => '<div><i style="background:' + s.color + '"></i><span class="nm">' + esc(s.name) + '</span><span class="num">' + money(s.v) + '</span><span class="pc num">' + Math.round(s.v / (pl.income || total || 1) * 100) + '%</span></div>').join('') + '</div></div>' +
-    '<div>' + segs.map(s => { const pct = s.v ? s.real / s.v : 0;
-      return '<div class="set"><div class="t"><b>' + esc(s.name) + '</b><span>' + money(s.real) + ' de ' + money(s.v) + ' ejecutado</span></div><span class="num ' + (pct > 1.001 ? 'neg' : '') + '">' + Math.round(pct * 100) + '%</span></div>'; }).join('') + '</div></section>';
-
   mk.push(out.length);
   /* rubros */
   out += '<section class="card p-rub"><div class="card-h"><h2>Rubros</h2><div class="pills">' + (isCur ? '<button class="pill solid" data-preac>Reacomodar</button>' : '') + '<button class="pill" data-padd>Agregar</button></div></div>';
-  if (isCur) out += '<div class="legend"><span><i class="box" style="background:var(--brand)"></i>Gastado o guardado</span><span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)"></span>Dónde deberías ir hoy</span></div>';
   out += '<div>';
   for (const [k, col] of CLS.concat([['_otros', PAL.gris]])) {
     const its = pl.items.filter(i => k === '_otros' ? !CLS.some(c => c[0] === i.cls) : i.cls === k); if (!its.length) continue;
@@ -190,6 +175,7 @@ function vPlan(p){
 function repartirCard(pl, p, R, isCur){
   const ds = planDests(pl, p); if (!ds.length) return '';
   const pend = ds.filter(d => d.done < d.amount), si = isCur ? sobranteInfo() : null, left = si && si.cerca ? si.left : 0;
+  if (!pend.length && left < 1000) return ''; /* todo repartido: no ocupa espacio (el Día de pago sigue en Inicio) */
   /* el sobrante solo se ofrece en los primeros 5 días del periodo: es lo que quedó del periodo anterior */
   let h = '<section class="card"><div class="card-h"><h2>Repartir el sueldo</h2>' + (isCur && todayIdx(p) <= 7 ? '<button class="pill" data-dpopen>Día de pago</button>' : isCur ? '<button class="pill" data-dpadelantar>¿Te pagaron antes?</button>' : '<span class="aside">desde ' + esc(accShort(pl.from)) + '</span>') + '</div>' +
     '<p class="insight">' + (pend.length ? (isCur ? 'Mueve cada parte a su cuenta. Un toque y queda registrada la transferencia.' : 'Esto quedó sin mover en ese periodo.') : '<b>Todo repartido.</b> Cada cuenta recibió lo de su plan.') + '</p><div>';
@@ -259,44 +245,39 @@ function planFila(v){
   return '<button class="acc ver" type="button" data-pver="' + esc(v.id) + '"><span class="nm">' + esc(v.name || 'Plan') + ' <span class="vchip ' + c + '">' + t + '</span><small>' + sub + '</small></span><span class="am num">' + money(planTotal(v)) + '</span></button>';
 }
 function misPlanes(){
-  const todos = S.plans || [], est = v => planEstado(v), grupo = (tit, l, nota) => l.length ? '<span class="label">' + tit + '</span><section class="card" style="padding:4px 16px">' + l.map(planFila).join('') + '</section>' + (nota ? '<p class="note" style="padding:0;margin:-6px 0 0">' + nota + '</p>' : '') : '';
-  const act = todos.filter(v => est(v) === 'activo'), prox = todos.filter(v => est(v) === 'proxima'), bor = todos.filter(v => est(v) === 'borrador'), ant = planesOrden().filter(v => est(v) === 'anterior').reverse();
+  const todos = S.plans || [], est = v => planEstado(v), lista = l => '<section class="card" style="padding:4px 16px">' + l.map(planFila).join('') + '</section>';
+  const usa = todos.filter(v => ['activo', 'proxima'].includes(est(v))).sort((a, b) => a.start.localeCompare(b.start)), bor = todos.filter(v => est(v) === 'borrador'), ant = planesOrden().filter(v => est(v) === 'anterior').reverse();
   pintarHoja('<div class="sheet-h"><b id="sheet-title">Mis planes</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
-    grupo('El que usas', act) + grupo('Programado', prox) +
-    grupo('Borradores', bor, 'Planes para experimentar: no tocan tus números hasta que los uses.') +
-    (bor.length ? '' : '<p class="note" style="padding:0">¿Quieres probar otra forma de repartir tu plata? Crea un borrador: copia el plan que usas, lo cambias y ves cómo te iría antes de usarlo.</p>') +
-    '<button class="btn accent block" type="button" data-pnuevo>+ Nuevo borrador</button>' +
-    (ant.length ? '<details class="fold"><summary>Anteriores<span>' + ant.length + '</span></summary><section class="card" style="padding:4px 16px;margin-top:8px">' + ant.map(planFila).join('') + '</section></details>' : '') + '</div>');
+    lista(usa) +
+    '<span class="label">Borradores</span>' + (bor.length ? lista(bor) : '<p class="note" style="padding:0;margin:-6px 0 0">Prueba otra forma de repartir tu plata sin tocar la que usas. Cuando te convenza, la usas desde el próximo periodo.</p>') +
+    '<button class="btn ghost block" type="button" data-pnuevo>+ Nuevo borrador</button>' +
+    (ant.length ? '<details class="fold"><summary>Planes anteriores<span>' + ant.length + '</span></summary><section class="card" style="padding:4px 16px;margin-top:8px">' + ant.map(planFila).join('') + '</section></details>' : '') + '</div>');
 }
-/* arriba de Plan: el plan que usas y tus otros planes a la vista, en mosaicos que se deslizan */
-function planesTira(p){
-  const todos = S.plans || [], rank = { activo:0, proxima:1, borrador:2 };
-  const vs = todos.filter(v => planEstado(v) !== 'anterior').sort((a, b) => rank[planEstado(a)] - rank[planEstado(b)]), ant = todos.length - vs.length;
-  const tile = v => { const [c, t] = PL_CHIP[planEstado(v)];
-    return '<button type="button" class="ptile' + (planEstado(v) === 'activo' ? ' on' : '') + '" data-pver="' + esc(v.id) + '"><span class="vchip ' + c + '">' + t + '</span><b>' + esc(v.name || 'Plan') + '</b><span class="num">Reparte ' + money(planTotal(v)) + '</span></button>'; };
-  return '<div class="ptira">' + vs.map(tile).join('') +
-    '<button type="button" class="ptile add" data-pnuevo><b>+ Nuevo borrador</b><span>Prueba otra forma de repartir</span></button>' +
-    (ant ? '<button type="button" class="ptile add" data-pvers><b>' + plural(ant, 'anterior', 'anteriores') + '</b><span>Ver todos mis planes</span></button>' : '') + '</div>';
-}
-/* detalle de un plan: cómo te iría este periodo con él frente al que usas, y qué hacer con él */
+/* detalle de un plan: sus características (a dónde va el ingreso) y, si no es el que usas, cómo te iría con él */
 function planVer(id){
   const v = (S.plans || []).find(x => x.id === id); if (!v) return misPlanes();
-  const p0 = period(0), act = planFor(p0), est = planEstado(v), tot = planTotal(v);
-  let h = '<div class="sheet-h"><b id="sheet-title">' + esc(v.name || 'Plan') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
-    '<div class="stats3"><div><span>Ingreso</span><b class="num">' + money(v.income) + '</b></div><div><span>Repartes</span><b class="num">' + money(tot) + '</b></div><div><span>' + (v.income - tot >= 0 ? 'Sin asignar' : 'De más') + '</span><b class="num' + (v.income - tot < 0 ? ' neg' : '') + '">' + money(Math.abs(v.income - tot)) + '</b></div></div>';
+  const p0 = period(0), act = planFor(p0), est = planEstado(v), tot = planTotal(v), [c, t] = PL_CHIP[est];
+  const segs = CLS.map(([k, col]) => ({ name:k, color:col, v:v.items.filter(i => i.cls === k).reduce((a, i) => a + i.amount, 0) })).filter(x => x.v > 0);
+  if (v.income > tot) segs.push({ name:'Sin asignar', color:PAL.gris, v:v.income - tot });
+  let h = '<div class="sheet-h"><b id="sheet-title">' + esc(v.name || 'Plan') + ' <span class="vchip ' + c + '">' + t + '</span></b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
   if (act && v !== act) {
-    /* simulación: los gastos de este periodo medidos con este plan */
     const q = planQueda(v, p0, planReal(v, p0)), qa = planQueda(act, p0, planReal(act, p0));
     const cambios = v.items.map(i => { const o = act.items.find(x => x.name === i.name); return { n:i.name, a:o ? o.amount : 0, b:i.amount }; }).filter(x => x.a !== x.b)
       .concat(act.items.filter(o => !v.items.some(i => i.name === o.name)).map(o => ({ n:o.name, a:o.amount, b:0 })));
-    h += '<section class="card" style="padding:14px 16px"><span class="label">Si lo usaras este periodo</span><div class="tile-v num' + (q < 0 ? ' neg' : '') + '">' + money(q) + '</div><span class="tile-s">por gastar, frente a ' + money(qa) + ' con «' + esc(act.name || 'Plan') + '»</span>' +
-      (cambios.length ? '<div class="pgroup" style="padding-top:10px">Cambia frente al que usas</div>' + cambios.slice(0, 10).map(x => '<div class="set"><div class="t"><b>' + esc(x.n) + '</b><span>' + (x.a ? money(x.a) : 'No está') + ' → ' + (x.b ? money(x.b) : 'Lo quitas') + '</span></div><span class="num ' + (x.b > x.a ? 'neg' : 'pos') + '">' + (x.b > x.a ? '+' : '−') + money(Math.abs(x.b - x.a)).replace('$ ', '$') + '</span></div>').join('') : '<p class="note" style="padding:0;margin:8px 0 0">Tiene los mismos rubros y valores que el que usas.</p>') + '</section>';
+    h += '<section class="card" style="padding:14px 16px"><span class="label">Si lo usaras este periodo</span><div class="tile-v num' + (q < 0 ? ' neg' : '') + '">' + money(q) + '</div><span class="tile-s">por gastar, frente a ' + money(qa) + ' con el que usas</span>' +
+      (cambios.length ? '<div class="pgroup" style="padding-top:10px">Lo que cambia</div>' + cambios.slice(0, 10).map(x => '<div class="set"><div class="t"><b>' + esc(x.n) + '</b><span>' + (x.a ? money(x.a) : 'Nuevo') + ' → ' + (x.b ? money(x.b) : 'Lo quitas') + '</span></div><span class="num ' + (x.b > x.a ? 'neg' : 'pos') + '">' + (x.b > x.a ? '+' : '−') + money(Math.abs(x.b - x.a)) + '</span></div>').join('') : '<p class="note" style="padding:0;margin:8px 0 0">Igual al que usas.</p>') + '</section>';
+    if (est !== 'activo') h += '<button class="btn accent block" type="button" data-pusar="' + esc(v.id) + '" data-desde="prox">Usar desde el próximo periodo</button>';
   }
-  h += '<button class="btn block' + (est === 'activo' ? ' accent' : ' ghost') + '" type="button" data-pedit="' + esc(v.id) + '">Ver y editar rubros</button>';
-  if (est !== 'activo') h += '<button class="btn accent block" type="button" data-pusar="' + esc(v.id) + '" data-desde="prox">Usar desde el próximo periodo</button><button class="btn ghost block" type="button" data-pusar="' + esc(v.id) + '" data-desde="este">Usar desde este periodo</button>' +
-    '<p class="note" style="padding:0;margin:-4px 0 0">El próximo periodo empieza con tu sueldo (cerca del ' + fechaLarga(proxInicio()) + '). Si después quieres volver al anterior, lo usas de nuevo desde aquí.</p>';
-  h += '<div class="pills" style="justify-content:center"><button class="pill" type="button" data-pdup="' + esc(v.id) + '">Duplicar como borrador</button>' + (est === 'activo' ? '' : '<button class="pill" type="button" data-pborrar="' + esc(v.id) + '">Eliminar</button>') + '</div></div>';
-  pintarHoja(h);
+  h += '<section class="card" style="padding:14px 16px"><span class="label">A dónde va tu ingreso de ' + money(v.income) + '</span>' +
+    '<div class="flowbar" aria-hidden="true">' + segs.map(x => '<i style="width:' + (x.v / Math.max(v.income, tot, 1) * 100).toFixed(1) + '%;background:' + x.color + '"></i>').join('') + '</div><div class="plegend">' +
+    segs.map(x => '<div><i style="background:' + x.color + '"></i><span class="nm">' + esc(x.name) + '</span><span class="num">' + money(x.v) + '</span><span class="pc num">' + Math.round(x.v / (v.income || tot || 1) * 100) + '%</span></div>').join('') + '</div>' +
+    '<p class="note" style="padding:0;margin:0">' + plural(v.items.length, 'rubro', 'rubros') + (esBorrador(v) ? ' · sin usar' : ' · desde el ' + fechaLarga(v.start)) + '</p></section>';
+  h += '<button class="btn block' + (est === 'activo' ? ' accent' : ' ghost') + '" type="button" data-pedit="' + esc(v.id) + '">' + (est === 'activo' ? 'Editar rubros' : 'Ver y editar rubros') + '</button>';
+  const mas = [];
+  if (est !== 'activo') mas.push('<button class="pill" type="button" data-pusar="' + esc(v.id) + '" data-desde="este">Usar desde este periodo</button>');
+  mas.push('<button class="pill" type="button" data-pdup="' + esc(v.id) + '">Duplicar como borrador</button>');
+  if (est !== 'activo') mas.push('<button class="pill" type="button" data-pborrar="' + esc(v.id) + '">Eliminar</button>');
+  pintarHoja(h + '<div class="pills" style="justify-content:center">' + mas.join('') + '</div></div>');
 }
 /* copia de un plan como borrador nuevo */
 function planDuplicar(v, nombre){
@@ -378,7 +359,6 @@ function readItem(){
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
-  if (d.pmode) { ui.pmode = d.pmode; return render(); }
   if (d.pnew !== undefined) { const pl = newPlan(Object.keys(S.budgets || {}).length > 0); (S.plans = S.plans || []).push(pl); save(); render(); return planSheet(pl); }
   if (d.pedit !== undefined) { const pl = d.pedit ? S.plans.find(x => x.id === d.pedit) : planFor(period(ui.offset)); if (pl) planSheet(pl); return; }
   if (d.pvers !== undefined) return misPlanes();
