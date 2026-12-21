@@ -114,6 +114,7 @@ function vPlan(p){
   const free = pl.income - total, prox = planesOrden().find(v => v.start > p.e) || null; /* el plan que viene, si ya lo programaste */
 
   /* en computador las secciones se reacomodan en columnas: se marcan los cortes */
+  out += planesTira(p);
   const mk = [out.length];
   /* resumen */
   out += '<section class="card glow"><div class="card-h"><span class="label">' + (isCur ? 'Te queda por gastar del plan' : 'Quedó sin gastar del plan') + '</span><button class="pill solid" data-pedit>Editar plan</button></div>' +
@@ -266,6 +267,16 @@ function misPlanes(){
     (bor.length ? '' : '<p class="note" style="padding:0">¿Quieres probar otra forma de repartir tu plata? Crea un borrador: copia el plan que usas, lo cambias y ves cómo te iría antes de usarlo.</p>') +
     '<button class="btn accent block" type="button" data-pnuevo>+ Nuevo borrador</button>' +
     (ant.length ? '<details class="fold"><summary>Anteriores<span>' + ant.length + '</span></summary><section class="card" style="padding:4px 16px;margin-top:8px">' + ant.map(planFila).join('') + '</section></details>' : '') + '</div>');
+}
+/* arriba de Plan: el plan que usas y tus otros planes a la vista, en mosaicos que se deslizan */
+function planesTira(p){
+  const todos = S.plans || [], rank = { activo:0, proxima:1, borrador:2 };
+  const vs = todos.filter(v => planEstado(v) !== 'anterior').sort((a, b) => rank[planEstado(a)] - rank[planEstado(b)]), ant = todos.length - vs.length;
+  const tile = v => { const [c, t] = PL_CHIP[planEstado(v)];
+    return '<button type="button" class="ptile' + (planEstado(v) === 'activo' ? ' on' : '') + '" data-pver="' + esc(v.id) + '"><span class="vchip ' + c + '">' + t + '</span><b>' + esc(v.name || 'Plan') + '</b><span class="num">Reparte ' + money(planTotal(v)) + '</span></button>'; };
+  return '<div class="ptira">' + vs.map(tile).join('') +
+    '<button type="button" class="ptile add" data-pnuevo><b>+ Nuevo borrador</b><span>Prueba otra forma de repartir</span></button>' +
+    (ant ? '<button type="button" class="ptile add" data-pvers><b>' + plural(ant, 'anterior', 'anteriores') + '</b><span>Ver todos mis planes</span></button>' : '') + '</div>';
 }
 /* detalle de un plan: cómo te iría este periodo con él frente al que usas, y qué hacer con él */
 function planVer(id){
