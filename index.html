@@ -1117,7 +1117,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261221015129';
+const BUILD = '20261221015620';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (claro u oscuro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1945,10 +1945,12 @@ document.addEventListener('click', e => {
   try { localStorage.removeItem(DSEL); } catch (_) {} render();
 }, true);
 
-/* abrir o cerrar un banco en la lista; lo cerrado se recuerda mientras la app esté abierta */
-const accCerr = new Set();
+/* ocultar o mostrar en Cuentas, solo mientras la app esté abierta: los grupos (Efectivo, Bancos y billeteras)
+   empiezan ocultos y los bancos, ya dentro de un grupo abierto, muestran sus bolsillos */
+const accTog = new Set();
+const accAbierto = k => k.startsWith('grupo:') ? accTog.has(k) : !accTog.has(k);
 document.addEventListener('click', e => { const t = e.target.closest('[data-acctog]'); if (!t) return;
-  const k = t.dataset.acctog; accCerr.has(k) ? accCerr.delete(k) : accCerr.add(k); render(); });
+  const k = t.dataset.acctog; accTog.has(k) ? accTog.delete(k) : accTog.add(k); render(); });
 
 /* Una sola lista, como Wallet de iOS: Efectivo y Bancos; cada banco con su total y sus bolsillos debajo.
    Tocar una cuenta abre sus movimientos, el cuadre y Editar (ya no hay un botón Editar por fila). */
@@ -1966,7 +1968,7 @@ function vCuentas(){
       '<b class="bt-v num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</b>' + (txt ? '<small>' + esc(txt) + '</small>' : '') + '</button>'; };
   /* banco con bolsillos (por parentAcc o por nombre): cabecera con su total y los bolsillos en mosaicos de dos.
      Se ocultan con "Ocultar". */
-  const banco = (k, a0, nombre, bols, libre, madre) => { const abierto = !accCerr.has(k), tot = bols.reduce((x, s) => x + totalDe(s), 0) + (libre ? b[libre.id] || 0 : 0);
+  const banco = (k, a0, nombre, bols, libre, madre) => { const abierto = accAbierto(k), tot = bols.reduce((x, s) => x + totalDe(s), 0) + (libre ? b[libre.id] || 0 : 0);
     return '<div class="banco"><div class="acc acc-h">' + ico(a0) +
       '<span class="nm">' + esc(nombre) + '<small>' + plural(bols.length, 'bolsillo', 'bolsillos') + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver bolsillos') + '</button></small></span>' + monto(tot) + '</div>' +
       (abierto ? '<div class="bgrid">' + bols.map(s => mosaico(s, madre ? s.name : nombreBolsillo(s), totalDe(s), tot)).join('') +
@@ -1982,7 +1984,7 @@ function vCuentas(){
     return bancos + (sueltas.length ? '<div class="bgrid sueltas">' + sueltas.map(a => mosaico(a, a.name, b[a.id] || 0, tot)).join('') + '</div>' : ''); };
   const efectivo = tops.filter(esEfectivoAcc), resto = tops.filter(a => !esEfectivoAcc(a));
   /* cada grupo (Efectivo, Bancos y billeteras) se oculta o se muestra desde su título, como los bolsillos de un banco */
-  const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0), k = 'grupo:' + tit, abierto = !accCerr.has(k);
+  const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0), k = 'grupo:' + tit, abierto = accAbierto(k);
     return '<div class="acc-t"><span>' + tit + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver') + '</button></span><span class="num">' + money(tot) + '</span></div>' + (abierto ? lista(l, tot) : ''); };
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + plural(agruparPorBanco(tops).length, 'cuenta activa', 'cuentas activas') + '</p></div>';
   out += dispCard(b);

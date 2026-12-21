@@ -86,10 +86,12 @@ document.addEventListener('click', e => {
   try { localStorage.removeItem(DSEL); } catch (_) {} render();
 }, true);
 
-/* abrir o cerrar un banco en la lista; lo cerrado se recuerda mientras la app esté abierta */
-const accCerr = new Set();
+/* ocultar o mostrar en Cuentas, solo mientras la app esté abierta: los grupos (Efectivo, Bancos y billeteras)
+   empiezan ocultos y los bancos, ya dentro de un grupo abierto, muestran sus bolsillos */
+const accTog = new Set();
+const accAbierto = k => k.startsWith('grupo:') ? accTog.has(k) : !accTog.has(k);
 document.addEventListener('click', e => { const t = e.target.closest('[data-acctog]'); if (!t) return;
-  const k = t.dataset.acctog; accCerr.has(k) ? accCerr.delete(k) : accCerr.add(k); render(); });
+  const k = t.dataset.acctog; accTog.has(k) ? accTog.delete(k) : accTog.add(k); render(); });
 
 /* Una sola lista, como Wallet de iOS: Efectivo y Bancos; cada banco con su total y sus bolsillos debajo.
    Tocar una cuenta abre sus movimientos, el cuadre y Editar (ya no hay un botón Editar por fila). */
@@ -107,7 +109,7 @@ function vCuentas(){
       '<b class="bt-v num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</b>' + (txt ? '<small>' + esc(txt) + '</small>' : '') + '</button>'; };
   /* banco con bolsillos (por parentAcc o por nombre): cabecera con su total y los bolsillos en mosaicos de dos.
      Se ocultan con "Ocultar". */
-  const banco = (k, a0, nombre, bols, libre, madre) => { const abierto = !accCerr.has(k), tot = bols.reduce((x, s) => x + totalDe(s), 0) + (libre ? b[libre.id] || 0 : 0);
+  const banco = (k, a0, nombre, bols, libre, madre) => { const abierto = accAbierto(k), tot = bols.reduce((x, s) => x + totalDe(s), 0) + (libre ? b[libre.id] || 0 : 0);
     return '<div class="banco"><div class="acc acc-h">' + ico(a0) +
       '<span class="nm">' + esc(nombre) + '<small>' + plural(bols.length, 'bolsillo', 'bolsillos') + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver bolsillos') + '</button></small></span>' + monto(tot) + '</div>' +
       (abierto ? '<div class="bgrid">' + bols.map(s => mosaico(s, madre ? s.name : nombreBolsillo(s), totalDe(s), tot)).join('') +
@@ -123,7 +125,7 @@ function vCuentas(){
     return bancos + (sueltas.length ? '<div class="bgrid sueltas">' + sueltas.map(a => mosaico(a, a.name, b[a.id] || 0, tot)).join('') + '</div>' : ''); };
   const efectivo = tops.filter(esEfectivoAcc), resto = tops.filter(a => !esEfectivoAcc(a));
   /* cada grupo (Efectivo, Bancos y billeteras) se oculta o se muestra desde su título, como los bolsillos de un banco */
-  const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0), k = 'grupo:' + tit, abierto = !accCerr.has(k);
+  const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0), k = 'grupo:' + tit, abierto = accAbierto(k);
     return '<div class="acc-t"><span>' + tit + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver') + '</button></span><span class="num">' + money(tot) + '</span></div>' + (abierto ? lista(l, tot) : ''); };
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + plural(agruparPorBanco(tops).length, 'cuenta activa', 'cuentas activas') + '</p></div>';
   out += dispCard(b);
