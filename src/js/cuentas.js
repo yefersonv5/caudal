@@ -98,30 +98,32 @@ function vCuentas(){
   const totalDe = a => (b[a.id] || 0) + subsDe(a.id).reduce((x, s) => x + (b[s.id] || 0), 0);
   const ico = a => '<span class="ico"' + tonoDe(a.id) + '>' + (esEfectivoAcc(a) ? '💵' : /ahorro/i.test(a.group || '') ? '💰' : '🏦') + '</span>';
   const monto = v => '<span class="am num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</span>';
-  /* debajo del nombre solo lo que sirve: apartada y cuándo se cuadró (si nunca, nada) */
-  const sub = (a, extra) => { const l = [extra, a.apart ? 'No suma en el disponible' : '', lastCuadre(a.id) ? cuadreTxt(a.id) : ''].filter(Boolean);
-    return l.length ? '<small>' + esc(l.join(' · ')) + '</small>' : ''; };
-  const fila = (a, nombre, cls) => '<button class="acc' + (cls || '') + '" data-accsheet="' + esc(a.id) + '">' + (cls ? '' : ico(a)) +
-    '<span class="nm">' + esc(nombre || a.name) + sub(a) + '</span>' + monto(cls ? totalDe(a) : b[a.id] || 0) + '</button>';
-  /* banco con bolsillos (por parentAcc o por nombre): cabecera con su total y los bolsillos como mosaicos de dos
-     en fondo, cada uno con su emoji, su saldo grande y qué parte del banco es. Se ocultan con "Ocultar". */
+  /* cada cuenta o bolsillo es un mosaico teñido con su pastel: emoji (del nombre o el de su tipo), saldo grande,
+     qué parte del grupo es y, abajo, si está apartada y cuándo se cuadró */
   const mosaico = (a, nombre, v, tot, nota) => { const n = partirEmoji(nombre), pct = tot > 0 && v / tot >= .005 ? Math.round(v / tot * 100) : null;
     const txt = nota || [a.apart ? 'Apartada' : '', lastCuadre(a.id) ? cuadreTxt(a.id) : ''].filter(Boolean).join(' · ');
-    return '<button class="btile" data-accsheet="' + esc(a.id) + '"' + tonoDe(a.id) + '><span class="bt-e" aria-hidden="true">' + esc(n.emoji === '•' ? '💰' : n.emoji) + '</span>' +
+    return '<button class="btile" data-accsheet="' + esc(a.id) + '"' + tonoDe(a.id) + '><span class="bt-e" aria-hidden="true">' + esc(n.emoji !== '•' ? n.emoji : esEfectivoAcc(madreDe(a) || a) ? '💵' : madreDe(a) || bolsilloNombre(a) ? '💰' : '🏦') + '</span>' +
       (pct !== null ? '<span class="bt-p num">' + pct + '%</span>' : '') + '<span class="bt-n">' + esc(n.name) + '</span>' +
       '<b class="bt-v num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</b>' + (txt ? '<small>' + esc(txt) + '</small>' : '') + '</button>'; };
+  /* banco con bolsillos (por parentAcc o por nombre): cabecera con su total y los bolsillos en mosaicos de dos.
+     Se ocultan con "Ocultar". */
   const banco = (k, a0, nombre, bols, libre, madre) => { const abierto = !accCerr.has(k), tot = bols.reduce((x, s) => x + totalDe(s), 0) + (libre ? b[libre.id] || 0 : 0);
     return '<div class="banco"><div class="acc acc-h">' + ico(a0) +
       '<span class="nm">' + esc(nombre) + '<small>' + plural(bols.length, 'bolsillo', 'bolsillos') + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver bolsillos') + '</button></small></span>' + monto(tot) + '</div>' +
       (abierto ? '<div class="bgrid">' + bols.map(s => mosaico(s, madre ? s.name : nombreBolsillo(s), totalDe(s), tot)).join('') +
         (libre ? mosaico(libre, 'Saldo libre', b[libre.id] || 0, tot, 'Fuera de los bolsillos') : '') +
         (madre ? '<button class="btile add" data-accedit="" data-madre="' + esc(madre.id) + '">+ Bolsillo</button>' : '') + '</div>' : '') + '</div>'; };
-  const lista = l => agruparPorBanco(l).map(x => {
-    if (!x.acc) return banco('banco:' + x.banco, x.list[0], x.banco, x.list, null, null);
-    const subs = subsDe(x.acc.id); return subs.length ? banco(x.acc.id, x.acc, x.acc.name, subs, x.acc, x.acc) : fila(x.acc);
-  }).join('');
+  /* los bancos con bolsillos van primero; las cuentas sueltas (efectivo, billeteras) juntas en mosaicos */
+  const lista = (l, tot) => { const sueltas = [];
+    const bancos = agruparPorBanco(l).map(x => {
+      if (!x.acc) return banco('banco:' + x.banco, x.list[0], x.banco, x.list, null, null);
+      const subs = subsDe(x.acc.id); if (subs.length) return banco(x.acc.id, x.acc, x.acc.name, subs, x.acc, x.acc);
+      sueltas.push(x.acc); return '';
+    }).join('');
+    return bancos + (sueltas.length ? '<div class="bgrid sueltas">' + sueltas.map(a => mosaico(a, a.name, b[a.id] || 0, tot)).join('') + '</div>' : ''); };
   const efectivo = tops.filter(esEfectivoAcc), resto = tops.filter(a => !esEfectivoAcc(a));
-  const grupo = (tit, l) => l.length ? '<div class="acc-t"><span>' + tit + '</span><span class="num">' + money(l.reduce((x, a) => x + totalDe(a), 0)) + '</span></div>' + lista(l) : '';
+  const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0);
+    return '<div class="acc-t"><span>' + tit + '</span><span class="num">' + money(tot) + '</span></div>' + lista(l, tot); };
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + plural(agruparPorBanco(tops).length, 'cuenta activa', 'cuentas activas') + '</p></div>';
   out += dispCard(b);
   out += '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-newacc>+ Nueva</button></div>' +

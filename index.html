@@ -395,7 +395,7 @@ body.lock>.fab{visibility:hidden}
 .acc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .acc .nm small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted);white-space:normal}
 .acc .am{font-weight:600;font-variant-numeric:tabular-nums}
-/* pestaña Cuentas: una lista con Efectivo y Bancos; cada banco con bolsillos muestra sus bolsillos en mosaicos */
+/* pestaña Cuentas: Efectivo y Bancos; las cuentas sueltas y los bolsillos de cada banco van en mosaicos */
 .acc-t{display:flex;justify-content:space-between;margin:14px 0 2px;font-size:13px;color:var(--muted)}
 .card-h+.acc-t{margin-top:4px}
 .acc-t+.acc,.acc-t+.banco{border-top:0}
@@ -404,6 +404,8 @@ body.lock>.fab{visibility:hidden}
 .banco{border-top:.5px solid var(--line);padding-bottom:14px}
 .banco .acc-h{border-top:0}
 .bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bgrid.sueltas{margin:8px 0 14px}
+.banco+.bgrid.sueltas{margin-top:0}
 .btile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:12px 14px 13px;border-radius:20px;text-align:left;background:color-mix(in srgb,var(--tono) calc(var(--tono-k) * .35),var(--surface-2))}
 .btile .bt-e{width:36px;height:36px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--tono) var(--tono-k),var(--surface))}
 .btile .bt-p{position:absolute;top:14px;right:14px;font-size:12.5px;font-weight:600;color:var(--muted)}
@@ -1114,7 +1116,7 @@ html.pinon,html.pinon body{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261221014432';
+const BUILD = '20261221014812';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (claro u oscuro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1954,30 +1956,32 @@ function vCuentas(){
   const totalDe = a => (b[a.id] || 0) + subsDe(a.id).reduce((x, s) => x + (b[s.id] || 0), 0);
   const ico = a => '<span class="ico"' + tonoDe(a.id) + '>' + (esEfectivoAcc(a) ? '💵' : /ahorro/i.test(a.group || '') ? '💰' : '🏦') + '</span>';
   const monto = v => '<span class="am num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</span>';
-  /* debajo del nombre solo lo que sirve: apartada y cuándo se cuadró (si nunca, nada) */
-  const sub = (a, extra) => { const l = [extra, a.apart ? 'No suma en el disponible' : '', lastCuadre(a.id) ? cuadreTxt(a.id) : ''].filter(Boolean);
-    return l.length ? '<small>' + esc(l.join(' · ')) + '</small>' : ''; };
-  const fila = (a, nombre, cls) => '<button class="acc' + (cls || '') + '" data-accsheet="' + esc(a.id) + '">' + (cls ? '' : ico(a)) +
-    '<span class="nm">' + esc(nombre || a.name) + sub(a) + '</span>' + monto(cls ? totalDe(a) : b[a.id] || 0) + '</button>';
-  /* banco con bolsillos (por parentAcc o por nombre): cabecera con su total y los bolsillos como mosaicos de dos
-     en fondo, cada uno con su emoji, su saldo grande y qué parte del banco es. Se ocultan con "Ocultar". */
+  /* cada cuenta o bolsillo es un mosaico teñido con su pastel: emoji (del nombre o el de su tipo), saldo grande,
+     qué parte del grupo es y, abajo, si está apartada y cuándo se cuadró */
   const mosaico = (a, nombre, v, tot, nota) => { const n = partirEmoji(nombre), pct = tot > 0 && v / tot >= .005 ? Math.round(v / tot * 100) : null;
     const txt = nota || [a.apart ? 'Apartada' : '', lastCuadre(a.id) ? cuadreTxt(a.id) : ''].filter(Boolean).join(' · ');
-    return '<button class="btile" data-accsheet="' + esc(a.id) + '"' + tonoDe(a.id) + '><span class="bt-e" aria-hidden="true">' + esc(n.emoji === '•' ? '💰' : n.emoji) + '</span>' +
+    return '<button class="btile" data-accsheet="' + esc(a.id) + '"' + tonoDe(a.id) + '><span class="bt-e" aria-hidden="true">' + esc(n.emoji !== '•' ? n.emoji : esEfectivoAcc(madreDe(a) || a) ? '💵' : madreDe(a) || bolsilloNombre(a) ? '💰' : '🏦') + '</span>' +
       (pct !== null ? '<span class="bt-p num">' + pct + '%</span>' : '') + '<span class="bt-n">' + esc(n.name) + '</span>' +
       '<b class="bt-v num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</b>' + (txt ? '<small>' + esc(txt) + '</small>' : '') + '</button>'; };
+  /* banco con bolsillos (por parentAcc o por nombre): cabecera con su total y los bolsillos en mosaicos de dos.
+     Se ocultan con "Ocultar". */
   const banco = (k, a0, nombre, bols, libre, madre) => { const abierto = !accCerr.has(k), tot = bols.reduce((x, s) => x + totalDe(s), 0) + (libre ? b[libre.id] || 0 : 0);
     return '<div class="banco"><div class="acc acc-h">' + ico(a0) +
       '<span class="nm">' + esc(nombre) + '<small>' + plural(bols.length, 'bolsillo', 'bolsillos') + ' · <button type="button" class="lnk" data-acctog="' + esc(k) + '" aria-expanded="' + abierto + '">' + (abierto ? 'Ocultar' : 'Ver bolsillos') + '</button></small></span>' + monto(tot) + '</div>' +
       (abierto ? '<div class="bgrid">' + bols.map(s => mosaico(s, madre ? s.name : nombreBolsillo(s), totalDe(s), tot)).join('') +
         (libre ? mosaico(libre, 'Saldo libre', b[libre.id] || 0, tot, 'Fuera de los bolsillos') : '') +
         (madre ? '<button class="btile add" data-accedit="" data-madre="' + esc(madre.id) + '">+ Bolsillo</button>' : '') + '</div>' : '') + '</div>'; };
-  const lista = l => agruparPorBanco(l).map(x => {
-    if (!x.acc) return banco('banco:' + x.banco, x.list[0], x.banco, x.list, null, null);
-    const subs = subsDe(x.acc.id); return subs.length ? banco(x.acc.id, x.acc, x.acc.name, subs, x.acc, x.acc) : fila(x.acc);
-  }).join('');
+  /* los bancos con bolsillos van primero; las cuentas sueltas (efectivo, billeteras) juntas en mosaicos */
+  const lista = (l, tot) => { const sueltas = [];
+    const bancos = agruparPorBanco(l).map(x => {
+      if (!x.acc) return banco('banco:' + x.banco, x.list[0], x.banco, x.list, null, null);
+      const subs = subsDe(x.acc.id); if (subs.length) return banco(x.acc.id, x.acc, x.acc.name, subs, x.acc, x.acc);
+      sueltas.push(x.acc); return '';
+    }).join('');
+    return bancos + (sueltas.length ? '<div class="bgrid sueltas">' + sueltas.map(a => mosaico(a, a.name, b[a.id] || 0, tot)).join('') + '</div>' : ''); };
   const efectivo = tops.filter(esEfectivoAcc), resto = tops.filter(a => !esEfectivoAcc(a));
-  const grupo = (tit, l) => l.length ? '<div class="acc-t"><span>' + tit + '</span><span class="num">' + money(l.reduce((x, a) => x + totalDe(a), 0)) + '</span></div>' + lista(l) : '';
+  const grupo = (tit, l) => { if (!l.length) return ''; const tot = l.reduce((x, a) => x + totalDe(a), 0);
+    return '<div class="acc-t"><span>' + tit + '</span><span class="num">' + money(tot) + '</span></div>' + lista(l, tot); };
   let out = '<div class="hello"><h1>Cuentas</h1><p>' + plural(agruparPorBanco(tops).length, 'cuenta activa', 'cuentas activas') + '</p></div>';
   out += dispCard(b);
   out += '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-newacc>+ Nueva</button></div>' +
