@@ -116,16 +116,6 @@ document.addEventListener('click', e => {
     txBorrar([F.id]); save(); const ret = CQ_RET; closeSheet(); render(); if (ret) setTimeout(ret, 300); return toast('Movimiento eliminado'); }
 });
 $('#scrim').addEventListener('click', closeSheet);
-/* el botón de registrar va dentro de la barra lateral en computador y flota sobre la barra en el celular */
-(() => {
-  const place = () => { const f = $('#fab'), n = $('.nav-in'); if (!f || !n) return;
-    if (isDesk()) { if (n.firstChild !== f) n.insertBefore(f, n.firstChild); } else if (f.parentNode !== document.body) document.body.appendChild(f); };
-  place(); DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', place) : DESK_MQ.addListener(place);
-})();
-/* en el celular el botón se encoge a un círculo al bajar y vuelve a mostrar su nombre al subir */
-(() => { let y0 = 0;
-  addEventListener('scroll', () => { const y = scrollY; document.body.classList.toggle('fab-min', y > 80 && y >= y0); y0 = y; }, { passive:true });
-})();
 /* Falla de iOS 26 y posteriores: al cerrar el teclado, Safari no devuelve el área visible a su sitio y
    lo que es position:fixed (barra inferior y Registrar) queda flotando a mitad de pantalla hasta mover la página.
    Al cerrarse el teclado se mueve la página un píxel y se devuelve, lo que obliga a Safari a recolocarlos. */
