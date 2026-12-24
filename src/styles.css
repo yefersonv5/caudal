@@ -350,7 +350,7 @@ button.tile:active{filter:brightness(.94)}
 /* las cuentas de un grupo, apiladas como carpetas en un cajón: cada una se monta sobre la anterior y deja ver su pestaña */
 .ctas-l{display:flex;flex-direction:column}
 .cta{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:28px 14px 32px;text-align:left}
-.cta+.cta{margin-top:-18px}
+.cta+.cta,.bfol+.bfol{margin-top:-18px}
 .cta:last-child{padding-bottom:16px}
 .cta .fico{width:32px;height:32px;font-size:15px}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
@@ -368,6 +368,20 @@ button.cta:active{filter:brightness(.94)}
 .cta-b{display:flex;gap:8px}
 .cta-b .btn{flex:1;background:var(--on-c);color:#fff}
 .cta-b .btn.sec{flex:none;background:rgba(11,11,11,.14);color:var(--on-c)}
+/* presupuestos de Inicio: las mismas carpetas, en gris, con la barra y el porcentaje siempre a la vista */
+.bfol{display:flex;flex-direction:column;gap:9px;width:100%;min-width:0;padding:27px 14px 32px;text-align:left}
+.bfol:last-child{padding-bottom:16px}
+.bfol-h,.bfol-b{display:flex;align-items:center;gap:10px;width:100%;min-width:0}
+.bfol .fico{width:32px;height:32px;font-size:15px}
+.bfol .am{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:14.5px;font-weight:600;line-height:1.25}
+.bfol .am small{font-size:11px;font-weight:500;opacity:.8}
+.bfol .btrack{display:block;flex:1;margin:0;background:var(--surface)}
+.bfol .btrack>span{display:block}
+.bfol .bpct{flex:none;min-width:46px;margin:0;text-align:center}
+.bfol.on{gap:12px;scroll-margin:80px 0 calc(var(--nav-h) + var(--safe-b) + 80px);animation:ctain .22s ease-out}
+.bfol-c{display:flex;flex-direction:column;gap:9px;width:100%;text-align:left}
+.bfol .cta-d{background:var(--surface)}
+.bfol .btn.ghost{background:var(--surface);color:var(--ink)}
 .cta-mas{min-height:52px;border:1px dashed var(--line-2);border-radius:22px;color:var(--muted);font-size:12.5px;font-weight:500}
 .disp{display:flex;flex-direction:column;gap:14px}
 /* Disponible: qué cuentas suman */
