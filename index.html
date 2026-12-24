@@ -370,7 +370,7 @@ button.tile:active{filter:brightness(.94)}
 /* las cuentas de un grupo, apiladas como carpetas en un cajón: cada una se monta sobre la anterior y deja ver su pestaña */
 .ctas-l{display:flex;flex-direction:column}
 .cta{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:28px 14px 32px;text-align:left}
-.cta+.cta{margin-top:-18px}
+.cta+.cta,.bfol+.bfol{margin-top:-18px}
 .cta:last-child{padding-bottom:16px}
 .cta .fico{width:32px;height:32px;font-size:15px}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
@@ -388,6 +388,20 @@ button.cta:active{filter:brightness(.94)}
 .cta-b{display:flex;gap:8px}
 .cta-b .btn{flex:1;background:var(--on-c);color:#fff}
 .cta-b .btn.sec{flex:none;background:rgba(11,11,11,.14);color:var(--on-c)}
+/* presupuestos de Inicio: las mismas carpetas, en gris, con la barra y el porcentaje siempre a la vista */
+.bfol{display:flex;flex-direction:column;gap:9px;width:100%;min-width:0;padding:27px 14px 32px;text-align:left}
+.bfol:last-child{padding-bottom:16px}
+.bfol-h,.bfol-b{display:flex;align-items:center;gap:10px;width:100%;min-width:0}
+.bfol .fico{width:32px;height:32px;font-size:15px}
+.bfol .am{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:14.5px;font-weight:600;line-height:1.25}
+.bfol .am small{font-size:11px;font-weight:500;opacity:.8}
+.bfol .btrack{display:block;flex:1;margin:0;background:var(--surface)}
+.bfol .btrack>span{display:block}
+.bfol .bpct{flex:none;min-width:46px;margin:0;text-align:center}
+.bfol.on{gap:12px;scroll-margin:80px 0 calc(var(--nav-h) + var(--safe-b) + 80px);animation:ctain .22s ease-out}
+.bfol-c{display:flex;flex-direction:column;gap:9px;width:100%;text-align:left}
+.bfol .cta-d{background:var(--surface)}
+.bfol .btn.ghost{background:var(--surface);color:var(--ink)}
 .cta-mas{min-height:52px;border:1px dashed var(--line-2);border-radius:22px;color:var(--muted);font-size:12.5px;font-weight:500}
 .disp{display:flex;flex-direction:column;gap:14px}
 /* Disponible: qué cuentas suman */
@@ -1202,7 +1216,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261224160401';
+const BUILD = '20261224161026';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -4175,7 +4189,9 @@ document.addEventListener('change', e => {
 /* porcentaje gastado de un presupuesto: píldora al comienzo de la línea de abajo, del color del estado */
 const pctPill = (s, b, cls) => b > 0 ? '<span class="bpct num' + (cls ? ' ' + cls : '') + '">' + Math.round(s / b * 100) + '%</span>' : '';
 
-/* ----- Inicio: avance de cada presupuesto del plan ----- */
+/* ----- Inicio: avance de cada presupuesto del plan -----
+   Carpetas apiladas como las de Cuentas, en gris; al tocar una se abre en su sitio (ui.bud, una a la vez) */
+const budMovs = (pl, it, p) => S.transactions.filter(t => (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it && enRubro(t, pl, p) > 0);
 function budCard(p){
   const pl = planFor(p); if (!pl) return '';
   const gasto = pl.items.filter(isGastoItem); if (!gasto.length) return '';
@@ -4185,27 +4201,34 @@ function budCard(p){
     .sort((x, y) => (y.s > y.b && !quietItem(y.i)) - (x.s > x.b && !quietItem(x.i)) || y.pct - x.pct);
   const open = ui.budAll, show = open ? rows : rows.slice(0, 4);
   let h = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div>' +
-    (isCur ? '<p class="note" style="padding:0;margin:-4px 0 6px">▾ dónde deberías ir hoy · │ tope</p>' : '');
+    (isCur ? '<p class="note" style="padding:0;margin:-4px 0 6px">▾ dónde deberías ir hoy · │ tope</p>' : '') + '<div class="ctas-l">';
+  let n = 0;
   for (const { i, b, s } of show) {
     const left = b - s, mx = Math.max(b, s, 1) * 1.04, ideal = b * el, c0 = cat(i.cats[0]);
     let cls = '', msg;
     const fx = isFijo(i);
     if (s > b * 1.02 && !quietItem(i)) { cls = 'neg'; msg = 'Te pasaste ' + money(s - b); }
     else if (fx) [cls, msg] = fijoState(s, b);
-    else { msg = 'Quedan ' + money(Math.max(0, left)); if (isCur && s > ideal * 1.1 && s > 0) cls = 'warn'; }
-    /* a la derecha, lo que queda de cada presupuesto; abajo, lo gastado frente al tope */
-    const gastado = money(s) + ' de ' + money(b);
-    const sub = fx ? 'Pago fijo · ' + gastado : isCur && daysLeft && left > 0 ? gastado + ' · ' + money(left / daysLeft) + ' por día' : gastado;
-    h += '<button class="bullet pitem" data-pbud="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc((c0 && c0.emoji) || '•') + '</span><span class="nm">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
-      '<div class="btrack"><div class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCur && !fx ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
-      '<div class="meta num"><span>' + pctPill(s, b, cls) + sub + '</span>' + (cls === 'warn' ? '<span class="warn">Vas rápido</span>' : '') + '</div></button>';
+    else { msg = 'Quedan ' + money(Math.max(0, left)); if (isCur && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = msg.replace('Quedan', 'Rápido, quedan'); } }
+    const on = ui.bud === i.id;
+    /* guardada: emoji, nombre, lo que queda, la barra y el porcentaje; el color va solo en el estado, la carpeta es gris */
+    const cab = '<span class="bfol-h"><span class="fico" aria-hidden="true">' + esc((c0 && c0.emoji) || '•') + '</span><span class="cta-n">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg.replace(/^([^$]+) (\$.+)$/, '<small>$1</small>$2') + '</span></span>' +
+      '<span class="bfol-b"><span class="btrack"><span class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></span><span class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></span>' + (isCur && !fx ? '<span class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></span>' : '') + '</span>' + pctPill(s, b, cls) + '</span>';
+    const gris = n++ % 2 ? 'c-gray' : 'c-gray2';
+    if (!on) { h += '<button type="button" class="folder bfol ' + gris + '" data-budver="' + esc(i.id) + '" aria-expanded="false">' + cab + '</button>'; continue; }
+    const ult = budMovs(pl, i, p).sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0));
+    h += '<section class="folder bfol on ' + gris + '"><button type="button" class="bfol-c" data-budver="' + esc(i.id) + '" aria-expanded="true">' + cab + '</button>' +
+      '<div class="cta-d">' + dato('Llevas', money(s) + ' de ' + money(b)) + (fx ? dato('Tipo', 'Pago fijo') : isCur ? dato('A hoy deberías ir en', money(ideal)) + (daysLeft && left > 0 ? dato('Te alcanza para', money(left / daysLeft) + ' por día') : '') : '') + '</div>' +
+      (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.slice(0, 3).map(t => dato(esc(txCells(t).desc) + ' · ' + fmtShort(parseISO(t.date)), money(enRubro(t, pl, p)))).join('') + '</div>' : '') +
+      '<div class="two"><button type="button" class="btn sm ghost" data-pbud="' + esc(i.id) + '">' + (ult.length ? 'Ver ' + plural(ult.length, 'gasto', 'gastos') : 'Ver detalle') + '</button><button type="button" class="btn sm ghost" data-pitemgo="' + esc(i.id) + '">Editar en el plan</button></div></section>';
   }
+  h += '</div>';
   if (rows.length > 4) h += '<button class="btn ghost block" data-budall>' + (open ? 'Ver menos' : 'Ver los ' + rows.length + ' presupuestos') + '</button>';
   return h + '</section>';
 }
 function budSheet(id){
   const p = period(ui.offset), pl = planFor(p), it = pl && pl.items.find(i => i.id === id); if (!it) return;
-  const list = S.transactions.filter(t => (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it && enRubro(t, pl, p) > 0);
+  const list = budMovs(pl, it, p);
   const s = list.reduce((a, t) => a + enRubro(t, pl, p), 0), b = itemBudget(pl, it, p), q = quietItem(it);
   let h = '<div class="sheet-h"><b id="sheet-title">' + esc(it.name) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow" style="padding:16px"><span class="label">' + (q ? 'Se paga ' + everyTxt(it.every) + ' con lo apartado' : s > b ? 'Te pasaste' : 'Te queda') + '</span><div class="tile-v num ' + (s > b && !q ? 'neg' : '') + '">' + (q ? (s > 0 ? 'Pagado ✓' : 'Apartas ' + money(it.amount) + ' al mes') : money(Math.abs(b - s))) + '</div><span class="tile-s">Llevas ' + money(s) + ' de ' + money(b) + ' en ' + list.length + (list.length === 1 ? ' gasto' : ' gastos') + '</span></section>';
@@ -4216,6 +4239,7 @@ function budSheet(id){
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   if (el.dataset.pbud) { e.stopPropagation(); return budSheet(el.dataset.pbud); }
+  if (el.dataset.budver) { e.stopPropagation(); ui.bud = ui.bud === el.dataset.budver ? '' : el.dataset.budver; render(); const on = $('.bfol.on'); if (on) on.scrollIntoView({ block:'nearest' }); return; }
   if (el.dataset.budall !== undefined) { e.stopPropagation(); ui.budAll = !ui.budAll; return render(); }
   if (el.dataset.pitemgo) { e.stopPropagation(); closeSheet(); go('plan'); return; }
 }, true);
