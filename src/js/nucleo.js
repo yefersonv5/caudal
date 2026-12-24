@@ -6,7 +6,7 @@ const DESK_MQ = window.matchMedia('(min-width:860px)');
 const isDesk = () => DESK_MQ.matches;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf = new Intl.NumberFormat('es-CO', {maximumFractionDigits:0});
-const money = (n, sign) => (sign && n > 0 ? '+' : n < 0 ? '−' : '') + '$ ' + nf.format(Math.abs(Math.round(n)));
+const money = (n, sign) => (sign && n > 0 ? '+' : n < 0 ? '−' : '') + '$\u00A0' + nf.format(Math.abs(Math.round(n)));
 /* valores en pesos: se leen sin puntos y se muestran con separador de miles mientras se escriben */
 const leerPesos = v => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0;
 const pesosCampo = el => { const v = leerPesos(el.value); el.value = v ? nf.format(v) : ''; return v; };

@@ -48,7 +48,7 @@ document.addEventListener('input', e => { if (e.target.id === 'bq-q' && BQ) { BQ
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-buscar],[data-bqs],[data-bqx],[data-bqmas]'); if (!el) return;
   e.stopPropagation(); const d = el.dataset;
-  if (d.buscar !== undefined) { const [k, v] = (d.buscar || '').split(':'); return buscarSheet(k && v ? { k, v, txt:v } : null); }
+  if (d.buscar !== undefined) { const [k, v] = (d.buscar || '').split(':'); return buscarSheet(k && v ? { k, v, txt:k === 'cat' ? (cat(v) || {}).name || v : accShort(v) } : null); }
   if (!BQ) return;
   if (d.bqs !== undefined) { BQ.f = BQ.sug[+d.bqs]; BQ.q = ''; const i = $('#bq-q'); if (i) i.value = ''; return bqPintar(); }
   if (d.bqx !== undefined) { BQ.f = null; return bqPintar(); }

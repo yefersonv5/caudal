@@ -1,25 +1,9 @@
-<!-- Logo de Caudal: dos olas que avanzan y un punto, la plata que llega, en blanco sobre el degradado
-     naranja a rojo coral de la app (los colores de MonAi), con acabado de vidrio líquido: brillo que baja
-     desde arriba y un filo de luz en el borde. Fuente de los íconos PNG (python3 src/marca/iconos.py).
-     El mismo trazo, en pequeño, es la marca dentro de la app (.mark). -->
+<!-- Logo de Caudal: la carpeta verde del diseño con las dos olas y el punto de la marca (la plata que avanza
+     y la que llega) en negro, sobre fondo negro. Fuente de los íconos PNG (python3 src/marca/iconos.py).
+     El mismo dibujo, sin fondo, es la marca dentro de la app (.mark en la plantilla). -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FCA060"/><stop offset=".7" stop-color="#F05C50"/><stop offset="1" stop-color="#E24A44"/>
-    </linearGradient>
-    <linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFF" stop-opacity=".34"/><stop offset=".55" stop-color="#FFF" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="filo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFF" stop-opacity=".75"/><stop offset=".4" stop-color="#FFF" stop-opacity=".08"/><stop offset="1" stop-color="#FFF" stop-opacity=".4"/>
-    </linearGradient>
-  </defs>
-  <rect width="100" height="100" rx="22" fill="url(#coral)"/>
-  <rect width="100" height="100" rx="22" fill="url(#brillo)"/>
-  <rect x="1" y="1" width="98" height="98" rx="21" fill="none" stroke="url(#filo)" stroke-width="1.5"/>
-  <g fill="none" stroke="#FFF" stroke-width="8.5" stroke-linecap="round">
-    <path d="M20 41c7.5-8 15-8 22.5 0s15 8 22.5 0"/>
-    <path d="M20 60c7.5-8 15-8 22.5 0s15 8 22.5 0"/>
-  </g>
-  <circle cx="79" cy="60" r="5.5" fill="#FFF"/>
+  <rect width="100" height="100" rx="22" fill="#000"/>
+  <path d="M18.5 35.5a13 13 0 0 1 13-13H41c5 0 7.5 2.2 10 5.5s5 5.5 10 5.5h7.5a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-37a13 13 0 0 1-13-13z" fill="#A8F568"/>
+  <g fill="none" stroke="#0B0B0B" stroke-width="6" stroke-linecap="round"><path d="M29 47c5.5-6 11-6 16.5 0s11 6 16.5 0"/><path d="M29 62c5.5-6 11-6 16.5 0s11 6 16.5 0"/></g>
+  <circle cx="71.5" cy="62" r="3.8" fill="#0B0B0B"/>
 </svg>
