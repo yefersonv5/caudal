@@ -355,7 +355,7 @@ button.tile:active{filter:brightness(.94)}
 .cta .fico{width:32px;height:32px;font-size:15px}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
 button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
-button.cta:active{filter:brightness(1.12)}
+button.cta:active{filter:brightness(.94)}
 .cta.on{--ink:#0B0B0B;--muted:rgba(11,11,11,.72);--line:rgba(11,11,11,.16);flex-direction:column;align-items:stretch;gap:12px;cursor:pointer;scroll-margin:80px 0 calc(var(--nav-h) + var(--safe-b) + 80px);animation:ctain .22s ease-out}
 @keyframes ctain{from{transform:translateY(8px);opacity:.5}}
 .cta-h{display:flex;align-items:center;gap:11px;width:100%;text-align:left}
