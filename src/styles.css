@@ -360,7 +360,6 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .btile small{font-size:11px;line-height:1.35;color:var(--muted)}
 .btile.add{align-items:center;justify-content:center;min-height:86px;background:transparent;border:1px dashed var(--line-2);color:var(--muted);font-size:12.5px;font-weight:500}
 .disp{display:flex;flex-direction:column;gap:8px}
-.disp .fold{background:var(--surface)}
 /* Disponible: qué cuentas suman */
 .dsel-g{display:flex;flex-direction:column}
 .dsel-t{margin-bottom:2px;font-size:12px;color:var(--muted)}
@@ -382,7 +381,6 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .stats3 span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .stats3 span i{display:inline-block;width:8px;height:8px;border-radius:50%}
 .stats3 b{font-size:clamp(12.5px,3.75vw,16px);font-weight:600;white-space:nowrap}
-.ritmo .stats3 b{font-size:14.5px}
 .btrack+.stats3{margin-top:12px}
 .stats3.two-col{grid-template-columns:repeat(2,1fr);margin-bottom:6px}
 .minis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -459,6 +457,36 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .pitem .meta>span:first-child{min-width:0}
 .pitem .meta>span+span{flex:none}
 .catrow .fico{background:var(--bola)}
+/* Cómo va el mes (mesCard): medio círculo, porcentajes y lo que deja gastar el plan */
+.mes-g{position:relative;width:min(100%,280px);margin:0 auto;padding-top:4px}
+.mes-g svg{display:block;width:100%;height:auto;overflow:visible}
+.mes-g .gv{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.mes-g .pct{font-size:42px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.mes-g .cs{font-size:12px;color:var(--muted)}
+.mes-g .est{margin-top:6px}
+.mes-bar{height:12px}
+.mes-leg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mes-leg div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mes-leg span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.mes-leg span i{flex:none;width:8px;height:8px;border-radius:50%}
+.mes-leg b{font-size:15px;font-weight:600}
+.mes-queda{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:12px 14px;border-radius:var(--r-tile);background:var(--surface-3)}
+.mes-queda span{font-size:12.5px;color:var(--muted)}
+.mes-queda b{font-size:17px;font-weight:600}
+.mes-queda small{margin-left:auto;font-size:11.5px;color:var(--muted)}
+/* accesos rápidos: un toque para registrar cada tipo, y Servicios con los que están por pagar */
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qa.q4{grid-template-columns:repeat(4,1fr)}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--muted)}
+.qa-i{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--surface-3);color:var(--ink);font-size:19px}
+.qa [data-add="gasto"] .qa-i{background:var(--coral);color:var(--on-c)}
+.qa [data-add="ingreso"] .qa-i{background:var(--green);color:var(--on-c)}
+.qa [data-add="transferencia"] .qa-i{background:var(--teal);color:var(--on-c)}
+.qa-n{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding-inline:6px;border-radius:999px;background:var(--ambar);color:var(--on-c);font-size:11.5px;font-weight:600;line-height:20px;font-style:normal}
+/* En qué se va: fila que se abre con sus subcategorías; el aro del emoji es el color de su carpeta en el mapa */
+.catrow.plega{flex-direction:column;align-items:stretch;gap:8px}
+.plega .em{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:15px;background:var(--bola);box-shadow:inset 0 0 0 2px var(--t)}
+.plega .subs{padding-left:46px}
 /* reparto de un plan: punto de color, nombre, valor y porcentaje */
 .plegend{display:flex;flex-direction:column;gap:9px;font-size:12.5px}
 .plegend div{display:flex;align-items:center;gap:8px}
@@ -490,19 +518,13 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .legend i{display:inline-block;width:14px;border-top:2px solid}
 .legend i.dash{border-top-style:dashed}
 .legend i.box{width:9px;height:9px;border:0;border-radius:50%}
-/* el círculo del periodo: dos anillos y, debajo, cada valor con el color de su tramo */
-.circ>svg{display:block;width:min(212px,62vw);margin:2px auto 0}
-.circ .cp{font-size:36px;font-weight:600;letter-spacing:-.02em;fill:var(--ink)}
-.circ .cs{font-size:12.5px;fill:var(--muted)}
+/* cada valor del periodo con el color de su tramo */
 .circ-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-inline:-4px}
 .circ-l button{display:flex;flex-direction:column;min-width:0;padding:10px 6px 9px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,var(--surface));text-align:center}
 .circ-l span{font-size:12px;font-weight:600}
 .circ-l .c-green span{color:var(--in)} .circ-l .c-coral span{color:var(--out)} .circ-l .c-lila span{color:var(--que)} .circ-l .c-ambar span{color:var(--warn)}
 .circ-l b{font-size:clamp(11px,3.4vw,14px);font-weight:600;letter-spacing:-.01em;white-space:nowrap}
 .circ-l small{font-size:11px;color:var(--muted)}
-.circ .insight{text-align:center}
-.ritmo{display:flex;flex-direction:column;gap:12px}
-.cats .card-h>b{font-size:16px;font-weight:600}
 .note b{color:var(--ink);font-weight:600}
 .subbar{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding:11px 14px;overflow:hidden;border-radius:var(--r-ctl);background:var(--surface-2);font-size:13px;text-align:left}
 .subbar i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--main) 20%,transparent)}
@@ -511,7 +533,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .subbar.on{box-shadow:inset 0 0 0 1.5px var(--main)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .wd{padding-bottom:2px;text-align:center;font-size:11px;font-weight:500;color:var(--faint)}
-.cal .c{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--surface-2);font-size:11px;color:var(--muted)}
+.cal .c{aspect-ratio:1;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 7px;border-radius:12px;background:var(--surface-2);font-size:11px;color:var(--muted)}
 .cal .c[data-day]{cursor:pointer}
 .cal .c.con{color:var(--ink)}
 .cal .c.hi{color:var(--on-c);font-weight:600}
@@ -548,6 +570,26 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .dp .pill{height:auto;min-height:32px;padding-block:6px;white-space:normal;text-align:left;max-width:100%}
 .pchk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:var(--on-c);font-weight:700}
 .pchk.no{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-2)}
+
+/* en palabras, cómo va el ritmo */
+.rit-v{display:flex;flex-direction:column;gap:4px}
+.rit-v>b{font-size:18px;font-weight:600;line-height:1.3}
+.rit-v>span{font-size:13px;line-height:1.6;color:var(--muted)}
+.rit-v>span b{font-weight:600}
+.rit-v>span b:not([class]){color:var(--ink)}
+/* presupuestos en columnas (barrasRubros): el tono de la categoría, el tope punteado y los datos abajo */
+.mbars{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
+.mbars::-webkit-scrollbar{display:none}
+.mbar{flex:0 0 66px;width:66px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mbar-col{position:relative;width:100%;height:190px}
+.mbar-fill,.mbar-tope{position:absolute;left:0;right:0;bottom:0;min-height:84px;border-radius:var(--r-tile)}
+.mbar-tope{border:2px dashed}
+.mbar-tope.paso{left:5px;right:5px;bottom:5px} /* te pasaste: el tope queda por dentro de la barra */
+.mbar-tx{position:absolute;left:0;right:0;bottom:10px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.mbar-tx em{font-style:normal;font-size:18px;margin-bottom:3px}
+.mbar-tx b{font-size:13px;font-weight:600}
+.mbar-tx small{font-size:11px;opacity:.7}
+.mbar-nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--muted)}
 
 /* ---------- 7. Formularios y hoja inferior ---------- */
 .form{display:flex;flex-direction:column;gap:18px}
@@ -1049,13 +1091,16 @@ body.cargando .nav,body.cargando #pnav{visibility:hidden}
   .dhead .busca{margin-bottom:2px}
 }
 /* pantallas medianas: columnas más angostas y menos datos por fila */
-@media (min-width:860px) and (max-width:1499px){
+@media (min-width:860px) and (max-width:1399px){
   .dash{grid-template-columns:minmax(0,1fr) 320px}
   .dside .big{font-size:36px}
   .msearch{min-width:0;flex:1 1 240px}
   .mt-h,.trow{grid-template-columns:68px minmax(0,2fr) minmax(0,1.3fr) 112px}
   .mt-h>span:nth-child(4),.trow>.tc:nth-child(4){display:none}
   .pd-main{grid-template-columns:minmax(0,1fr) 320px}
+}
+/* los rubros del plan pierden la columna de la cuenta un poco antes: con Poppins no cabe */
+@media (min-width:860px) and (max-width:1499px){
   .p-rub .bullet.pitem{grid-template-columns:22px minmax(110px,1fr) minmax(100px,1fr) minmax(120px,auto) minmax(130px,auto) 0;column-gap:12px}
   .p-rub .pitem .meta>span:last-child{display:none}
 }

@@ -1,5 +1,6 @@
 /* El mes en tres carpetas (Inicio): lo que entró (verde), lo que salió (coral) y lo que queda (lila).
-   Tocar una abre su detalle (mesSheet). El círculo con el porcentaje y si el periodo va bien o mal vive en Análisis (mesCirculo). */
+   Tocar una abre su detalle (mesSheet). Debajo, Cómo va el mes (mesCard): el medio círculo con lo que te queda, los porcentajes de
+   gastos, ahorro y lo que se mantiene, lo que deja gastar el plan y los accesos rápidos. */
 const pctDe = (v, base) => base > 0 ? Math.round(v / base * 100) : 0;
 const ICO = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const ICO_BILLETERA = ICO('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>');
@@ -26,16 +27,6 @@ function mesDatos(p){
   /* el periodo anterior, hasta el mismo día */
   const antes = totals({ ...pp, e:actual ? iso(new Date(pp.start.getFullYear(), pp.start.getMonth(), pp.start.getDate() + ti)) : pp.e });
   return { p, inc, exp, queda:inc - exp, actual, N, ti, dias:N - ti, pct:pctDe(exp, inc), antes };
-}
-/* cómo va: compara lo gastado con los días que han pasado (la misma cuenta del ritmo ideal) */
-function mesEstado(m){
-  if (!m.inc) return { k:'', t:'Sin ingresos', d:m.exp ? 'Registra lo que entró para saber cómo vas.' : 'Aún no hay movimientos en este periodo.' };
-  if (m.exp > m.inc) return { k:'mal', t:m.actual ? 'Vas mal' : 'Cerró mal', d:(m.actual ? 'Llevas ' : 'Gastaste ') + '<b>' + money(m.exp - m.inc) + '</b> más de lo que entró.' };
-  if (!m.actual) return { k:'bien', t:'Cerró bien', d:'Te quedó el <b>' + (100 - m.pct) + '%</b> de lo que entró.' };
-  const dia = Math.round((m.ti + 1) / m.N * 100);
-  return m.exp - m.inc * (m.ti + 1) / m.N > m.inc * .02
-    ? { k:'ojo', t:'Con cuidado', d:'Va el ' + dia + '% de los días y ya gastaste el <b>' + m.pct + '%</b>.' }
-    : { k:'bien', t:'Vas bien', d:'Va el ' + dia + '% de los días y has gastado el <b>' + m.pct + '%</b>.' };
 }
 const vsAntes = (v, antes, actual) => { if (!antes) return ''; const d = Math.round((v - antes) / antes * 100);
   return (Math.abs(d) < 1 ? 'igual que' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que') + ' el periodo anterior' + (actual ? ' a hoy' : ''); };
@@ -87,20 +78,47 @@ document.addEventListener('click', e => {
   if (d.mesan !== undefined) { ui.view = 'analisis'; render(); return scrollTo(0, 0); }
   ui.view = 'inicio'; ui.txf = d.mesmov; ui.allTx = true; render(); setTimeout(() => { const m = $('#movs'); if (m) m.scrollIntoView(); }, 60);
 });
-/* el círculo del periodo (Análisis): dos anillos a la misma escala. Afuera lo que entró (verde); adentro lo que salió
-   (rojo) y lo que queda (lila). Si salió más de lo que entró, al anillo de afuera le falta un pedazo: es lo que faltó (ámbar). */
-function mesCirculo(p){
-  const m = mesDatos(p), e = mesEstado(m), tope = Math.max(m.inc, m.exp), vs = vsAntes(m.exp, m.antes.exp, m.actual);
-  /* tramo de un anillo de a hasta b (de 0 a 1), con puntas redondas; deja aire entre tramos sin cambiar la proporción a la vista */
-  const anillo = (r, g, tramos) => { const L = 2 * Math.PI * r, l = tramos.filter(t => t.v > 0), aire = l.length > 1 ? (g + 5) / L : 0; let a = 0;
-    return '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + PAL.velo(.07) + '" stroke-width="' + g + '"/>' + l.map(({ v, c }) => { const x = v / tope, largo = Math.max(.001, x - aire), ini = a + (x - largo) / 2; a += x;
-      return l.length > 1 ? '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + g + '" stroke-linecap="round" stroke-dasharray="' + (largo * L).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(' + (ini * 360 - 90).toFixed(1) + ' 100 100)"/>' : '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + g + '"/>'; }).join(''); };
-  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-mesver="' + k + '"><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>';
-  const pc = v => m.inc ? pctDe(v, m.inc) + '%' : '–', sobra = m.queda >= 0;
-  return '<section class="card circ"><div class="card-h"><h2>Cómo va el periodo</h2><em class="est ' + e.k + '">' + e.t + '</em></div>' +
-    '<svg viewBox="0 0 200 200" role="img" aria-label="' + (m.inc ? 'Salió el ' + m.pct + '% de lo que entró' : 'Sin ingresos en el periodo') + '">' +
-    anillo(90, 9, [{ v:m.inc, c:PAL.verde }, { v:sobra ? 0 : -m.queda, c:PAL.ambar }]) + anillo(70, 19, [{ v:m.exp, c:PAL.coral }, { v:sobra ? m.queda : 0, c:PAL.lila }]) +
-    '<text x="100" y="' + (m.inc ? 108 : 112) + '" text-anchor="middle" class="cp">' + (m.inc ? m.pct + '%' : '–') + '</text>' + (m.inc ? '<text x="100" y="126" text-anchor="middle" class="cs">gastado</text>' : '') + '</svg>' +
-    '<div class="circ-l">' + dat('ingreso', 'green', 'Entró', money(m.inc), m.inc ? '100%' : '–') + dat('gasto', 'coral', 'Salió', money(m.exp), pc(m.exp)) + dat('queda', sobra ? 'lila' : 'ambar', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), pc(Math.abs(m.queda))) + '</div>' +
-    '<p class="insight">' + e.d + (vs ? ' Gasto: ' + vs + '.' : '') + '</p></section>';
+/* arco de medio círculo con puntas redondas, como los anillos de iOS: used es la parte gastada (0 a 1).
+   Coral lo que salió y lila lo que queda; un punto oscuro marca dónde vas */
+function mesArco(used){
+  const f = Math.max(0, Math.min(1, used)), ex = 150 - 120 * Math.cos(Math.PI * f), ey = 140 - 120 * Math.sin(Math.PI * f), d = 'M30 140A120 120 0 0 1 270 140';
+  const arco = (st, extra) => '<path d="' + d + '" fill="none" style="stroke:' + st + '" stroke-width="20" stroke-linecap="round"' + (extra || '') + '/>';
+  return '<svg viewBox="0 0 300 150" aria-hidden="true">' + arco('var(--track)') + (f < 1 ? arco('var(--lila)') : '') +
+    (f > 0 ? arco('var(--coral)', ' pathLength="100" stroke-dasharray="' + (f * 100).toFixed(2) + ' 100"') : '') +
+    (f > 0 && f < 1 ? '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5" style="fill:var(--on-c)"/>' : '') + '</svg>';
+}
+/* accesos rápidos de la tarjeta principal: un toque para registrar cada tipo de movimiento */
+const accesos = () => { const n = (S.bills || []).length ? billsDue() : -1;
+  return '<div class="qa' + (n >= 0 ? ' q4' : '') + '">' + ['gasto', 'ingreso', 'transferencia'].map(k => '<button type="button" data-add="' + k + '"><span class="qa-i">' + tipoIcono(k, 20) + '</span>' + TIPOS[k].corto + '</button>').join('') +
+    (n >= 0 ? '<button type="button" data-billall><span class="qa-i">🧾' + (n ? '<i class="qa-n">' + n + '</i>' : '') + '</span>Servicios</button>' : '') + '</div>'; };
+function mesCard(p){
+  const d = mesDatos(p), ahorro = Math.min(mesAhorro(p), Math.max(0, d.queda)), today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, N = daysIn(p), ti = todayIdx(p), budget = expenseBudgetTotal(p);
+  const bexp = budget > 0 ? dailyExp(p, true).reduce((a, v) => a + v, 0) : d.exp;
+  /* qué mide el arco: la parte de lo que entró que ya salió; sin ingresos, la parte del presupuesto que ya se gastó */
+  const modo = d.inc > 0 ? 'ingresos' : budget > 0 ? 'presupuesto' : null;
+  const usado = modo === 'ingresos' ? d.exp / d.inc : modo === 'presupuesto' ? bexp / budget : 0, pct = Math.round(usado * 100);
+  const est = !modo ? ['', ''] : pct <= 60 ? ['bien', 'Equilibrado'] : pct <= 85 ? ['ojo', 'Alto'] : pct <= 100 ? ['mal', 'Muy alto'] : ['mal', 'Te pasaste'];
+  let h = '<section class="card mes-c"><div class="card-h"><h2>Cómo va el mes</h2><span class="pill">' + (isCurrent ? 'Día ' + (ti + 1) + ' de ' + N : 'Cerrado') + '</span></div>';
+  if (modo) { const sobra = pct > 100, big = sobra ? pct - 100 : 100 - pct, de = modo === 'ingresos' ? 'lo que entró' : 'el presupuesto';
+    h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? 'por encima de ' + de : 'de ' + de + ' te queda') + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
+  else h += '<p class="insight" style="margin:0">Cuando registres ingresos, aquí verás qué parte ya salió y qué parte te queda.</p>';
+  if (d.inc > 0) {
+    const g = Math.min(100, pctDe(d.exp, d.inc)), a = pctDe(ahorro, d.inc), m = Math.max(0, 100 - g - a);
+    h += '<div class="flowbar mes-bar" role="img" aria-label="Gastos ' + g + '%, ahorro ' + a + '%, se mantiene ' + m + '%">' +
+      (g ? '<i style="flex:' + g + ';background:var(--coral)"></i>' : '') + (a ? '<i style="flex:' + a + ';background:var(--teal)"></i>' : '') + (m ? '<i style="flex:' + m + ';background:var(--lila)"></i>' : '') + '</div>' +
+      '<div class="mes-leg"><div><span><i style="background:var(--coral)"></i>Gastos</span><b class="num">' + pctDe(d.exp, d.inc) + '%</b></div>' +
+      '<div><span><i style="background:var(--teal)"></i>Ahorro</span><b class="num">' + a + '%</b></div>' +
+      '<div><span><i style="background:var(--lila)"></i>Se mantiene</span><b class="num">' + m + '%</b></div></div>';
+    if (d.queda < 0) h += '<p class="note" style="padding:0;margin:0">Gastaste <b>' + money(-d.queda) + '</b> más de lo que entró en este periodo.</p>';
+  }
+  /* lo que queda para gastar según tu plan, con lo que falta por pagar de fijos */
+  if (budget > 0 && isCurrent) {
+    const pl = planFor(p), R = pl ? planReal(pl, p) : null, left = pl ? planQueda(pl, p, R) : budget - bexp, daysLeft = N - ti;
+    const fx = !pl ? [] : pl.items.filter(i => isFijo(i) && !fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p))).map(i => ({ i, f:Math.max(0, itemBudget(pl, i, p) - (R.r[i.id] || 0)) })).filter(x => x.f > 0);
+    const fijoLeft = fx.reduce((a, x) => a + x.f, 0);
+    h += '<div class="mes-queda"><span>Te queda para gastar</span><b class="num' + (left < 0 ? ' neg' : '') + '">' + (left < 0 ? '−' : '') + money(Math.abs(left)) + '</b><small>' + daysLeft + (daysLeft === 1 ? ' día' : ' días') + ' para el cierre</small></div>' +
+      (fijoLeft > 0 ? '<p class="note" style="padding:0;margin:0">Incluye ' + money(fijoLeft) + ' de pagos fijos por hacer (' + esc(fx.map(x => x.i.name).join(', ')) + ').</p>' : '') +
+      (R && (R.out > 0 || R.fromSaved > 0) ? '<p class="note" style="padding:0;margin:0">' + (R.out > 0 ? 'Fuera del plan: <b class="warn">' + money(R.out) + '</b>' : '') + (R.out > 0 && R.fromSaved > 0 ? ' · ' : '') + (R.fromSaved > 0 ? 'pagado con tus ahorros: ' + money(R.fromSaved) : '') + '</p>' : '');
+  }
+  return h + accesos() + '</section>';
 }

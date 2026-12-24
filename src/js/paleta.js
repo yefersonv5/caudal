@@ -7,6 +7,10 @@
    El tema elegido se guarda solo en este dispositivo (caudal.apariencia): auto, claro u oscuro.
    Sin elección, oscuro, el del diseño. head.html ya lo aplica antes de pintar para que no parpadee.
    (La clave vieja, caudal.tema, era del diseño anterior y ya no se lee.) */
+/* un tono por categoría para el mapa "En qué se va" y las barras de presupuestos, con texto oscuro encima (los mismos en
+   los dos temas). Sin coral ni rojo: esos quedan para lo que sale y lo que se pasa */
+const TONOS = ['#A8F568', '#62B0FF', '#B9A6FF', '#FFC65C', '#38C9BE', '#FF9CCB', '#EDE86A', '#9BE3F5', '#FFA877'];
+const SOBRE_TONO = '#0B0B0B';
 const PALETAS = {
   oscuro:{ verde:'#A8F568', coral:'#FF6B62', rojo:'#FF4763', azul:'#62B0FF', lila:'#B9A6FF', ambar:'#FFC65C', agua:'#38C9BE', gris:'#9A9A9A',
     tinta:'#FFFFFF', superficie:'#141414', fondo:'#000000', velo:a => 'rgba(255,255,255,' + a + ')' },
@@ -30,6 +34,13 @@ function aplicarTema(pref){
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = PAL.fondo;
 }
 aplicarTema();
+
+/* el tono sale del orden de la categoría principal: es siempre el mismo y las vecinas no se repiten */
+function tonoColor(k){
+  let i = S.categories.filter(c => !c.parentId).findIndex(c => c.id === k);
+  if (i < 0) { i = 0; for (const ch of String(k || '')) i = (i * 31 + ch.charCodeAt(0)) | 0; }
+  return TONOS[Math.abs(i) % TONOS.length];
+}
 
 /* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */
 const TIPOS = {

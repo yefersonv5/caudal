@@ -380,7 +380,6 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .btile small{font-size:11px;line-height:1.35;color:var(--muted)}
 .btile.add{align-items:center;justify-content:center;min-height:86px;background:transparent;border:1px dashed var(--line-2);color:var(--muted);font-size:12.5px;font-weight:500}
 .disp{display:flex;flex-direction:column;gap:8px}
-.disp .fold{background:var(--surface)}
 /* Disponible: qué cuentas suman */
 .dsel-g{display:flex;flex-direction:column}
 .dsel-t{margin-bottom:2px;font-size:12px;color:var(--muted)}
@@ -402,7 +401,6 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .stats3 span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .stats3 span i{display:inline-block;width:8px;height:8px;border-radius:50%}
 .stats3 b{font-size:clamp(12.5px,3.75vw,16px);font-weight:600;white-space:nowrap}
-.ritmo .stats3 b{font-size:14.5px}
 .btrack+.stats3{margin-top:12px}
 .stats3.two-col{grid-template-columns:repeat(2,1fr);margin-bottom:6px}
 .minis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -479,6 +477,36 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .pitem .meta>span:first-child{min-width:0}
 .pitem .meta>span+span{flex:none}
 .catrow .fico{background:var(--bola)}
+/* Cómo va el mes (mesCard): medio círculo, porcentajes y lo que deja gastar el plan */
+.mes-g{position:relative;width:min(100%,280px);margin:0 auto;padding-top:4px}
+.mes-g svg{display:block;width:100%;height:auto;overflow:visible}
+.mes-g .gv{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.mes-g .pct{font-size:42px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.mes-g .cs{font-size:12px;color:var(--muted)}
+.mes-g .est{margin-top:6px}
+.mes-bar{height:12px}
+.mes-leg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mes-leg div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mes-leg span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.mes-leg span i{flex:none;width:8px;height:8px;border-radius:50%}
+.mes-leg b{font-size:15px;font-weight:600}
+.mes-queda{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:12px 14px;border-radius:var(--r-tile);background:var(--surface-3)}
+.mes-queda span{font-size:12.5px;color:var(--muted)}
+.mes-queda b{font-size:17px;font-weight:600}
+.mes-queda small{margin-left:auto;font-size:11.5px;color:var(--muted)}
+/* accesos rápidos: un toque para registrar cada tipo, y Servicios con los que están por pagar */
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qa.q4{grid-template-columns:repeat(4,1fr)}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--muted)}
+.qa-i{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--surface-3);color:var(--ink);font-size:19px}
+.qa [data-add="gasto"] .qa-i{background:var(--coral);color:var(--on-c)}
+.qa [data-add="ingreso"] .qa-i{background:var(--green);color:var(--on-c)}
+.qa [data-add="transferencia"] .qa-i{background:var(--teal);color:var(--on-c)}
+.qa-n{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding-inline:6px;border-radius:999px;background:var(--ambar);color:var(--on-c);font-size:11.5px;font-weight:600;line-height:20px;font-style:normal}
+/* En qué se va: fila que se abre con sus subcategorías; el aro del emoji es el color de su carpeta en el mapa */
+.catrow.plega{flex-direction:column;align-items:stretch;gap:8px}
+.plega .em{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:15px;background:var(--bola);box-shadow:inset 0 0 0 2px var(--t)}
+.plega .subs{padding-left:46px}
 /* reparto de un plan: punto de color, nombre, valor y porcentaje */
 .plegend{display:flex;flex-direction:column;gap:9px;font-size:12.5px}
 .plegend div{display:flex;align-items:center;gap:8px}
@@ -510,19 +538,13 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .legend i{display:inline-block;width:14px;border-top:2px solid}
 .legend i.dash{border-top-style:dashed}
 .legend i.box{width:9px;height:9px;border:0;border-radius:50%}
-/* el círculo del periodo: dos anillos y, debajo, cada valor con el color de su tramo */
-.circ>svg{display:block;width:min(212px,62vw);margin:2px auto 0}
-.circ .cp{font-size:36px;font-weight:600;letter-spacing:-.02em;fill:var(--ink)}
-.circ .cs{font-size:12.5px;fill:var(--muted)}
+/* cada valor del periodo con el color de su tramo */
 .circ-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-inline:-4px}
 .circ-l button{display:flex;flex-direction:column;min-width:0;padding:10px 6px 9px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,var(--surface));text-align:center}
 .circ-l span{font-size:12px;font-weight:600}
 .circ-l .c-green span{color:var(--in)} .circ-l .c-coral span{color:var(--out)} .circ-l .c-lila span{color:var(--que)} .circ-l .c-ambar span{color:var(--warn)}
 .circ-l b{font-size:clamp(11px,3.4vw,14px);font-weight:600;letter-spacing:-.01em;white-space:nowrap}
 .circ-l small{font-size:11px;color:var(--muted)}
-.circ .insight{text-align:center}
-.ritmo{display:flex;flex-direction:column;gap:12px}
-.cats .card-h>b{font-size:16px;font-weight:600}
 .note b{color:var(--ink);font-weight:600}
 .subbar{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding:11px 14px;overflow:hidden;border-radius:var(--r-ctl);background:var(--surface-2);font-size:13px;text-align:left}
 .subbar i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--main) 20%,transparent)}
@@ -531,7 +553,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .subbar.on{box-shadow:inset 0 0 0 1.5px var(--main)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .wd{padding-bottom:2px;text-align:center;font-size:11px;font-weight:500;color:var(--faint)}
-.cal .c{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--surface-2);font-size:11px;color:var(--muted)}
+.cal .c{aspect-ratio:1;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 7px;border-radius:12px;background:var(--surface-2);font-size:11px;color:var(--muted)}
 .cal .c[data-day]{cursor:pointer}
 .cal .c.con{color:var(--ink)}
 .cal .c.hi{color:var(--on-c);font-weight:600}
@@ -568,6 +590,26 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .dp .pill{height:auto;min-height:32px;padding-block:6px;white-space:normal;text-align:left;max-width:100%}
 .pchk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:var(--on-c);font-weight:700}
 .pchk.no{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-2)}
+
+/* en palabras, cómo va el ritmo */
+.rit-v{display:flex;flex-direction:column;gap:4px}
+.rit-v>b{font-size:18px;font-weight:600;line-height:1.3}
+.rit-v>span{font-size:13px;line-height:1.6;color:var(--muted)}
+.rit-v>span b{font-weight:600}
+.rit-v>span b:not([class]){color:var(--ink)}
+/* presupuestos en columnas (barrasRubros): el tono de la categoría, el tope punteado y los datos abajo */
+.mbars{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
+.mbars::-webkit-scrollbar{display:none}
+.mbar{flex:0 0 66px;width:66px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.mbar-col{position:relative;width:100%;height:190px}
+.mbar-fill,.mbar-tope{position:absolute;left:0;right:0;bottom:0;min-height:84px;border-radius:var(--r-tile)}
+.mbar-tope{border:2px dashed}
+.mbar-tope.paso{left:5px;right:5px;bottom:5px} /* te pasaste: el tope queda por dentro de la barra */
+.mbar-tx{position:absolute;left:0;right:0;bottom:10px;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.mbar-tx em{font-style:normal;font-size:18px;margin-bottom:3px}
+.mbar-tx b{font-size:13px;font-weight:600}
+.mbar-tx small{font-size:11px;opacity:.7}
+.mbar-nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--muted)}
 
 /* ---------- 7. Formularios y hoja inferior ---------- */
 .form{display:flex;flex-direction:column;gap:18px}
@@ -1069,13 +1111,16 @@ body.cargando .nav,body.cargando #pnav{visibility:hidden}
   .dhead .busca{margin-bottom:2px}
 }
 /* pantallas medianas: columnas más angostas y menos datos por fila */
-@media (min-width:860px) and (max-width:1499px){
+@media (min-width:860px) and (max-width:1399px){
   .dash{grid-template-columns:minmax(0,1fr) 320px}
   .dside .big{font-size:36px}
   .msearch{min-width:0;flex:1 1 240px}
   .mt-h,.trow{grid-template-columns:68px minmax(0,2fr) minmax(0,1.3fr) 112px}
   .mt-h>span:nth-child(4),.trow>.tc:nth-child(4){display:none}
   .pd-main{grid-template-columns:minmax(0,1fr) 320px}
+}
+/* los rubros del plan pierden la columna de la cuenta un poco antes: con Poppins no cabe */
+@media (min-width:860px) and (max-width:1499px){
   .p-rub .bullet.pitem{grid-template-columns:22px minmax(110px,1fr) minmax(100px,1fr) minmax(120px,auto) minmax(130px,auto) 0;column-gap:12px}
   .p-rub .pitem .meta>span:last-child{display:none}
 }
@@ -1144,7 +1189,7 @@ body.cargando .nav,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261224151147';
+const BUILD = '20261224151733';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1155,6 +1200,10 @@ const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "
    El tema elegido se guarda solo en este dispositivo (caudal.apariencia): auto, claro u oscuro.
    Sin elección, oscuro, el del diseño. head.html ya lo aplica antes de pintar para que no parpadee.
    (La clave vieja, caudal.tema, era del diseño anterior y ya no se lee.) */
+/* un tono por categoría para el mapa "En qué se va" y las barras de presupuestos, con texto oscuro encima (los mismos en
+   los dos temas). Sin coral ni rojo: esos quedan para lo que sale y lo que se pasa */
+const TONOS = ['#A8F568', '#62B0FF', '#B9A6FF', '#FFC65C', '#38C9BE', '#FF9CCB', '#EDE86A', '#9BE3F5', '#FFA877'];
+const SOBRE_TONO = '#0B0B0B';
 const PALETAS = {
   oscuro:{ verde:'#A8F568', coral:'#FF6B62', rojo:'#FF4763', azul:'#62B0FF', lila:'#B9A6FF', ambar:'#FFC65C', agua:'#38C9BE', gris:'#9A9A9A',
     tinta:'#FFFFFF', superficie:'#141414', fondo:'#000000', velo:a => 'rgba(255,255,255,' + a + ')' },
@@ -1178,6 +1227,13 @@ function aplicarTema(pref){
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = PAL.fondo;
 }
 aplicarTema();
+
+/* el tono sale del orden de la categoría principal: es siempre el mismo y las vecinas no se repiten */
+function tonoColor(k){
+  let i = S.categories.filter(c => !c.parentId).findIndex(c => c.id === k);
+  if (i < 0) { i = 0; for (const ch of String(k || '')) i = (i * 31 + ch.charCodeAt(0)) | 0; }
+  return TONOS[Math.abs(i) % TONOS.length];
+}
 
 /* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */
 const TIPOS = {
@@ -1510,7 +1566,7 @@ function vInicio(p){
   const demo = offlineBanner() + (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>');
   out += inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
   const notices = out; out = '';
-  const hero = deudasInicio(p); /* las deudas van justo después del saldo */
+  const hero = mesCard(p) + deudasInicio(p); /* las deudas van justo después del saldo */
   const bud = budCard(p), ases = '', bills = billsCard() + upcomingCard();
 
   const b = balances(), top = S.accounts.filter(a => !a.hidden && !esDeuda(a)).sort((x, y) => (b[y.id] || 0) - (b[x.id] || 0)).slice(0, 4);
@@ -1605,8 +1661,8 @@ window.addEventListener('scroll', () => document.body.classList.toggle('scrolled
 /* Análisis: gráficas de ritmo, categorías, presupuestos, calendario y periodos. */
 /* ----- ritmo: acumulado o diario -----
    Siempre con su leyenda: lo que llevas gastado en rojo, el ritmo ideal en gris punteado, el tope (presupuesto o,
-   sin plan, lo que entró) en blanco y el cierre si sigues así, en rojo si te pasas o en verde si alcanza.
-   Si va bien o mal lo dice solo el círculo de arriba (mesCirculo, mes.js): aquí van las cifras. */
+   sin plan, lo que entró) en blanco y la proyección a este paso, en rojo si te pasas o en verde si alcanza.
+   Arriba, en palabras, si el gasto va más rápido o más lento de lo que alcanza. */
 function ritmoTope(p){
   const B = paceBudget(p), bud = B > 0 && !!planFor(p);
   if (B > 0) return { B, bud, nombre:'Presupuesto', de:'tu presupuesto' };
@@ -1617,16 +1673,21 @@ const lgLinea = (color, tipo, txt) => '<span><svg width="22" height="8" aria-hid
 function chartRitmo(p){
   const N = daysIn(p), ti = todayIdx(p), mode = ui.ritmo || 'acum', showPrev = !!ui.ritPrev;
   const head = '<div class="card-h"><h2>Ritmo del gasto</h2><div class="pills">' + [['acum','Acumulado'],['dia','Día a día']].map(([k, l]) => '<button class="pill" data-rit="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') + '</div></div>';
-  if (ti < 0) return '<section class="ritmo">' + head + '<div class="empty">Este periodo aún no empieza.</div></section>';
+  if (ti < 0) return '<section class="card">' + head + '<div class="empty">Este periodo aún no empieza.</div></section>';
   const TP = ritmoTope(p), B = TP.B, bud = TP.bud, dc = dailyExp(p, bud ? 'var' : false), pp = period(ui.offset - 1), dp = dailyExp(pp, bud ? 'var' : false);
   const isCur = iso(new Date()) <= p.e;
-  const cumc = cum(dc), spent = cumc[ti], ideal = B * (ti + 1) / N;
+  const cumc = cum(dc), spent = cumc[ti], ideal = B * (ti + 1) / N, diff = spent - ideal;
   const daysLeft = N - ti - 1;
   const proj = !isCur ? spent : spent + (spent / (ti + 1)) * daysLeft, pasa = B > 0 && proj > B;
   const colProj = pasa ? PAL.coral : PAL.verde;
-  const cifras = B > 0
-    ? '<div class="stats3"><div><span>' + (isCur ? 'Llevas' : 'Gastaste') + '</span><b class="num gas">' + money(spent) + '</b></div>' + (isCur ? '<div><span>Ideal a hoy</span><b class="num">' + money(ideal) + '</b></div><div><span>Si sigues así</span><b class="num ' + (pasa ? 'gas' : 'pos') + '">' + money(proj) + '</b></div>' : '<div><span>' + TP.nombre + '</span><b class="num">' + money(B) + '</b></div>') + '</div>'
-    : '<p class="insight">Registra tus ingresos o arma tu Plan para comparar.</p>';
+  /* veredicto en palabras: lo primero que se lee */
+  let verdict = '';
+  if (B > 0) {
+    const malo = diff > B * 0.02;
+    verdict = '<div class="rit-v"><b class="' + (malo ? 'neg' : 'pos') + '">' + (Math.abs(diff) < B * 0.01 ? 'Vas justo al ritmo' : malo ? 'Vas gastando más rápido de lo que alcanza' : 'Vas bien: gastas más lento de lo que alcanza') + '</b>' +
+      '<span>' + (isCur ? 'A hoy lo ideal era llevar ' + money(ideal) + ' y llevas <b>' + money(spent) + '</b>' + (Math.abs(diff) >= B * 0.01 ? ' (' + money(Math.abs(diff)) + (diff > 0 ? ' de más' : ' de menos') + ')' : '') + '.' : 'Cerraste con ' + money(spent) + ' de ' + money(B) + '.') +
+      (isCur ? ' A este paso cerrarías en <b class="' + (pasa ? 'neg' : 'pos') + '">' + money(proj) + '</b>' + (pasa ? ', ' + money(proj - B) + ' más que ' + TP.de + '.' : ', ' + money(B - proj) + ' menos que ' + TP.de + '.') : '') + '</span></div>';
+  } else verdict = '<div class="rit-v"><b>Llevas ' + money(spent) + ' gastados</b><span>Cuando registres ingresos o armes tu Plan, aquí verás si el gasto va más rápido de lo que alcanza.</span></div>';
   const W = 340, H = 210, L = 40, R = 12, T = 18, Bm = 24, pw = W - L - R, ph = H - T - Bm;
   const X = i => L + (N <= 1 ? 0 : i * pw / (N - 1)), xb = i => L + (i + .5) * pw / N;
   let g = '<defs><linearGradient id="gLleva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + PAL.coral + '" stop-opacity=".22"/><stop offset="1" stop-color="' + PAL.coral + '" stop-opacity="0"/></linearGradient><linearGradient id="gLinea" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + (W - R) + '" y2="0"><stop offset="0" stop-color="' + PAL.rojo + '"/><stop offset=".55" stop-color="' + PAL.coral + '"/><stop offset="1" stop-color="' + PAL.ambar + '"/></linearGradient></defs>', maxY, Y;
@@ -1647,7 +1708,7 @@ function chartRitmo(p){
         '<text x="' + (L + 4) + '" y="' + (Y(B) - 5).toFixed(1) + '" style="fill:' + PAL.tinta + ';font-size:10px">' + TP.nombre + ' ' + short(B) + '</text>';
       g += '<path d="M' + X(0) + ',' + Y(0) + ' L' + X(N - 1) + ',' + Y(B).toFixed(1) + '" stroke="' + PAL.gris + '" stroke-opacity=".8" stroke-width="1.4" stroke-dasharray="3 4" fill="none"/>';
       legend.push(lgLinea(PAL.coral, 'grueso', 'Lo que llevas'), lgLinea(PAL.gris, 'dash', 'Ritmo ideal'), lgLinea(PAL.velo(.55), '', TP.nombre));
-      if (isCur && daysLeft > 0) legend.push(lgLinea(colProj, 'dot', 'Si sigues así'));
+      if (isCur && daysLeft > 0) legend.push(lgLinea(colProj, 'dot', 'A este paso'));
     } else legend.push(lgLinea(PAL.coral, 'grueso', 'Lo que llevas'));
     if (prev.length) { g += '<path d="' + mono(prev.map((v, i) => [X(i), Y(v)])) + '" stroke="' + PAL.velo(.3) + '" stroke-width="1.5" fill="none"/>'; legend.push(lgLinea(PAL.velo(.35), '', 'Mes pasado')); }
     const cp = mono(cur.map((v, i) => [X(i), Y(v)]));
@@ -1657,7 +1718,7 @@ function chartRitmo(p){
     if (B > 0 && isCur && daysLeft > 0) {
       g += '<path d="M' + ex.toFixed(1) + ',' + ey.toFixed(1) + ' L' + X(N - 1).toFixed(1) + ',' + Y(proj).toFixed(1) + '" stroke="' + colProj + '" stroke-width="1.8" stroke-dasharray="1.5 3.5" stroke-linecap="round" fill="none"/>' +
         '<circle cx="' + X(N - 1).toFixed(1) + '" cy="' + Y(proj).toFixed(1) + '" r="3.2" fill="' + colProj + '"/>' +
-        '<text x="' + (X(N - 1) - 4).toFixed(1) + '" y="' + (ex > X(N - 1) - 130 && Math.abs(Y(proj) + (pasa ? -8 : 14) - (ey - 23)) < 20 ? Math.max(ey, Y(proj)) + 17 : Y(proj) + (pasa ? -8 : 14)).toFixed(1) + '" text-anchor="end" style="font-size:9.5px;fill:' + colProj + '">cierre ' + short(proj) + '</text>'; }
+        '<text x="' + (X(N - 1) - 4).toFixed(1) + '" y="' + (ex > X(N - 1) - 130 && Math.abs(Y(proj) + (pasa ? -8 : 14) - (ey - 23)) < 20 ? Math.max(ey, Y(proj)) + 17 : Y(proj) + (pasa ? -8 : 14)).toFixed(1) + '" text-anchor="end" style="font-size:9.5px;fill:' + colProj + '">a este paso ' + short(proj) + '</text>'; }
     /* la marca de hoy: punto en la línea y globo con el valor */
     const txt = (isCur ? 'Hoy ' : '') + short(spent), tw = txt.length * 6.4 + 16, bx = Math.max(L + tw / 2, Math.min(W - R - tw / 2, ex)), by = Math.max(3, ey - 33);
     g += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.5" fill="' + PAL.tinta + '" stroke="' + PAL.coral + '" stroke-width="2.5"/>' +
@@ -1682,24 +1743,67 @@ function chartRitmo(p){
   g += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="transparent"/>';
   CH.ritmo = { N, cur, prev, B, ref:mode === 'acum' ? B : B / N, mode, X:mode === 'acum' ? X : xb, Y, W, L, pw, p };
   const avg = cur.reduce((a, v) => a + v, 0) / (ti + 1);
-  const foot = '<p class="note">' + (mode === 'dia' ? 'Promedio: <b>' + money(avg) + '</b> por día' + (B > 0 ? ' (te alcanza para ' + money(B / N) + '). ' : '. ') : bud ? 'Solo cuenta los gastos variables de tu Plan. ' : '') + 'Toca la gráfica para ver cada día.</p>';
-  return '<section class="ritmo">' + head + cifras + '<div class="legend">' + legend.join('') + '</div>' +
+  const foot = mode === 'dia'
+    ? '<p class="insight">Gastas en promedio <b>' + money(avg) + ' por día</b>' + (B > 0 ? ' y te alcanza para ' + money(B / N) + '. Las barras de «Más de lo que alcanza» son días en que gastaste más de eso.' : '.') + ' Toca una barra para ver el valor.</p>'
+    : B > 0 ? '<p class="insight">' + (bud ? 'Cuenta el gasto de los rubros variables de tu plan. ' : 'Como no tienes Plan, se compara con lo que entró en el periodo. ') + 'Si <b>lo que llevas</b> va por encima del <b>ritmo ideal</b>, estás gastando más rápido de lo que alcanza. Toca la gráfica para ver cada día.</p>' : '';
+  return '<section class="card">' + head + verdict + '<div class="legend">' + legend.join('') + '</div>' +
     '<div class="chart" data-kind="ritmo"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + foot +
     '<button class="pill" data-ritprev aria-pressed="' + showPrev + '" style="align-self:flex-start">' + (showPrev ? 'Ocultar mes pasado' : 'Comparar con el mes pasado') + '</button></section>';
 }
 
-/* ----- en qué se va: una sola lista con la barra de cada categoría; al tocarla se abre su detalle (detalles.js) -----
-   La comparación con el periodo anterior va cortada en el mismo día si este periodo sigue en curso */
+/* ----- mapa de categorías: cada recuadro es una carpeta del color de su categoría, del tamaño de lo que pesa ----- */
+/* silueta de carpeta (la misma pestaña de .folder); si el recuadro es pequeño, un rectángulo redondeado */
+function carpetaSvg(x, y, w, h){
+  const r = Math.min(14, w / 4, h / 4), f = v => v.toFixed(1);
+  if (w < 74 || h < 56) return '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(w) + '" height="' + f(h) + '" rx="' + f(r) + '"';
+  const t = w * .5, a = 11, c = 20; /* ancho de la pestaña, su alto y el largo de la curva */
+  return '<path d="M' + f(x) + ',' + f(y + r) + 'q0,' + -r + ' ' + r + ',' + -r + 'H' + f(x + t) + 'c' + c * .53 + ',0 ' + c * .45 + ',' + a + ' ' + c + ',' + a + 'H' + f(x + w - r) + 'q' + r + ',0 ' + r + ',' + r + 'V' + f(y + h - r) + 'q0,' + r + ' ' + -r + ',' + r + 'H' + f(x + r) + 'q' + -r + ',0 ' + -r + ',' + -r + 'Z"';
+}
+function squarify(items, rect){
+  const total = items.reduce((a, b) => a + b.v, 0) || 1, scale = rect.w * rect.h / total;
+  const nodes = items.map(it => ({ ...it, a: it.v * scale })), out = []; let row = [], r = { ...rect };
+  const worst = (rw, s) => { if (!rw.length) return Infinity; const sum = rw.reduce((a, n) => a + n.a, 0), mx = Math.max(...rw.map(n => n.a)), mn = Math.min(...rw.map(n => n.a)); return Math.max(s * s * mx / (sum * sum), (sum * sum) / (s * s * mn)); };
+  const place = rw => { const sum = rw.reduce((a, n) => a + n.a, 0);
+    if (r.w >= r.h) { const cw = sum / r.h; let yy = r.y; rw.forEach(n => { const hh = n.a / cw; out.push({ ...n, x:r.x, y:yy, w:cw, h:hh }); yy += hh; }); r.x += cw; r.w -= cw; }
+    else { const rh = sum / r.w; let xx = r.x; rw.forEach(n => { const ww = n.a / rh; out.push({ ...n, x:xx, y:r.y, w:ww, h:rh }); xx += ww; }); r.y += rh; r.h -= rh; } };
+  while (nodes.length) { const n = nodes[0], s = Math.min(r.w, r.h);
+    if (!row.length || worst(row.concat(n), s) <= worst(row, s)) { row.push(n); nodes.shift(); } else { place(row); row = []; } }
+  if (row.length) place(row);
+  return out;
+}
 function chartCategorias(p){
   const m = spentByParent(p, 'gasto'), pm = spentByParent(corteDe(p, period(ui.offset - 1)), 'gasto'), vivo = iso(new Date()) <= p.e;
   const rows = Object.entries(m).sort((a, b) => b[1].total - a[1].total);
   const total = rows.reduce((a, r) => a + r[1].total, 0);
-  const titulo = '<div class="card-h"><h2>En qué se va</h2><b class="num gas">' + money(total) + '</b></div>';
-  if (!rows.length) return '<section class="card">' + titulo + '<div class="empty">Sin gastos en este periodo.</div></section>';
-  const filas = rows.map(([id, x]) => { const pv = pm[id] ? pm[id].total : 0;
-    let dl = 'nuevo'; if (pv) { const d = Math.round((x.total - pv) / pv * 100); dl = Math.abs(d) < 5 ? 'igual que antes' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que antes'; }
-    return catFila(id, x.total, total, dl, 'gasto'); }).join('');
-  return '<section class="card cats">' + titulo + '<div data-kind="tree">' + filas + '</div><p class="note" style="padding:0">Toca una categoría para ver su detalle.' + (vivo ? ' Se compara con el periodo anterior a este mismo día.' : '') + '</p></section>';
+  let out = '<section class="card"><div class="card-h"><h2>En qué se va</h2><b class="num gas">' + money(total) + '</b></div>';
+  if (!rows.length) return out + '<div class="empty">Sin gastos en este periodo.</div></section>';
+  const items = rows.slice(0, 7).map(([id, x]) => { const c = cat(id); return { id, v:x.total, name:c ? c.name : 'Sin categoría', emoji:c ? c.emoji : '' }; });
+  const rest = rows.slice(7).reduce((a, r) => a + r[1].total, 0);
+  if (rest > 0) items.push({ id:'_rest', v:rest, name:'Otras ' + (rows.length - 7), emoji:'' });
+  const W = 340, H = 210, max = Math.max(...items.map(i => i.v));
+  const cells = squarify(items, { x:0, y:0, w:W, h:H });
+  const tono = c => c.id === '_rest' ? PAL.gris : tonoColor(c.id); /* el mismo del aro de su emoji en la lista */
+  CH.tree = cells.map(c => ({ title:(c.emoji ? c.emoji + ' ' : '') + c.name, rows:[[tono(c), 'Gasto', money(c.v)], [PAL.gris, 'Del total', Math.round(c.v / total * 100) + '%']] }));
+  let g = '';
+  cells.forEach((c, i) => {
+    const w = Math.max(0, c.w - 4), h = Math.max(0, c.h - 4), x = c.x + 2, y = c.y + 2;
+    g += '<g data-i="' + i + '" data-cid="' + esc(c.id) + '" style="cursor:pointer">' + carpetaSvg(x, y, w, h) + ' fill="' + tono(c) + '"/>';
+    const pct = Math.round(c.v / total * 100) + '%';
+    if (w > 74 && h > 48) { const maxc = Math.floor((w - 22) / 6.4); let nm = c.name; if (nm.length > maxc) nm = nm.slice(0, Math.max(3, maxc - 1)) + '…';
+      g += '<text x="' + (x + 12).toFixed(1) + '" y="' + (y + (h > 56 ? 30 : 22)).toFixed(1) + '" style="fill:' + SOBRE_TONO + ';font-size:12px;font-weight:500;opacity:.75">' + esc(nm) + '</text><text x="' + (x + 12).toFixed(1) + '" y="' + (y + (h > 56 ? 50 : 42)).toFixed(1) + '" style="fill:' + SOBRE_TONO + ';font-size:17px;font-weight:700">' + pct + '</text>';
+    } else if (w > 30 && h > 22) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h / 2 + 4).toFixed(1) + '" text-anchor="middle" style="fill:' + SOBRE_TONO + ';font-size:10.5px;font-weight:600">' + pct + '</text>';
+    g += '</g>';
+  });
+  out += '<div class="chart" data-kind="tree"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Proporción del gasto por categoría">' + g + '</svg></div><div>';
+  for (const [id, x] of rows) {
+    const c = cat(id), open = ui.open.has(id), pv = pm[id] ? pm[id].total : 0;
+    let dl; if (!pv) dl = '<span class="delta muted">Nuevo</span>';
+    else { const d = (x.total - pv) / pv; dl = Math.abs(d) < .05 ? '<span class="delta muted">≈ igual</span>' : '<span class="delta ' + (d > 0 ? 'neg' : 'pos') + '">' + (d > 0 ? '↑ ' : '↓ ') + Math.round(Math.abs(d) * 100) + '%</span>'; }
+    out += '<button class="catrow plega" data-open="' + esc(id) + '" aria-expanded="' + open + '"><div class="catline"><span class="em" style="--t:' + tonoColor(id) + '">' + esc(c ? c.emoji : '•') + '</span><span class="nm">' + esc(c ? c.name : 'Sin categoría') + '</span>' + dl + '<span class="am num">' + money(x.total) + '</span></div>';
+    if (open) out += '<div class="subs">' + Object.entries(x.subs).sort((a, b) => b[1] - a[1]).map(([sid, v]) => '<div><span>' + esc(sid === '_self' ? 'Sin subcategoría' : (((cat(sid) || {}).emoji || '') + ' ' + ((cat(sid) || {}).name || ''))) + '</span><span class="num">' + money(v) + '</span></div>').join('') + '</div>';
+    out += '</button>';
+  }
+  return out + '</div><p class="insight">Toca un recuadro del mapa para explorar esa categoría. La flecha compara con el periodo anterior' + (vivo ? ' a este mismo día' : '') + '.</p></section>';
 }
 
 /* ----- presupuestos con ritmo ----- */
@@ -1712,10 +1816,10 @@ function chartPresupuestos(p){
   const m = spentByParent(p, 'gasto'), N = daysIn(p), ti = todayIdx(p);
   const today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, el = isCurrent ? (ti + 1) / N : 1;
   const list = buds.map(([id, b]) => ({ id, b, s:PR ? PR.r[id] : (m[id] && m[id].total) || 0 })).sort((a, c) => c.s / c.b - a.s / a.b);
-  /* nombre y emoji de cada rubro: con plan, los de su primera categoría */
-  const info = id => { if (!pl) { const c = cat(id); return { name:c.name, emoji:c.emoji }; }
-    const it = pl.items.find(i => i.id === id), c0 = cat(it.cats[0]); return { name:it.name, emoji:(c0 && c0.emoji) || '•' }; };
-  let out = '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="' + (pl ? 'plan' : 'ajustes') + '">Editar</button></div>';
+  /* nombre, emoji y tono de cada rubro: con plan, los de su primera categoría */
+  const info = id => { if (!pl) { const c = cat(id); return { name:c.name, emoji:c.emoji, tono:tonoColor(id) }; }
+    const it = pl.items.find(i => i.id === id), c0 = cat(it.cats[0]); return { name:it.name, emoji:(c0 && c0.emoji) || '•', tono:tonoColor((parentOf(c0) || {}).id || id) }; };
+  let out = '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="' + (pl ? 'plan' : 'ajustes') + '">Editar</button></div>' + barrasRubros(list, info);
   out += '<div class="legend"><span><i class="box" style="background:var(--green)"></i>Gastado</span><span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>Límite</span>' + (isCurrent ? '<span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)"></span>Dónde deberías ir hoy</span>' : '') + '</div><div>';
   for (const { id, b, s } of list) {
     const c = info(id);
@@ -1726,10 +1830,25 @@ function chartPresupuestos(p){
     else if (isCurrent && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = 'Vas rápido · quedan ' + money(b - s); }
     else msg = 'Quedan ' + money(b - s);
     out += '<div class="bullet"><div class="catline"><span class="em">' + esc(c.emoji) + '</span><span class="nm">' + esc(c.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
-      '<div class="btrack"><div class="fill ' + cls + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCurrent ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
+      '<div class="btrack"><div class="fill ' + cls + '" style="width:' + (s / mx * 100).toFixed(1) + '%' + (cls ? '' : ';background:' + c.tono) + '"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCurrent ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
       '<div class="meta num"><span>' + money(s) + ' de ' + money(b) + '</span>' + (isCurrent ? '<span>Hoy: ' + money(ideal) + '</span>' : '') + '</div></div>';
   }
   return out + '</div></section>';
+}
+
+/* una columna en cápsula por rubro, con el tono de su categoría hasta lo gastado y el
+   presupuesto como un contorno punteado: gris claro por encima si aún no llegas, oscuro por dentro si te pasaste.
+   Abajo, el emoji, lo gastado en corto y el porcentaje (en negrita si se pasó) */
+function barrasRubros(list, info){
+  const mx = Math.max(...list.map(x => Math.max(x.b, x.s))) || 1;
+  return '<div class="mbars" role="img" aria-label="Gastado frente a presupuesto por rubro">' + list.map(({ id, b, s }) => {
+    const c = info(id), pct = b ? Math.round(s / b * 100) : 0, paso = s > b, alto = s / mx * 100;
+    return '<div class="mbar" title="' + esc(c.name) + '"><div class="mbar-col">' +
+      '<i class="mbar-fill" style="height:' + alto.toFixed(1) + '%;background:' + c.tono + '"></i>' +
+      '<i class="mbar-tope' + (paso ? ' paso' : '') + '" style="height:' + (b / mx * 100).toFixed(1) + '%;border-color:' + (paso ? SOBRE_TONO : 'var(--faint)') + '"></i>' +
+      '<span class="mbar-tx" style="color:' + SOBRE_TONO + '"><em>' + esc(c.emoji) + '</em><b>' + short(s) + '</b><small' + (paso ? ' style="font-weight:700;opacity:1"' : '') + '>' + pct + ' %</small></span>' +
+      '</div><span class="mbar-nm">' + esc(c.name) + '</span></div>';
+  }).join('') + '</div>';
 }
 
 /* ----- calendario de calor ----- */
@@ -1772,7 +1891,7 @@ function chartPeriodos(){
   data.forEach((d, i) => {
     const cx = L + cw * (i + .5), pos = d.net >= 0, top = Math.min(Y(d.net), y0), h = Math.max(2, Math.abs(Y(d.net) - y0));
     const col = pos ? PAL.verde : PAL.coral, rate = d.inc ? Math.round(d.net / d.inc * 100) : null;
-    g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + col + '" fill-opacity="' + (d.cur && isLive ? .45 : .85) + '"' + (d.cur && isLive ? ' stroke="' + col + '" stroke-dasharray="3 3"' : '') + '/>';
+    g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="8" fill="' + col + '" fill-opacity="' + (d.cur && isLive ? .45 : .85) + '"' + (d.cur && isLive ? ' stroke="' + col + '" stroke-dasharray="3 3"' : '') + '/>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (pos ? top - 7 : top + h + 13).toFixed(1) + '" text-anchor="middle" style="fill:' + col + ';font-size:10.5px;font-weight:600">' + (pos ? '+' : '−') + short(Math.abs(d.net)) + '</text>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 21) + '" text-anchor="middle" style="' + (d.cur ? 'fill:var(--ink);font-weight:600;' : '') + 'font-size:11px">' + d.l + (d.cur && isLive ? '*' : '') + '</text>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" style="font-size:9.5px;fill:var(--faint)">' + (rate !== null ? rate + '%' : '') + '</text>';
@@ -1817,9 +1936,23 @@ function mismoDiaCard(p){
     '<p class="note" style="padding:0;margin:10px 0 0">' + (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos.</p></section>';
 }
 
+/* cómo vas este periodo, en una frase y una barra: cuánto de lo que entró ya se gastó */
+function flowCard(p){
+  const { inc, exp } = totals(p), rate = inc ? Math.round((inc - exp) / inc * 100) : null, pct = inc ? Math.round(exp / inc * 100) : null;
+  const saleW = inc ? Math.min(100, exp / inc * 100) : (exp ? 100 : 0), isCur = iso(new Date()) <= p.e;
+  const frase = !inc ? (exp ? 'Este periodo no has registrado ingresos: llevas <b>' + money(exp) + '</b> gastados.' : 'Aún no hay movimientos en este periodo.')
+    : exp > inc ? '<b class="neg">Gastaste ' + money(exp - inc) + ' más de lo que entró.</b> Ese faltante salió de lo que ya tenías.'
+    : (isCur ? 'Llevas gastado ' : 'Gastaste ') + 'el <b>' + pct + '%</b> de lo que entró. ' + (isCur ? 'Te quedan ' : 'Te quedaron ') + '<b class="que">' + money(inc - exp) + '</b>.';
+  return '<section class="card"><div class="card-h"><h2>Cómo vas</h2><span class="aside">' + (rate !== null ? 'Te queda el ' + Math.max(0, rate) + '%' : '') + '</span></div>' +
+    '<p class="insight" style="margin:0 0 10px">' + frase + '</p>' +
+    '<div class="flowbar" aria-hidden="true"><i style="width:' + saleW.toFixed(1) + '%;min-width:' + (saleW > 0 ? 6 : 0) + 'px;background:var(--coral)"></i><i style="flex:1;background:var(--lila)"></i></div>' +
+    '<div class="circ-l">' + [['ingreso', 'green', 'Entró', inc], ['gasto', 'coral', 'Gastaste', exp], ['queda', inc < exp ? 'ambar' : 'lila', inc < exp ? 'Faltó' : 'Te queda', Math.abs(inc - exp)]].map(([k, c, n, v]) =>
+      '<button type="button" class="c-' + c + '" data-mesver="' + k + '"><span>' + n + '</span><b class="num">' + money(v) + '</b></button>').join('') + '</div>' +
+    '<p class="note" style="padding:0;margin:8px 0 0">Lo que pasas a tus ahorros no es gasto: sigue contando como lo que te queda.</p></section>';
+}
 function vAnalisis(p){
   return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' +
-    mesCirculo(p) + mismoDiaCard(p) + chartRitmo(p) + chartCategorias(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
+    flowCard(p) + mismoDiaCard(p) + chartRitmo(p) + chartCategorias(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
 }
 
 /* Cuentas: arriba el patrimonio y el disponible (sumando las cuentas que tú marques) en dos carpetas; debajo, tus cuentas
@@ -1870,6 +2003,13 @@ function dispMarcar(id){
   try { localStorage.setItem(DSEL, JSON.stringify(sel)); } catch (_) {}
   render();
 }
+/* lo que suma cada banco o cuenta suelta (con sus bolsillos), para la barra del Disponible */
+function porGrupo(b, marcada){
+  const tops = cuentasOrden().filter(a => !madreDe(a) && !isCard(a));
+  return agruparPorBanco(tops).map(x => { const l = x.acc ? [x.acc, ...subsDe(x.acc.id)] : x.list;
+    return { k:x.acc ? x.acc.id : 'banco:' + x.banco, nombre:x.acc ? accShort(x.acc.id) : x.banco, v:l.filter(marcada).reduce((s, a) => s + (b[a.id] || 0), 0) }; })
+    .filter(g => g.v > 0).sort((x, y) => y.v - x.v);
+}
 /* "Qué cuenta en el disponible" siempre aparece recogido; si lo abres, sigue abierto mientras marcas cuentas
    y se vuelve a recoger al salir de Cuentas */
 let dselAbierto = false;
@@ -1879,6 +2019,7 @@ function dispCard(b){
   const sel = dispSel(), todas = S.accounts.filter(a => !a.hidden), marcada = a => dispCuenta(a, sel);
   const marcadas = todas.filter(marcada), total = marcadas.reduce((x, a) => x + (b[a.id] || 0), 0);
   const patrimonio = todas.reduce((x, a) => x + (b[a.id] || 0), 0), cambiado = todas.some(a => a.id in sel);
+  const gr = porGrupo(b, marcada), grTotal = gr.reduce((x, g) => x + g.v, 0) || 1;
   const chip = a => { const on = dispCuenta(a, sel), v = b[a.id] || 0;
     return '<button type="button" class="dsel' + (madreDe(a) ? ' sub' : '') + '" data-dsel="' + esc(a.id) + '" aria-pressed="' + on + '"><span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
       '<span class="nm">' + esc(madreDe(a) ? a.name : accShort(a.id)) + '</span><b class="num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</b></button>'; };
@@ -1887,11 +2028,15 @@ function dispCard(b){
     (porBanco ? agruparPorBanco(l.filter(a => !madreDe(a))).map(x => x.acc ? chip(x.acc) + subsDe(x.acc.id).map(chip).join('') : '<span class="dsel-banco">' + esc(x.banco) + '</span>' + x.list.map(chipBol).join('')).join('') : l.map(chip).join('')) + '</div>' : '';
   const orden = cuentasOrden().filter(a => !isCard(a));
   return '<section class="disp"><div class="tiles">' + carpeta('lila', ICO_BILLETERA, signo(patrimonio), 'Patrimonio') + carpeta('green', tipoIcono('ingreso', 20), signo(total), 'Disponible') + '</div>' +
+    '<div class="card"><div class="card-h"><h2>De qué está hecho</h2><span class="aside">tu disponible</span></div>' +
+    /* la barra va por banco (con sus bolsillos), no bolsillo por bolsillo: el detalle está en la lista de abajo */
+    '<div class="dist" aria-hidden="true">' + gr.map((g, i) => '<i style="width:' + (g.v / grTotal * 100).toFixed(1) + '%;background:' + serieColor(i) + '"></i>').join('') + '</div>' +
+    '<div class="distlg">' + gr.map((g, i) => '<div><i style="background:' + serieColor(i) + '"></i><span>' + esc(g.nombre) + '</span><b class="num">' + Math.round(g.v / grTotal * 100) + '%</b></div>').join('') + '</div>' +
     '<details class="fold dsel-box"' + (dselAbierto ? ' open' : '') + '><summary>Qué cuenta en el disponible<span>' + marcadas.length + ' de ' + todas.length + '</span></summary><div class="fold-b">' +
       grupo('Efectivo', orden.filter(a => esEfectivoAcc(madreDe(a) || a)), true) + grupo('Cuentas', orden.filter(a => !esEfectivoAcc(madreDe(a) || a)), true) +
       grupo('Tarjetas de crédito', todas.filter(isCard)) + grupo('Deudas', todas.filter(esDeuda)) +
       '<p class="note" style="padding:0;margin:4px 0 0">Marca o desmarca para ver cuánto tendrías. Solo cambia este total, en este celular: tus cuentas no se tocan.</p>' +
-      (cambiado ? '<button type="button" class="btn ghost sm" data-dselreset>Volver a lo normal</button>' : '') + '</div></details></section>';
+      (cambiado ? '<button type="button" class="btn ghost sm" data-dselreset>Volver a lo normal</button>' : '') + '</div></details></div></section>';
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-dsel],[data-dselreset]'); if (!el) return; e.stopPropagation();
@@ -5823,7 +5968,8 @@ document.addEventListener('input', e => {
 });
 
 /* El mes en tres carpetas (Inicio): lo que entró (verde), lo que salió (coral) y lo que queda (lila).
-   Tocar una abre su detalle (mesSheet). El círculo con el porcentaje y si el periodo va bien o mal vive en Análisis (mesCirculo). */
+   Tocar una abre su detalle (mesSheet). Debajo, Cómo va el mes (mesCard): el medio círculo con lo que te queda, los porcentajes de
+   gastos, ahorro y lo que se mantiene, lo que deja gastar el plan y los accesos rápidos. */
 const pctDe = (v, base) => base > 0 ? Math.round(v / base * 100) : 0;
 const ICO = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const ICO_BILLETERA = ICO('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>');
@@ -5850,16 +5996,6 @@ function mesDatos(p){
   /* el periodo anterior, hasta el mismo día */
   const antes = totals({ ...pp, e:actual ? iso(new Date(pp.start.getFullYear(), pp.start.getMonth(), pp.start.getDate() + ti)) : pp.e });
   return { p, inc, exp, queda:inc - exp, actual, N, ti, dias:N - ti, pct:pctDe(exp, inc), antes };
-}
-/* cómo va: compara lo gastado con los días que han pasado (la misma cuenta del ritmo ideal) */
-function mesEstado(m){
-  if (!m.inc) return { k:'', t:'Sin ingresos', d:m.exp ? 'Registra lo que entró para saber cómo vas.' : 'Aún no hay movimientos en este periodo.' };
-  if (m.exp > m.inc) return { k:'mal', t:m.actual ? 'Vas mal' : 'Cerró mal', d:(m.actual ? 'Llevas ' : 'Gastaste ') + '<b>' + money(m.exp - m.inc) + '</b> más de lo que entró.' };
-  if (!m.actual) return { k:'bien', t:'Cerró bien', d:'Te quedó el <b>' + (100 - m.pct) + '%</b> de lo que entró.' };
-  const dia = Math.round((m.ti + 1) / m.N * 100);
-  return m.exp - m.inc * (m.ti + 1) / m.N > m.inc * .02
-    ? { k:'ojo', t:'Con cuidado', d:'Va el ' + dia + '% de los días y ya gastaste el <b>' + m.pct + '%</b>.' }
-    : { k:'bien', t:'Vas bien', d:'Va el ' + dia + '% de los días y has gastado el <b>' + m.pct + '%</b>.' };
 }
 const vsAntes = (v, antes, actual) => { if (!antes) return ''; const d = Math.round((v - antes) / antes * 100);
   return (Math.abs(d) < 1 ? 'igual que' : Math.abs(d) + '% ' + (d > 0 ? 'más' : 'menos') + ' que') + ' el periodo anterior' + (actual ? ' a hoy' : ''); };
@@ -5911,22 +6047,49 @@ document.addEventListener('click', e => {
   if (d.mesan !== undefined) { ui.view = 'analisis'; render(); return scrollTo(0, 0); }
   ui.view = 'inicio'; ui.txf = d.mesmov; ui.allTx = true; render(); setTimeout(() => { const m = $('#movs'); if (m) m.scrollIntoView(); }, 60);
 });
-/* el círculo del periodo (Análisis): dos anillos a la misma escala. Afuera lo que entró (verde); adentro lo que salió
-   (rojo) y lo que queda (lila). Si salió más de lo que entró, al anillo de afuera le falta un pedazo: es lo que faltó (ámbar). */
-function mesCirculo(p){
-  const m = mesDatos(p), e = mesEstado(m), tope = Math.max(m.inc, m.exp), vs = vsAntes(m.exp, m.antes.exp, m.actual);
-  /* tramo de un anillo de a hasta b (de 0 a 1), con puntas redondas; deja aire entre tramos sin cambiar la proporción a la vista */
-  const anillo = (r, g, tramos) => { const L = 2 * Math.PI * r, l = tramos.filter(t => t.v > 0), aire = l.length > 1 ? (g + 5) / L : 0; let a = 0;
-    return '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + PAL.velo(.07) + '" stroke-width="' + g + '"/>' + l.map(({ v, c }) => { const x = v / tope, largo = Math.max(.001, x - aire), ini = a + (x - largo) / 2; a += x;
-      return l.length > 1 ? '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + g + '" stroke-linecap="round" stroke-dasharray="' + (largo * L).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(' + (ini * 360 - 90).toFixed(1) + ' 100 100)"/>' : '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + g + '"/>'; }).join(''); };
-  const dat = (k, cls, n, v, x) => '<button type="button" class="c-' + cls + '" data-mesver="' + k + '"><span>' + n + '</span><b class="num">' + v + '</b><small>' + x + '</small></button>';
-  const pc = v => m.inc ? pctDe(v, m.inc) + '%' : '–', sobra = m.queda >= 0;
-  return '<section class="card circ"><div class="card-h"><h2>Cómo va el periodo</h2><em class="est ' + e.k + '">' + e.t + '</em></div>' +
-    '<svg viewBox="0 0 200 200" role="img" aria-label="' + (m.inc ? 'Salió el ' + m.pct + '% de lo que entró' : 'Sin ingresos en el periodo') + '">' +
-    anillo(90, 9, [{ v:m.inc, c:PAL.verde }, { v:sobra ? 0 : -m.queda, c:PAL.ambar }]) + anillo(70, 19, [{ v:m.exp, c:PAL.coral }, { v:sobra ? m.queda : 0, c:PAL.lila }]) +
-    '<text x="100" y="' + (m.inc ? 108 : 112) + '" text-anchor="middle" class="cp">' + (m.inc ? m.pct + '%' : '–') + '</text>' + (m.inc ? '<text x="100" y="126" text-anchor="middle" class="cs">gastado</text>' : '') + '</svg>' +
-    '<div class="circ-l">' + dat('ingreso', 'green', 'Entró', money(m.inc), m.inc ? '100%' : '–') + dat('gasto', 'coral', 'Salió', money(m.exp), pc(m.exp)) + dat('queda', sobra ? 'lila' : 'ambar', sobra ? 'Queda' : 'Faltó', money(Math.abs(m.queda)), pc(Math.abs(m.queda))) + '</div>' +
-    '<p class="insight">' + e.d + (vs ? ' Gasto: ' + vs + '.' : '') + '</p></section>';
+/* arco de medio círculo con puntas redondas, como los anillos de iOS: used es la parte gastada (0 a 1).
+   Coral lo que salió y lila lo que queda; un punto oscuro marca dónde vas */
+function mesArco(used){
+  const f = Math.max(0, Math.min(1, used)), ex = 150 - 120 * Math.cos(Math.PI * f), ey = 140 - 120 * Math.sin(Math.PI * f), d = 'M30 140A120 120 0 0 1 270 140';
+  const arco = (st, extra) => '<path d="' + d + '" fill="none" style="stroke:' + st + '" stroke-width="20" stroke-linecap="round"' + (extra || '') + '/>';
+  return '<svg viewBox="0 0 300 150" aria-hidden="true">' + arco('var(--track)') + (f < 1 ? arco('var(--lila)') : '') +
+    (f > 0 ? arco('var(--coral)', ' pathLength="100" stroke-dasharray="' + (f * 100).toFixed(2) + ' 100"') : '') +
+    (f > 0 && f < 1 ? '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5" style="fill:var(--on-c)"/>' : '') + '</svg>';
+}
+/* accesos rápidos de la tarjeta principal: un toque para registrar cada tipo de movimiento */
+const accesos = () => { const n = (S.bills || []).length ? billsDue() : -1;
+  return '<div class="qa' + (n >= 0 ? ' q4' : '') + '">' + ['gasto', 'ingreso', 'transferencia'].map(k => '<button type="button" data-add="' + k + '"><span class="qa-i">' + tipoIcono(k, 20) + '</span>' + TIPOS[k].corto + '</button>').join('') +
+    (n >= 0 ? '<button type="button" data-billall><span class="qa-i">🧾' + (n ? '<i class="qa-n">' + n + '</i>' : '') + '</span>Servicios</button>' : '') + '</div>'; };
+function mesCard(p){
+  const d = mesDatos(p), ahorro = Math.min(mesAhorro(p), Math.max(0, d.queda)), today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, N = daysIn(p), ti = todayIdx(p), budget = expenseBudgetTotal(p);
+  const bexp = budget > 0 ? dailyExp(p, true).reduce((a, v) => a + v, 0) : d.exp;
+  /* qué mide el arco: la parte de lo que entró que ya salió; sin ingresos, la parte del presupuesto que ya se gastó */
+  const modo = d.inc > 0 ? 'ingresos' : budget > 0 ? 'presupuesto' : null;
+  const usado = modo === 'ingresos' ? d.exp / d.inc : modo === 'presupuesto' ? bexp / budget : 0, pct = Math.round(usado * 100);
+  const est = !modo ? ['', ''] : pct <= 60 ? ['bien', 'Equilibrado'] : pct <= 85 ? ['ojo', 'Alto'] : pct <= 100 ? ['mal', 'Muy alto'] : ['mal', 'Te pasaste'];
+  let h = '<section class="card mes-c"><div class="card-h"><h2>Cómo va el mes</h2><span class="pill">' + (isCurrent ? 'Día ' + (ti + 1) + ' de ' + N : 'Cerrado') + '</span></div>';
+  if (modo) { const sobra = pct > 100, big = sobra ? pct - 100 : 100 - pct, de = modo === 'ingresos' ? 'lo que entró' : 'el presupuesto';
+    h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? 'por encima de ' + de : 'de ' + de + ' te queda') + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
+  else h += '<p class="insight" style="margin:0">Cuando registres ingresos, aquí verás qué parte ya salió y qué parte te queda.</p>';
+  if (d.inc > 0) {
+    const g = Math.min(100, pctDe(d.exp, d.inc)), a = pctDe(ahorro, d.inc), m = Math.max(0, 100 - g - a);
+    h += '<div class="flowbar mes-bar" role="img" aria-label="Gastos ' + g + '%, ahorro ' + a + '%, se mantiene ' + m + '%">' +
+      (g ? '<i style="flex:' + g + ';background:var(--coral)"></i>' : '') + (a ? '<i style="flex:' + a + ';background:var(--teal)"></i>' : '') + (m ? '<i style="flex:' + m + ';background:var(--lila)"></i>' : '') + '</div>' +
+      '<div class="mes-leg"><div><span><i style="background:var(--coral)"></i>Gastos</span><b class="num">' + pctDe(d.exp, d.inc) + '%</b></div>' +
+      '<div><span><i style="background:var(--teal)"></i>Ahorro</span><b class="num">' + a + '%</b></div>' +
+      '<div><span><i style="background:var(--lila)"></i>Se mantiene</span><b class="num">' + m + '%</b></div></div>';
+    if (d.queda < 0) h += '<p class="note" style="padding:0;margin:0">Gastaste <b>' + money(-d.queda) + '</b> más de lo que entró en este periodo.</p>';
+  }
+  /* lo que queda para gastar según tu plan, con lo que falta por pagar de fijos */
+  if (budget > 0 && isCurrent) {
+    const pl = planFor(p), R = pl ? planReal(pl, p) : null, left = pl ? planQueda(pl, p, R) : budget - bexp, daysLeft = N - ti;
+    const fx = !pl ? [] : pl.items.filter(i => isFijo(i) && !fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p))).map(i => ({ i, f:Math.max(0, itemBudget(pl, i, p) - (R.r[i.id] || 0)) })).filter(x => x.f > 0);
+    const fijoLeft = fx.reduce((a, x) => a + x.f, 0);
+    h += '<div class="mes-queda"><span>Te queda para gastar</span><b class="num' + (left < 0 ? ' neg' : '') + '">' + (left < 0 ? '−' : '') + money(Math.abs(left)) + '</b><small>' + daysLeft + (daysLeft === 1 ? ' día' : ' días') + ' para el cierre</small></div>' +
+      (fijoLeft > 0 ? '<p class="note" style="padding:0;margin:0">Incluye ' + money(fijoLeft) + ' de pagos fijos por hacer (' + esc(fx.map(x => x.i.name).join(', ')) + ').</p>' : '') +
+      (R && (R.out > 0 || R.fromSaved > 0) ? '<p class="note" style="padding:0;margin:0">' + (R.out > 0 ? 'Fuera del plan: <b class="warn">' + money(R.out) + '</b>' : '') + (R.out > 0 && R.fromSaved > 0 ? ' · ' : '') + (R.fromSaved > 0 ? 'pagado con tus ahorros: ' + money(R.fromSaved) : '') + '</p>' : '');
+  }
+  return h + accesos() + '</section>';
 }
 
 /* ---------- Día de pago: el cierre del mes en cuatro pasos ----------

@@ -46,6 +46,13 @@ function dispMarcar(id){
   try { localStorage.setItem(DSEL, JSON.stringify(sel)); } catch (_) {}
   render();
 }
+/* lo que suma cada banco o cuenta suelta (con sus bolsillos), para la barra del Disponible */
+function porGrupo(b, marcada){
+  const tops = cuentasOrden().filter(a => !madreDe(a) && !isCard(a));
+  return agruparPorBanco(tops).map(x => { const l = x.acc ? [x.acc, ...subsDe(x.acc.id)] : x.list;
+    return { k:x.acc ? x.acc.id : 'banco:' + x.banco, nombre:x.acc ? accShort(x.acc.id) : x.banco, v:l.filter(marcada).reduce((s, a) => s + (b[a.id] || 0), 0) }; })
+    .filter(g => g.v > 0).sort((x, y) => y.v - x.v);
+}
 /* "Qué cuenta en el disponible" siempre aparece recogido; si lo abres, sigue abierto mientras marcas cuentas
    y se vuelve a recoger al salir de Cuentas */
 let dselAbierto = false;
@@ -55,6 +62,7 @@ function dispCard(b){
   const sel = dispSel(), todas = S.accounts.filter(a => !a.hidden), marcada = a => dispCuenta(a, sel);
   const marcadas = todas.filter(marcada), total = marcadas.reduce((x, a) => x + (b[a.id] || 0), 0);
   const patrimonio = todas.reduce((x, a) => x + (b[a.id] || 0), 0), cambiado = todas.some(a => a.id in sel);
+  const gr = porGrupo(b, marcada), grTotal = gr.reduce((x, g) => x + g.v, 0) || 1;
   const chip = a => { const on = dispCuenta(a, sel), v = b[a.id] || 0;
     return '<button type="button" class="dsel' + (madreDe(a) ? ' sub' : '') + '" data-dsel="' + esc(a.id) + '" aria-pressed="' + on + '"><span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
       '<span class="nm">' + esc(madreDe(a) ? a.name : accShort(a.id)) + '</span><b class="num' + (v < 0 ? ' neg' : '') + '">' + money(v) + '</b></button>'; };
@@ -63,11 +71,15 @@ function dispCard(b){
     (porBanco ? agruparPorBanco(l.filter(a => !madreDe(a))).map(x => x.acc ? chip(x.acc) + subsDe(x.acc.id).map(chip).join('') : '<span class="dsel-banco">' + esc(x.banco) + '</span>' + x.list.map(chipBol).join('')).join('') : l.map(chip).join('')) + '</div>' : '';
   const orden = cuentasOrden().filter(a => !isCard(a));
   return '<section class="disp"><div class="tiles">' + carpeta('lila', ICO_BILLETERA, signo(patrimonio), 'Patrimonio') + carpeta('green', tipoIcono('ingreso', 20), signo(total), 'Disponible') + '</div>' +
+    '<div class="card"><div class="card-h"><h2>De qué está hecho</h2><span class="aside">tu disponible</span></div>' +
+    /* la barra va por banco (con sus bolsillos), no bolsillo por bolsillo: el detalle está en la lista de abajo */
+    '<div class="dist" aria-hidden="true">' + gr.map((g, i) => '<i style="width:' + (g.v / grTotal * 100).toFixed(1) + '%;background:' + serieColor(i) + '"></i>').join('') + '</div>' +
+    '<div class="distlg">' + gr.map((g, i) => '<div><i style="background:' + serieColor(i) + '"></i><span>' + esc(g.nombre) + '</span><b class="num">' + Math.round(g.v / grTotal * 100) + '%</b></div>').join('') + '</div>' +
     '<details class="fold dsel-box"' + (dselAbierto ? ' open' : '') + '><summary>Qué cuenta en el disponible<span>' + marcadas.length + ' de ' + todas.length + '</span></summary><div class="fold-b">' +
       grupo('Efectivo', orden.filter(a => esEfectivoAcc(madreDe(a) || a)), true) + grupo('Cuentas', orden.filter(a => !esEfectivoAcc(madreDe(a) || a)), true) +
       grupo('Tarjetas de crédito', todas.filter(isCard)) + grupo('Deudas', todas.filter(esDeuda)) +
       '<p class="note" style="padding:0;margin:4px 0 0">Marca o desmarca para ver cuánto tendrías. Solo cambia este total, en este celular: tus cuentas no se tocan.</p>' +
-      (cambiado ? '<button type="button" class="btn ghost sm" data-dselreset>Volver a lo normal</button>' : '') + '</div></details></section>';
+      (cambiado ? '<button type="button" class="btn ghost sm" data-dselreset>Volver a lo normal</button>' : '') + '</div></details></div></section>';
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-dsel],[data-dselreset]'); if (!el) return; e.stopPropagation();
