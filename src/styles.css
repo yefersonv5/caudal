@@ -356,8 +356,8 @@ button.tile:active{filter:brightness(.94)}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
 button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
 button.cta:active{filter:brightness(.94)}
-.cta.on{--ink:#0B0B0B;--muted:rgba(11,11,11,.72);--line:rgba(11,11,11,.16);flex-direction:column;align-items:stretch;gap:12px;cursor:pointer;scroll-margin:80px 0 calc(var(--nav-h) + var(--safe-b) + 80px);animation:ctain .22s ease-out}
-@keyframes ctain{from{transform:translateY(8px);opacity:.5}}
+.cta.on{--ink:#0B0B0B;--muted:rgba(11,11,11,.72);--line:rgba(11,11,11,.16);flex-direction:column;align-items:stretch;gap:12px;cursor:pointer;animation:ctain .22s ease-out}
+@keyframes ctain{from{opacity:.55}}
 .cta-h{display:flex;align-items:center;gap:11px;width:100%;text-align:left}
 .cta.on .cta-n{font-size:18px}
 .cta-v{margin-top:-6px;font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
@@ -368,20 +368,23 @@ button.cta:active{filter:brightness(.94)}
 .cta-b{display:flex;gap:8px}
 .cta-b .btn{flex:1;background:var(--on-c);color:#fff}
 .cta-b .btn.sec{flex:none;background:rgba(11,11,11,.14);color:var(--on-c)}
-/* presupuestos de Inicio: las mismas carpetas, en gris, con la barra y el porcentaje siempre a la vista */
-.bfol{display:flex;flex-direction:column;gap:9px;width:100%;min-width:0;padding:27px 14px 32px;text-align:left}
+/* presupuestos de Inicio: las mismas carpetas, en tonos suaves (SUAVES), con la barra y el porcentaje siempre a la vista */
+.bfol{--ink:#0B0B0B;--muted:rgba(11,11,11,.66);--line:rgba(11,11,11,.12);--neg:#B30F2E;--warn:#7A4A00;display:flex;flex-direction:column;gap:9px;width:100%;min-width:0;padding:27px 14px 32px;text-align:left}
 .bfol:last-child{padding-bottom:16px}
 .bfol-h,.bfol-b{display:flex;align-items:center;gap:10px;width:100%;min-width:0}
 .bfol .fico{width:32px;height:32px;font-size:15px}
 .bfol .am{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:14.5px;font-weight:600;line-height:1.25}
 .bfol .am small{font-size:11px;font-weight:500;opacity:.8}
-.bfol .btrack{display:block;flex:1;margin:0;background:var(--surface)}
+.bfol .btrack{display:block;flex:1;margin:0;background:rgba(11,11,11,.13)}
+.bfol .btrack .fill{background:#4E9E22}
+.bfol .btrack .fill.warn{background:#D08A00}
+.bfol .btrack .fill.neg{background:#D7263D}
 .bfol .btrack>span{display:block}
 .bfol .bpct{flex:none;min-width:46px;margin:0;text-align:center}
-.bfol.on{gap:12px;scroll-margin:80px 0 calc(var(--nav-h) + var(--safe-b) + 80px);animation:ctain .22s ease-out}
+.bfol .bpct:not(.warn,.neg){background:rgba(11,11,11,.09)}
+.bfol.on{gap:12px;animation:ctain .22s ease-out}
 .bfol-c{display:flex;flex-direction:column;gap:9px;width:100%;text-align:left}
-.bfol .cta-d{background:var(--surface)}
-.bfol .btn.ghost{background:var(--surface);color:var(--ink)}
+.bfol .cta-d{background:rgba(255,255,255,.55)}
 .cta-mas{min-height:52px;border:1px dashed var(--line-2);border-radius:22px;color:var(--muted);font-size:12.5px;font-weight:500}
 .disp{display:flex;flex-direction:column;gap:14px}
 /* Disponible: qué cuentas suman */

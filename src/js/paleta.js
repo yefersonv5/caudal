@@ -10,6 +10,8 @@
 /* un tono por categoría para el mapa "En qué se va" y las barras de presupuestos, con texto oscuro encima (los mismos en
    los dos temas). Sin coral ni rojo: esos quedan para lo que sale y lo que se pasa */
 const TONOS = ['#A8F568', '#62B0FF', '#B9A6FF', '#FFC65C', '#38C9BE', '#FF9CCB', '#EDE86A', '#9BE3F5', '#FFA877'];
+/* los mismos tonos muy lavados, para las carpetas de Tus presupuestos: distinguen sin competir con el color del estado */
+const SUAVES = ['#DDF3C8', '#D2E5FB', '#E4DCFA', '#FBE8C4', '#CBECE6', '#FADAE7', '#F4F0C4', '#D8E0F0', '#F9DFCC', '#D3F0F5', '#E9E2D6', '#EBD9EE'];
 const SOBRE_TONO = '#0B0B0B';
 const PALETAS = {
   oscuro:{ verde:'#A8F568', coral:'#FF6B62', rojo:'#FF4763', azul:'#62B0FF', lila:'#B9A6FF', ambar:'#FFC65C', agua:'#38C9BE', gris:'#9A9A9A',
