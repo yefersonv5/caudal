@@ -347,14 +347,28 @@ button.tile:active{filter:brightness(.94)}
 .ctag-h>.num{flex:none;font-size:16.5px;font-weight:600}
 .ctag-h .chev{transition:transform .2s}
 .ctag-h[aria-expanded="true"] .chev{transform:rotate(90deg)}
-.ctag .tiles{gap:12px 10px}
-.tile.cta{min-height:138px;padding:12px 12px 13px;gap:0}
-.cta .fico{width:36px;height:36px}
-.cta b{font-size:clamp(14px,4.4vw,18px)}
-.cta .cta-n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:500}
-.cta small{font-size:11px;line-height:1.35;opacity:.75}
-.cta-p{position:absolute;right:12px;top:27px;font-size:12px;font-weight:600;opacity:.75}
-.cta-mas{min-height:120px;margin-top:18px;border:1px dashed var(--line-2);border-radius:22px;color:var(--muted);font-size:12.5px;font-weight:500}
+.ctag .tiles{gap:10px;grid-auto-flow:dense}
+.cta{display:flex;align-items:center;gap:7px;min-width:0;padding:27px 8px 12px;text-align:left}
+.cta .fico{width:28px;height:28px;font-size:13px}
+.cta-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.cta-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:500}
+.cta-t b{overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,3.45vw,15px);font-weight:600;line-height:1.35;letter-spacing:-.02em;white-space:nowrap}
+button.cta:active{filter:brightness(.94)}
+/* abierta: ocupa todo el ancho y sus textos van en negro sobre el color */
+.cta.on{--ink:#0B0B0B;--muted:rgba(11,11,11,.72);--line:rgba(11,11,11,.16);grid-column:1/-1;flex-direction:column;align-items:stretch;gap:12px;padding:28px 14px 14px;scroll-margin:80px 0 calc(var(--nav-h) + var(--safe-b) + 80px);animation:ctain .22s ease-out}
+@keyframes ctain{from{transform:translateY(8px);opacity:.5}}
+.cta-h{display:flex;align-items:center;gap:11px;width:100%;text-align:left}
+.cta.on .fico{width:40px;height:40px;font-size:17px}
+.cta.on .cta-n{font-size:13px}
+.cta.on .cta-t b{font-size:24px;line-height:1.2}
+.cta-h .chev{color:currentColor;opacity:.6;transform:rotate(-90deg)}
+.cta-d{padding:4px 13px;border-radius:var(--r-tile);background:rgba(11,11,11,.08)}
+.cta-d .dato{padding:8px 0}
+.cta-s{display:block;padding-top:8px;font-size:12px;font-weight:600}
+.cta-b{display:flex;gap:8px}
+.cta-b .btn{flex:1;background:var(--on-c);color:#fff}
+.cta-b .btn.sec{flex:none;background:rgba(11,11,11,.14);color:var(--on-c)}
+.cta-mas{min-height:56px;margin-top:18px;border:1px dashed var(--line-2);border-radius:22px;color:var(--muted);font-size:12.5px;font-weight:500}
 .disp{display:flex;flex-direction:column;gap:14px}
 /* Disponible: qué cuentas suman */
 .dsel-g{display:flex;flex-direction:column}
@@ -1087,7 +1101,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .nav-in>button.desk-only{display:flex}
   .nav-in>button[data-v] span{opacity:1}
   .disp{grid-column:1/-1}
-  .ctag .tiles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .ctag .tiles{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
   .dhead .busca{margin-bottom:2px}
 }
 /* pantallas medianas: columnas más angostas y menos datos por fila */
