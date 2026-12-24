@@ -133,17 +133,17 @@ function vCuentas(){
     cuadrarFila() + cardSummary() + deudasCard();
 }
 /* tocar una carpeta la abre; cualquier parte de la abierta que no sea otro botón la guarda; deslizar a los lados pasa a la vecina */
-const ctaAbrir = id => { ui.cta = id; render(); const on = $('.cta.on'); if (on) on.scrollIntoView({ block:'nearest' }); };
+const ctaAbrir = (id, tocada) => { ui.cta = id; renderFijo('data-ctaver', tocada); };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-ctaver]'); if (t) return ctaAbrir(ui.cta === t.dataset.ctaver ? '' : t.dataset.ctaver);
-  if (e.target.closest('[data-ctaon]') && !e.target.closest('button')) ctaAbrir('');
+  const t = e.target.closest('[data-ctaver]'); if (t) return ctaAbrir(ui.cta === t.dataset.ctaver ? '' : t.dataset.ctaver, t.dataset.ctaver);
+  if (e.target.closest('[data-ctaon]') && !e.target.closest('button')) ctaAbrir('', ui.cta);
 });
 (() => {
   let on = null, x0 = 0, y0 = 0;
   document.addEventListener('touchstart', e => { on = e.touches.length === 1 && e.target.closest ? e.target.closest('[data-ctaon]') : null; if (on) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive:true });
   document.addEventListener('touchend', e => {
     if (!on) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, z = dx < 0 ? on.nextElementSibling : on.previousElementSibling; on = null;
-    if (z && Math.abs(dx) >= 50 && Math.abs(dx) >= Math.abs(dy) * 1.5) ctaAbrir(z.dataset.ctaver);
+    if (z && Math.abs(dx) >= 50 && Math.abs(dx) >= Math.abs(dy) * 1.5) ctaAbrir(z.dataset.ctaver, ui.cta);
   }, { passive:true });
 })();
 document.addEventListener('click', e => { const t = e.target.closest('[data-ctatog]'); if (!t) return;

@@ -1,4 +1,11 @@
 /* Vistas: render general, filas de movimientos e Inicio (celular y tablero de computador). */
+/* repinta sin que la pantalla salte: la carpeta con ese atributo (data-ctaver o data-budver) queda a la misma altura.
+   Si su pestaña ya había quedado arriba, fuera de la vista, la deja justo debajo de la cabecera */
+function renderFijo(attr, id){
+  const alto = () => { const e = document.querySelector('[' + attr + '="' + CSS.escape(id) + '"]'); return e ? e.closest('.folder').getBoundingClientRect().top : null; };
+  const y = alto(); render(); const z = alto();
+  if (y !== null && z !== null) window.scrollBy(0, z - (y < 0 ? 90 : y));
+}
 function render(){
   if (billsAutoMatch()) setTimeout(save, 0);
   eyeSync();
