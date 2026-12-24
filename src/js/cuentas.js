@@ -143,8 +143,8 @@ document.addEventListener('click', e => {
   document.addEventListener('touchstart', e => { on = e.touches.length === 1 && e.target.closest ? e.target.closest('[data-ctaon]') : null; if (on) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive:true });
   document.addEventListener('touchend', e => {
     if (!on) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, z = dx < 0 ? on.nextElementSibling : on.previousElementSibling; on = null;
-    if (z && Math.abs(dx) >= 50 && Math.abs(dx) >= Math.abs(dy) * 1.5) ctaAbrir(z.dataset.ctaver, ui.cta);
+    if (z && Math.abs(dx) >= 50 && Math.abs(dx) >= Math.abs(dy) * 1.5) ctaAbrir(z.dataset.ctaver, dx < 0 ? ui.cta : z.dataset.ctaver);
   }, { passive:true });
 })();
 document.addEventListener('click', e => { const t = e.target.closest('[data-ctatog]'); if (!t) return;
-  const k = t.dataset.ctatog, l = ctasOcultas(); lsSet('ctasOcultas', (l.includes(k) ? l.filter(x => x !== k) : l.concat(k)).join('|')); render(); });
+  const k = t.dataset.ctatog, l = ctasOcultas(); lsSet('ctasOcultas', (l.includes(k) ? l.filter(x => x !== k) : l.concat(k)).join('|')); renderFijo('data-ctatog', k); });

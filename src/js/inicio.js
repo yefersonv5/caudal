@@ -1,10 +1,29 @@
 /* Vistas: render general, filas de movimientos e Inicio (celular y tablero de computador). */
-/* repinta sin que la pantalla salte: la carpeta con ese atributo (data-ctaver o data-budver) queda a la misma altura.
-   Si su pestaña ya había quedado arriba, fuera de la vista, la deja justo debajo de la cabecera */
+/* repinta al abrir o guardar una carpeta (data-ctaver, data-budver) o un grupo de cuentas (data-ctatog) sin que la pantalla
+   salte: lo tocado queda a la misma altura. Si su pestaña ya había quedado arriba, fuera de la vista, la deja bajo la cabecera.
+   Lo que cambió crece o se recoge con suavidad */
+const SIN_MOV = matchMedia('(prefers-reduced-motion: reduce)');
 function renderFijo(attr, id){
-  const alto = () => { const e = document.querySelector('[' + attr + '="' + CSS.escape(id) + '"]'); return e ? e.closest('.folder').getBoundingClientRect().top : null; };
-  const y = alto(); render(); const z = alto();
-  if (y !== null && z !== null) window.scrollBy(0, z - (y < 0 ? 90 : y));
+  const cajas = () => new Map([...document.querySelectorAll('[' + attr + ']')].map(e => { const el = e.closest('.folder,.ctag'), r = el.getBoundingClientRect();
+    return [e.getAttribute(attr), { el, y:r.top, h:r.height, on:e.getAttribute('aria-expanded') === 'true' }]; }));
+  const antes = cajas(), a = antes.get(id); render(); const ya = cajas(), z = ya.get(id);
+  if (!a || !z) return;
+  window.scrollBy(0, z.y - (a.y < 0 ? 90 : a.y));
+  if (SIN_MOV.matches || !z.el.animate) return;
+  /* una que se guarda arriba de la tocada cambia de una vez: animarla empujaría la pantalla */
+  for (const [k, c] of ya) { const v = antes.get(k); if (v && v.on !== c.on && c.y >= z.y - 1) animarCaja(c, v); }
+}
+function animarCaja(c, v){
+  const o = { duration:360, easing:'cubic-bezier(.4,0,.2,1)' }, el = c.el, f = v.el.cloneNode(true);
+  /* encima, cómo se veía antes, que se desvanece */
+  f.querySelectorAll('.fantasma').forEach(n => n.remove());
+  for (const n of [f, ...f.querySelectorAll('*')]) for (const t of [...n.attributes]) if (/^(data-|id$|aria-)/.test(t.name)) n.removeAttribute(t.name);
+  f.classList.add('fantasma'); f.classList.remove('moviendo'); f.setAttribute('aria-hidden', 'true'); f.inert = true; el.append(f); el.classList.add('moviendo');
+  f.animate([{ opacity:1 }, { opacity:0 }], { duration:240, easing:'ease-out', fill:'forwards' });
+  /* al abrir crece la altura; al guardar se recoge el espacio de abajo, para que el nombre no se mueva */
+  const pb = parseFloat(getComputedStyle(el).paddingBottom);
+  const m = c.on ? el.animate([{ height:v.h + 'px' }, { height:c.h + 'px' }], o) : el.animate([{ paddingBottom:pb + Math.max(0, v.h - c.h) + 'px' }, { paddingBottom:pb + 'px' }], o);
+  m.onfinish = m.oncancel = () => { f.remove(); el.classList.remove('moviendo'); };
 }
 function render(){
   if (billsAutoMatch()) setTimeout(save, 0);
