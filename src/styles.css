@@ -117,7 +117,7 @@ input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- 3. Estructura: cabecera, vistas y barra inferior ---------- */
-.app{max-width:520px;margin:0 auto;padding:0 18px calc(var(--nav-h) + 36px + var(--safe-b))}
+.app{max-width:520px;margin:0 auto;padding:0 18px calc(var(--nav-h) + 92px + var(--safe-b))}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:14px 0 10px}
 .top::before{content:"";position:absolute;z-index:-1;left:-18px;right:-18px;bottom:0;top:calc(-1 * env(safe-area-inset-top,0px));background:var(--velo)}
 .brand{display:flex;align-items:center;gap:2px;min-width:0;font-weight:600;font-size:17px}
@@ -146,13 +146,23 @@ input,select,textarea{font:inherit;color:inherit}
 .hello p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 /* barra inferior: solo los íconos; la sección elegida lleva su nombre debajo. Al centro, registrar */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 0 var(--safe-b);background:var(--bg)}
-.nav-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:var(--nav-h);padding:0 10px}
+.nav-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;height:var(--nav-h);padding:0 10px}
 .nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--faint);transition:color .2s}
 .nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1;opacity:0;transition:opacity .2s}
 .nav-in>button[aria-current="page"]{color:var(--ink)}
 .nav-in>button[aria-current="page"] span{opacity:1}
 .nav-in>button[data-v]:active svg{transform:scale(.9)}
-.fab{justify-self:center;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--main);color:var(--on-c);transition:transform .15s}
+.fab{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--main);color:var(--on-c);font-weight:600}
+.fab::after{content:"Registrar";font-size:14px}
+/* celular: flota en píldora a la derecha, sobre la barra; al bajar se encoge a un círculo y al subir muestra su nombre */
+body>.fab{position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.6);transition:padding .25s,transform .15s}
+[data-tema="claro"] body>.fab{box-shadow:0 8px 20px rgba(0,0,0,.22)}
+body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .25s,opacity .2s}
+body.fab-min>.fab{padding:0 15px;gap:0}
+body.fab-min>.fab::after{max-width:0;opacity:0}
+body.lock>.fab{visibility:hidden}
+/* en el Asistente la acción es escribir: el botón se quita para no tapar la caja */
+@media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden}}
 .fab svg{width:26px;height:26px}
 .fab:active{transform:scale(.94)}
 /* accesos de la cabecera (Cuentas y Ajustes): grises; verdes cuando estás en esa sección */
@@ -289,7 +299,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .tagp{font-weight:500;color:var(--warn)}
 .tagd{color:var(--muted)}
 .dup{font-size:12px;color:var(--warn)}
-.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 18px);z-index:30;padding:11px 18px;border-radius:999px;background:var(--main);color:var(--on-c);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .2s}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 78px);z-index:30;padding:11px 18px;border-radius:999px;background:var(--main);color:var(--on-c);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .hit{animation:hit 1.8s ease}
 @keyframes hit{0%,40%{background:color-mix(in srgb,var(--main) 18%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--main) 18%,transparent)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
@@ -953,7 +963,7 @@ html.pinon,html.pinon body{overflow:hidden}
 .cargando b{font-size:18px;font-weight:600}
 .giro{width:22px;height:22px;margin-top:6px;border-radius:50%;border:2.5px solid var(--track);border-top-color:var(--main);animation:giro .8s linear infinite}
 @keyframes giro{to{transform:rotate(360deg)}}
-body.cargando .nav,body.cargando #pnav{visibility:hidden}
+body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 .xt tr.xfila.on td{background:var(--surface-2)} /* fila de categoría abierta; no usar .xrow: es la fila del divisor de gastos */
 
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
@@ -980,9 +990,7 @@ body.cargando .nav,body.cargando #pnav{visibility:hidden}
   .nav-in>button[data-v]:hover{background:var(--surface);color:var(--ink)}
   .nav-in>button[aria-current="page"]{background:var(--surface);color:var(--tint)}
   .fab{width:100%;height:44px;margin-bottom:18px;border-radius:var(--r-tile)}
-  .fab{order:-1}
-  .fab::after{content:"Registrar";font-weight:600}
-  .fab{gap:8px}
+    .fab{gap:8px}
   .fab svg{width:20px;height:20px}
   .sidesync{display:flex;align-items:center;gap:8px;margin-top:auto;padding:10px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
   .sidesync::before{content:"";flex:none;width:7px;height:7px;border-radius:2px;background:var(--faint)}
