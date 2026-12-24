@@ -375,7 +375,7 @@ button.tile:active{filter:brightness(.94)}
 .cta .fico{width:32px;height:32px;font-size:15px}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
 button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
-button.cta:active{filter:brightness(1.12)}
+button.cta:active{filter:brightness(.94)}
 .cta.on{--ink:#0B0B0B;--muted:rgba(11,11,11,.72);--line:rgba(11,11,11,.16);flex-direction:column;align-items:stretch;gap:12px;cursor:pointer;scroll-margin:80px 0 calc(var(--nav-h) + var(--safe-b) + 80px);animation:ctain .22s ease-out}
 @keyframes ctain{from{transform:translateY(8px);opacity:.5}}
 .cta-h{display:flex;align-items:center;gap:11px;width:100%;text-align:left}
@@ -1202,7 +1202,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261224155739';
+const BUILD = '20261224160401';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2059,7 +2059,7 @@ document.addEventListener('click', e => {
 
 /* ----- tus cuentas, por grupos -----
    Una tarjeta para Efectivo, una por cada banco con sus bolsillos (por parentAcc o por nombre) y una con las cuentas sueltas.
-   Adentro, cada cuenta o bolsillo es una carpeta apilada sobre la anterior, como en un cajón: en gris las guardadas y en verde la que abres. Los grupos se ven abiertos; "Ocultar" los recoge y se
+   Adentro, cada cuenta o bolsillo es una carpeta apilada sobre la anterior, como en un cajón, cada una con su color (TONOS, por orden: solo las distingue). Los grupos se ven abiertos; "Ocultar" los recoge y se
    recuerda solo en este dispositivo (caudal.ctasOcultas) */
 const ctasOcultas = () => lsGet('ctasOcultas').split('|').filter(Boolean);
 function cuentasGrupos(){
@@ -2078,23 +2078,24 @@ function vCuentas(){
   const totalDe = a => (b[a.id] || 0) + subsDe(a.id).reduce((x, s) => x + (b[s.id] || 0), 0);
   /* una carpeta por cuenta, montada sobre la anterior. Empieza guardada, con su emoji, nombre y saldo; al tocarla se abre en su sitio con lo
      principal (parte del grupo, periodo, disponible, cuadre y lo último que se movió). Una abierta a la vez (ui.cta) */
-  const p = period(0), una = (a, nombre, v, tot, i, nota) => {
-    const e = partirEmoji(nombre), on = ui.cta === a.id;
+  const p = period(0), una = (a, nombre, v, tot, n, nota) => {
+    const e = partirEmoji(nombre), color = TONOS[n % TONOS.length], on = ui.cta === a.id;
     const cab = '<span class="fico" aria-hidden="true">' + esc(e.emoji !== '•' ? e.emoji : esEfectivoAcc(madreDe(a) || a) ? '💵' : madreDe(a) || bolsilloNombre(a) ? '💰' : '🏦') + '</span><span class="cta-n">' + esc(e.name) + '</span>';
-    if (!on) return '<button type="button" class="folder cta ' + (i % 2 ? 'c-gray' : 'c-gray2') + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b></button>';
+    if (!on) return '<button type="button" class="folder cta" style="--c:' + color + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num">' + signo(v) + '</b></button>';
     const movs = S.transactions.filter(t => (t.accountId === a.id || t.toAccountId === a.id) && !hiddenTx(t) && !t.pending);
     const efecto = t => t.accountId === a.id ? (t.type === 'ingreso' || t.type === 'ajuste' ? t.amount : -t.amount) : t.amount;
     const mv = movs.filter(t => inP(t, p)).reduce((x, t) => x + efecto(t), 0), pct = v > 0 && v < tot ? Math.round(v / tot * 100) : null;
     const ult = movs.slice().sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0)).slice(0, 3);
-    return '<section class="folder cta on c-green" data-ctaon="' + esc(a.id) + '"><button type="button" class="cta-h" data-ctaver="' + esc(a.id) + '" aria-expanded="true">' + cab + CHEV + '</button><div class="cta-v num">' + signo(v) + '</div><div class="cta-d">' +
+    return '<section class="folder cta on" style="--c:' + color + '" data-ctaon="' + esc(a.id) + '"><button type="button" class="cta-h" data-ctaver="' + esc(a.id) + '" aria-expanded="true">' + cab + CHEV + '</button><div class="cta-v num">' + signo(v) + '</div><div class="cta-d">' +
       (nota ? dato('Qué es', nota) : '') + (pct !== null ? dato('Parte del grupo', (pct || '<1') + '%') : '') + dato('Este periodo', mv ? money(mv, true) : 'Sin movimiento') +
       dato('En el disponible', dispCuenta(a, dispSel()) ? 'Suma' : a.apart ? 'Apartada' : 'No suma') + dato('Cuadre', esc(cuadreTxt(a.id))) + '</div>' +
       (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.map(t => { const x = txCells(t); return dato(esc(x.desc) + ' · ' + fmtShort(parseISO(t.date)), money(efecto(t), true)); }).join('') + '</div>' : '') +
       '<div class="cta-b"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '">Movimientos y cuadre</button><button type="button" class="btn sm sec" data-accedit="' + esc(a.id) + '">Editar</button></div></section>'; };
-  const grupo = g => { const abierto = !ocultas.includes(g.k), libre = g.madre ? b[g.madre.id] || 0 : 0, tot = g.list.reduce((x, a) => x + totalDe(a), 0) + libre;
+  /* el color sigue la cuenta de los grupos anteriores, así no cambia al ocultar uno */
+  const grupo = (g, gi) => { const n0 = G.slice(0, gi).reduce((x, z) => x + z.list.length + (z.madre ? 1 : 0), 0); const abierto = !ocultas.includes(g.k), libre = g.madre ? b[g.madre.id] || 0 : 0, tot = g.list.reduce((x, a) => x + totalDe(a), 0) + libre;
     return '<section class="card ctag"><button type="button" class="ctag-h" data-ctatog="' + esc(g.k) + '" aria-expanded="' + abierto + '"><span class="nm"><b>' + esc(g.nombre) + '</b><small>' + plural(g.list.length, ...g.que) + ' · ' + (abierto ? 'Ocultar' : 'Ver') + '</small></span><b class="num' + (tot < 0 ? ' neg' : '') + '">' + signo(tot) + '</b>' + CHEV + '</button>' +
-      (!abierto ? '' : '<div class="ctas-l">' + g.list.map((a, i) => una(a, g.madre ? a.name : nombreBolsillo(a), totalDe(a), tot, i)).join('') +
-        (libre ? una(g.madre, 'Saldo libre', libre, tot, g.list.length, 'Fuera de los bolsillos') : '') + '</div>' +
+      (!abierto ? '' : '<div class="ctas-l">' + g.list.map((a, i) => una(a, g.madre ? a.name : nombreBolsillo(a), totalDe(a), tot, n0 + i)).join('') +
+        (libre ? una(g.madre, 'Saldo libre', libre, tot, n0 + g.list.length, 'Fuera de los bolsillos') : '') + '</div>' +
         (g.madre ? '<button type="button" class="cta-mas" data-accedit="" data-madre="' + esc(g.madre.id) + '">+ Bolsillo</button>' : '') +
         (g.madre ? '<div class="two"><button type="button" class="btn sm ghost" data-accsheet="' + esc(g.madre.id) + '">Movimientos</button><button type="button" class="btn sm ghost" data-accedit="' + esc(g.madre.id) + '">Editar</button></div>' : '')) + '</section>'; };
   return '<div class="hello con"><div><h1>Cuentas</h1><p>' + plural(G.reduce((x, g) => x + g.list.length, 0), 'cuenta activa', 'cuentas activas') + '</p></div><button type="button" class="btn sm" data-newacc>+ Nueva</button></div>' +

@@ -1,5 +1,5 @@
 // Caudal: guarda la app en el teléfono para abrir rápido y sin internet.
-const CACHE = 'caudal-v190';
+const CACHE = 'caudal-v191';
 const SHELL = ['./', './index.html', './supabase.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png',
   './fuentes/poppins-400.woff2', './fuentes/poppins-500.woff2', './fuentes/poppins-600.woff2', './fuentes/poppins-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

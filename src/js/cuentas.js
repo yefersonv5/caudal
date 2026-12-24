@@ -89,7 +89,7 @@ document.addEventListener('click', e => {
 
 /* ----- tus cuentas, por grupos -----
    Una tarjeta para Efectivo, una por cada banco con sus bolsillos (por parentAcc o por nombre) y una con las cuentas sueltas.
-   Adentro, cada cuenta o bolsillo es una carpeta apilada sobre la anterior, como en un cajón: en gris las guardadas y en verde la que abres. Los grupos se ven abiertos; "Ocultar" los recoge y se
+   Adentro, cada cuenta o bolsillo es una carpeta apilada sobre la anterior, como en un cajón, cada una con su color (TONOS, por orden: solo las distingue). Los grupos se ven abiertos; "Ocultar" los recoge y se
    recuerda solo en este dispositivo (caudal.ctasOcultas) */
 const ctasOcultas = () => lsGet('ctasOcultas').split('|').filter(Boolean);
 function cuentasGrupos(){
@@ -108,23 +108,24 @@ function vCuentas(){
   const totalDe = a => (b[a.id] || 0) + subsDe(a.id).reduce((x, s) => x + (b[s.id] || 0), 0);
   /* una carpeta por cuenta, montada sobre la anterior. Empieza guardada, con su emoji, nombre y saldo; al tocarla se abre en su sitio con lo
      principal (parte del grupo, periodo, disponible, cuadre y lo último que se movió). Una abierta a la vez (ui.cta) */
-  const p = period(0), una = (a, nombre, v, tot, i, nota) => {
-    const e = partirEmoji(nombre), on = ui.cta === a.id;
+  const p = period(0), una = (a, nombre, v, tot, n, nota) => {
+    const e = partirEmoji(nombre), color = TONOS[n % TONOS.length], on = ui.cta === a.id;
     const cab = '<span class="fico" aria-hidden="true">' + esc(e.emoji !== '•' ? e.emoji : esEfectivoAcc(madreDe(a) || a) ? '💵' : madreDe(a) || bolsilloNombre(a) ? '💰' : '🏦') + '</span><span class="cta-n">' + esc(e.name) + '</span>';
-    if (!on) return '<button type="button" class="folder cta ' + (i % 2 ? 'c-gray' : 'c-gray2') + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b></button>';
+    if (!on) return '<button type="button" class="folder cta" style="--c:' + color + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num">' + signo(v) + '</b></button>';
     const movs = S.transactions.filter(t => (t.accountId === a.id || t.toAccountId === a.id) && !hiddenTx(t) && !t.pending);
     const efecto = t => t.accountId === a.id ? (t.type === 'ingreso' || t.type === 'ajuste' ? t.amount : -t.amount) : t.amount;
     const mv = movs.filter(t => inP(t, p)).reduce((x, t) => x + efecto(t), 0), pct = v > 0 && v < tot ? Math.round(v / tot * 100) : null;
     const ult = movs.slice().sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0)).slice(0, 3);
-    return '<section class="folder cta on c-green" data-ctaon="' + esc(a.id) + '"><button type="button" class="cta-h" data-ctaver="' + esc(a.id) + '" aria-expanded="true">' + cab + CHEV + '</button><div class="cta-v num">' + signo(v) + '</div><div class="cta-d">' +
+    return '<section class="folder cta on" style="--c:' + color + '" data-ctaon="' + esc(a.id) + '"><button type="button" class="cta-h" data-ctaver="' + esc(a.id) + '" aria-expanded="true">' + cab + CHEV + '</button><div class="cta-v num">' + signo(v) + '</div><div class="cta-d">' +
       (nota ? dato('Qué es', nota) : '') + (pct !== null ? dato('Parte del grupo', (pct || '<1') + '%') : '') + dato('Este periodo', mv ? money(mv, true) : 'Sin movimiento') +
       dato('En el disponible', dispCuenta(a, dispSel()) ? 'Suma' : a.apart ? 'Apartada' : 'No suma') + dato('Cuadre', esc(cuadreTxt(a.id))) + '</div>' +
       (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.map(t => { const x = txCells(t); return dato(esc(x.desc) + ' · ' + fmtShort(parseISO(t.date)), money(efecto(t), true)); }).join('') + '</div>' : '') +
       '<div class="cta-b"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '">Movimientos y cuadre</button><button type="button" class="btn sm sec" data-accedit="' + esc(a.id) + '">Editar</button></div></section>'; };
-  const grupo = g => { const abierto = !ocultas.includes(g.k), libre = g.madre ? b[g.madre.id] || 0 : 0, tot = g.list.reduce((x, a) => x + totalDe(a), 0) + libre;
+  /* el color sigue la cuenta de los grupos anteriores, así no cambia al ocultar uno */
+  const grupo = (g, gi) => { const n0 = G.slice(0, gi).reduce((x, z) => x + z.list.length + (z.madre ? 1 : 0), 0); const abierto = !ocultas.includes(g.k), libre = g.madre ? b[g.madre.id] || 0 : 0, tot = g.list.reduce((x, a) => x + totalDe(a), 0) + libre;
     return '<section class="card ctag"><button type="button" class="ctag-h" data-ctatog="' + esc(g.k) + '" aria-expanded="' + abierto + '"><span class="nm"><b>' + esc(g.nombre) + '</b><small>' + plural(g.list.length, ...g.que) + ' · ' + (abierto ? 'Ocultar' : 'Ver') + '</small></span><b class="num' + (tot < 0 ? ' neg' : '') + '">' + signo(tot) + '</b>' + CHEV + '</button>' +
-      (!abierto ? '' : '<div class="ctas-l">' + g.list.map((a, i) => una(a, g.madre ? a.name : nombreBolsillo(a), totalDe(a), tot, i)).join('') +
-        (libre ? una(g.madre, 'Saldo libre', libre, tot, g.list.length, 'Fuera de los bolsillos') : '') + '</div>' +
+      (!abierto ? '' : '<div class="ctas-l">' + g.list.map((a, i) => una(a, g.madre ? a.name : nombreBolsillo(a), totalDe(a), tot, n0 + i)).join('') +
+        (libre ? una(g.madre, 'Saldo libre', libre, tot, n0 + g.list.length, 'Fuera de los bolsillos') : '') + '</div>' +
         (g.madre ? '<button type="button" class="cta-mas" data-accedit="" data-madre="' + esc(g.madre.id) + '">+ Bolsillo</button>' : '') +
         (g.madre ? '<div class="two"><button type="button" class="btn sm ghost" data-accsheet="' + esc(g.madre.id) + '">Movimientos</button><button type="button" class="btn sm ghost" data-accedit="' + esc(g.madre.id) + '">Editar</button></div>' : '')) + '</section>'; };
   return '<div class="hello con"><div><h1>Cuentas</h1><p>' + plural(G.reduce((x, g) => x + g.list.length, 0), 'cuenta activa', 'cuentas activas') + '</p></div><button type="button" class="btn sm" data-newacc>+ Nueva</button></div>' +
