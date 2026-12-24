@@ -42,15 +42,18 @@ try{var t=localStorage.getItem('caudal.apariencia')||'oscuro';if(t==='auto')t=ma
 :root{
   color-scheme:dark;
   --bg:#000000;
-  --surface:#141414;     /* tarjetas */
-  --surface-2:#1F1F1F;   /* tarjeta destacada, campos y botón secundario */
-  --surface-3:#2C2C2C;   /* píldoras y botones dentro de una tarjeta */
+  --surface:#191919;     /* tarjetas */
+  --surface-2:#242424;   /* tarjeta destacada, campos y botón secundario */
+  --surface-3:#323232;   /* píldoras y botones dentro de una tarjeta */
   --sheet:#0E0E0E;       /* hoja que sube desde abajo */
   --side:#0A0A0A;        /* barra lateral en computador */
   --bola:#000000;        /* círculo de los emojis y teclas de la clave */
   --pinbg:#1A1A1A;       /* carpeta del teclado de la clave */
   --velo:rgba(0,0,0,.92);/* fondo de la cabecera */
-  --track:#2A2A2A;
+  --track:#343434;
+  --filo:rgba(255,255,255,.13); /* borde de cada apartado */
+  --elegido:#3A3A3A;     /* sección elegida en la barra inferior */
+  --sombra:rgba(0,0,0,.7);
   --line:rgba(255,255,255,.08);
   --line-2:rgba(255,255,255,.18);
   --ink:#FFFFFF;
@@ -87,7 +90,7 @@ try{var t=localStorage.getItem('caudal.apariencia')||'oscuro';if(t==='auto')t=ma
   --r-tile:18px;
   --r-field:16px;
   --r-ctl:14px;
-  --nav-h:72px;
+  --nav-h:76px;
   --safe-b:env(safe-area-inset-bottom,0px);
 }
 /* tema claro: mismos rellenos, fondos claros y los colores más oscuros cuando van como texto */
@@ -104,6 +107,9 @@ try{var t=localStorage.getItem('caudal.apariencia')||'oscuro';if(t==='auto')t=ma
   --pinbg:#FFFFFF;
   --velo:rgba(243,243,241,.94);
   --track:#E2E2DE;
+  --filo:rgba(0,0,0,.1);
+  --elegido:#FFFFFF;
+  --sombra:rgba(0,0,0,.18);
   --line:rgba(0,0,0,.09);
   --line-2:rgba(0,0,0,.2);
   --ink:#0B0B0B;
@@ -155,7 +161,7 @@ input,select,textarea{font:inherit;color:inherit}
 .pnav{display:flex;align-items:center;height:36px;padding:0 3px;border-radius:999px;background:var(--surface-2)}
 .pnav button{position:relative;width:28px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
 .pnav span{padding-inline:2px;white-space:nowrap;font-size:12.5px;font-weight:500}
-.view{display:flex;flex-direction:column;gap:18px;padding-top:6px}
+.view{display:flex;flex-direction:column;gap:24px;padding-top:6px}
 .view.navfwd{animation:navfwd .22s ease-out}
 .view.navback{animation:navback .22s ease-out}
 @keyframes navfwd{from{transform:translateX(24px);opacity:.4}}
@@ -164,18 +170,17 @@ input,select,textarea{font:inherit;color:inherit}
 .hello h1{margin:0;font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
 .hello h1 em{font-style:normal}
 .hello p{margin:3px 0 0;font-size:13px;color:var(--muted)}
-/* barra inferior: solo los íconos; la sección elegida lleva su nombre debajo. Al centro, registrar */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 0 var(--safe-b);background:var(--bg)}
-.nav-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;height:var(--nav-h);padding:0 10px}
-.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--faint);transition:color .2s}
-.nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1;opacity:0;transition:opacity .2s}
-.nav-in>button[aria-current="page"]{color:var(--ink)}
-.nav-in>button[aria-current="page"] span{opacity:1}
+/* barra inferior: una cápsula que flota sobre el contenido; la sección elegida va en su propia píldora, en verde */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 16px max(10px,calc(var(--safe-b) - 12px));pointer-events:none}
+.nav-in{pointer-events:auto;max-width:400px;height:64px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:2px;padding:5px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra)}
+.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:999px;color:var(--muted);transition:color .2s,background-color .2s}
+.nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1}
+.nav-in>button[aria-current="page"]{background:var(--elegido);color:var(--tint)}
 .nav-in>button[data-v]:active svg{transform:scale(.9)}
 .fab{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--main);color:var(--on-c);font-weight:600}
 .fab::after{content:"Registrar";font-size:14px}
 /* celular: flota en píldora a la derecha, sobre la barra; al bajar se encoge a un círculo y al subir muestra su nombre */
-body>.fab{position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.6);transition:padding .25s,transform .15s}
+body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.6);transition:padding .25s,transform .15s}
 [data-tema="claro"] body>.fab{box-shadow:0 8px 20px rgba(0,0,0,.22)}
 body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .25s,opacity .2s}
 body.fab-min>.fab{padding:0 15px;gap:0}
@@ -218,27 +223,6 @@ body.lock>.fab{visibility:hidden}
 .tile.wide .tgo{top:calc(50% + 1px)}
 button.tile:active{filter:brightness(.94)}
 /* Más: franjas anchas con pestaña, una por sección, montadas como carpetas en un cajón */
-/* cuentas: carpetas en un cajón; una abierta y las demás asomando con su nombre y su saldo */
-.ctas{display:flex;flex-direction:column;gap:14px}
-.ctas-l{display:flex;flex-direction:column}
-.cta{width:100%;padding:28px 18px 32px}
-.cta+.cta{margin-top:-18px}
-.cta:last-child{padding-bottom:18px}
-button.cta{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.cta .ctan{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600}
-button.cta .num{flex:none;font-size:16px;font-weight:600}
-.cta.on{display:flex;flex-direction:column;gap:12px;padding-top:26px;animation:ctain .22s ease-out}
-.cta.on .ctan{font-size:20px}
-.cta.on{cursor:pointer}
-.ctah{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left}
-.ctah svg{flex:none;opacity:.6}
-@keyframes ctain{from{transform:translateY(10px);opacity:.5}}
-.ctat{margin-top:-10px;font-size:33px;font-weight:600;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
-.ctas-t{margin-top:-8px;font-size:12px;color:var(--muted)}
-.ctad{display:flex;flex-direction:column}
-.ctab{display:flex;gap:8px;padding-top:2px}
-.ctab .btn{flex:1;background:var(--on-c);color:#fff}
-.ctab .btn.sec{flex:none;background:rgba(11,11,11,.12);color:var(--on-c)}
 /* nombre a la izquierda y valor a la derecha, sin partir el valor */
 .dato{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:10px 0;border-top:1px solid var(--line);font-size:13px;text-align:left}
 .dato:first-child{border-top:0}
@@ -246,14 +230,9 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .dato>span small{display:block;font-size:11px}
 .dato>b{flex:none;font-size:14px;font-weight:600;white-space:nowrap}
 .dato .chev{margin-left:-8px}
-.datos{padding:4px 16px;border-radius:var(--r-tile);background:var(--surface)}
-.front{--ink:#0B0B0B;--muted:rgba(11,11,11,.68);--faint:rgba(11,11,11,.5);--line:rgba(11,11,11,.14);--line-2:rgba(11,11,11,.3);--neg:#B30F2E;--pos:#135C0E;--in:#135C0E;--warn:#7A4A00;--brand:#0B0B0B;--surface-2:rgba(11,11,11,.08);--surface-3:rgba(11,11,11,.12);--bola:#0B0B0B;--on-brand:#fff;--tint:#0B0B0B;color:var(--on-c)}
-.front .card-h{padding-bottom:4px}
-.front .btn.ghost{background:var(--on-c);color:#fff}
-.front .pill{background:rgba(11,11,11,.09);color:var(--on-c)}
-.front .pill.solid{background:var(--on-c);color:#fff}
+.datos{padding:4px 16px;border:1px solid var(--filo);border-radius:var(--r-tile);background:var(--surface)}
 /* tarjetas: gris casi negro, sin borde */
-.card{position:relative;display:flex;flex-direction:column;gap:14px;min-width:0;overflow:hidden;padding:18px;border-radius:var(--r-card);background:var(--surface)}
+.card{position:relative;display:flex;flex-direction:column;gap:14px;min-width:0;overflow:hidden;padding:20px 17px;border:1px solid var(--filo);border-radius:var(--r-card);background:var(--surface)}
 .card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .card-h h2,.card-h>.label:first-child{margin:0;font-size:16.5px;font-weight:600;color:var(--ink)}
 .label{font-size:12.5px;font-weight:500;color:var(--muted)}
@@ -310,7 +289,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .card .pills.tipos .pill{padding-inline:clamp(7px,2.4vw,13px)}
 .card .pill[data-txf][aria-pressed="true"]{background:var(--dot,var(--main))}
 .card .pill[data-txf]:not([data-txf="todos"])[aria-pressed="true"]{color:var(--on-tc)}
-.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:22px;background:var(--surface-2);font-size:12.5px;color:var(--muted)}
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--filo);border-radius:22px;background:var(--surface-2);font-size:12.5px;color:var(--muted)}
 .banner b{color:var(--ink);font-weight:600}
 .filter{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:4px 5px 4px 13px;border-radius:999px;background:var(--main);color:var(--on-c);font-size:12px;font-weight:600}
 .filter button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--on-c);color:#fff}
@@ -361,7 +340,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .busca-t svg{flex:none;color:var(--tint)}
 .busca-t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .busca-f{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-right:4px;border-radius:50%;background:var(--on-c);color:#fff}
-.hello+.busca{background:var(--surface-2)}
+.hello+.busca{border:1px solid var(--filo);background:var(--surface-2)}
 .banner .btn.ghost{background:var(--surface-3)}
 /* filas que abren una hoja (el plan que usas, Cuadrar con el banco, Deudas): tarjeta de una línea */
 .card.pswitch,.card.cqrow,.card.cqop{flex-direction:row;align-items:center;gap:13px;width:100%;padding:14px 16px;text-align:left}
@@ -380,16 +359,23 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .vchip.on{background:var(--green);color:var(--on-c)}
 .vchip.draft{background:var(--ambar);color:var(--on-c)}
 .vchip.next{background:var(--lila);color:var(--on-c)}
-/* Cuentas: los bolsillos dentro de la carpeta abierta, en mosaicos de dos */
-.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.btile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:12px 12px 13px;border-radius:var(--r-tile);text-align:left;background:var(--surface-2)}
-.btile .bt-e{display:grid;place-items:center;width:36px;height:36px;margin-bottom:8px;border-radius:50%;font-size:16px;background:var(--bola);color:#fff}
-.btile .bt-p{position:absolute;top:14px;right:13px;font-size:12px;font-weight:600;color:var(--muted)}
-.btile .bt-n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:500}
-.btile .bt-v{max-width:100%;font-size:clamp(14px,4.3vw,17px);font-weight:600;white-space:nowrap}
-.btile small{font-size:11px;line-height:1.35;color:var(--muted)}
-.btile.add{align-items:center;justify-content:center;min-height:86px;background:transparent;border:1px dashed var(--line-2);color:var(--muted);font-size:12.5px;font-weight:500}
-.disp{display:flex;flex-direction:column;gap:8px}
+/* Cuentas: una tarjeta por grupo y, adentro, cada cuenta o bolsillo en su propia carpeta */
+.ctag-h{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+.ctag-h .nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.ctag-h .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16.5px;font-weight:600}
+.ctag-h small{font-size:12px;color:var(--muted)}
+.ctag-h>.num{flex:none;font-size:16.5px;font-weight:600}
+.ctag-h .chev{transition:transform .2s}
+.ctag-h[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.ctag .tiles{gap:12px 10px}
+.tile.cta{min-height:138px;padding:12px 12px 13px;gap:0}
+.cta .fico{width:36px;height:36px}
+.cta b{font-size:clamp(14px,4.4vw,18px)}
+.cta .cta-n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:500}
+.cta small{font-size:11px;line-height:1.35;opacity:.75}
+.cta-p{position:absolute;right:12px;top:27px;font-size:12px;font-weight:600;opacity:.75}
+.cta-mas{min-height:120px;margin-top:18px;border:1px dashed var(--line-2);border-radius:22px;color:var(--muted);font-size:12.5px;font-weight:500}
+.disp{display:flex;flex-direction:column;gap:14px}
 /* Disponible: qué cuentas suman */
 .dsel-g{display:flex;flex-direction:column}
 .dsel-t{margin-bottom:2px;font-size:12px;color:var(--muted)}
@@ -469,6 +455,10 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .btrack .fill.neg{background:var(--alert)}
 .btrack .cap{position:absolute;top:-4px;bottom:-4px;width:2px;border-radius:1px;background:var(--ink)}
 .btrack .pace{position:absolute;top:-7px;width:0;height:0;border-inline:5px solid transparent;border-top:6px solid var(--muted);transform:translateX(-5px)}
+/* cada paso del formulario va en su propio recuadro, para que no queden textos sueltos sobre el fondo */
+.sheet .form>.field,.sheet .fpage>.field,.sheet .dp .prep{padding:14px;border:1px solid var(--filo);border-radius:22px;background:var(--surface)}
+.sheet .dp .prep+.prep{margin-top:12px}
+.sheet .form>.field:empty,.sheet .fpage>.field:empty{display:none}
 .fbud{margin-top:8px;padding:10px 14px;border-radius:var(--r-ctl);background:var(--surface-2);font-size:12.5px;color:var(--muted)}
 .fbud b{color:var(--ink);font-weight:600}
 .goal{display:flex;flex-direction:column;gap:7px;width:100%;padding:13px 0;text-align:left}
@@ -608,7 +598,7 @@ button.cta .num{flex:none;font-size:16px;font-weight:600}
 .rit-v>span b{font-weight:600}
 .rit-v>span b:not([class]){color:var(--ink)}
 /* presupuestos en columnas (barrasRubros): el tono de la categoría, el tope punteado y los datos abajo */
-.mbars{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:0 18px 4px;scrollbar-width:none}
+.mbars{display:flex;gap:10px;overflow-x:auto;margin:0 -17px;padding:0 17px 4px;scrollbar-width:none}
 .mbars::-webkit-scrollbar{display:none}
 .mbar{flex:0 0 66px;width:66px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 .mbar-col{position:relative;width:100%;height:190px}
@@ -708,18 +698,18 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 #bq-res{display:flex;flex-direction:column;gap:14px}
 .split{display:flex;flex-direction:column;gap:8px}
 .xlist{display:flex;flex-direction:column;border:1px solid var(--line-2);border-radius:var(--r-field);overflow:hidden}
-.xrow{display:grid;grid-template-columns:26px minmax(0,1fr) 108px 28px;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.xrow{display:grid;grid-template-columns:22px minmax(0,1fr) 90px 22px;align-items:center;gap:7px;padding:10px;border-top:1px solid var(--line)}
 .xrow:first-child{border-top:0}
 .xrow.on{background:var(--surface-2)}
 .xrow .em{font-size:18px;text-align:center}
 .xrow .xt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.xrow .xname{text-align:left;font-size:14.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xrow .xname{text-align:left;font-size:13.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xrow .xacc{position:relative;display:inline-flex;width:fit-content;max-width:100%}
 .xrow .xacc::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--tint);pointer-events:none}
 .xrow .xsub{appearance:none;-webkit-appearance:none;max-width:100%;height:26px;padding:0 24px 0 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);font-size:12.5px;color:var(--ink)}
 .xrow .xv{width:100%;min-width:0;height:38px;padding-inline:10px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:transparent;text-align:right;font-family:var(--font-d);font-size:14px;font-weight:600}
 .xrow.main .xv{display:flex;align-items:center;justify-content:flex-end;border-color:transparent}
-.xrow .xdel{width:28px;height:28px;border-radius:999px;color:var(--muted)}
+.xrow .xdel{width:22px;height:28px;border-radius:999px;color:var(--muted)}
 .xpick{padding:12px;border-top:1px solid var(--line);background:var(--surface-2)}
 .xres{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r-field);font-size:14px;color:var(--muted)}
 .xres b{color:var(--ink);font-weight:600}
@@ -935,7 +925,7 @@ html.pinon,html.pinon body{overflow:hidden}
 /* de quién es la plata (dueno.js): la pregunta encima de la hoja y las etiquetas de dueño por cuenta */
 /* chat del Asistente: suelto en la página, por turnos; los anteriores van plegados y la caja de
    escribir queda fija sobre la barra. Lo tuyo en verde a la derecha; la respuesta, a todo el ancho */
-.chatv{display:flex;flex-direction:column;gap:10px}
+.chatv{display:flex;flex-direction:column;gap:12px;padding:18px 14px 14px;border:1px solid var(--filo);border-radius:var(--r-card);background:var(--surface)}
 .chat-ant{padding-inline:2px;font-size:12px;color:var(--muted)}
 .chat-h h2{margin:0}
 .chat-log{display:flex;flex-direction:column;gap:8px}
@@ -943,7 +933,7 @@ html.pinon,html.pinon body{overflow:hidden}
 .chat-sug::-webkit-scrollbar{display:none}
 .chat-sug .pill{flex:none}
 .turno{display:flex;flex-direction:column;gap:10px}
-.turno:not(.ult){border-radius:var(--r-tile);background:var(--surface)}
+.turno:not(.ult){border-radius:var(--r-tile);background:var(--surface-2)}
 .turno.ult{padding-top:8px;scroll-margin-top:84px}
 .turno-h{display:grid;grid-template-columns:minmax(0,1fr) 16px;column-gap:10px;align-items:center;width:100%;padding:12px 16px;text-align:left}
 .turno-q{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -954,7 +944,10 @@ html.pinon,html.pinon body{overflow:hidden}
 .hoy-h{width:100%;text-align:left}
 .hoy-h .aside{margin-left:auto}
 .hoy-h .chev{transition:transform .2s}
+.askfix{background:var(--surface-2)}
 .askfix .ask-in{background:transparent}
+.chatv .pill{background:var(--surface-3)}
+.chatv .pill[aria-pressed="true"]{background:var(--main)}
 .msg{max-width:88%;font-size:14px;line-height:1.5}
 .msg.me{align-self:flex-end;padding:10px 13px;border-radius:10px 10px 3px 10px;background:var(--main);color:var(--on-c);white-space:pre-wrap}
 .msg.ai{align-self:stretch;max-width:none;display:flex;flex-direction:column;gap:12px}
@@ -962,8 +955,9 @@ html.pinon,html.pinon body{overflow:hidden}
 .msg.ai.muted{color:var(--muted)}
 .msg.ai .tts{align-self:flex-start;margin-top:0}
 .msg.ai .inf{margin-top:0;padding:16px;border:0}
-.turno-b .inf{background:var(--surface-2)}
-.msg.reg{align-self:stretch;max-width:none;padding:14px 16px;border-radius:var(--r-tile);background:var(--surface)}
+.msg.ai .inf{background:var(--surface-2)}
+.turno-b .inf{background:var(--surface-3)}
+.msg.reg{align-self:stretch;max-width:none;padding:14px 16px;border-radius:var(--r-tile);background:var(--surface-2)}
 /* Apariencia: tres opciones con vista previa del teléfono */
 .temas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tema-op{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px}
@@ -989,8 +983,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px){
   .app{max-width:none;padding:0 32px 56px 272px}
-  .nav{background:none}
-  .nav-in{grid-template-columns:none;padding:0}
   .nav-in>button[data-v] span{font-size:13.5px;opacity:1}
   .bname{display:inline;margin:0 8px}
   .desk-only{display:flex!important}
@@ -1083,7 +1075,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   /* Cuentas: resumen a lo ancho y grupos en rejilla */
   .view.v-cuentas{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start;columns:auto}
   .v-cuentas>*{margin:0!important}
-  .v-cuentas>.hello,.v-cuentas>.glow,.v-cuentas>.ctas,.v-cuentas>.disp,.v-cuentas>.datos,.v-cuentas>.tiles,.v-cuentas>.btn,.v-cuentas>.two,.v-cuentas>.note{grid-column:1/-1}
+  .v-cuentas>.hello,.v-cuentas>.glow,.v-cuentas>.ctag,.v-cuentas>.disp,.v-cuentas>.datos,.v-cuentas>.tiles,.v-cuentas>.btn,.v-cuentas>.two,.v-cuentas>.note{grid-column:1/-1}
   .v-cuentas>.two{display:flex;gap:12px}
   .v-cuentas>.two>*{width:auto;padding-inline:22px}
   /* Plan: resumen arriba, rubros como tabla y lo complementario a la derecha */
@@ -1115,7 +1107,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .nav-in>button.desk-only{display:flex}
   .nav-in>button[data-v] span{opacity:1}
   .disp{grid-column:1/-1}
-  .v-cuentas .bgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .ctag .tiles{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
   .dhead .busca{margin-bottom:2px}
 }
 /* pantallas medianas: columnas más angostas y menos datos por fila */
@@ -1197,7 +1189,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261224151907';
+const BUILD = '20261224154458';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1214,7 +1206,7 @@ const TONOS = ['#A8F568', '#62B0FF', '#B9A6FF', '#FFC65C', '#38C9BE', '#FF9CCB',
 const SOBRE_TONO = '#0B0B0B';
 const PALETAS = {
   oscuro:{ verde:'#A8F568', coral:'#FF6B62', rojo:'#FF4763', azul:'#62B0FF', lila:'#B9A6FF', ambar:'#FFC65C', agua:'#38C9BE', gris:'#9A9A9A',
-    tinta:'#FFFFFF', superficie:'#141414', fondo:'#000000', velo:a => 'rgba(255,255,255,' + a + ')' },
+    tinta:'#FFFFFF', superficie:'#191919', fondo:'#000000', velo:a => 'rgba(255,255,255,' + a + ')' },
   /* en claro los mismos tonos, más oscuros para que se lean sobre blanco */
   claro:{ verde:'#4E9E22', coral:'#E2524A', rojo:'#C4163A', azul:'#2F80D8', lila:'#8268E0', ambar:'#D08A00', agua:'#1C9C92', gris:'#8A8A86',
     tinta:'#0B0B0B', superficie:'#FFFFFF', fondo:'#F3F3F1', velo:a => 'rgba(0,0,0,' + a + ')' }
@@ -1963,8 +1955,8 @@ function vAnalisis(p){
     flowCard(p) + mismoDiaCard(p) + chartRitmo(p) + chartCategorias(p) + (planFor(p) ? '' : chartPresupuestos(p)) + chartCalendario(p) + chartPeriodos();
 }
 
-/* Cuentas: arriba el patrimonio y el disponible (sumando las cuentas que tú marques) en dos carpetas; debajo, tus cuentas
-   como carpetas en un cajón (Efectivo y cada banco, con sus bolsillos adentro) y aparte las tarjetas de crédito y las deudas.
+/* Cuentas: arriba el patrimonio y el disponible (sumando las cuentas que tú marques) en dos carpetas; debajo, una tarjeta
+   por grupo (Efectivo y cada banco) donde cada cuenta o bolsillo es su propia carpeta, y aparte las tarjetas de crédito y las deudas.
    Un bolsillo es una cuenta con parentAcc = id de su cuenta (un solo nivel, nunca una tarjeta).
    Tocar una cuenta abre sus movimientos y el cuadre; el botón Editar abre su nombre, tipo y orden. */
 const ordenCuenta = (x, y) => (x.order || 0) - (y.order || 0);
@@ -2018,7 +2010,7 @@ function porGrupo(b, marcada){
     return { k:x.acc ? x.acc.id : 'banco:' + x.banco, nombre:x.acc ? accShort(x.acc.id) : x.banco, v:l.filter(marcada).reduce((s, a) => s + (b[a.id] || 0), 0) }; })
     .filter(g => g.v > 0).sort((x, y) => y.v - x.v);
 }
-/* "Qué cuenta en el disponible" siempre aparece recogido; si lo abres, sigue abierto mientras marcas cuentas
+/* "Qué cuentas suman" siempre aparece recogido; si lo abres, sigue abierto mientras marcas cuentas
    y se vuelve a recoger al salir de Cuentas */
 let dselAbierto = false;
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('dsel-box')) dselAbierto = e.target.open; }, true);
@@ -2040,7 +2032,7 @@ function dispCard(b){
     /* la barra va por banco (con sus bolsillos), no bolsillo por bolsillo: el detalle está en la lista de abajo */
     '<div class="dist" aria-hidden="true">' + gr.map((g, i) => '<i style="width:' + (g.v / grTotal * 100).toFixed(1) + '%;background:' + serieColor(i) + '"></i>').join('') + '</div>' +
     '<div class="distlg">' + gr.map((g, i) => '<div><i style="background:' + serieColor(i) + '"></i><span>' + esc(g.nombre) + '</span><b class="num">' + Math.round(g.v / grTotal * 100) + '%</b></div>').join('') + '</div>' +
-    '<details class="fold dsel-box"' + (dselAbierto ? ' open' : '') + '><summary>Qué cuenta en el disponible<span>' + marcadas.length + ' de ' + todas.length + '</span></summary><div class="fold-b">' +
+    '<details class="fold dsel-box"' + (dselAbierto ? ' open' : '') + '><summary>Qué cuentas suman<span>' + marcadas.length + ' de ' + todas.length + '</span></summary><div class="fold-b">' +
       grupo('Efectivo', orden.filter(a => esEfectivoAcc(madreDe(a) || a)), true) + grupo('Cuentas', orden.filter(a => !esEfectivoAcc(madreDe(a) || a)), true) +
       grupo('Tarjetas de crédito', todas.filter(isCard)) + grupo('Deudas', todas.filter(esDeuda)) +
       '<p class="note" style="padding:0;margin:4px 0 0">Marca o desmarca para ver cuánto tendrías. Solo cambia este total, en este celular: tus cuentas no se tocan.</p>' +
@@ -2052,61 +2044,44 @@ document.addEventListener('click', e => {
   try { localStorage.removeItem(DSEL); } catch (_) {} render();
 }, true);
 
-/* ----- tus cuentas como carpetas en un cajón -----
-   Efectivo junta tus cuentas de efectivo; cada banco, sus bolsillos (por parentAcc o por nombre); las demás van solas.
-   Empiezan todas cerradas, con su nombre y su total, y se abre una a la vez (ui.cta, solo mientras la app esté abierta).
-   Tocar la abierta la guarda; deslizarla hacia los lados pasa a la siguiente o a la anterior. */
-function cuentasCajon(){
-  const tops = cuentasOrden().filter(a => !madreDe(a) && !isCard(a)), ef = tops.filter(esEfectivoAcc), out = [];
-  if (ef.length) out.push({ k:'efectivo', nombre:ef.length > 1 ? 'Efectivo' : ef[0].name, list:ef });
+/* ----- tus cuentas, por grupos -----
+   Una tarjeta para Efectivo, una por cada banco con sus bolsillos (por parentAcc o por nombre) y una con las cuentas sueltas.
+   Adentro, cada cuenta o bolsillo es su propia carpeta de color. Los grupos se ven abiertos; "Ocultar" los recoge y se
+   recuerda solo en este dispositivo (caudal.ctasOcultas) */
+const ctasOcultas = () => lsGet('ctasOcultas').split('|').filter(Boolean);
+function cuentasGrupos(){
+  const tops = cuentasOrden().filter(a => !madreDe(a) && !isCard(a)), ef = tops.filter(esEfectivoAcc), out = [], sueltas = [];
+  if (ef.length) out.push({ k:'efectivo', nombre:'Efectivo', list:ef, que:['cuenta', 'cuentas'] });
   for (const x of agruparPorBanco(tops.filter(a => !esEfectivoAcc(a)))) {
-    if (!x.acc) out.push({ k:'banco:' + x.banco, nombre:x.banco, list:x.list, bolsillos:true });
-    else { const subs = subsDe(x.acc.id); out.push(subs.length ? { k:x.acc.id, nombre:x.acc.name, list:subs, madre:x.acc, bolsillos:true } : { k:x.acc.id, nombre:x.acc.name, list:[x.acc] }); }
+    if (!x.acc) { out.push({ k:'banco:' + x.banco, nombre:x.banco, list:x.list, que:['bolsillo', 'bolsillos'] }); continue; }
+    const subs = subsDe(x.acc.id);
+    if (subs.length) out.push({ k:x.acc.id, nombre:x.acc.name, list:subs, madre:x.acc, que:['bolsillo', 'bolsillos'] }); else sueltas.push(x.acc);
   }
+  if (sueltas.length) out.push({ k:'otras', nombre:out.length ? 'Otras cuentas' : 'Tus cuentas', list:sueltas, que:['cuenta', 'cuentas'] });
   return out;
 }
 function vCuentas(){
-  const b = balances(), G = cuentasCajon();
+  const b = balances(), G = cuentasGrupos(), ocultas = ctasOcultas(); let n = 0;
   const totalDe = a => (b[a.id] || 0) + subsDe(a.id).reduce((x, s) => x + (b[s.id] || 0), 0);
-  /* cada bolsillo es un mosaico: emoji (el de su nombre o el de su tipo), saldo, qué parte de la carpeta es y, abajo, si está apartado y cuándo se cuadró */
-  const mosaico = (a, nombre, v, tot, nota) => { const n = partirEmoji(nombre), pct = v > 0 && v <= tot && v / tot >= .005 ? Math.round(v / tot * 100) : null;
+  /* una carpeta por cuenta: su emoji (el del nombre o el de su tipo), qué parte del grupo es, el saldo, el nombre y,
+     si aplica, que está apartada y cuándo se cuadró. Tocarla abre sus movimientos, el cuadre y Editar */
+  const una = (a, nombre, v, tot, nota) => { const e = partirEmoji(nombre), pct = v > 0 && v < tot && v / tot >= .005 ? Math.round(v / tot * 100) : null;
     const txt = nota || [a.apart ? 'Apartada' : '', lastCuadre(a.id) ? cuadreTxt(a.id) : ''].filter(Boolean).join(' · ');
-    return '<button type="button" class="btile" data-accsheet="' + esc(a.id) + '"><span class="bt-e" aria-hidden="true">' + esc(n.emoji !== '•' ? n.emoji : esEfectivoAcc(madreDe(a) || a) ? '💵' : '💰') + '</span>' +
-      (pct !== null ? '<span class="bt-p num">' + pct + '%</span>' : '') + '<span class="bt-n">' + esc(n.name) + '</span>' +
-      '<b class="bt-v num' + (v < 0 ? ' neg' : '') + '">' + signo(v) + '</b>' + (txt ? '<small>' + esc(txt) + '</small>' : '') + '</button>'; };
-  const carpetaCta = (g, i) => { const tot = g.list.reduce((x, a) => x + totalDe(a), 0) + (g.madre ? b[g.madre.id] || 0 : 0), cab = '<span class="ctan">' + esc(g.nombre) + '</span>';
-    if (ui.cta !== g.k) return '<button type="button" class="folder cta ' + (i % 2 ? 'c-gray' : 'c-gray2') + '" data-ctaver="' + esc(g.k) + '" aria-expanded="false">' + cab + '<b class="num' + (tot < 0 ? ' neg' : '') + '">' + signo(tot) + '</b></button>';
-    const una = g.list.length === 1 && !g.bolsillos ? g.list[0] : null;
-    return '<section class="folder cta on front c-green" data-ctaon><button type="button" class="ctah" data-ctacierra aria-expanded="true" aria-label="Guardar ' + esc(g.nombre) + '">' + cab +
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><div class="ctat num">' + signo(tot) + '</div>' +
-      (una ? '<div class="ctad">' + (una.apart ? dato('En el disponible', 'Apartada, no suma') : '') + dato('Cuadre con el banco', esc(cuadreTxt(una.id))) + '</div>' +
-          '<div class="ctab"><button type="button" class="btn sm" data-accsheet="' + esc(una.id) + '">Movimientos y cuadre</button><button type="button" class="btn sm sec" data-accedit="' + esc(una.id) + '">Editar</button></div>'
-        : '<div class="bgrid">' + g.list.map(a => mosaico(a, g.madre ? a.name : nombreBolsillo(a), totalDe(a), tot)).join('') +
-          (g.madre && (b[g.madre.id] || 0) ? mosaico(g.madre, 'Saldo libre', b[g.madre.id], tot, 'Fuera de los bolsillos') : '') +
-          (g.madre ? '<button type="button" class="btile add" data-accedit="" data-madre="' + esc(g.madre.id) + '">+ Bolsillo</button>' : '') + '</div>' +
-          (g.madre ? '<div class="ctab"><button type="button" class="btn sm" data-accsheet="' + esc(g.madre.id) + '">Movimientos y cuadre</button><button type="button" class="btn sm sec" data-accedit="' + esc(g.madre.id) + '">Editar</button></div>' : '')) + '</section>'; };
-  return '<div class="hello"><h1>Cuentas</h1><p>' + plural(G.reduce((n, g) => n + (g.k === 'efectivo' ? g.list.length : 1), 0), 'cuenta activa', 'cuentas activas') + '</p></div>' +
-    dispCard(b) +
-    '<section class="ctas"><div class="card-h"><h2>Tus cuentas</h2><button class="pill solid" data-newacc>+ Nueva</button></div>' +
-    (G.length ? '<div class="ctas-l">' + G.map(carpetaCta).join('') + '</div>' : '<p class="insight">Aún no tienes cuentas.</p>') + '</section>' +
+    return '<button type="button" class="folder tile cta" style="--c:' + TONOS[n++ % TONOS.length] + '" data-accsheet="' + esc(a.id) + '"><span class="fico" aria-hidden="true">' +
+      esc(e.emoji !== '•' ? e.emoji : esEfectivoAcc(madreDe(a) || a) ? '💵' : madreDe(a) || bolsilloNombre(a) ? '💰' : '🏦') + '</span>' + (pct !== null ? '<span class="cta-p num">' + pct + '%</span>' : '') +
+      '<b class="num">' + signo(v) + '</b><span class="cta-n">' + esc(e.name) + '</span>' + (txt ? '<small>' + esc(txt) + '</small>' : '') + '</button>'; };
+  const grupo = g => { const abierto = !ocultas.includes(g.k), libre = g.madre ? b[g.madre.id] || 0 : 0, tot = g.list.reduce((x, a) => x + totalDe(a), 0) + libre;
+    return '<section class="card ctag"><button type="button" class="ctag-h" data-ctatog="' + esc(g.k) + '" aria-expanded="' + abierto + '"><span class="nm"><b>' + esc(g.nombre) + '</b><small>' + plural(g.list.length, ...g.que) + ' · ' + (abierto ? 'Ocultar' : 'Ver') + '</small></span><b class="num' + (tot < 0 ? ' neg' : '') + '">' + signo(tot) + '</b>' + CHEV + '</button>' +
+      (!abierto ? '' : '<div class="tiles">' + g.list.map(a => una(a, g.madre ? a.name : nombreBolsillo(a), totalDe(a), tot)).join('') +
+        (libre ? una(g.madre, 'Saldo libre', libre, tot, 'Fuera de los bolsillos') : '') +
+        (g.madre ? '<button type="button" class="cta-mas" data-accedit="" data-madre="' + esc(g.madre.id) + '">+ Bolsillo</button>' : '') + '</div>' +
+        (g.madre ? '<div class="two"><button type="button" class="btn sm ghost" data-accsheet="' + esc(g.madre.id) + '">Movimientos</button><button type="button" class="btn sm ghost" data-accedit="' + esc(g.madre.id) + '">Editar</button></div>' : '')) + '</section>'; };
+  return '<div class="hello con"><div><h1>Cuentas</h1><p>' + plural(G.reduce((x, g) => x + g.list.length, 0), 'cuenta activa', 'cuentas activas') + '</p></div><button type="button" class="btn sm" data-newacc>+ Nueva</button></div>' +
+    dispCard(b) + (G.length ? G.map(grupo).join('') : '<section class="card"><p class="insight">Aún no tienes cuentas.</p></section>') +
     cuadrarFila() + cardSummary() + deudasCard();
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ctaver]'); if (b) { ui.cta = b.dataset.ctaver; return render(); }
-  /* cualquier parte de la abierta que no sea otro botón la guarda */
-  const on = e.target.closest('[data-ctaon]'), otro = e.target.closest('button');
-  if (on && (!otro || otro.dataset.ctacierra !== undefined)) { ui.cta = ''; render(); }
-});
-(() => {
-  let x0 = null, y0 = 0;
-  document.addEventListener('touchstart', e => { x0 = null; if (e.touches.length === 1 && e.target.closest && e.target.closest('[data-ctaon]')) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive:true });
-  document.addEventListener('touchend', e => {
-    if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    const l = [...document.querySelectorAll('.ctas-l > *')], z = l[l.findIndex(n => n.dataset.ctaon !== undefined) + (dx < 0 ? 1 : -1)];
-    if (z) { ui.cta = z.dataset.ctaver; render(); }
-  }, { passive:true });
-})();
+document.addEventListener('click', e => { const t = e.target.closest('[data-ctatog]'); if (!t) return;
+  const k = t.dataset.ctatog, l = ctasOcultas(); lsSet('ctasOcultas', (l.includes(k) ? l.filter(x => x !== k) : l.concat(k)).join('|')); render(); });
 
 /* Ajustes: secciones, buscador y navegación entre ellas. */
 const SI = p => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
@@ -6030,7 +6005,7 @@ function mesSheet(k){
     const pl = planFor(p), R = pl ? planReal(pl, p) : null, ahorro = Math.min(mesAhorro(p), Math.max(0, m.queda)), pc = v => m.inc ? pctDe(v, m.inc) + '% de lo que entró' : '';
     const libre = pl ? planQueda(pl, p, R) : 0, fijos = pl ? pl.items.filter(i => isFijo(i) && !fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p))).map(i => ({ n:i.name, f:itemBudget(pl, i, p) - (R.r[i.id] || 0) })).filter(x => x.f > 0) : [];
     return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'que' : 'warn', m.queda > 0 ? pc(m.queda) : '') +
-      '<div>' + dato('Entró', money(m.inc, true), 'pos') + dato('Salió', signo(-m.exp), 'gas') + (m.queda > 0 ? dato('Pasaste a tus ahorros', money(ahorro)) + dato('Se mantiene en tus cuentas', money(m.queda - ahorro)) : '') + '</div>' +
+      '<div class="datos">' + dato('Entró', money(m.inc, true), 'pos') + dato('Salió', signo(-m.exp), 'gas') + (m.queda > 0 ? dato('Pasaste a tus ahorros', money(ahorro)) + dato('Se mantiene en tus cuentas', money(m.queda - ahorro)) : '') + '</div>' +
       (pl && m.actual ? '<div class="field"><span class="label">Según tu plan</span><div>' + dato('Te queda para gastar', signo(libre), libre < 0 ? 'neg' : '') + dato('Para el cierre', plural(m.dias, 'día', 'días')) +
         (R.out > 0 ? dato('Gastado fuera del plan', money(R.out), 'warn') : '') + (R.fromSaved > 0 ? dato('Pagado con tus ahorros', money(R.fromSaved)) : '') + '</div>' +
         (fijos.length ? '<p class="note" style="padding:0">Incluye ' + money(fijos.reduce((a, x) => a + x.f, 0)) + ' de pagos fijos por hacer (' + esc(fijos.map(x => x.n).join(', ')) + ').</p>' : '') + '</div>' : '') +
@@ -6042,7 +6017,7 @@ function mesSheet(k){
   const cats = Object.entries(porCat).sort((a, b) => b[1] - a[1]), dia = Object.entries(porDia).sort((a, b) => b[1] - a[1])[0], max = l.slice().sort((a, b) => b.amount - a.amount)[0];
   let h = cab(gasto ? 'Salió' : 'Entró', money(total), gasto ? 'gas' : 'pos', plural(l.length, gasto ? 'gasto' : 'ingreso', gasto ? 'gastos' : 'ingresos') + (vsAntes(total, gasto ? m.antes.exp : m.antes.inc, m.actual) ? ' · ' + vsAntes(total, gasto ? m.antes.exp : m.antes.inc, m.actual) : ''));
   if (!l.length) return openSheet(h + '<div class="empty">' + (gasto ? 'Sin gastos' : 'Sin ingresos') + ' en este periodo.</div></div>');
-  h += '<div>' + (gasto ? dato('Promedio por día', money(total / (m.ti + 1))) + dato('Día de más gasto: ' + fmtShort(parseISO(dia[0])), money(dia[1])) : '') + dato((gasto ? 'Gasto' : 'Ingreso') + ' más grande: ' + esc(max.note || 'sin comentario'), money(max.amount)) + '</div>' +
+  h += '<div class="datos">' + (gasto ? dato('Promedio por día', money(total / (m.ti + 1))) + dato('Día de más gasto: ' + fmtShort(parseISO(dia[0])), money(dia[1])) : '') + dato((gasto ? 'Gasto' : 'Ingreso') + ' más grande: ' + esc(max.note || 'sin comentario'), money(max.amount)) + '</div>' +
     '<div class="field"><span class="label">' + (gasto ? 'En lo que más gastaste' : 'De dónde entró') + '</span><div data-kind="tree">' + cats.slice(0, gasto ? 3 : 8).map(([id, v]) => catFila(id, v, total, '', k)).join('') + '</div></div>' +
     '<button class="btn block" type="button" data-mesmov="' + k + '">Ver ' + (l.length === 1 ? 'el movimiento' : 'los ' + l.length + ' movimientos') + '</button></div>';
   openSheet(h);
