@@ -13,7 +13,7 @@ const TONOS = ['#A8F568', '#62B0FF', '#B9A6FF', '#FFC65C', '#38C9BE', '#FF9CCB',
 const SOBRE_TONO = '#0B0B0B';
 const PALETAS = {
   oscuro:{ verde:'#A8F568', coral:'#FF6B62', rojo:'#FF4763', azul:'#62B0FF', lila:'#B9A6FF', ambar:'#FFC65C', agua:'#38C9BE', gris:'#9A9A9A',
-    tinta:'#FFFFFF', superficie:'#141414', fondo:'#000000', velo:a => 'rgba(255,255,255,' + a + ')' },
+    tinta:'#FFFFFF', superficie:'#191919', fondo:'#000000', velo:a => 'rgba(255,255,255,' + a + ')' },
   /* en claro los mismos tonos, más oscuros para que se lean sobre blanco */
   claro:{ verde:'#4E9E22', coral:'#E2524A', rojo:'#C4163A', azul:'#2F80D8', lila:'#8268E0', ambar:'#D08A00', agua:'#1C9C92', gris:'#8A8A86',
     tinta:'#0B0B0B', superficie:'#FFFFFF', fondo:'#F3F3F1', velo:a => 'rgba(0,0,0,' + a + ')' }
