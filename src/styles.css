@@ -356,8 +356,7 @@ button.tile:active{filter:brightness(.94)}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
 button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
 button.cta:active{filter:brightness(.94)}
-.cta.on{--ink:#0B0B0B;--muted:rgba(11,11,11,.72);--line:rgba(11,11,11,.16);flex-direction:column;align-items:stretch;gap:12px;cursor:pointer;animation:ctain .22s ease-out}
-@keyframes ctain{from{opacity:.55}}
+.cta.on{--ink:#0B0B0B;--muted:rgba(11,11,11,.72);--line:rgba(11,11,11,.16);flex-direction:column;align-items:stretch;gap:12px;cursor:pointer}
 .cta-h{display:flex;align-items:center;gap:11px;width:100%;text-align:left}
 .cta.on .cta-n{font-size:18px}
 .cta-v{margin-top:-6px;font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
@@ -368,6 +367,11 @@ button.cta:active{filter:brightness(.94)}
 .cta-b{display:flex;gap:8px}
 .cta-b .btn{flex:1;background:var(--on-c);color:#fff}
 .cta-b .btn.sec{flex:none;background:rgba(11,11,11,.14);color:var(--on-c)}
+/* mientras una carpeta se abre o se guarda (animarCaja en inicio.js); .fantasma es cómo se veía antes */
+.moviendo{overflow:hidden;border-radius:0 0 22px 22px}
+.ctag.moviendo{position:relative;border-radius:var(--r-card)}
+.fantasma.fantasma{position:absolute;z-index:1;left:0;right:0;top:0;width:100%;margin:0;pointer-events:none}
+.ctag>.fantasma.fantasma{left:-1px;top:-1px;width:calc(100% + 2px)}
 /* presupuestos de Inicio: las mismas carpetas, en tonos suaves (SUAVES), con la barra y el porcentaje siempre a la vista */
 .bfol{--ink:#0B0B0B;--muted:rgba(11,11,11,.66);--line:rgba(11,11,11,.12);--neg:#B30F2E;--warn:#7A4A00;display:flex;flex-direction:column;gap:9px;width:100%;min-width:0;padding:27px 14px 32px;text-align:left}
 .bfol:last-child{padding-bottom:16px}
@@ -382,7 +386,7 @@ button.cta:active{filter:brightness(.94)}
 .bfol .btrack>span{display:block}
 .bfol .bpct{flex:none;min-width:46px;margin:0;text-align:center}
 .bfol .bpct:not(.warn,.neg){background:rgba(11,11,11,.09)}
-.bfol.on{gap:12px;animation:ctain .22s ease-out}
+.bfol.on{gap:12px}
 .bfol-c{display:flex;flex-direction:column;gap:9px;width:100%;text-align:left}
 .bfol .cta-d{background:rgba(255,255,255,.55)}
 .cta-mas{min-height:52px;border:1px dashed var(--line-2);border-radius:22px;color:var(--muted);font-size:12.5px;font-weight:500}
