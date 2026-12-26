@@ -2,29 +2,27 @@
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
    en sus atributos, así que los colores viven aquí con los mismos valores,
    uno por tema. Si cambias un color, cámbialo en los dos lugares.
-   Cada color tiene un solo significado: verde lo que entra y va bien, coral lo que sale,
-   azul lo que se mueve, lila lo que queda, ámbar aviso y rojo error.
+   Tres colores: naranja donde hay que mirar (el gasto y lo que se pasó), negro y blanco para lo demás, y sus grises.
+   Los nombres dicen el papel, no el tono: verde lo que entra, coral lo que sale, rojo y ambar el aviso.
+   rampa: orden fijo de series y categorías, de lo que más pesa a lo que menos.
    El tema elegido se guarda solo en este dispositivo (caudal.apariencia): auto, claro u oscuro.
-   Sin elección, oscuro, el del diseño. head.html ya lo aplica antes de pintar para que no parpadee.
-   (La clave vieja, caudal.tema, era del diseño anterior y ya no se lee.) */
-/* un tono por categoría para el mapa "En qué se va" y las barras de presupuestos, con texto oscuro encima (los mismos en
-   los dos temas). Sin coral ni rojo: esos quedan para lo que sale y lo que se pasa */
-const TONOS = ['#A8F568', '#62B0FF', '#B9A6FF', '#FFC65C', '#38C9BE', '#FF9CCB', '#EDE86A', '#9BE3F5', '#FFA877'];
-/* los mismos tonos muy lavados, para las carpetas de Tus presupuestos: distinguen sin competir con el color del estado */
-const SUAVES = ['#DDF3C8', '#D2E5FB', '#E4DCFA', '#FBE8C4', '#CBECE6', '#FADAE7', '#F4F0C4', '#D8E0F0', '#F9DFCC', '#D3F0F5', '#E9E2D6', '#EBD9EE'];
-const SOBRE_TONO = '#0B0B0B';
+   Sin elección, claro. head.html ya lo aplica antes de pintar para que no parpadee. */
+const NARANJA = '#FC5602', TEMA_BASE = 'claro';
 const PALETAS = {
-  oscuro:{ verde:'#A8F568', coral:'#FF6B62', rojo:'#FF4763', azul:'#62B0FF', lila:'#B9A6FF', ambar:'#FFC65C', agua:'#38C9BE', gris:'#9A9A9A',
-    tinta:'#FFFFFF', superficie:'#191919', fondo:'#000000', velo:a => 'rgba(255,255,255,' + a + ')' },
-  /* en claro los mismos tonos, más oscuros para que se lean sobre blanco */
-  claro:{ verde:'#4E9E22', coral:'#E2524A', rojo:'#C4163A', azul:'#2F80D8', lila:'#8268E0', ambar:'#D08A00', agua:'#1C9C92', gris:'#8A8A86',
-    tinta:'#0B0B0B', superficie:'#FFFFFF', fondo:'#F3F3F1', velo:a => 'rgba(0,0,0,' + a + ')' }
+  oscuro:{ verde:'#F8F6F7', coral:NARANJA, rojo:NARANJA, ambar:NARANJA, gris:'#9A9693', medio:'#5A5754',
+    rampa:[NARANJA, '#F8F6F7', '#B9B5B5', '#8F8B88', '#6E6A67', '#5A5754', '#474441', '#383633'],
+    tinta:'#F8F6F7', superficie:'#1B1A18', fondo:'#0E0D0B', velo:a => 'rgba(248,246,247,' + a + ')' },
+  claro:{ verde:'#141311', coral:NARANJA, rojo:NARANJA, ambar:NARANJA, gris:'#8F8B88', medio:'#B9B5B5',
+    rampa:[NARANJA, '#141311', '#5A5754', '#8F8B88', '#ABA7A4', '#C4C0C0', '#D3CFD0', '#DEDBDC'],
+    tinta:'#141311', superficie:'#FFFFFF', fondo:'#F8F6F7', velo:a => 'rgba(20,19,17,' + a + ')' }
 };
+/* texto que se lee sobre un color de la rampa: casi negro o blanco según su claridad */
+const sobre = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)); return r * .299 + g * .587 + b * .114 > 122 ? '#141311' : '#FFFFFF'; };
 const PAL = {};   // colores del tema activo; se llenan en aplicarTema
 const SERIE = []; // orden fijo para series, cuentas y repartos
 const serieColor = i => SERIE[i % SERIE.length];
 const TEMAS = [['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']];
-const temaPref = () => { try { return localStorage.getItem('caudal.apariencia') || 'oscuro'; } catch (e) { return 'oscuro'; } };
+const temaPref = () => { try { return localStorage.getItem('caudal.apariencia') || TEMA_BASE; } catch (e) { return TEMA_BASE; } };
 const TEMA_MQ = matchMedia('(prefers-color-scheme: light)');
 /* aplica el tema: guarda la preferencia, marca <html data-tema> y deja PAL y SERIE con sus colores */
 function aplicarTema(pref){
@@ -32,17 +30,10 @@ function aplicarTema(pref){
   const p = pref || temaPref(), t = p === 'auto' ? (TEMA_MQ.matches ? 'claro' : 'oscuro') : p;
   document.documentElement.dataset.tema = t;
   Object.assign(PAL, PALETAS[t]);
-  SERIE.splice(0, SERIE.length, PAL.verde, PAL.azul, PAL.lila, PAL.ambar, PAL.agua, PAL.coral, PAL.gris);
+  SERIE.splice(0, SERIE.length, ...PAL.rampa);
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = PAL.fondo;
 }
 aplicarTema();
-
-/* el tono sale del orden de la categoría principal: es siempre el mismo y las vecinas no se repiten */
-function tonoColor(k){
-  let i = S.categories.filter(c => !c.parentId).findIndex(c => c.id === k);
-  if (i < 0) { i = 0; for (const ch of String(k || '')) i = (i * 31 + ch.charCodeAt(0)) | 0; }
-  return TONOS[Math.abs(i) % TONOS.length];
-}
 
 /* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */
 const TIPOS = {

@@ -63,7 +63,7 @@ function chartRitmo(p){
     const txt = (isCur ? 'Hoy ' : '') + short(spent), tw = txt.length * 6.4 + 16, bx = Math.max(L + tw / 2, Math.min(W - R - tw / 2, ex)), by = Math.max(3, ey - 33);
     g += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.5" fill="' + PAL.tinta + '" stroke="' + PAL.coral + '" stroke-width="2.5"/>' +
       '<g><rect x="' + (bx - tw / 2).toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="20" rx="5" fill="' + PAL.coral + '"/><path d="M' + (ex - 4).toFixed(1) + ',' + (by + 20).toFixed(1) + 'h8l-4,5z" fill="' + PAL.coral + '"/>' +
-      '<text x="' + bx.toFixed(1) + '" y="' + (by + 14).toFixed(1) + '" text-anchor="middle" style="fill:#0B0B0B;font-size:10.5px;font-weight:600">' + txt + '</text></g>';
+      '<text x="' + bx.toFixed(1) + '" y="' + (by + 14).toFixed(1) + '" text-anchor="middle" style="fill:' + sobre(PAL.coral) + ';font-size:10.5px;font-weight:600">' + txt + '</text></g>';
   } else {
     /* día a día: lo gastado cada día, en barras; la línea punteada es lo que alcanza por día */
     cur = dc.slice(0, ti + 1); if (showPrev) prev = dp.slice(0, N);
@@ -122,7 +122,8 @@ function chartCategorias(p){
   if (rest > 0) items.push({ id:'_rest', v:rest, name:'Otras ' + (rows.length - 7), emoji:'' });
   const W = 340, H = 210, max = Math.max(...items.map(i => i.v));
   const cells = squarify(items, { x:0, y:0, w:W, h:H });
-  const tono = c => c.id === '_rest' ? PAL.gris : tonoColor(c.id); /* el mismo del aro de su emoji en la lista */
+  /* de mayor a menor gasto: la primera en naranja y el resto en grises; el mismo tono en el mapa y en el aro de la lista */
+  const puesto = Object.fromEntries(rows.map(([id], i) => [id, i])), tonoCat = id => serieColor(Math.min(puesto[id] ?? 7, 7)), tono = c => tonoCat(c.id);
   CH.tree = cells.map(c => ({ title:(c.emoji ? c.emoji + ' ' : '') + c.name, rows:[[tono(c), 'Gasto', money(c.v)], [PAL.gris, 'Del total', Math.round(c.v / total * 100) + '%']] }));
   let g = '';
   cells.forEach((c, i) => {
@@ -130,8 +131,8 @@ function chartCategorias(p){
     g += '<g data-i="' + i + '" data-cid="' + esc(c.id) + '" style="cursor:pointer">' + carpetaSvg(x, y, w, h) + ' fill="' + tono(c) + '"/>';
     const pct = Math.round(c.v / total * 100) + '%';
     if (w > 74 && h > 48) { const maxc = Math.floor((w - 22) / 6.4); let nm = c.name; if (nm.length > maxc) nm = nm.slice(0, Math.max(3, maxc - 1)) + '…';
-      g += '<text x="' + (x + 12).toFixed(1) + '" y="' + (y + (h > 56 ? 30 : 22)).toFixed(1) + '" style="fill:' + SOBRE_TONO + ';font-size:12px;font-weight:500;opacity:.75">' + esc(nm) + '</text><text x="' + (x + 12).toFixed(1) + '" y="' + (y + (h > 56 ? 50 : 42)).toFixed(1) + '" style="fill:' + SOBRE_TONO + ';font-size:17px;font-weight:700">' + pct + '</text>';
-    } else if (w > 30 && h > 22) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h / 2 + 4).toFixed(1) + '" text-anchor="middle" style="fill:' + SOBRE_TONO + ';font-size:10.5px;font-weight:600">' + pct + '</text>';
+      g += '<text x="' + (x + 12).toFixed(1) + '" y="' + (y + (h > 56 ? 30 : 22)).toFixed(1) + '" style="fill:' + sobre(tono(c)) + ';font-size:12px;font-weight:500;opacity:.75">' + esc(nm) + '</text><text x="' + (x + 12).toFixed(1) + '" y="' + (y + (h > 56 ? 50 : 42)).toFixed(1) + '" style="fill:' + sobre(tono(c)) + ';font-size:17px;font-weight:700">' + pct + '</text>';
+    } else if (w > 30 && h > 22) g += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (y + h / 2 + 4).toFixed(1) + '" text-anchor="middle" style="fill:' + sobre(tono(c)) + ';font-size:10.5px;font-weight:600">' + pct + '</text>';
     g += '</g>';
   });
   out += '<div class="chart" data-kind="tree"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Proporción del gasto por categoría">' + g + '</svg></div><div>';
@@ -139,7 +140,7 @@ function chartCategorias(p){
     const c = cat(id), open = ui.open.has(id), pv = pm[id] ? pm[id].total : 0;
     let dl; if (!pv) dl = '<span class="delta muted">Nuevo</span>';
     else { const d = (x.total - pv) / pv; dl = Math.abs(d) < .05 ? '<span class="delta muted">≈ igual</span>' : '<span class="delta ' + (d > 0 ? 'neg' : 'pos') + '">' + (d > 0 ? '↑ ' : '↓ ') + Math.round(Math.abs(d) * 100) + '%</span>'; }
-    out += '<button class="catrow plega" data-open="' + esc(id) + '" aria-expanded="' + open + '"><div class="catline"><span class="em" style="--t:' + tonoColor(id) + '">' + esc(c ? c.emoji : '•') + '</span><span class="nm">' + esc(c ? c.name : 'Sin categoría') + '</span>' + dl + '<span class="am num">' + money(x.total) + '</span></div>';
+    out += '<button class="catrow plega" data-open="' + esc(id) + '" aria-expanded="' + open + '"><div class="catline"><span class="em" style="--t:' + tonoCat(id) + '">' + esc(c ? c.emoji : '•') + '</span><span class="nm">' + esc(c ? c.name : 'Sin categoría') + '</span>' + dl + '<span class="am num">' + money(x.total) + '</span></div>';
     if (open) out += '<div class="subs">' + Object.entries(x.subs).sort((a, b) => b[1] - a[1]).map(([sid, v]) => '<div><span>' + esc(sid === '_self' ? 'Sin subcategoría' : (((cat(sid) || {}).emoji || '') + ' ' + ((cat(sid) || {}).name || ''))) + '</span><span class="num">' + money(v) + '</span></div>').join('') + '</div>';
     out += '</button>';
   }
@@ -156,9 +157,9 @@ function chartPresupuestos(p){
   const m = spentByParent(p, 'gasto'), N = daysIn(p), ti = todayIdx(p);
   const today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, el = isCurrent ? (ti + 1) / N : 1;
   const list = buds.map(([id, b]) => ({ id, b, s:PR ? PR.r[id] : (m[id] && m[id].total) || 0 })).sort((a, c) => c.s / c.b - a.s / a.b);
-  /* nombre, emoji y tono de cada rubro: con plan, los de su primera categoría */
-  const info = id => { if (!pl) { const c = cat(id); return { name:c.name, emoji:c.emoji, tono:tonoColor(id) }; }
-    const it = pl.items.find(i => i.id === id), c0 = cat(it.cats[0]); return { name:it.name, emoji:(c0 && c0.emoji) || '•', tono:tonoColor((parentOf(c0) || {}).id || id) }; };
+  /* nombre y emoji de cada rubro: con plan, los de su primera categoría */
+  const info = id => { if (!pl) { const c = cat(id); return { name:c.name, emoji:c.emoji }; }
+    const it = pl.items.find(i => i.id === id), c0 = cat(it.cats[0]); return { name:partirEmoji(it.name).name, emoji:(c0 && c0.emoji) || '•' }; };
   let out = '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="' + (pl ? 'plan' : 'ajustes') + '">Editar</button></div>' + barrasRubros(list, info);
   out += '<div class="legend"><span><i class="box" style="background:var(--green)"></i>Gastado</span><span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>Límite</span>' + (isCurrent ? '<span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)"></span>Dónde deberías ir hoy</span>' : '') + '</div><div>';
   for (const { id, b, s } of list) {
@@ -170,23 +171,23 @@ function chartPresupuestos(p){
     else if (isCurrent && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = 'Vas rápido · quedan ' + money(b - s); }
     else msg = 'Quedan ' + money(b - s);
     out += '<div class="bullet"><div class="catline"><span class="em">' + esc(c.emoji) + '</span><span class="nm">' + esc(c.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
-      '<div class="btrack"><div class="fill ' + cls + '" style="width:' + (s / mx * 100).toFixed(1) + '%' + (cls ? '' : ';background:' + c.tono) + '"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCurrent ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
+      '<div class="btrack"><div class="fill ' + cls + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCurrent ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
       '<div class="meta num"><span>' + money(s) + ' de ' + money(b) + '</span>' + (isCurrent ? '<span>Hoy: ' + money(ideal) + '</span>' : '') + '</div></div>';
   }
   return out + '</div></section>';
 }
 
-/* una columna en cápsula por rubro, con el tono de su categoría hasta lo gastado y el
+/* una columna en cápsula por rubro, en gris hasta lo gastado (en naranja si se pasó) y el
    presupuesto como un contorno punteado: gris claro por encima si aún no llegas, oscuro por dentro si te pasaste.
    Abajo, el emoji, lo gastado en corto y el porcentaje (en negrita si se pasó) */
 function barrasRubros(list, info){
   const mx = Math.max(...list.map(x => Math.max(x.b, x.s))) || 1;
   return '<div class="mbars" role="img" aria-label="Gastado frente a presupuesto por rubro">' + list.map(({ id, b, s }) => {
-    const c = info(id), pct = b ? Math.round(s / b * 100) : 0, paso = s > b, alto = s / mx * 100;
+    const c = info(id), pct = b ? Math.round(s / b * 100) : 0, paso = s > b, alto = s / mx * 100, col = paso ? PAL.coral : PAL.medio, tx = sobre(col);
     return '<div class="mbar" title="' + esc(c.name) + '"><div class="mbar-col">' +
-      '<i class="mbar-fill" style="height:' + alto.toFixed(1) + '%;background:' + c.tono + '"></i>' +
-      '<i class="mbar-tope' + (paso ? ' paso' : '') + '" style="height:' + (b / mx * 100).toFixed(1) + '%;border-color:' + (paso ? SOBRE_TONO : 'var(--faint)') + '"></i>' +
-      '<span class="mbar-tx" style="color:' + SOBRE_TONO + '"><em>' + esc(c.emoji) + '</em><b>' + short(s) + '</b><small' + (paso ? ' style="font-weight:700;opacity:1"' : '') + '>' + pct + ' %</small></span>' +
+      '<i class="mbar-fill" style="height:' + alto.toFixed(1) + '%;background:' + col + '"></i>' +
+      '<i class="mbar-tope' + (paso ? ' paso' : '') + '" style="height:' + (b / mx * 100).toFixed(1) + '%;border-color:' + (paso ? tx : 'var(--faint)') + '"></i>' +
+      '<span class="mbar-tx" style="color:' + tx + '"><em>' + esc(c.emoji) + '</em><b>' + short(s) + '</b><small' + (paso ? ' style="font-weight:700;opacity:1"' : '') + '>' + pct + ' %</small></span>' +
       '</div><span class="mbar-nm">' + esc(c.name) + '</span></div>';
   }).join('') + '</div>';
 }
@@ -286,8 +287,8 @@ function flowCard(p){
   return '<section class="card"><div class="card-h"><h2>Cómo vas</h2><span class="aside">' + (rate !== null ? 'Te queda el ' + Math.max(0, rate) + '%' : '') + '</span></div>' +
     '<p class="insight" style="margin:0 0 10px">' + frase + '</p>' +
     '<div class="flowbar" aria-hidden="true"><i style="width:' + saleW.toFixed(1) + '%;min-width:' + (saleW > 0 ? 6 : 0) + 'px;background:var(--coral)"></i><i style="flex:1;background:var(--lila)"></i></div>' +
-    '<div class="circ-l">' + [['ingreso', 'green', 'Entró', inc], ['gasto', 'coral', 'Gastaste', exp], ['queda', inc < exp ? 'ambar' : 'lila', inc < exp ? 'Faltó' : 'Te queda', Math.abs(inc - exp)]].map(([k, c, n, v]) =>
-      '<button type="button" class="c-' + c + '" data-mesver="' + k + '"><span>' + n + '</span><b class="num">' + money(v) + '</b></button>').join('') + '</div>' +
+    '<div class="circ-l">' + [['ingreso', 'Entró', inc], ['gasto', 'Gastaste', exp], ['queda', inc < exp ? 'Faltó' : 'Te queda', Math.abs(inc - exp)]].map(([k, n, v]) =>
+      '<button type="button" data-mesver="' + k + '"><span>' + n + '</span><b class="num">' + money(v) + '</b></button>').join('') + '</div>' +
     '<p class="note" style="padding:0;margin:8px 0 0">Lo que pasas a tus ahorros no es gasto: sigue contando como lo que te queda.</p></section>';
 }
 function vAnalisis(p){
