@@ -31,6 +31,23 @@ function deudasTodas(){
   }
   return out.sort((a, b) => a.t.date.localeCompare(b.t.date));
 }
+/* pagos que no corresponden a ninguna deuda (la borraron) o que pasan de lo que se debía: no se esconden, se revisan en Deudas */
+function deudaSobrantes(){
+  const l = deudasTodas(), ids = new Set(l.map(x => x.t.id)), out = [];
+  for (const x of S.transactions) if (x.type === 'transferencia' && x.src === 'deuda' && x.auto && !ids.has(x.auto)) out.push({ x, v:x.amount, suelto:true });
+  for (const d of l) if (d.pagado > d.t.amount) out.push({ x:d.abonos[d.abonos.length - 1], v:d.pagado - d.t.amount });
+  return out;
+}
+/* al editar en el formulario una deuda que ya tiene abonos: no puede dejar de ser deuda ni valer menos de lo abonado */
+function deudaCambioErr(monto){
+  if (F.ajena && F.ajena.ps.some(p => p.abonos && (!F.ajena.on || p.monto < p.abonos))) return 'Ya te abonaron una parte de este gasto compartido: no puede quedar por debajo de lo que te pagaron.';
+  const d = F.id && deudasTodas().find(x => x.t.id === F.id); if (!d || !d.abonos.length) return '';
+  const sigue = d.k === 'pagar' ? F.type === 'gasto' && F.accountId === d.t.accountId : F.type === 'transferencia' && F.toAccountId === d.t.toAccountId;
+  if (!sigue) return 'Esta deuda ya tiene abonos por ' + money(d.pagado) + '. Elimínalos primero en Cuentas › Deudas.';
+  return monto < d.pagado && monto < d.t.amount ? 'Ya tiene abonos por ' + money(d.pagado) + ': el valor no puede ser menor.' : '';
+}
+/* la deuda con abonos que se iría al eliminar lo que está abierto en el formulario (las partes ajenas se van con sus cobros) */
+const deudaConAbonos = () => deudasTodas().find(x => x.abonos.length && x.t.src !== 'ajena' && (x.t.id === F.id || (F.grp && x.t.grp === F.grp)));
 const deudasAbiertas = () => deudasTodas().filter(x => x.falta > 0);
 const deudaNombre = t => t.note || (t.type === 'gasto' ? catPath(t.categoryId) : 'Préstamo');
 
@@ -100,9 +117,9 @@ function deudasInicio(p){
 /* ----- en Cuentas: una sola fila con lo que debes y te deben; el detalle se abre en su hoja ----- */
 function deudasCard(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'); if (!P && !C) return '';
-  const B = balances(), n = deudasAbiertas().length, debes = debesTotal(B), teDeben = C ? Math.max(0, B[C.id] || 0) : 0;
+  const B = balances(), n = deudasAbiertas().length, rev = deudaSobrantes().length, debes = debesTotal(B), teDeben = C ? Math.max(0, B[C.id] || 0) : 0;
   return '<button class="card cqrow" type="button" data-dhoja><span class="ico" aria-hidden="true">🤝</span><span class="nm"><b>Deudas</b><small>' +
-    (n ? plural(n, 'abierta', 'abiertas') : 'Sin deudas abiertas') + '</small></span>' +
+    (n ? plural(n, 'abierta', 'abiertas') : 'Sin deudas abiertas') + (rev ? ' · ' + plural(rev, 'pago por revisar', 'pagos por revisar') : '') + '</small></span>' +
     (n ? '<span class="dmini num"><span>Debes <b' + (debes ? ' class="neg"' : '') + '>' + money(debes) + '</b></span><span>Te deben <b>' + money(teDeben) + '</b></span></span>' : '') +
     '<span class="chev" aria-hidden="true">›</span></button>';
 }
@@ -112,6 +129,9 @@ function deudasHoja(){
     '<div class="stats3 two-col"><div><span>Debes</span><b class="num' + (debes ? ' neg' : '') + '">' + money(debes) + '</b></div><div><span>Te deben</span><b class="num">' + money(teDeben) + '</b></div></div>';
   for (const [k, tit] of [['pagar', 'Lo que debes'], ['cobrar', 'Lo que te deben']]) { const l = ab.filter(x => x.k === k); if (l.length) h += '<div><div class="pgroup">' + tit + '<span class="num">' + l.length + '</span></div>' + deudaFilas(l) + '</div>'; }
   if (!ab.length) h += '<p class="insight">No tienes deudas abiertas.</p>';
+  const sob = deudaSobrantes();
+  if (sob.length) h += '<div><div class="pgroup">Pagos por revisar<span class="num">' + sob.length + '</span></div><p class="note" style="padding:0">Su deuda ya no existe o pagan más de lo que se debía. Tócalos para corregirlos o eliminarlos; al eliminar uno, cambia el saldo de su cuenta.</p>' +
+    sob.map(({ x, v, suelto }) => '<div class="set deuda"><button class="t" data-tx="' + esc(x.id) + '"><b>' + esc(x.note || 'Pago') + '</b><span>' + fmtShort(parseISO(x.date)) + ' · ' + (suelto ? 'sin deuda' : 'pasa por ' + money(v)) + '</span></button><span class="num">' + money(x.amount) + '</span></div>').join('') + '</div>';
   const sal = deudasTodas().filter(x => !x.falta).reverse();
   if (sal.length) { const ver = ui.dsal ? sal : sal.slice(0, 3);
     h += '<div><div class="pgroup">Saldadas<span class="num">' + sal.length + '</span></div>' + ver.map(({ t, k, abonos }) =>
@@ -141,7 +161,8 @@ function deudaVerSheet(id){
     '<span class="tile-s">' + (pagar ? 'Deuda' : 'Préstamo') + ' de ' + money(t.amount) + ' del ' + fmtShort(parseISO(t.date)) + (pagado ? ' · abonado ' + money(pagado) : '') + '</span></section>' +
     '<div><span class="label">Abonos</span>' + (abonos.length ? abonos.map(x => '<div class="set"><div class="t"><b class="num">' + money(x.amount) + '</b><span>' + fmtShort(parseISO(x.date)) + ' · ' + (pagar ? 'desde ' : 'a ') + esc(accShort(pagar ? x.accountId : x.toAccountId)) + '</span></div><button class="pill" data-tx="' + esc(x.id) + '">Editar</button></div>').join('') : '<p class="note" style="padding:0">Aún no hay abonos.</p>') + '</div>' +
     (falta ? '<button class="btn accent block" data-dpay="' + esc(t.id) + '">' + (pagar ? 'Registrar un pago' : 'Registrar lo que te pagaron') + '</button>' : '') +
-    '<p class="note" style="padding:0">Puedes pagar el total o abonar por partes; cada abono queda aquí con su fecha.</p></div>';
+    '<button class="btn ghost block" type="button" data-tx="' + esc(t.id) + '">Editar ' + (t.src === 'ajena' ? 'el gasto' : pagar ? 'la deuda' : 'el préstamo') + '</button>' +
+    '<p class="note" style="padding:0">Puedes pagar el total o abonar por partes; cada abono queda aquí con su fecha.' + (abonos.length && t.src !== 'ajena' ? ' Para eliminarla, elimina primero sus abonos.' : '') + '</p></div>';
   pintarHoja(h);
 }
 
@@ -205,6 +226,8 @@ document.addEventListener('click', e => {
     if (F0.some(f => !f.monto)) return err(F0.length > 1 ? 'Escribe el valor de cada cuenta o quítala.' : 'Escribe el valor.');
     if (v > it.falta) return err('Es más de lo que falta (' + money(it.falta) + ').');
     if (F0.some(f => !f.acc)) return err(F0.length > 1 ? 'Elige la cuenta de cada valor.' : 'Elige la cuenta.');
+    const corto = it.k === 'pagar' && saldoCorto(F0.map(f => ({ type:'gasto', amount:f.monto, accountId:f.acc })));
+    if (corto && DP.saldoOk !== corto.firma) { DP.saldoOk = corto.firma; el.textContent = 'Guardar de todos modos'; return err(saldoTxt(corto)); }
     const D = deudaAcc(it.k), pagar = it.k === 'pagar', hoy = iso(new Date()), ts = Date.now();
     F0.forEach((f, i) => { const x = { id:uid(), type:'transferencia', amount:f.monto, date:hoy, ts:ts + i, accountId:pagar ? f.acc : D.id, toAccountId:pagar ? D.id : f.acc,
       note:(pagar ? 'Pago de deuda' : 'Te pagaron') + ': ' + deudaNombre(it.t), src:'deuda', auto:it.t.id };

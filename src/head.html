@@ -11,6 +11,9 @@
 <script>/* tema antes de pintar, para que no parpadee (la lógica completa está en paleta.js) */
 try{var t=localStorage.getItem('caudal.apariencia')||'claro';if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'oscuro';document.documentElement.dataset.tema=t;}catch(e){}</script>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>/* si la app no logra abrir (caudalListo lo pone eventos.js al final), ofrece la página de rescate. Vive aquí para no depender del resto del código */
+addEventListener('DOMContentLoaded',function(){setTimeout(function(){if(window.caudalListo)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:999;padding:16px;border-radius:20px;background:#141311;color:#F8F6F7;font:15px/1.5 system-ui,sans-serif';
+d.innerHTML='<b>Caudal no pudo abrir.</b><br>Tus datos siguen en este dispositivo.<a href="rescate.html" style="display:block;margin-top:12px;padding:13px;border-radius:999px;background:#FC5602;color:#141311;text-align:center;font-weight:600;text-decoration:none">Rescatar mis datos</a>';document.body.appendChild(d);},1500);});</script>
 <script src="supabase.js"></script>
 </head>
 <body>

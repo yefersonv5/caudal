@@ -54,7 +54,7 @@ function mesSheet(k){
     const libre = pl ? planQueda(pl, p, R) : 0, fijos = pl ? pl.items.filter(i => isFijo(i) && !fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p))).map(i => ({ n:i.name, f:itemBudget(pl, i, p) - (R.r[i.id] || 0) })).filter(x => x.f > 0) : [];
     return openSheet(cab(m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : 'Gastaste de más', money(Math.abs(m.queda)), m.queda >= 0 ? 'que' : 'warn', m.queda > 0 ? pc(m.queda) : '') +
       '<div class="datos">' + dato('Entró', money(m.inc, true), 'pos') + dato('Salió', signo(-m.exp), 'gas') + (m.queda > 0 ? dato('Pasaste a tus ahorros', money(ahorro)) + dato('Se mantiene en tus cuentas', money(m.queda - ahorro)) : '') + '</div>' +
-      (pl && m.actual ? '<div class="field"><span class="label">Según tu plan</span><div>' + dato('Te queda para gastar', signo(libre), libre < 0 ? 'neg' : '') + dato('Para el cierre', plural(m.dias, 'día', 'días')) +
+      (pl && m.actual ? '<div class="field"><span class="label">Según tu plan</span><div>' + dato('Puedes gastar', signo(libre), libre < 0 ? 'neg' : '') + dato('Para el cierre', plural(m.dias, 'día', 'días')) +
         (R.out > 0 ? dato('Gastado fuera del plan', money(R.out), 'warn') : '') + (R.fromSaved > 0 ? dato('Pagado con tus ahorros', money(R.fromSaved)) : '') + '</div>' +
         (fijos.length ? '<p class="note" style="padding:0">Incluye ' + money(fijos.reduce((a, x) => a + x.f, 0)) + ' de pagos fijos por hacer (' + esc(fijos.map(x => x.n).join(', ')) + ').</p>' : '') + '</div>' : '') +
       '<button class="btn ghost block" type="button" data-mesan>Ver cómo va el periodo</button></div>');
@@ -116,7 +116,7 @@ function mesCard(p){
     const pl = planFor(p), R = pl ? planReal(pl, p) : null, left = pl ? planQueda(pl, p, R) : budget - bexp, daysLeft = N - ti;
     const fx = !pl ? [] : pl.items.filter(i => isFijo(i) && !fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p))).map(i => ({ i, f:Math.max(0, itemBudget(pl, i, p) - (R.r[i.id] || 0)) })).filter(x => x.f > 0);
     const fijoLeft = fx.reduce((a, x) => a + x.f, 0);
-    h += '<div class="mes-queda"><span>Te queda para gastar</span><b class="num' + (left < 0 ? ' neg' : '') + '">' + (left < 0 ? '−' : '') + money(Math.abs(left)) + '</b><small>' + daysLeft + (daysLeft === 1 ? ' día' : ' días') + ' para el cierre</small></div>' +
+    h += '<div class="mes-queda"><span>Puedes gastar según tu plan</span><b class="num' + (left < 0 ? ' neg' : '') + '">' + (left < 0 ? '−' : '') + money(Math.abs(left)) + '</b><small>' + daysLeft + (daysLeft === 1 ? ' día' : ' días') + ' para el cierre</small></div>' +
       (fijoLeft > 0 ? '<p class="note" style="padding:0;margin:0">Incluye ' + money(fijoLeft) + ' de pagos fijos por hacer (' + esc(fx.map(x => x.i.name).join(', ')) + ').</p>' : '') +
       (R && (R.out > 0 || R.fromSaved > 0) ? '<p class="note" style="padding:0;margin:0">' + (R.out > 0 ? 'Fuera del plan: <b class="warn">' + money(R.out) + '</b>' : '') + (R.out > 0 && R.fromSaved > 0 ? ' · ' : '') + (R.fromSaved > 0 ? 'pagado con tus ahorros: ' + money(R.fromSaved) : '') + '</p>' : '');
   }

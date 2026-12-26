@@ -1,10 +1,11 @@
 /* Hoja de registro: nuevo o editar gasto, ingreso, transferencia o ajuste; gasto dividido. */
-let F = null, LOCKY = 0;
+let F = null, LOCKY = 0, SHEET_T = null;
 function openSheet(html){
+  clearTimeout(SHEET_T); /* si otra hoja se cerró hace un instante, su espera ya no puede esconder la sombra de esta */
   const sh = $('#sheet'), sc = $('#scrim');
   sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
   if (!document.body.classList.contains('lock')) { LOCKY = window.scrollY; document.body.style.top = -LOCKY + 'px'; document.body.classList.add('lock'); }
-  requestAnimationFrame(() => { sh.classList.add('on'); sc.classList.add('on'); });
+  requestAnimationFrame(() => { if (sh.hidden) return; sh.classList.add('on'); sc.classList.add('on'); });
 }
 /* abre la hoja con este contenido o, si ya está abierta, la repinta sin cerrarla;
    con sc (posición) la deja en ese punto, por ejemplo 0 para volver arriba o la de antes para no saltar */
@@ -12,10 +13,19 @@ function pintarHoja(h, sc){
   const sh = $('#sheet'); if (sh.hidden) return openSheet(h);
   sh.innerHTML = '<div class="grab"></div>' + h; if (sc !== undefined) sh.scrollTop = sc;
 }
+/* la hoja se cierra de una vez, así lo que se abra enseguida nunca la encuentra a medio cerrar.
+   Lo que se ve bajar es una copia sin ids, datos ni toques, que se borra sola */
 function closeSheet(){
   const sh = $('#sheet'), sc = $('#scrim');
-  sh.classList.remove('on'); sc.classList.remove('on');
-  setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; }, 260);
+  if (!sh.hidden && sh.classList.contains('on')) {
+    const fx = sh.cloneNode(true), y = sh.scrollTop;
+    for (const x of [fx, ...fx.querySelectorAll('*')]) for (const n of x.getAttributeNames()) if (n === 'id' || n === 'name' || n.startsWith('data-')) x.removeAttribute(n);
+    fx.classList.add('sheet-out'); fx.setAttribute('aria-hidden', 'true'); fx.inert = true;
+    sh.after(fx); fx.scrollTop = y;
+    requestAnimationFrame(() => { fx.style.transform = ''; fx.classList.remove('on'); }); setTimeout(() => fx.remove(), 340);
+  }
+  sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sh.style.transform = ''; sc.classList.remove('on');
+  clearTimeout(SHEET_T); SHEET_T = setTimeout(() => { if (sh.hidden) sc.hidden = true; }, 260);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
   F = null; SM = null; BF = null; MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
 }
@@ -37,6 +47,8 @@ function txForm(t, tipo){
   F.catOpen = !F.parent; F.expand = null;
   drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i && !t) i.focus(); }, 280);
 }
+/* Más opciones sigue abierto mientras se llena el formulario */
+document.addEventListener('toggle', e => { if (F && e.target.classList && e.target.classList.contains('masop')) F.masOpen = e.target.open; }, true);
 /* la nota crece con el texto */
 function notaAlto(el){ if (!el) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
 document.addEventListener('input', e => { if (e.target.id === 'f-note') notaAlto(e.target); });
@@ -54,6 +66,7 @@ function drawForm(){
     types.map(([k, l]) => '<button type="button" data-ft="' + k + '" aria-pressed="' + (F.type === k) + '">' + l + '</button>').join('') + '</div><div class="fpage">';
   h += freqChips();
   h += '<div class="amount"><span>' + (F.type === 'ajuste' ? (F.amount < 0 ? '−' : '+') : TIPOS[F.type].signo) + '$' + '</span><input id="f-amt" class="num" inputmode="numeric" autocomplete="off" placeholder="0" value="' + (F.amount ? nf.format(Math.abs(F.amount)) : '') + '" aria-label="Valor"></div><div class="err" id="f-err"></div>';
+  let mas = '', masOn = false; /* lo menos usado va plegado al final, en "Más opciones"; se abre solo si algo de eso está activo */
   if (F.type === 'gasto' || F.type === 'ingreso') {
     const g = F.type === 'gasto', m = F.splitMode; /* gastos e ingresos se pueden dividir en varias categorías */
     const tog = !excMonto() ? '<button type="button" class="xtog" data-xmode aria-pressed="' + !!m + '">' + (m ? '✕ No dividir' : '÷ Dividir') + '</button>' : '';
@@ -63,8 +76,11 @@ function drawForm(){
     if (m) h += '</div>' + splitField() + '<div>';
     const deu = g && esDeuda(accById(F.accountId));
     /* dividido: cada fila trae su cuenta, así que aquí solo se resume de dónde sale la plata */
-    h += m ? '</div><div class="field"><span class="label">' + (g ? 'Sale de' : 'Llega a') + '</span><div class="xres" id="f-xres">' + splitCuentas() + '</div></div>' + (g ? fundField() + ajenaField() : '')
-      : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + (g ? deudaToggle() : '') + '</div>' + (deu ? '' : fundField() + excField() + (g ? ajenaField() : ''));
+    h += m ? '</div><div class="field"><span class="label">' + (g ? 'Sale de' : 'Llega a') + '</span><div class="xres" id="f-xres">' + splitCuentas() + '</div></div>' + (g ? fundField() : '')
+      : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + '</div>' + (deu ? '' : fundField() + excField());
+    if (g) mas = (m ? '' : deudaToggle()) + (deu ? '' : ajenaField());
+    masOn = deu || !!F.pending || (g && !!(F.ajena && F.ajena.on));
+    mas += '<button type="button" class="pill pendt" id="f-pend" aria-pressed="' + !!F.pending + '">' + (F.pending ? '◐ Valor aproximado: por confirmar' : '◐ ¿No recuerdas el valor exacto? Márcalo por confirmar') + '</button>';
   } else if (F.type === 'transferencia') {
     const deu = esDeuda(accById(F.toAccountId));
     h += '<div class="field"><span class="label">Desde</span>' + accChips('accountId') + '</div><div class="field"><span class="label">Hacia</span>' + (deu ? deudaNota() : accChips('toAccountId')) + deudaToggle() + '</div>' + (deu ? deudaRubro() + deudaTcNota() : '');
@@ -74,8 +90,8 @@ function drawForm(){
   /* la nota va a lo ancho y crece con el texto, para leerla completa al abrir el movimiento */
   h += '<div class="field"><label class="label" for="f-note">Nota</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" placeholder="Opcional">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
     '<div class="field"><label class="label" for="f-date">Fecha</label><input class="inp" type="date" id="f-date" value="' + F.date + '"></div>';
-  if (F.type === 'gasto' || F.type === 'ingreso') h += '<button type="button" class="pill pendt" id="f-pend" aria-pressed="' + !!F.pending + '">' + (F.pending ? '◐ Valor aproximado: por confirmar' : '◐ ¿No recuerdas el valor exacto? Márcalo por confirmar') + '</button>';
-  h += '<button class="btn accent block" type="submit">' + (F.id ? (F.pending ? 'Guardar' : 'Guardar cambios') : 'Registrar') + '</button>';
+  if (mas) h += '<details class="howto masop"' + (masOn || F.masOpen ? ' open' : '') + '><summary>Más opciones</summary><div class="masop-in">' + mas + '</div></details>';
+  h += '<p class="saldo-av" id="f-saldo" role="alert" hidden></p><button class="btn accent block" type="submit" id="f-go">' + (F.id ? (F.pending ? 'Guardar' : 'Guardar cambios') : 'Registrar') + '</button>';
   if (F.id) h += '<button class="btn block ' + (ui.delArm ? 'danger' : 'ghost') + '" type="button" id="f-del">' + (ui.delArm ? 'Toca otra vez para eliminar' : (F.grp ? 'Eliminar el ' + F.type + ' completo' : 'Eliminar movimiento')) + '</button>';
   h += '</div></form>';
   pintarHoja(h);
@@ -219,6 +235,8 @@ function submitForm(){
     if (Math.abs(F.amount) - aj - partsSum() <= 0) return err('Las partes de los demás no pueden ser todo el gasto.');
     if (F.ajena.ps.some(p => p.devuelto && !p.abonos && !p.acc)) return err('Elige a qué cuenta te llegó lo de cada persona que ya te pagó.');
   }
+  { const e = deudaCambioErr(Math.abs(F.amount) - partsSum() - excMonto() - aj); if (e) return err(e); }
+  { const c = saldoCortoForm(); if (c && F.saldoOk !== c.firma) { F.saldoOk = c.firma; return saldoMostrar(c); } }
   const t = { id: F.id || uid(), type:F.type, amount: F.type === 'ajuste' ? F.amount : Math.abs(F.amount), date:F.date, ts:Date.now(), accountId:F.accountId, note:notaCanon(F.note) };
   if (F.type === 'gasto' || F.type === 'ingreso') t.categoryId = F.sub || F.parent;
   if (F.type === 'transferencia') { t.toAccountId = F.toAccountId; if (F.parent && esDeuda(accById(F.toAccountId))) t.categoryId = F.parent; }
