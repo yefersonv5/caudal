@@ -1,10 +1,10 @@
-/* El mes en tres carpetas (Inicio): lo que entró (verde), lo que salió (coral) y lo que queda (lila).
+/* El mes en tres carpetas (Inicio): lo que entró y lo que salió en gris, y lo que queda en la carpeta principal.
    Tocar una abre su detalle (mesSheet). Debajo, Cómo va el mes (mesCard): el medio círculo con lo que te queda, los porcentajes de
    gastos, ahorro y lo que se mantiene, lo que deja gastar el plan y los accesos rápidos. */
 const pctDe = (v, base) => base > 0 ? Math.round(v / base * 100) : 0;
 const ICO = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const ICO_BILLETERA = ICO('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>');
-/* carpeta: el ícono en un círculo negro, la cifra grande y su nombre; con attrs se puede tocar y lleva una flecha */
+/* carpeta: el ícono en un círculo, la cifra grande y su nombre; con attrs se puede tocar y lleva una flecha */
 function carpeta(color, icono, valor, nombre, attrs){
   const tag = attrs ? 'button' : 'div';
   return '<' + tag + (attrs ? ' type="button" ' + attrs : '') + ' class="folder tile c-' + color + '"><span class="fico">' + icono + '</span>' + (attrs ? '<span class="tgo">' + CHEV + '</span>' : '') + '<b class="num">' + valor + '</b><span class="fn">' + nombre + '</span></' + tag + '>';
@@ -33,9 +33,9 @@ const vsAntes = (v, antes, actual) => { if (!antes) return ''; const d = Math.ro
 function mesTiles(p){
   const m = mesDatos(p);
   return '<section class="mes"><div class="tiles">' +
-    carpeta('green', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
-    carpeta('coral', tipoIcono('gasto', 20), money(m.exp), 'Salió', 'data-mesver="gasto"') +
-    carpeta((m.queda >= 0 ? 'lila' : 'ambar') + ' wide', ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos registrados', 'data-mesver="queda"') +
+    carpeta('gray', tipoIcono('ingreso', 20), money(m.inc), 'Entró', 'data-mesver="ingreso"') +
+    carpeta('gray', tipoIcono('gasto', 20), money(m.exp), 'Salió', 'data-mesver="gasto"') +
+    carpeta((m.queda >= 0 ? 'hero' : 'main') + ' wide', ICO_BILLETERA, money(Math.abs(m.queda)), m.queda >= 0 ? (m.actual ? 'Te queda' : 'Te quedó') : m.inc ? 'Gastaste de más' : 'Gastado sin ingresos registrados', 'data-mesver="queda"') +
     '</div></section>';
 }
 /* renglón de detalle: nombre a la izquierda y valor a la derecha, siempre en una línea */
@@ -79,7 +79,7 @@ document.addEventListener('click', e => {
   ui.view = 'inicio'; ui.txf = d.mesmov; ui.allTx = true; render(); setTimeout(() => { const m = $('#movs'); if (m) m.scrollIntoView(); }, 60);
 });
 /* arco de medio círculo con puntas redondas, como los anillos de iOS: used es la parte gastada (0 a 1).
-   Coral lo que salió y lila lo que queda; un punto oscuro marca dónde vas */
+   Naranja lo que salió y gris lo que queda; un punto oscuro marca dónde vas */
 function mesArco(used){
   const f = Math.max(0, Math.min(1, used)), ex = 150 - 120 * Math.cos(Math.PI * f), ey = 140 - 120 * Math.sin(Math.PI * f), d = 'M30 140A120 120 0 0 1 270 140';
   const arco = (st, extra) => '<path d="' + d + '" fill="none" style="stroke:' + st + '" stroke-width="20" stroke-linecap="round"' + (extra || '') + '/>';

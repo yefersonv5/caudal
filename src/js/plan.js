@@ -1,5 +1,5 @@
 /* ---------- plan del mes: el presupuesto como fuente única ---------- */
-const CLS = [['Ahorro', 'var(--teal)'], ['Esenciales', 'var(--green)'], ['No esenciales', 'var(--coral)']];
+const CLS = [['Ahorro', 'var(--teal)'], ['Esenciales', 'var(--lila)'], ['No esenciales', 'var(--coral)']];
 const isGastoItem = i => (i.cats || []).length > 0;
 /* pago fijo: se paga de una vez (cadenas, recibos), no se reparte día a día en el mes */
 const billCats = () => new Set((S.bills || []).filter(b => b.active !== false).map(b => b.categoryId));
@@ -140,7 +140,7 @@ function vPlan(p){
       else msg = 'Quedan ' + money(b - s);
       const sobra = (g ? 'Gastado ' : 'Guardado ') + money(s) + ' de ' + money(b);
       const c0 = g ? cat(i.cats[0]) : null;
-      out += '<button class="bullet pitem" data-pitem="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc(g ? ((c0 && c0.emoji) || '•') : '⤵') + '</span><span class="nm">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
+      out += '<button class="bullet pitem" data-pitem="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc(g ? ((c0 && c0.emoji) || '•') : '⤵') + '</span><span class="nm">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
         '<div class="btrack"><div class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%' + (g ? '' : ';background:var(--in)') + '"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCur && g && !isFijo(i) ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
         '<div class="meta num"><span>' + (g ? pctPill(s, b, cls) : '') + sobra + ((i.every || 1) > 1 ? ' · se paga ' + everyTxt(i.every) + ', apartas ' + money(i.amount) + ' al mes' : g && isFijo(i) ? ' · pago fijo' : '') + '</span><span>' + esc(accShort(i.acc)) + '</span></div></button>';
     }
@@ -417,7 +417,7 @@ document.addEventListener('change', e => {
 const pctPill = (s, b, cls) => b > 0 ? '<span class="bpct num' + (cls ? ' ' + cls : '') + '">' + Math.round(s / b * 100) + '%</span>' : '';
 
 /* ----- Inicio: avance de cada presupuesto del plan -----
-   Carpetas apiladas como las de Cuentas, en tonos suaves (SUAVES); al tocar una se abre en su sitio (ui.bud, una a la vez) */
+   Carpetas apiladas como las de Cuentas, en tres grises que se alternan; al tocar una se abre en su sitio (ui.bud, una a la vez) */
 const budMovs = (pl, it, p) => S.transactions.filter(t => (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it && enRubro(t, pl, p) > 0);
 function budCard(p){
   const pl = planFor(p); if (!pl) return '';
@@ -429,7 +429,7 @@ function budCard(p){
   const open = ui.budAll, show = open ? rows : rows.slice(0, 4);
   let h = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div>' +
     (isCur ? '<p class="note" style="padding:0;margin:-4px 0 6px">▾ dónde deberías ir hoy · │ tope</p>' : '') + '<div class="ctas-l">';
-  for (const { i, b, s } of show) {
+  for (const [n, { i, b, s }] of show.entries()) {
     const left = b - s, mx = Math.max(b, s, 1) * 1.04, ideal = b * el, c0 = cat(i.cats[0]);
     let cls = '', msg;
     const fx = isFijo(i);
@@ -437,13 +437,13 @@ function budCard(p){
     else if (fx) [cls, msg] = fijoState(s, b);
     else { msg = 'Quedan ' + money(Math.max(0, left)); if (isCur && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = msg.replace('Quedan', 'Rápido, quedan'); } }
     const on = ui.bud === i.id;
-    /* guardada: emoji, nombre, lo que queda, la barra y el porcentaje. El tono suave solo distingue la carpeta; el estado va en la barra y el texto */
-    const cab = '<span class="bfol-h"><span class="fico" aria-hidden="true">' + esc((c0 && c0.emoji) || '•') + '</span><span class="cta-n">' + esc(i.name) + '</span><span class="am num ' + cls + '">' + msg.replace(/^([^$]+) (\$.+)$/, '<small>$1</small>$2') + '</span></span>' +
+    /* guardada: emoji, nombre, lo que queda, la barra y el porcentaje. El gris solo distingue la carpeta; el estado va en la barra y el texto */
+    const cab = '<span class="bfol-h"><span class="fico" aria-hidden="true">' + esc((c0 && c0.emoji) || '•') + '</span><span class="cta-n">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + cls + '">' + msg.replace(/^([^$]+) (\$.+)$/, '<small>$1</small>$2') + '</span></span>' +
       '<span class="bfol-b"><span class="btrack"><span class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></span><span class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></span>' + (isCur && !fx ? '<span class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></span>' : '') + '</span>' + pctPill(s, b, cls) + '</span>';
-    const tono = ' style="--c:' + SUAVES[gasto.indexOf(i) % SUAVES.length] + '"'; /* por su lugar en el plan: no cambia al reordenarse la lista */
-    if (!on) { h += '<button type="button" class="folder bfol"' + tono + ' data-budver="' + esc(i.id) + '" aria-expanded="false">' + cab + '</button>'; continue; }
+    const capa = 'k' + (n % 3 + 1);
+    if (!on) { h += '<button type="button" class="folder bfol ' + capa + '" data-budver="' + esc(i.id) + '" aria-expanded="false">' + cab + '</button>'; continue; }
     const ult = budMovs(pl, i, p).sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0));
-    h += '<section class="folder bfol on"' + tono + '><button type="button" class="bfol-c" data-budver="' + esc(i.id) + '" aria-expanded="true">' + cab + '</button>' +
+    h += '<section class="folder bfol on"><button type="button" class="bfol-c" data-budver="' + esc(i.id) + '" aria-expanded="true">' + cab + '</button>' +
       '<div class="cta-d">' + dato('Llevas', money(s) + ' de ' + money(b)) + (fx ? dato('Tipo', 'Pago fijo') : isCur ? dato('A hoy deberías ir en', money(ideal)) + (daysLeft && left > 0 ? dato('Te alcanza para', money(left / daysLeft) + ' por día') : '') : '') + '</div>' +
       (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.slice(0, 3).map(t => dato(esc(txCells(t).desc) + ' · ' + fmtShort(parseISO(t.date)), money(enRubro(t, pl, p)))).join('') + '</div>' : '') +
       '<div class="cta-b"><button type="button" class="btn sm" data-pbud="' + esc(i.id) + '">' + (ult.length ? 'Ver ' + plural(ult.length, 'gasto', 'gastos') : 'Ver detalle') + '</button><button type="button" class="btn sm sec" data-pitemgo="' + esc(i.id) + '">Editar en el plan</button></div></section>';
