@@ -2,7 +2,7 @@
    Crear y editar una cuenta en la misma hoja: nombre, si cuenta en el disponible y su lugar en la lista.
    Las tarjetas de crédito no se crean aquí: tienen su propio apartado. Si se abre una tarjeta que ya existe,
    la hoja deja ajustar de qué cuenta se paga, el día de corte y el de pago. Ocultar, volver a mostrar y
-   eliminar (solo si no la usa nada; si no, se oculta). Las cuentas no se agrupan en pantalla: el grupo se
+   eliminar (si algo la usa, primero se elige a qué cuenta pasa todo: cuentaPasar). Las cuentas no se agrupan en pantalla: el grupo se
    asigna solo por dentro (grupoAuto), porque la IA y algunos cálculos reconocen el efectivo y el ahorro por él.
    Una cuenta puede ir dentro de otra como subcuenta (parentAcc): solo un nivel, y nunca una tarjeta.
    Las deudas tienen su propia tarjeta en Cuentas (deudas.js). */
@@ -15,7 +15,29 @@ function cuentaEnUso(id){
   if ((S.recurring || []).some(r => r.accountId === id)) return 'un pago fijo';
   if ((S.plans || []).some(p => p.from === id || p.surplus === id || (p.items || []).some(i => i.acc === id))) return 'tu plan';
   if (S.accounts.some(a => a.card && a.card.pocket === id)) return 'una tarjeta que se paga desde ella';
+  if ((S.settings.exc || {}).ahorro === id) return 'la regla de Excedentes';
+  if (metasList().some(m => m.acc === id)) return 'una meta';
   return '';
+}
+/* a dónde puede pasar todo lo de una cuenta que se elimina: otra a la vista del mismo tipo (tarjeta con tarjeta), nunca una deuda */
+const cuentasDestino = id => { const t = isCard(accById(id)); return S.accounts.filter(x => x.id !== id && !x.hidden && !esDeuda(x) && x.parentAcc !== id && isCard(x) === t).sort(ordenCuenta); };
+/* transferencias entre las dos cuentas: al unirlas quedarían de una cuenta a sí misma, así que se quitan (el saldo total no cambia) */
+const entreCuentas = (x, y) => S.transactions.filter(t => t.type === 'transferencia' && ((t.accountId === x && t.toAccountId === y) || (t.accountId === y && t.toAccountId === x)));
+/* pasa todo lo de una cuenta a otra: movimientos, recibos, pagos fijos, planes (también borradores), tarjeta, metas y reglas.
+   Devuelve cuántos movimientos pasaron */
+function cuentaPasar(de, a){
+  const fuera = new Set(entreCuentas(de, a).map(t => t.id)), cambia = (o, k) => { if (o && o[k] === de) o[k] = a; }; let n = 0;
+  S.transactions = S.transactions.filter(t => !fuera.has(t.id));
+  for (const t of S.transactions) { if (t.accountId === de || t.toAccountId === de) n++; cambia(t, 'accountId'); cambia(t, 'toAccountId'); cambia(t, 'fund'); }
+  for (const l of [S.bills, S.recurring, metasList(), (S.inbox || []).map(x => x.item)]) for (const x of l || []) { cambia(x, 'accountId'); cambia(x, 'acc'); }
+  for (const p of S.plans || []) { cambia(p, 'from'); cambia(p, 'surplus'); for (const i of p.items || []) cambia(i, 'acc');
+    /* la cuenta que reparte el sueldo no puede ser también el destino: ese rubro queda sin traslado */
+    if (p.surplus === p.from) p.surplus = null; for (const i of p.items || []) if (i.acc && i.acc === p.from) i.acc = null; }
+  for (const c of S.accounts) cambia(c.card, 'pocket');
+  for (const t of S.transactions) if (t.fund) { const c = cardOf(t.accountId); if (!c || t.fund === cardPocket(c)) delete t.fund; } /* ya sale del bolsillo que paga la tarjeta */
+  cambia(S.settings.exc, 'ahorro'); cambia(S, 'lastAccount');
+  for (const k in S.cardMap || {}) cambia(S.cardMap, k);
+  limpiarMovHuerfanos(); return n;
 }
 /* grupo interno según el nombre y el tipo */
 const grupoAuto = (nombre, tarjeta) => tarjeta ? 'Tarjetas' : /efectivo|billete/i.test(nombre) ? 'Efectivo' : /ahorro|cdt|bolsillo/i.test(nombre) ? 'Ahorro' : 'Cuentas';
@@ -49,9 +71,15 @@ function accEditDraw(){
   if (!nuevo) { const uso = cuentaEnUso(AE.id) || (misSubs.length ? plural(misSubs.length, 'subcuenta', 'subcuentas') : ''), l = hermanas(AE.id), i = l.findIndex(x => x.id === AE.id);
     if (l.length > 1 && i >= 0) h += '<div class="field"><span class="label">Lugar en la lista: ' + (i + 1) + ' de ' + l.length + '</span><div class="two">' +
       '<button class="btn ghost" type="button" data-accmove="' + esc(AE.id) + '" data-dir="-1"' + (i ? '' : ' disabled') + '>' + ICO_SUBIR + ' Subir</button><button class="btn ghost" type="button" data-accmove="' + esc(AE.id) + '" data-dir="1"' + (i < l.length - 1 ? '' : ' disabled') + '>' + ICO_BAJAR + ' Bajar</button></div></div>';
+    const mover = uso && !misSubs.length, dest = mover ? cuentasDestino(AE.id) : [], d0 = dest.find(x => x.id === AE.mover);
+    if (mover && dest.length) h += '<div class="field"><label class="label" for="ae-mover">Para eliminarla, ¿a qué cuenta pasa todo?</label><select class="inp" id="ae-mover"><option value="">Elige una cuenta…</option>' +
+      dest.map(x => '<option value="' + esc(x.id) + '"' + (x === d0 ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>' +
+      (d0 ? (() => { const n = entreCuentas(AE.id, d0.id).length, sal = balances()[AE.id] || 0;
+        return '<span class="tile-s">Sus movimientos quedan en ' + esc(accShort(d0.id)) + ' con las mismas fechas y valores' + (sal ? ', y su saldo de ' + money(sal) + ' se junta allá' : '') + '.' +
+          (n ? ' Se ' + (n === 1 ? 'quita 1 transferencia' : 'quitan ' + n + ' transferencias') + ' entre las dos, porque quedarían de la cuenta a sí misma.' : '') + ' Antes se guarda una copia en Ajustes › Datos.</span>'; })() : '') + '</div>';
     h += '<div class="two"><button class="btn ghost" type="button" data-aehide>' + (a.hidden ? 'Volver a mostrar' : 'Ocultar') + '</button>' +
-      '<button class="btn ghost' + (AE.del ? ' danger' : '') + '" type="button" data-aedel' + (uso ? ' disabled' : '') + '>' + (AE.del ? '¿Seguro? Eliminar' : 'Eliminar') + '</button></div>' +
-      '<p class="note" style="padding:0;margin:0">' + (uso ? 'No se puede eliminar porque la usa ' + uso + '. Ocúltala: deja de salir en tus listas y su historial se conserva.' : 'Ocultarla la quita de tus listas sin borrar nada.') + '</p>'; }
+      '<button class="btn ghost' + (AE.del ? ' danger' : '') + '" type="button" data-aedel' + ((mover ? !d0 : uso) ? ' disabled' : '') + '>' + (AE.del ? '¿Seguro? Eliminar' : mover ? 'Pasar y eliminar' : 'Eliminar') + '</button></div>' +
+      '<p class="note" style="padding:0;margin:0">' + (misSubs.length ? 'Para eliminarla, primero saca o elimina sus subcuentas. ' : uso ? 'La usa ' + uso + '. ' : '') + 'Ocultarla la quita de tus listas sin borrar nada.' + '</p>'; }
   h += '</div>';
   pintarHoja(h);
 }
@@ -95,12 +123,15 @@ document.addEventListener('click', e => {
   if (d.aeapart !== undefined) { AE.apart = !AE.apart; return accEditDraw(); }
   if (d.aego !== undefined) return accEditGuardar();
   if (d.aehide !== undefined) { const a = accById(AE.id); a.hidden = !a.hidden; save(); AE = null; closeSheet(); render(); return toast(a.hidden ? 'Cuenta oculta' : 'Cuenta visible de nuevo'); }
-  if (d.aedel !== undefined) { if (cuentaEnUso(AE.id)) return;
+  if (d.aedel !== undefined) { const uso = cuentaEnUso(AE.id), to = uso ? cuentasDestino(AE.id).find(x => x.id === AE.mover) : null;
+    if (subsDe(AE.id).length || (uso && !to)) return;
     if (!AE.del) { AE.del = true; return accEditDraw(); }
+    let n = 0; if (to) { copiaPrevia(); n = cuentaPasar(AE.id, to.id); }
     S.accounts = S.accounts.filter(x => x.id !== AE.id); if (S.lastAccount === AE.id) delete S.lastAccount;
-    save(); AE = null; closeSheet(); render(); return toast('Cuenta eliminada'); }
+    save(); AE = null; closeSheet(); render(); return toast(to ? 'Cuenta eliminada: ' + plural(n, 'movimiento pasó', 'movimientos pasaron') + ' a ' + accShort(to.id) : 'Cuenta eliminada', to ? 3500 : 2000); }
 }, true);
 document.addEventListener('input', e => { if (e.target.id === 'ae-bal') pesosCampo(e.target); });
+document.addEventListener('change', e => { if (e.target.id !== 'ae-mover' || !AE) return; aeLeer(); AE.mover = e.target.value; AE.del = false; const y = $('#sheet').scrollTop; accEditDraw(); $('#sheet').scrollTop = y; });
 
 /* ----- orden: subir o bajar una cuenta entre sus hermanas (las principales entre sí, las subcuentas dentro de su cuenta) ----- */
 const hermanas = id => { const a = accById(id); return a && a.parentAcc ? subsDe(a.parentAcc) : cuentasOrden().filter(x => !madreDe(x)); };

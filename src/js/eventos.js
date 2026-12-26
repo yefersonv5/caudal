@@ -112,7 +112,10 @@ document.addEventListener('click', e => {
     if (!st.open) { const i = document.querySelector('[data-xamt="' + d.k.slice(1) + '"]'); if (i && !p.amount) i.focus(); } return; }
   if (d.xdel !== undefined) { syncForm(); F.parts.splice(+d.xdel, 1); if (!F.parts.length) F.splitMode = null; return drawForm(); }
   if (d.sign) { syncForm(); F.amount = Math.abs(F.amount) * Number(d.sign); return drawForm(); }
-  if (el.id === 'f-del') { if (!ui.delArm) { ui.delArm = true; el.className = 'btn block danger'; el.textContent = 'Toca otra vez para eliminar'; return; }
+  if (el.id === 'f-del') {
+    /* una deuda con abonos no se borra sola: quedarían pagos sin deuda. Se abre su detalle para quitarlos primero */
+    const dv = deudaConAbonos(); if (dv) { closeSheet(); deudaVerSheet(dv.t.id); return toast('Tiene abonos por ' + money(dv.pagado) + '. Elimínalos primero, desde aquí.', 4500); }
+    if (!ui.delArm) { ui.delArm = true; el.className = 'btn block danger'; el.textContent = 'Toca otra vez para eliminar'; return; }
     txBorrar([F.id]); save(); const ret = CQ_RET; closeSheet(); render(); if (ret) setTimeout(ret, 300); return toast('Movimiento eliminado'); }
 });
 $('#scrim').addEventListener('click', closeSheet);
@@ -173,3 +176,4 @@ document.addEventListener('submit', e => {
 });
 
 render();
+window.caudalListo = true; /* abrió bien: head.html no ofrece la página de rescate */

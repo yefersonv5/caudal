@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141311">
+<title>Caudal · Rescate de datos</title>
+<style>
+body{margin:0;background:#141311;color:#F8F6F7;font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:520px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 18px calc(40px + env(safe-area-inset-bottom,0px))}
+h1{font-size:24px;line-height:1.2;margin:4px 0 8px}
+p{margin:6px 0;color:#BDB9B6}
+.card{border-radius:20px;padding:12px 16px;margin:14px 0;background:#2A2927}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #45423F}
+.fila:first-child{border-top:0}
+.fila b{text-align:right}
+.fila small{display:block;color:#BDB9B6}
+button,.btn{display:block;box-sizing:border-box;width:100%;margin:12px 0 6px;padding:15px;border:0;border-radius:999px;background:#FC5602;color:#141311;font:600 16px system-ui,sans-serif;text-align:center;text-decoration:none}
+.fila button{flex:none;width:auto;margin:0;padding:9px 14px;font-size:14px;background:#F8F6F7}
+.btn.sec{background:#2A2927;color:#F8F6F7}
+input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #6B6764;border-radius:16px;background:#141311;color:#F8F6F7;font-size:20px;text-align:center;letter-spacing:.4em}
+.err{color:#FF9A63}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Rescate de datos de Caudal</h1>
+<p>Esta página solo lee lo que Caudal tiene guardado en este dispositivo y te deja guardarlo en un archivo. No cambia ni borra nada.</p>
+<form class="card" id="clave" hidden><p>Escribe tu clave de Caudal</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Clave de 4 dígitos"><p class="err" id="perr" role="alert"></p><button type="submit">Seguir</button></form>
+<div id="datos" hidden>
+<div class="card" id="resumen"></div>
+<button id="bajar" type="button" hidden>Guardar mis datos</button>
+<div class="card" id="copias" hidden></div>
+<p>El archivo se restaura en Caudal, en Ajustes › Datos. No incluye tu contraseña ni tu sesión.</p>
+</div>
+<a class="btn sec" href="./">Volver a Caudal</a>
+</main>
+<script>
+/* Página aparte de la app: no carga el código de Caudal ni Supabase, solo lee y descarga, para que sirva aunque la app esté dañada.
+   Lee plata.v1 (localStorage) y las copias diarias (IndexedDB caudal-copias, sin crearla si no existe). Nunca toca caudal.auth (la sesión).
+   En el iPhone, la app instalada y Safari guardan sus datos por separado: por eso se llega aquí desde la app (head.html y Ajustes › Datos).
+   Si los datos tienen clave, la pide antes de mostrar algo (misma huella PBKDF2 de clave.js). */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+  var fila = function(a, b){ return '<div class="fila"><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>'; };
+  var raw = null, datos = null, malos = '', copias = [];
+  try { raw = localStorage.getItem('plata.v1'); } catch (e) { malos = e.message; }
+  if (raw) try { datos = JSON.parse(raw); } catch (e) { malos = e.message; }
+
+  /* en el celular se comparte (Guardar en Archivos); si no se puede, se descarga */
+  function guardar(txt, nombre){
+    var bajar = function(){ var u = URL.createObjectURL(new Blob([txt], { type:'application/json' })), a = document.createElement('a');
+      a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 10000); };
+    try { var f = new File([txt], nombre, { type:'application/json' });
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files:[f] })) { navigator.share({ files:[f] }).catch(function(e){ if (e.name !== 'AbortError') bajar(); }); return; }
+    } catch (e) {}
+    bajar();
+  }
+  function pintarCopias(){
+    if (!copias.length) return;
+    $('copias').hidden = false;
+    $('copias').innerHTML = '<p>Copias en este dispositivo</p>' + copias.map(function(c, i){ return '<div class="fila"><span>' + esc(new Date(c.ts).toLocaleString('es-CO', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' })) + '<small>' + (c.n || 0) + ' movimientos</small></span><button type="button" data-i="' + i + '">Guardar</button></div>'; }).join('');
+  }
+  function mostrar(){
+    $('clave').hidden = true; $('datos').hidden = false;
+    var h = '';
+    if (datos) { var tx = datos.transactions || [], ult = tx.reduce(function(m, t){ return t.date > m ? t.date : m; }, '');
+      h = fila('Movimientos', tx.length) + fila('Último movimiento', ult || 'ninguno') + fila('Cuentas', (datos.accounts || []).length);
+      try { h += fila('Cambios sin subir a la nube', localStorage.getItem('caudal.pending') === '1' ? 'Sí' : 'No'); } catch (e) {} }
+    else h = '<p class="err">' + (malos ? 'Los datos guardados están dañados: ' + esc(malos) + '. Usa una de las copias de abajo.' : 'No hay datos de Caudal en este navegador. Si usas la app instalada, abre esta página desde ella.') + '</p>';
+    $('resumen').innerHTML = h; $('bajar').hidden = !raw;
+    try {
+      var r = indexedDB.open('caudal-copias');
+      r.onupgradeneeded = function(){ r.transaction.abort(); }; /* no existía: no se crea */
+      r.onsuccess = function(){ var db = r.result; if (!db.objectStoreNames.contains('copias')) return db.close();
+        var q = db.transaction('copias', 'readonly').objectStore('copias').getAll();
+        q.onsuccess = function(){ copias = (q.result || []).sort(function(a, b){ return b.ts - a.ts; }); db.close(); pintarCopias(); }; };
+    } catch (e) {}
+  }
+  var hoy = function(){ return new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-'); };
+  $('bajar').onclick = function(){ guardar(raw, 'caudal-rescate-' + hoy() + '.json'); };
+  $('copias').onclick = function(e){ var b = e.target.closest('button'), c = b && copias[+b.dataset.i]; if (c) guardar(c.data, 'caudal-copia-' + c.id + '.json'); };
+
+  var pin = datos && datos.settings && datos.settings.pin, fallos = 0;
+  if (!pin || !window.crypto || !crypto.subtle) return mostrar();
+  $('clave').hidden = false;
+  $('clave').onsubmit = async function(e){
+    e.preventDefault(); var v = $('pin').value; $('pin').value = ''; if (fallos >= 5) return;
+    var b = function(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); };
+    var k = await crypto.subtle.importKey('raw', new TextEncoder().encode(v), 'PBKDF2', false, ['deriveBits']);
+    var x = new Uint8Array(await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt:b(pin.salt), iterations:pin.iter }, k, 256));
+    if (btoa(String.fromCharCode.apply(null, x)) === pin.hash) return mostrar();
+    fallos++; $('perr').textContent = fallos >= 5 ? 'Demasiados intentos. Espera un minuto.' : 'Clave incorrecta.';
+    if (fallos >= 5) setTimeout(function(){ fallos = 0; $('perr').textContent = ''; }, 60000);
+  };
+})();
+</script>
+</body>
+</html>

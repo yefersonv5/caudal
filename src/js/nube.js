@@ -49,7 +49,8 @@ async function fetchAll(table){
 }
 /* Sin internet la app trabaja sobre lo guardado en el celular. Al volver la conexión se MEZCLA con la nube, nunca se reemplaza a ciegas.
    'caudal.base' guarda, por tabla, cada fila de la última sincronización buena con una huella de su contenido. Con eso se sabe, fila por fila:
-   - está en los dos lados: gana el lado que manda (el celular si tiene cambios pendientes, si no la nube);
+   - está en los dos lados: gana el lado que manda (el celular si tiene cambios pendientes, si no la nube). Pero si el celular manda
+     y esa fila sigue aquí igual que en la base, el cambio se hizo en otro dispositivo: se toma la de la nube;
    - está en un solo lado y no estaba en la base: es nueva, se conserva;
    - está en un solo lado y sí estaba en la base: el otro lado la borró. Se borra solo si no cambió desde la base;
      si cambió, se conserva (es preferible que reaparezca algo a perder un movimiento).
@@ -80,11 +81,13 @@ function mezclar(local, remote, base, pending){
   let n = 0;
   for (const t of TABLAS) { if (t === 'settings') continue;
     const b = base && base[t] && !Array.isArray(base[t]) ? base[t] : null;
-    const borradoSinCambios = (k, snap) => b && k in b && b[k] === huella(snap[t].get(k));
+    const sinCambios = (k, snap) => b && k in b && b[k] === huella(snap[t].get(k));
     /* filas que solo tiene el lado que no manda: nuevas (se traen) o borradas por el que manda (se respetan si no cambiaron) */
-    const traer = [...ssnap[t].keys()].filter(k => !dsnap[t].has(k) && !borradoSinCambios(k, ssnap));
+    const traer = [...ssnap[t].keys()].filter(k => !dsnap[t].has(k) && !sinCambios(k, ssnap));
     /* filas que solo tiene el lado que manda y que el otro borró sin que aquí cambiaran: se quitan */
-    const quitar = [...dsnap[t].keys()].filter(k => !ssnap[t].has(k) && borradoSinCambios(k, dsnap));
+    const quitar = [...dsnap[t].keys()].filter(k => !ssnap[t].has(k) && sinCambios(k, dsnap));
+    const deLaNube = !pending || !b ? [] : [...lsnap[t].keys()].filter(k => rsnap[t].has(k) && lsnap[t].get(k) !== rsnap[t].get(k) && sinCambios(k, lsnap));
+    if (deLaNube.length) { quitarFilas(dst, t, deLaNube); copiarFilas(dst, src, t, deLaNube); }
     if (traer.length) { copiarFilas(dst, src, t, traer); if (t === 'transactions' && !pending) n += traer.length; }
     if (quitar.length) quitarFilas(dst, t, quitar); }
   dst.accounts.sort((a, b) => (a.order || 0) - (b.order || 0)); dst.categories.sort((a, b) => (a.order || 0) - (b.order || 0)); sortTx(dst);

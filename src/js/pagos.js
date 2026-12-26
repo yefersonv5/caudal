@@ -1,15 +1,18 @@
 /* Frecuentes de un toque y pagos programados (suscripciones y cobros fijos). */
 /* ----- frecuentes: un toque ----- */
+/* lo que registra la app sola: su nota no la escribiste tú, así que no se propone para repetir */
+const SRC_APP = ['programado', 'tarjeta', 'omitido', 'diapago', 'plan', 'sobrante', 'extra', 'cuadre', 'intereses', 'deuda', 'ajena'];
 /* movimientos que repites cada tanto, aunque no valgan lo mismo: misma nota y categoría (o mismas cuentas en una transferencia) en los últimos 6 meses.
    Al tocarlos se llena todo con lo de la última vez y el valor queda listo para cambiarlo. */
 function frequent(type){
   const since = iso(new Date(Date.now() - 180 * 864e5)), g = {};
-  for (const t of S.transactions) { if (t.type !== type || t.date < since || !t.note || t.grp || t.src === 'programado' || hiddenTx(t)) continue;
+  for (const t of S.transactions) { if (t.type !== type || t.date < since || !t.note || t.grp || SRC_APP.includes(t.src) || hiddenTx(t)) continue;
     if (type === 'transferencia') { if (esDeuda(accById(t.accountId)) || esDeuda(accById(t.toAccountId)) || t.lig) continue; } else if (!t.categoryId) continue;
     const k = norm(t.note) + '|' + (type === 'transferencia' ? t.accountId + '|' + t.toAccountId : t.categoryId);
     const e = g[k] = g[k] || { n:0, last:t }; e.n++; if (t.date > e.last.date || (t.date === e.last.date && (t.ts || 0) > (e.last.ts || 0))) e.last = t; }
   const reciente = d => d >= iso(new Date(Date.now() - 45 * 864e5)) ? 2 : 1;
-  return Object.values(g).filter(e => e.n >= 2).sort((a, b) => b.n * reciente(b.last.date) - a.n * reciente(a.last.date) || b.last.date.localeCompare(a.last.date)).slice(0, 8)
+  const notas = new Set(), sinRepetir = e => { const k = norm(e.last.note); return !notas.has(k) && !!notas.add(k); }; /* una vez cada nota */
+  return Object.values(g).filter(e => e.n >= 2).sort((a, b) => b.n * reciente(b.last.date) - a.n * reciente(a.last.date) || b.last.date.localeCompare(a.last.date)).filter(sinRepetir).slice(0, 3)
     .map(e => ({ note:e.last.note, categoryId:e.last.categoryId, accountId:e.last.accountId, toAccountId:e.last.toAccountId || null, amount:e.last.amount }));
 }
 let FQ = [];

@@ -77,7 +77,7 @@ document.addEventListener('click', e => {
     if (!drag) return; drag = false;
     const a = track[0], z = track[track.length - 1], v = z && a && z[0] > a[0] ? (z[1] - a[1]) / (z[0] - a[0]) : 0; /* px por ms */
     s.style.transition = ''; if (c) c.style.opacity = '';
-    if (dy > 80 || (v > 0.4 && dy > 24)) { s.style.transform = 'translateY(100%)'; setTimeout(() => { s.style.transform = ''; }, 300); closeSheet(); }
+    if (dy > 80 || (v > 0.4 && dy > 24)) closeSheet(); /* baja desde donde la soltó el dedo */
     else s.style.transform = '';
   };
   document.addEventListener('touchend', end, { passive:true });

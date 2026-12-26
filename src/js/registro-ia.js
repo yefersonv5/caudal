@@ -320,6 +320,9 @@ function reviewSave(){
     else if (it.type === 'gasto' && ajenasSuma(it) && ajenasSuma(it) >= it.amount) it.err = 'Las partes de los demás no pueden ser todo el gasto.';
     if (it.err) bad = true; });
   if (bad) return drawReview();
+  /* lo que llegó del banco ya pasó: el aviso de saldo es solo para lo que escribes o dictas */
+  if (SM.origin !== 'inbox') { const c = saldoCorto(SM.items.map(it => ({ type:it.type, amount:it.amount, accountId:it.accountId, toAccountId:it.toAccountId })));
+    if (c && SM.saldoOk !== c.firma) { SM.saldoOk = c.firma; drawReview(saldoTxt(c)); $('#rv-save').textContent = 'Guardar de todos modos'; return; } }
   const hechos = guardarItems(SM.items), last = hechos[hechos.length - 1];
   if (SM.origin === 'inbox') S.inbox = (S.inbox || []).filter(x => !SM.items.some(it => it.inboxId === x.id) && !SM.discarded?.includes(x.id));
   save();
