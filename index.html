@@ -1256,7 +1256,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261227025121';
+const BUILD = '20261227025445';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -4431,26 +4431,41 @@ document.addEventListener('click', e => {
 /* ----- al registrar: cuánto queda en ese presupuesto antes de guardar ----- */
 /* lo que de verdad cuenta en el presupuesto: el total sin las otras partes, lo de Excedentes ni la parte de otra persona */
 const tuParte = () => Math.max(0, Math.abs(F.amount || 0) - partsSum() - excMonto() - ajenaMonto());
+/* de lo que se está registrando, cuánto descuenta del rubro y cuánto sale de un ahorro. Cada parte de un gasto dividido
+   cuenta por aparte, según con qué cuenta o bolsillo se paga */
+function formRubro(pl, it){
+  const r = { plan:0, ahorro:0, de:new Set() }, date = F.date || iso(new Date());
+  const suma = (acc, fund, v) => { const f = cardOf(acc) ? fund || null : null;
+    if (pagaAhorro({ type:'gasto', date, accountId:acc, fund:f }, pl, it)) { r.ahorro += v; r.de.add(f || acc); } else r.plan += v; };
+  suma(F.accountId, F.fund, tuParte());
+  for (const p of F.parts || []) if (itemOfCat(pl, p.cat) === it) suma(p.acc, p.fund, p.amount || 0);
+  return r;
+}
 function formBud(){
   if (!F || F.type !== 'gasto' || !(F.sub || F.parent)) return '';
-  const cid = F.sub || F.parent, p = periodFor(F.date || iso(new Date())), pl = planFor(p);
-  let name, b, s = 0;
-  const it = pl && itemOfCat(pl, cid);
-  if (it && quietItem(it)) return '<div class="fbud" id="f-bud" data-left=""><span>' + esc(it.name) + ': se paga ' + everyTxt(it.every) + ' con lo que apartas, no cuenta como exceso</span></div>';
-  if (pagaAhorro({ type:'gasto', date:F.date || iso(new Date()), accountId:F.accountId, fund:cardOf(F.accountId) ? F.fund : null }, pl, it)) return '<div class="fbud" id="f-bud" data-left=""><span>Sale de ' + esc(accShort(cardOf(F.accountId) ? F.fund : F.accountId)) + ': no se descuenta de ' + esc(it.name) + '</span></div>';
-  if (pl && pl.surplus && excOn(p) && excTodo(pl)) return '<div class="fbud" id="f-bud" data-left=""><span>Se paga con Excedentes: no se descuenta del presupuesto</span></div>';
-  if (it) { name = it.name; b = itemBudget(pl, it, p); for (const t of S.transactions) if (t.id !== F.id && (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it) s += enRubro(t, pl, p); }
-  else { const pc = parentOf(cat(cid)); b = pc && (S.budgets || {})[pc.id]; if (!b) return pl ? '<div class="fbud" id="f-bud" data-left="" ><span>Fuera del plan</span></div>' : ''; name = pc.name;
-    for (const t of S.transactions) if (t.id !== F.id && t.type === 'gasto' && inP(t, p) && parentOf(cat(t.categoryId)) === pc) s += t.amount; }
-  return '<div class="fbud" id="f-bud" data-left="' + (b - s) + '" data-name="' + esc(name) + '">' + fbudTxt(name, b - s, tuParte()) + '</div>';
+  const caja = h => '<div class="fbud" id="f-bud">' + h + '</div>';
+  const cid = F.sub || F.parent, p = periodFor(F.date || iso(new Date())), pl = planFor(p), it = pl && itemOfCat(pl, cid);
+  if (it && quietItem(it)) return caja('<span>' + esc(it.name) + ': se paga ' + everyTxt(it.every) + ' con lo que apartas, no cuenta como exceso</span>');
+  if (pl && pl.surplus && excOn(p) && excTodo(pl)) return caja('<span>Se paga con Excedentes: no se descuenta del presupuesto</span>');
+  /* lo ya gastado, sin este gasto ni sus otras partes */
+  const otro = t => t.id !== F.id && !(F.grp && t.grp === F.grp && t.type === 'gasto') && inP(t, p);
+  if (it) {
+    const r = formRubro(pl, it), de = [...r.de].map(accShort).join(' y ');
+    if (r.de.size && !r.plan) return caja('<span>Sale de ' + esc(de) + ': no se descuenta de ' + esc(it.name) + '</span>');
+    const s = S.transactions.reduce((a, t) => a + ((t.type === 'gasto' || t.type === 'transferencia') && otro(t) && itemOfCat(pl, t.categoryId) === it ? enRubro(t, pl, p) : 0), 0);
+    return caja(fbudTxt(it.name, itemBudget(pl, it, p) - s, r.plan) + (r.ahorro ? '<br><span>Descuenta <b>' + money(r.plan) + '</b>; ' + money(r.ahorro) + ' salen de ' + esc(de) + '</span>' : ''));
+  }
+  const pc = parentOf(cat(cid)), b = pc && (S.budgets || {})[pc.id]; if (!b) return pl ? caja('<span>Fuera del plan</span>') : '';
+  const s = S.transactions.reduce((a, t) => a + (t.type === 'gasto' && otro(t) && parentOf(cat(t.categoryId)) === pc ? t.amount : 0), 0);
+  return caja(fbudTxt(pc.name, b - s, tuParte()));
 }
 function fbudTxt(name, left, amt){
   if (!amt) return left >= 0 ? '<span>' + esc(name) + ': te quedan <b>' + money(left) + '</b></span>' : '<span>' + esc(name) + ': ya te pasaste <b class="neg">' + money(-left) + '</b></span>';
   const after = left - amt;
   return after >= 0 ? '<span>' + esc(name) + ': después de este gasto te quedan <b>' + money(after) + '</b></span>' : '<span>' + esc(name) + ': con este gasto te pasas <b class="neg">' + money(-after) + '</b></span>';
 }
-/* el aviso se actualiza al escribir el valor en el listener de eventos.js, con tuParte() */
-const fbudRefrescar = () => { const fb = $('#f-bud'); if (fb && fb.dataset.left !== '') fb.innerHTML = fbudTxt(fb.dataset.name, +fb.dataset.left, tuParte()); };
+/* el aviso se rehace al escribir un valor o cambiar con qué se paga una parte (eventos.js) */
+const fbudRefrescar = () => { const fb = $('#f-bud'); if (fb) fb.outerHTML = formBud(); };
 
 /* ----- repartir lo que sobró del mes: a Excedentes o entre los bolsillos de ahorro.
    Con la regla de Excedentes activa (excedentes.js) la hoja llega ya repartida: parte a Excedentes hasta su techo,
@@ -5534,13 +5549,15 @@ function syncFund(t){
   S.transactions.push({ id:uid(), type:'transferencia', amount:t.amount, date:t.date, ts:Date.now(), accountId:t.fund, toAccountId:pk, note, src:'tarjeta', auto:t.id, pending:true });
 }
 
+/* bolsillos con los que se puede pagar una compra de la tarjeta: el suyo y los de ahorro */
+const fondosTc = pk => S.accounts.filter(a => !a.hidden && !isCard(a) && (a.id === pk || /ahorro/i.test(a.group || '')));
 /* campo "Se paga con" en el formulario */
 function fundField(){
   const card = F.type === 'gasto' ? cardOf(F.accountId) : null; if (!card) return '';
   const pk = cardPocket(card); if (!F.fund) F.fund = pk;
   const omitido = F.id && S.transactions.find(x => x.auto === F.id && x.pending && movOmitido(x) && x.accountId === F.fund);
-  const opts = S.accounts.filter(a => !a.hidden && !isCard(a) && (a.id === pk || /ahorro/i.test(a.group || '')));
-  return '<div class="field"><span class="label">Se paga con</span><div class="cgrid">' + opts.map(a => '<button type="button" class="ctile sm" data-fa="fund" data-id="' + esc(a.id) + '" aria-pressed="' + (F.fund === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div>' +
+  const opts = fondosTc(pk);
+  return '<div class="field"><span class="label">' + ((F.parts || []).length ? 'La parte 1 se paga con' : 'Se paga con') + '</span><div class="cgrid">' + opts.map(a => '<button type="button" class="ctile sm" data-fa="fund" data-id="' + esc(a.id) + '" aria-pressed="' + (F.fund === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div>' +
     (F.fund && F.fund !== pk ? '<p class="note" style="padding:0;margin:4px 0 0">' + (omitido ? 'Omitiste el traslado de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + '. <button type="button" class="xtog" data-movvolver="' + esc(omitido.id) + '">Volver a mostrarlo</button>'
       : 'Te queda pendiente pasar el valor de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + ' para pagar la tarjeta.') + '</p>' : '') + '</div>';
 }
@@ -7610,7 +7627,7 @@ function txForm(t, tipo){
     F = { id:t.id, type:t.type, amount:t.amount, date:t.date, note:t.note || '', accountId:t.accountId, toAccountId:t.toAccountId || null,
       parent: c ? (c.parentId || c.id) : null, sub: c && c.parentId ? c.id : null, pending:!!t.pending, fund:t.fund || null };
     if (t.grp) { const all = S.transactions.filter(x => x.grp === t.grp && x.id !== t.id && x.type === t.type), sib = t.type === 'gasto' ? excCargar(t, all) : all;
-      F.grp = t.grp; F.amount += all.filter(x => !sib.includes(x)).reduce((a, x) => a + x.amount, 0); F.parts = sib.map(x => ({ id:x.id, cat:x.categoryId || '', acc:x.accountId, amount:x.amount })); F.amount += sib.reduce((a, x) => a + x.amount, 0);
+      F.grp = t.grp; F.amount += all.filter(x => !sib.includes(x)).reduce((a, x) => a + x.amount, 0); F.parts = sib.map(x => ({ id:x.id, cat:x.categoryId || '', acc:x.accountId, fund:x.fund || null, amount:x.amount })); F.amount += sib.reduce((a, x) => a + x.amount, 0);
       F.splitMode = F.parts.length ? 'multi' : null;
       /* si las partes y la principal valen lo mismo (con diferencia de redondeo), sigue en partes iguales */
       const vs = F.parts.map(x => x.amount).concat(F.amount - partsSum()); F.igual = Math.max(...vs) - Math.min(...vs) <= vs.length; }
@@ -7721,13 +7738,16 @@ function splitCuentas(){
 function splitField(){
   if (!(F.parts || []).length) return '';
   const accOpts = sel => S.accounts.filter(a => (!a.hidden && !esDeuda(a)) || a.id === sel).map(a => '<option value="' + esc(a.id) + '"' + (sel === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('');
+  /* parte pagada con la tarjeta: con qué bolsillo se paga, para que una parte salga del presupuesto y otra de un ahorro */
+  const fondo = (p, i) => { const c = cardOf(p.acc), pk = cardPocket(c); if (F.type !== 'gasto' || !pk) return '';
+    return '<span class="xacc"><select class="xsub" data-xfund="' + i + '" aria-label="Con qué se paga la parte ' + (i + 2) + '">' + fondosTc(pk).map(a => '<option value="' + esc(a.id) + '"' + ((p.fund || pk) === a.id ? ' selected' : '') + '>con ' + esc(accShort(a.id)) + '</option>').join('') + '</select></span>'; };
   const c0 = cat(F.sub || F.parent), abierta = F.parts.findIndex(p => p._open || !p.cat);
   let h = '<div class="field split"><div class="lrow"><span class="label">Dividido en ' + (F.parts.length + 1) + ' partes</span>' +
     '<div class="seg sm" role="group" aria-label="Cómo repartir"><button type="button" data-xigual="1" aria-pressed="' + !!F.igual + '">Iguales</button><button type="button" data-xigual="0" aria-pressed="' + !F.igual + '">Exactos</button></div></div><div class="xlist">';
   h += '<div class="xrow main"><span class="em">' + esc((c0 && c0.emoji) || '•') + '</span><div class="xt"><b class="xname">' + esc(c0 ? c0.name : 'Categoría de arriba') + '</b><span class="xacc"><select class="xsub" data-xacc="main" aria-label="Cuenta de la parte 1">' + accOpts(F.accountId) + '</select></span></div><b class="num xv" id="f-rest">' + splitMainTxt() + '</b><span></span></div>';
   F.parts.forEach((p, i) => { const c = cat(p.cat);
     h += '<div class="xrow' + (i === abierta ? ' on' : '') + '"><span class="em">' + esc((c && c.emoji) || '＋') + '</span><div class="xt"><button type="button" class="xname' + (c ? '' : ' vacio') + '" data-xpick="' + i + '">' + esc(c ? c.name : 'Elige la categoría') + '</button>' +
-      '<span class="xacc"><select class="xsub" data-xacc="' + i + '" aria-label="Cuenta de la parte ' + (i + 2) + '">' + accOpts(p.acc) + '</select></span></div>' +
+      '<span class="xacc"><select class="xsub" data-xacc="' + i + '" aria-label="Cuenta de la parte ' + (i + 2) + '">' + accOpts(p.acc) + '</select></span>' + fondo(p, i) + '</div>' +
       '<input class="num xv" inputmode="numeric" autocomplete="off" placeholder="$ 0" data-xamt="' + i + '" value="' + (p.amount ? nf.format(p.amount) : '') + '" aria-label="Valor de la parte ' + (i + 2) + '">' +
       '<button type="button" class="xdel" data-xdel="' + i + '" aria-label="Quitar esta parte">✕</button></div>';
   });
@@ -7825,6 +7845,7 @@ function submitForm(){
   if (grp || F.grp) { /* partes del gasto o ingreso dividido: crea, actualiza y borra las que quitaste */
     const keep = new Set([t.id]);
     for (const p of parts) { const x = { id:p.id || uid(), type:t.type, amount:p.amount, date:t.date, ts:t.ts, accountId:p.acc, categoryId:p.cat, note:t.note, grp };
+      if (t.type === 'gasto' && p.fund && cardOf(p.acc)) x.fund = p.fund;
       if (t.pending) x.pending = true; keep.add(x.id);
       const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); syncFund(x); }
     excGuardar(t, grp, keep);
@@ -8419,7 +8440,8 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'jsonfile' && t.files[0]) importJSON(t.files[0]);
   if (F && t.dataset.xacc === 'main') { syncForm(); F.accountId = t.value; F.fund = null; drawForm(); } /* la cuenta de la parte 1 es la del gasto */
-  else if (F && t.dataset.xacc !== undefined) { F.parts[+t.dataset.xacc].acc = t.value; const xr = $('#f-xres'); if (xr) xr.innerHTML = splitCuentas(); }
+  else if (F && t.dataset.xacc !== undefined) { syncForm(); const x = F.parts[+t.dataset.xacc]; x.acc = t.value; x.fund = null; drawForm(); }
+  else if (F && t.dataset.xfund !== undefined) { F.parts[+t.dataset.xfund].fund = t.value; fbudRefrescar(); }
   if (t.id === 'paylast') { S.settings.payLast = Number(t.value); save(); render(); toast('Periodo actualizado'); }
   if (t.id === 'sday') { S.settings.startDay = Number(t.value); save(); ui.offset = 0; render(); toast('Periodo actualizado'); }
   if (t.dataset.bud !== undefined) { const v = leerPesos(t.value); if (v) S.budgets[t.dataset.bud] = v; else delete S.budgets[t.dataset.bud]; save(); toast('Presupuesto guardado'); }
