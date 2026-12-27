@@ -548,8 +548,6 @@ button.cta:active{filter:brightness(.94)}
 .bpct{display:inline-block;margin-right:7px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--surface-3);color:var(--ink)}
 .bpct.warn{background:var(--ambar);color:var(--on-c)}
 .bpct.neg{background:var(--coral);color:var(--on-c)}
-.pitem .meta>span:first-child{min-width:0}
-.pitem .meta>span+span{flex:none}
 .catrow .fico{background:var(--bola)}
 /* Cómo va el mes (mesCard): medio círculo, porcentajes y lo que deja gastar el plan */
 .mes-g{position:relative;width:min(100%,280px);margin:0 auto;padding-top:4px}
@@ -644,7 +642,7 @@ button.cta:active{filter:brightness(.94)}
 .pgroup{display:flex;align-items:center;gap:8px;padding:16px 0 2px;font-size:12.5px;font-weight:600}
 .pgroup i{width:9px;height:9px;border-radius:50%}
 .pgroup .num{margin-left:auto;color:var(--muted);font-weight:500}
-.pitem{width:100%;text-align:left}
+.p-rub .pgroup{padding:4px 0 8px}
 .aj-bar{position:sticky;top:-10px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-4px -4px 0;padding:14px 16px;border-radius:var(--r-tile);background:var(--surface-3);box-shadow:0 8px 20px var(--sombra)}
 .aj-bar>div:first-child{display:flex;flex-direction:column;margin-right:auto;min-width:0}
 .aj-bar b{font-size:22px;font-weight:600}
@@ -1208,16 +1206,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .pd-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
   .pd-r{display:flex;flex-direction:column;gap:16px}
   .pdesk>*>*,.pd-r>*{margin:0!important}
-  .p-rub .bullet.pitem{display:grid;grid-template-columns:22px minmax(120px,1fr) minmax(140px,1.3fr) minmax(150px,auto) minmax(140px,auto) 96px;align-items:center;column-gap:16px;padding:10px 8px;border-radius:var(--r-ctl)}
-  .p-rub .bullet.pitem:hover{background:var(--surface-2)}
-  .p-rub .pitem .catline,.p-rub .pitem .meta{display:contents}
-  .p-rub .pitem .em{grid-column:1;grid-row:1}
-  .p-rub .pitem .nm{grid-column:2;grid-row:1}
-  .p-rub .pitem .btrack{grid-column:3;grid-row:1;height:8px}
-  .p-rub .pitem .meta>span:first-child{grid-column:4;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--muted)}
-  .p-rub .pitem .am{grid-column:5;grid-row:1;text-align:right;white-space:nowrap}
-  .p-rub .pitem .meta>span:last-child{grid-column:6;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:12px;color:var(--faint)}
-  .p-rub .pgroup{padding:16px 8px 4px}
   /* Ajustes: lista a la izquierda y la sección abierta a la derecha */
   .view.v-ajustes{display:block;columns:auto}
   .setdesk{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
@@ -1240,11 +1228,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .mt-h,.trow{grid-template-columns:68px minmax(0,2fr) minmax(0,1.3fr) 112px}
   .mt-h>span:nth-child(4),.trow>.tc:nth-child(4){display:none}
   .pd-main{grid-template-columns:minmax(0,1fr) 320px}
-}
-/* los rubros del plan pierden la columna de la cuenta un poco antes: con Poppins no cabe */
-@media (min-width:860px) and (max-width:1499px){
-  .p-rub .bullet.pitem{grid-template-columns:22px minmax(110px,1fr) minmax(100px,1fr) minmax(120px,auto) minmax(130px,auto) 0;column-gap:12px}
-  .p-rub .pitem .meta>span:last-child{display:none}
 }
 @media (min-width:1500px){.view{columns:3}}
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
@@ -1311,7 +1294,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261227045416';
+const BUILD = '20261227050037';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -4188,26 +4171,12 @@ function vPlan(p){
   mk.push(out.length);
   /* rubros */
   out += '<section class="card p-rub"><div class="card-h"><h2>Rubros</h2><div class="pills">' + (isCur ? '<button class="pill solid" data-preac>Reacomodar</button>' : '') + '<button class="pill" data-padd>Agregar</button></div></div>';
-  out += '<div>';
   for (const [k, col] of CLS.concat([['_otros', PAL.gris]])) {
     const its = pl.items.filter(i => k === '_otros' ? !CLS.some(c => c[0] === i.cls) : i.cls === k); if (!its.length) continue;
-    out += '<div class="pgroup"><i style="background:' + col + '"></i>' + (k === '_otros' ? 'Otros' : k) + '<span class="num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div>';
-    for (const i of its) {
-      const s = R.r[i.id], b = itemBudget(pl, i, p), mx = Math.max(b, s, 1) * 1.04, g = isGastoItem(i), ideal = g ? b * el : b;
-      let cls = '', msg;
-      if (!g) { msg = s >= b ? 'Guardado ✓' : s > 0 ? 'Faltan ' + money(b - s) : 'Por guardar'; cls = s >= b ? 'pos' : ''; }
-      else if (isFijo(i)) { [cls, msg] = fijoState(s, b); }
-      else if (s > b) { cls = 'neg'; msg = 'Te pasaste ' + money(s - b); }
-      else if (isCur && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = 'Vas rápido · quedan ' + money(b - s); }
-      else msg = 'Quedan ' + money(b - s);
-      const sobra = (g ? 'Gastado ' : 'Guardado ') + money(s) + ' de ' + money(b);
-      const c0 = g ? cat(i.cats[0]) : null;
-      out += '<button class="bullet pitem" data-pitem="' + esc(i.id) + '"><div class="catline"><span class="em">' + esc(g ? ((c0 && c0.emoji) || '•') : '⤵') + '</span><span class="nm">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + cls + '">' + msg + '</span></div>' +
-        '<div class="btrack"><div class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%' + (g ? '' : ';background:var(--in)') + '"></div><div class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></div>' + (isCur && g && !isFijo(i) ? '<div class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></div>' : '') + '</div>' +
-        '<div class="meta num"><span>' + (g ? pctPill(s, b, cls) : '') + sobra + ((i.every || 1) > 1 ? ' · se paga ' + everyTxt(i.every) + ', apartas ' + money(i.amount) + ' al mes' : g && isFijo(i) ? ' · pago fijo' : '') + '</span><span>' + esc(accShort(i.acc)) + '</span></div></button>';
-    }
+    out += '<div><div class="pgroup"><i style="background:' + col + '"></i>' + (k === '_otros' ? 'Otros' : k) + '<span class="num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div class="ctas-l">' +
+      its.map((i, n) => carpetaRubro(pl, i, p, R, n, true)).join('') + '</div></div>';
   }
-  out += '</div></section>';
+  out += '</section>';
   mk.push(out.length);
 
   out += excCard(pl, p, R);
@@ -4478,38 +4447,42 @@ document.addEventListener('change', e => {
 /* porcentaje gastado de un presupuesto: píldora al comienzo de la línea de abajo, del color del estado */
 const pctPill = (s, b, cls) => b > 0 ? '<span class="bpct num' + (cls ? ' ' + cls : '') + '">' + Math.round(s / b * 100) + '%</span>' : '';
 
-/* ----- Inicio: avance de cada presupuesto del plan -----
-   Carpetas apiladas como las de Cuentas, en tres grises que se alternan; al tocar una se abre en su sitio (ui.bud, una a la vez) */
+/* ----- un rubro como carpeta: Tus presupuestos (Inicio) y Rubros (Plan) -----
+   Apiladas como las de Cuentas, en tres grises que se alternan; al tocar una se abre en su sitio (ui.bud, una a la vez).
+   Guardada: ícono, nombre, lo que queda, la barra y el porcentaje. El gris solo distingue la carpeta; el estado va en la barra y el texto.
+   enPlan: también los ahorros, con la cuenta donde vive la plata y el botón para editar el rubro */
 const budMovs = (pl, it, p) => S.transactions.filter(t => (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it && enRubro(t, pl, p) > 0);
+function carpetaRubro(pl, i, p, R, n, enPlan){
+  const N = daysIn(p), ti = todayIdx(p), today = iso(new Date()), isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1, daysLeft = isCur ? N - ti : 0;
+  const s = R.r[i.id] || 0, b = itemBudget(pl, i, p), left = b - s, mx = Math.max(b, s, 1) * 1.04, ideal = b * el, g = isGastoItem(i), fx = isFijo(i), c0 = g ? cat(i.cats[0]) : null;
+  let cls = '', msg;
+  if (!g) { msg = s >= b ? 'Guardado ✓' : (s > 0 ? 'Faltan ' : 'Por guardar ') + money(left); cls = s >= b ? 'pos' : ''; }
+  else if (enPlan ? !fx && s > b : s > b * 1.02 && !quietItem(i)) { cls = 'neg'; msg = 'Te pasaste ' + money(s - b); }
+  else if (fx) [cls, msg] = fijoState(s, b);
+  else { msg = 'Quedan ' + money(Math.max(0, left)); if (isCur && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = msg.replace('Quedan', 'Rápido, quedan'); } }
+  const cab = '<span class="bfol-h"><span class="fico" aria-hidden="true">' + esc(g ? (c0 && c0.emoji) || '•' : '💰') + '</span><span class="cta-n">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + cls + '">' + msg.replace(/^([^$]+) (\$.+)$/, '<small>$1</small>$2') + '</span></span>' +
+    '<span class="bfol-b"><span class="btrack"><span class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></span><span class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></span>' + (isCur && g && !fx ? '<span class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></span>' : '') + '</span>' + pctPill(s, b, cls) + '</span>';
+  if (ui.bud !== i.id) return '<button type="button" class="folder bfol k' + (n % 3 + 1) + '" data-budver="' + esc(i.id) + '" aria-expanded="false">' + cab + '</button>';
+  const ult = (g ? budMovs(pl, i, p) : S.transactions.filter(t => t.type === 'transferencia' && !fueraDelPlan(t) && inP(t, p) && t.toAccountId === i.acc && t.accountId !== i.acc))
+    .sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0));
+  return '<section class="folder bfol on"><button type="button" class="bfol-c" data-budver="' + esc(i.id) + '" aria-expanded="true">' + cab + '</button>' +
+    '<div class="cta-d">' + dato(g ? 'Llevas' : 'Guardado', money(s) + ' de ' + money(b)) +
+      (fx ? dato('Tipo', 'Pago fijo') : isCur && g ? dato('A hoy deberías ir en', money(ideal)) + (!enPlan && daysLeft && left > 0 ? dato('Te alcanza para', money(left / daysLeft) + ' por día') : '') : '') +
+      (enPlan ? (quietItem(i) ? dato('Se paga ' + everyTxt(i.every), money(i.amount) + ' al mes') : '') + dato(g ? 'Sale de' : 'Va a', esc(accShort(i.acc))) : '') + '</div>' +
+    (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.slice(0, 3).map(t => dato(esc(g ? txCells(t).desc : t.note || 'Transferencia') + ' · ' + fmtShort(parseISO(t.date)), money(g ? enRubro(t, pl, p) : t.amount))).join('') + '</div>' : '') +
+    '<div class="cta-b">' + (g ? '<button type="button" class="btn sm" data-pbud="' + esc(i.id) + '">' + (ult.length ? 'Ver ' + plural(ult.length, 'gasto', 'gastos') : 'Ver detalle') + '</button>' : '') +
+      (enPlan ? '<button type="button" class="btn sm' + (g ? ' sec' : '') + '" data-pitem="' + esc(i.id) + '">Editar rubro</button>' : '<button type="button" class="btn sm sec" data-pitemgo="' + esc(i.id) + '">Editar en el plan</button>') + '</div></section>';
+}
 function budCard(p){
   const pl = planFor(p); if (!pl) return '';
   const gasto = pl.items.filter(isGastoItem); if (!gasto.length) return '';
-  const R = planReal(pl, p), N = daysIn(p), ti = todayIdx(p), today = iso(new Date());
-  const isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1, daysLeft = isCur ? N - ti : 0;
+  const R = planReal(pl, p), today = iso(new Date()), isCur = today >= p.s && today <= p.e;
   const rows = gasto.map(i => { const b = itemBudget(pl, i, p), s = R.r[i.id] || 0; return { i, b, s, pct:b ? s / b : (s ? 9 : 0) }; })
     .sort((x, y) => (y.s > y.b && !quietItem(y.i)) - (x.s > x.b && !quietItem(x.i)) || y.pct - x.pct);
   const open = ui.budAll, show = open ? rows : rows.slice(0, 4);
   let h = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div>' +
     (isCur ? '<p class="note" style="padding:0;margin:-4px 0 6px">▾ dónde deberías ir hoy · │ tope</p>' : '') + '<div class="ctas-l">';
-  for (const [n, { i, b, s }] of show.entries()) {
-    const left = b - s, mx = Math.max(b, s, 1) * 1.04, ideal = b * el, c0 = cat(i.cats[0]);
-    let cls = '', msg;
-    const fx = isFijo(i);
-    if (s > b * 1.02 && !quietItem(i)) { cls = 'neg'; msg = 'Te pasaste ' + money(s - b); }
-    else if (fx) [cls, msg] = fijoState(s, b);
-    else { msg = 'Quedan ' + money(Math.max(0, left)); if (isCur && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = msg.replace('Quedan', 'Rápido, quedan'); } }
-    const on = ui.bud === i.id;
-    /* guardada: emoji, nombre, lo que queda, la barra y el porcentaje. El gris solo distingue la carpeta; el estado va en la barra y el texto */
-    const cab = '<span class="bfol-h"><span class="fico" aria-hidden="true">' + esc((c0 && c0.emoji) || '•') + '</span><span class="cta-n">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + cls + '">' + msg.replace(/^([^$]+) (\$.+)$/, '<small>$1</small>$2') + '</span></span>' +
-      '<span class="bfol-b"><span class="btrack"><span class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></span><span class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></span>' + (isCur && !fx ? '<span class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></span>' : '') + '</span>' + pctPill(s, b, cls) + '</span>';
-    const capa = 'k' + (n % 3 + 1);
-    if (!on) { h += '<button type="button" class="folder bfol ' + capa + '" data-budver="' + esc(i.id) + '" aria-expanded="false">' + cab + '</button>'; continue; }
-    const ult = budMovs(pl, i, p).sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0));
-    h += '<section class="folder bfol on"><button type="button" class="bfol-c" data-budver="' + esc(i.id) + '" aria-expanded="true">' + cab + '</button>' +
-      '<div class="cta-d">' + dato('Llevas', money(s) + ' de ' + money(b)) + (fx ? dato('Tipo', 'Pago fijo') : isCur ? dato('A hoy deberías ir en', money(ideal)) + (daysLeft && left > 0 ? dato('Te alcanza para', money(left / daysLeft) + ' por día') : '') : '') + '</div>' +
-      (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.slice(0, 3).map(t => dato(esc(txCells(t).desc) + ' · ' + fmtShort(parseISO(t.date)), money(enRubro(t, pl, p)))).join('') + '</div>' : '') +
-      '<div class="cta-b"><button type="button" class="btn sm" data-pbud="' + esc(i.id) + '">' + (ult.length ? 'Ver ' + plural(ult.length, 'gasto', 'gastos') : 'Ver detalle') + '</button><button type="button" class="btn sm sec" data-pitemgo="' + esc(i.id) + '">Editar en el plan</button></div></section>';
-  }
+  h += show.map(({ i }, n) => carpetaRubro(pl, i, p, R, n)).join('');
   h += '</div>';
   if (rows.length > 4) h += '<button class="btn ghost block" data-budall>' + (open ? 'Ver menos' : 'Ver los ' + rows.length + ' presupuestos') + '</button>';
   return h + '</section>';
@@ -4529,7 +4502,8 @@ document.addEventListener('click', e => {
   if (el.dataset.pbud) { e.stopPropagation(); return budSheet(el.dataset.pbud); }
   if (el.dataset.budver) { e.stopPropagation(); ui.bud = ui.bud === el.dataset.budver ? '' : el.dataset.budver; return renderFijo('data-budver', el.dataset.budver); }
   if (el.dataset.budall !== undefined) { e.stopPropagation(); ui.budAll = !ui.budAll; return render(); }
-  if (el.dataset.pitemgo) { e.stopPropagation(); closeSheet(); go('plan'); return; }
+  if (el.dataset.pitemgo) { e.stopPropagation(); closeSheet(); go('plan'); /* deja a la vista la carpeta de ese rubro, abierta */
+    ui.bud = el.dataset.pitemgo; render(); const f = document.querySelector('.bfol.on'); if (f) scrollBy(0, f.getBoundingClientRect().top - 110); return; }
 }, true);
 
 /* ----- al registrar: cuánto queda en ese presupuesto antes de guardar ----- */
@@ -8394,7 +8368,7 @@ new MutationObserver(ms => { if (!privOn()) return; for (const m of ms) { if (m.
   .observe(document.body, { childList:true, subtree:true, characterData:true });
 document.addEventListener('click', e => { const b = e.target.closest('#eyebtn'); if (!b) return; e.stopPropagation(); const on = !privOn(); document.body.classList.toggle('priv', on); try { localStorage.setItem('caudal.priv', on ? '1' : '0'); } catch (_) {} eyeSync(); render(); if (on) maskNode(document.body); const sh = document.getElementById('sheet'); if (!on && sh && !sh.hidden) closeSheet(); }, true);
 function go(v, sec){
-  const from = ui.view;
+  const from = ui.view; if (v !== from) ui.bud = ui.cta = ''; /* cada sección abre con sus carpetas guardadas */
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);

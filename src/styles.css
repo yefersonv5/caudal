@@ -525,8 +525,6 @@ button.cta:active{filter:brightness(.94)}
 .bpct{display:inline-block;margin-right:7px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--surface-3);color:var(--ink)}
 .bpct.warn{background:var(--ambar);color:var(--on-c)}
 .bpct.neg{background:var(--coral);color:var(--on-c)}
-.pitem .meta>span:first-child{min-width:0}
-.pitem .meta>span+span{flex:none}
 .catrow .fico{background:var(--bola)}
 /* Cómo va el mes (mesCard): medio círculo, porcentajes y lo que deja gastar el plan */
 .mes-g{position:relative;width:min(100%,280px);margin:0 auto;padding-top:4px}
@@ -621,7 +619,7 @@ button.cta:active{filter:brightness(.94)}
 .pgroup{display:flex;align-items:center;gap:8px;padding:16px 0 2px;font-size:12.5px;font-weight:600}
 .pgroup i{width:9px;height:9px;border-radius:50%}
 .pgroup .num{margin-left:auto;color:var(--muted);font-weight:500}
-.pitem{width:100%;text-align:left}
+.p-rub .pgroup{padding:4px 0 8px}
 .aj-bar{position:sticky;top:-10px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-4px -4px 0;padding:14px 16px;border-radius:var(--r-tile);background:var(--surface-3);box-shadow:0 8px 20px var(--sombra)}
 .aj-bar>div:first-child{display:flex;flex-direction:column;margin-right:auto;min-width:0}
 .aj-bar b{font-size:22px;font-weight:600}
@@ -1185,16 +1183,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .pd-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
   .pd-r{display:flex;flex-direction:column;gap:16px}
   .pdesk>*>*,.pd-r>*{margin:0!important}
-  .p-rub .bullet.pitem{display:grid;grid-template-columns:22px minmax(120px,1fr) minmax(140px,1.3fr) minmax(150px,auto) minmax(140px,auto) 96px;align-items:center;column-gap:16px;padding:10px 8px;border-radius:var(--r-ctl)}
-  .p-rub .bullet.pitem:hover{background:var(--surface-2)}
-  .p-rub .pitem .catline,.p-rub .pitem .meta{display:contents}
-  .p-rub .pitem .em{grid-column:1;grid-row:1}
-  .p-rub .pitem .nm{grid-column:2;grid-row:1}
-  .p-rub .pitem .btrack{grid-column:3;grid-row:1;height:8px}
-  .p-rub .pitem .meta>span:first-child{grid-column:4;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--muted)}
-  .p-rub .pitem .am{grid-column:5;grid-row:1;text-align:right;white-space:nowrap}
-  .p-rub .pitem .meta>span:last-child{grid-column:6;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:12px;color:var(--faint)}
-  .p-rub .pgroup{padding:16px 8px 4px}
   /* Ajustes: lista a la izquierda y la sección abierta a la derecha */
   .view.v-ajustes{display:block;columns:auto}
   .setdesk{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
@@ -1217,11 +1205,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .mt-h,.trow{grid-template-columns:68px minmax(0,2fr) minmax(0,1.3fr) 112px}
   .mt-h>span:nth-child(4),.trow>.tc:nth-child(4){display:none}
   .pd-main{grid-template-columns:minmax(0,1fr) 320px}
-}
-/* los rubros del plan pierden la columna de la cuenta un poco antes: con Poppins no cabe */
-@media (min-width:860px) and (max-width:1499px){
-  .p-rub .bullet.pitem{grid-template-columns:22px minmax(110px,1fr) minmax(100px,1fr) minmax(120px,auto) minmax(130px,auto) 0;column-gap:12px}
-  .p-rub .pitem .meta>span:last-child{display:none}
 }
 @media (min-width:1500px){.view{columns:3}}
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
