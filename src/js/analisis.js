@@ -1,8 +1,14 @@
 /* Análisis: gráficas de ritmo, categorías, presupuestos, calendario y periodos. */
 /* ----- ritmo: acumulado o diario -----
-   Siempre con su leyenda: lo que llevas gastado en rojo, el ritmo ideal en gris punteado, el tope (presupuesto o,
-   sin plan, lo que entró) en blanco y la proyección a este paso, en rojo si te pasas o en verde si alcanza.
-   Arriba, en palabras, si el gasto va más rápido o más lento de lo que alcanza. */
+   Se entiende sin leer (Yeferson lo pidió el 26 dic 2026): la zona gris es el ritmo ideal y la línea naranja lo que
+   llevas; si se sale de la zona, vas rápido. Los nombres van sobre el dibujo, las cifras en dos recuadros debajo y la
+   explicación solo al tocar el "?". El tope es el presupuesto o, sin plan, lo que entró. */
+/* título de una gráfica con su "?": la explicación queda guardada hasta que se pide */
+const conAyuda = (t, lado, txt) => '<div class="card-h"><h2>' + t + '</h2><span class="aside">' + lado + '<button type="button" class="ay" data-ay aria-expanded="false" aria-label="Qué muestra esta gráfica">?</button></span></div><p class="insight ay-t" hidden>' + txt + '</p>';
+document.addEventListener('click', e => { const b = e.target.closest('[data-ay]'); if (!b) return;
+  const t = b.closest('section').querySelector('.ay-t'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); });
+/* recuadro con una cifra: qué es, cuánto y con qué se compara */
+const cifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num ' + (cls || '') + '">' + money(v) + '</b>' + (sub ? '<small class="num">' + sub + '</small>' : '') + '</div>';
 function ritmoTope(p){
   const B = paceBudget(p), bud = B > 0 && !!planFor(p);
   if (B > 0) return { B, bud, nombre:'Presupuesto', de:'tu presupuesto' };
@@ -12,28 +18,24 @@ function ritmoTope(p){
 const lgLinea = (color, tipo, txt) => '<span><svg width="22" height="8" aria-hidden="true"><line x1="1" x2="21" y1="4" y2="4" stroke="' + color + '" stroke-width="' + (tipo === 'grueso' ? 3 : 1.8) + '" stroke-linecap="round"' + (tipo === 'dash' ? ' stroke-dasharray="3 4"' : tipo === 'dot' ? ' stroke-dasharray="1.5 3.5"' : '') + '/></svg>' + txt + '</span>';
 function chartRitmo(p){
   const N = daysIn(p), ti = todayIdx(p), mode = ui.ritmo || 'acum', showPrev = !!ui.ritPrev;
-  const head = '<div class="card-h"><h2>Ritmo del gasto</h2><div class="pills">' + [['acum','Acumulado'],['dia','Día a día']].map(([k, l]) => '<button class="pill" data-rit="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') + '</div></div>';
-  if (ti < 0) return '<section class="card">' + head + '<div class="empty">Este periodo aún no empieza.</div></section>';
+  const botones = '<div class="pills">' + [['acum','Acumulado'],['dia','Día a día']].map(([k, l]) => '<button class="pill" data-rit="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') +
+    '<button class="pill" data-ritprev aria-pressed="' + showPrev + '">Mes pasado</button></div>';
+  if (ti < 0) return '<section class="card"><div class="card-h"><h2>Ritmo del gasto</h2></div><div class="empty">Este periodo aún no empieza.</div></section>';
   const TP = ritmoTope(p), B = TP.B, bud = TP.bud, dc = dailyExp(p, bud ? 'var' : false), pp = period(ui.offset - 1), dp = dailyExp(pp, bud ? 'var' : false);
   const isCur = iso(new Date()) <= p.e;
   const cumc = cum(dc), spent = cumc[ti], ideal = B * (ti + 1) / N, diff = spent - ideal;
   const daysLeft = N - ti - 1;
   const proj = !isCur ? spent : spent + (spent / (ti + 1)) * daysLeft, pasa = B > 0 && proj > B;
-  const colProj = pasa ? PAL.coral : PAL.verde;
-  /* veredicto en palabras: lo primero que se lee */
-  let verdict = '';
-  if (B > 0) {
-    const malo = diff > B * 0.02;
-    verdict = '<div class="rit-v"><b class="' + (malo ? 'neg' : 'pos') + '">' + (Math.abs(diff) < B * 0.01 ? 'Vas justo al ritmo' : malo ? 'Vas gastando más rápido de lo que alcanza' : 'Vas bien: gastas más lento de lo que alcanza') + '</b>' +
-      '<span>' + (isCur ? 'A hoy lo ideal era llevar ' + money(ideal) + ' y llevas <b>' + money(spent) + '</b>' + (Math.abs(diff) >= B * 0.01 ? ' (' + money(Math.abs(diff)) + (diff > 0 ? ' de más' : ' de menos') + ')' : '') + '.' : 'Cerraste con ' + money(spent) + ' de ' + money(B) + '.') +
-      (isCur ? ' A este paso cerrarías en <b class="' + (pasa ? 'neg' : 'pos') + '">' + money(proj) + '</b>' + (pasa ? ', ' + money(proj - B) + ' más que ' + TP.de + '.' : ', ' + money(B - proj) + ' menos que ' + TP.de + '.') : '') + '</span></div>';
-  } else verdict = '<div class="rit-v"><b>Llevas ' + money(spent) + ' gastados</b><span>Cuando registres ingresos o armes tu Plan, aquí verás si el gasto va más rápido de lo que alcanza.</span></div>';
-  const W = 340, H = 210, L = 40, R = 12, T = 18, Bm = 24, pw = W - L - R, ph = H - T - Bm;
+  const colProj = pasa ? PAL.coral : PAL.tinta;
+  /* veredicto: lo primero que se lee, en tres palabras */
+  const malo = diff > B * 0.02, bien = diff < -B * 0.01;
+  const verdict = B > 0 ? '<div class="rit-v"><span class="em" aria-hidden="true">' + (malo ? '⚠️' : '✅') + '</span><b' + (malo ? ' class="neg"' : '') + '>' +
+    (isCur ? malo ? 'Vas rápido' : bien ? 'Vas bien' : 'Vas justo al ritmo' : malo ? 'Te pasaste' : bien ? 'Te sobró' : 'Cerraste justo') + '</b></div>' : '';
+  const W = 340, H = 190, L = 6, R = 8, T = 22, Bm = 22, pw = W - L - R, ph = H - T - Bm;
   const X = i => L + (N <= 1 ? 0 : i * pw / (N - 1)), xb = i => L + (i + .5) * pw / N;
   let g = '<defs><linearGradient id="gLleva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + PAL.coral + '" stop-opacity=".22"/><stop offset="1" stop-color="' + PAL.coral + '" stop-opacity="0"/></linearGradient><linearGradient id="gLinea" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + (W - R) + '" y2="0"><stop offset="0" stop-color="' + PAL.rojo + '"/><stop offset=".55" stop-color="' + PAL.coral + '"/><stop offset="1" stop-color="' + PAL.ambar + '"/></linearGradient></defs>', maxY, Y;
-  const ticks = N > 20 ? [0, 7, 14, 21, N - 1] : [0, Math.floor((N - 1) / 2), N - 1];
-  const axis = (fx) => { let s = ''; const step = niceStep(maxY / 4);
-    for (let v = 0; v <= maxY; v += step) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + PAL.velo(.06) + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" text-anchor="end">' + (v ? short(v) : '0') + '</text>';
+  const ticks = N > 20 ? [0, 7, 14, 21].filter(i => N - 1 - i > 4).concat(N - 1) : [0, Math.floor((N - 1) / 2), N - 1];
+  const axis = fx => { let s = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="' + PAL.velo(.14) + '"/>';
     ticks.forEach((i, k) => { const d = new Date(p.start); d.setDate(d.getDate() + i);
       s += '<text x="' + fx(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + (k === 0 ? 'start' : k === ticks.length - 1 ? 'end' : 'middle') + '">' + d.getDate() + ' ' + MES[d.getMonth()] + '</text>'; });
     return s; };
@@ -43,22 +45,23 @@ function chartRitmo(p){
     maxY = Math.max(1, ...cur, B, proj, ...(prev.length ? [prev[prev.length - 1]] : [])) * 1.08;
     Y = v => T + ph - v / maxY * ph;
     g += axis(X);
+    const tapa = B > 0 && X(ti) < 175 && (spent > B || Math.abs(Y(spent) - 23 - (Y(B) - 10)) < 24);
     if (B > 0) {
-      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(B).toFixed(1) + '" y2="' + Y(B).toFixed(1) + '" stroke="' + PAL.tinta + '" stroke-opacity=".55" stroke-width="1.4"/>' +
-        '<text x="' + (L + 4) + '" y="' + (Y(B) - 5).toFixed(1) + '" style="fill:' + PAL.tinta + ';font-size:10px">' + TP.nombre + ' ' + short(B) + '</text>';
-      g += '<path d="M' + X(0) + ',' + Y(0) + ' L' + X(N - 1) + ',' + Y(B).toFixed(1) + '" stroke="' + PAL.gris + '" stroke-opacity=".8" stroke-width="1.4" stroke-dasharray="3 4" fill="none"/>';
-      legend.push(lgLinea(PAL.coral, 'grueso', 'Lo que llevas'), lgLinea(PAL.gris, 'dash', 'Ritmo ideal'), lgLinea(PAL.velo(.55), '', TP.nombre));
-      if (isCur && daysLeft > 0) legend.push(lgLinea(colProj, 'dot', 'A este paso'));
-    } else legend.push(lgLinea(PAL.coral, 'grueso', 'Lo que llevas'));
-    if (prev.length) { g += '<path d="' + mono(prev.map((v, i) => [X(i), Y(v)])) + '" stroke="' + PAL.velo(.3) + '" stroke-width="1.5" fill="none"/>'; legend.push(lgLinea(PAL.velo(.35), '', 'Mes pasado')); }
+      /* zona ideal: de cero al tope, a paso parejo; el nombre va adentro, donde nunca pasa la línea si vas bien */
+      g += '<path d="M' + X(0) + ',' + Y(0) + ' L' + X(N - 1) + ',' + Y(B).toFixed(1) + ' V' + Y(0) + ' Z" fill="' + PAL.velo(.1) + '"/>' +
+        (Y(0) - Y(B) < 44 ? '' : '<text x="' + (X(N - 1) - 10).toFixed(1) + '" y="' + (Y(0) - 12).toFixed(1) + '" text-anchor="end" style="font-size:11px">Zona ideal</text>') + /* sin nombre si la zona es muy baja */
+        '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(B).toFixed(1) + '" y2="' + Y(B).toFixed(1) + '" stroke="' + PAL.tinta + '" stroke-opacity=".55" stroke-width="1.4"/>' +
+        /* el nombre del tope va a la izquierda; si ahí lo taparía el globo de hoy, a la derecha */
+        '<text x="' + (tapa ? W - R : L) + '" y="' + (Y(B) - 6).toFixed(1) + '"' + (tapa ? ' text-anchor="end"' : '') + ' style="fill:' + PAL.tinta + ';font-size:11px;font-weight:500">' + TP.nombre + ' ' + short(B) + '</text>';
+    }
+    if (prev.length) { g += '<path d="' + mono(prev.map((v, i) => [X(i), Y(v)])) + '" stroke="' + PAL.gris + '" stroke-width="1.8" fill="none"/>'; legend.push(lgLinea(PAL.gris, '', 'Mes pasado')); }
     const cp = mono(cur.map((v, i) => [X(i), Y(v)]));
     g += '<path d="' + cp + ' L' + X(cur.length - 1).toFixed(1) + ',' + Y(0) + ' L' + X(0) + ',' + Y(0) + ' Z" fill="url(#gLleva)"/>';
     g += '<path d="' + cp + '" stroke="url(#gLinea)" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
     const ex = X(ti), ey = Y(spent);
     if (B > 0 && isCur && daysLeft > 0) {
       g += '<path d="M' + ex.toFixed(1) + ',' + ey.toFixed(1) + ' L' + X(N - 1).toFixed(1) + ',' + Y(proj).toFixed(1) + '" stroke="' + colProj + '" stroke-width="1.8" stroke-dasharray="1.5 3.5" stroke-linecap="round" fill="none"/>' +
-        '<circle cx="' + X(N - 1).toFixed(1) + '" cy="' + Y(proj).toFixed(1) + '" r="3.2" fill="' + colProj + '"/>' +
-        '<text x="' + (X(N - 1) - 4).toFixed(1) + '" y="' + (ex > X(N - 1) - 130 && Math.abs(Y(proj) + (pasa ? -8 : 14) - (ey - 23)) < 20 ? Math.max(ey, Y(proj)) + 17 : Y(proj) + (pasa ? -8 : 14)).toFixed(1) + '" text-anchor="end" style="font-size:9.5px;fill:' + colProj + '">a este paso ' + short(proj) + '</text>'; }
+        '<circle cx="' + X(N - 1).toFixed(1) + '" cy="' + Y(proj).toFixed(1) + '" r="3.2" fill="' + colProj + '"/>'; }
     /* la marca de hoy: punto en la línea y globo con el valor */
     const txt = (isCur ? 'Hoy ' : '') + short(spent), tw = txt.length * 6.4 + 16, bx = Math.max(L + tw / 2, Math.min(W - R - tw / 2, ex)), by = Math.max(3, ey - 33);
     g += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.5" fill="' + PAL.tinta + '" stroke="' + PAL.coral + '" stroke-width="2.5"/>' +
@@ -73,22 +76,25 @@ function chartRitmo(p){
     const bw = Math.max(3, pw / N - 3);
     cur.forEach((v, i) => { if (!v) return; const sobre = porDia && v > porDia;
       g += '<rect x="' + (xb(i) - bw / 2).toFixed(1) + '" y="' + Y(v).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (Y(0) - Y(v)).toFixed(1) + '" rx="2.5" fill="' + PAL.coral + '" opacity="' + (sobre ? 1 : .45) + '"/>'; });
-    if (porDia) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(porDia).toFixed(1) + '" y2="' + Y(porDia).toFixed(1) + '" stroke="' + PAL.gris + '" stroke-width="1.4" stroke-dasharray="3 4"/><text x="' + (W - R) + '" y="' + (Y(porDia) - 5).toFixed(1) + '" text-anchor="end" style="font-size:9.5px">alcanza ' + short(porDia) + ' por día</text>';
+    if (porDia) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(porDia).toFixed(1) + '" y2="' + Y(porDia).toFixed(1) + '" stroke="' + PAL.gris + '" stroke-width="1.4" stroke-dasharray="3 4"/><text x="' + (W - R) + '" y="' + (Y(porDia) - 5).toFixed(1) + '" text-anchor="end" style="font-size:9.5px">alcanza ' + short(porDia) + '</text>';
     if (prev.length) g += '<path d="' + mono(prev.map((v, i) => [xb(i), Y(v)])) + '" stroke="' + PAL.velo(.3) + '" stroke-width="1.3" fill="none"/>';
-    legend.push('<span><i class="box" style="background:' + PAL.coral + ';opacity:.45"></i>Gasto del día</span>');
-    if (porDia) legend.push('<span><i class="box" style="background:' + PAL.coral + '"></i>Más de lo que alcanza</span>', lgLinea(PAL.gris, 'dash', 'Lo que alcanza por día'));
-    if (prev.length) legend.push(lgLinea(PAL.velo(.35), '', 'Mes pasado'));
+    if (prev.length) legend.push(lgLinea(PAL.gris, '', 'Mes pasado'));
   }
   g += '<g id="xh" style="display:none"><line y1="' + T + '" y2="' + (T + ph) + '" stroke="' + PAL.tinta + '" stroke-opacity=".3" stroke-dasharray="3 4"/><circle r="5.5" fill="' + PAL.coral + '" stroke="' + PAL.superficie + '" stroke-width="2" class="d1"/><circle r="3.5" fill="' + PAL.gris + '" stroke="' + PAL.superficie + '" stroke-width="2" class="d2"/></g>';
   g += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" fill="transparent"/>';
   CH.ritmo = { N, cur, prev, B, ref:mode === 'acum' ? B : B / N, mode, X:mode === 'acum' ? X : xb, Y, W, L, pw, p };
   const avg = cur.reduce((a, v) => a + v, 0) / (ti + 1);
-  const foot = mode === 'dia'
-    ? '<p class="insight">Gastas en promedio <b>' + money(avg) + ' por día</b>' + (B > 0 ? ' y te alcanza para ' + money(B / N) + '. Las barras de «Más de lo que alcanza» son días en que gastaste más de eso.' : '.') + ' Toca una barra para ver el valor.</p>'
-    : B > 0 ? '<p class="insight">' + (bud ? 'Cuenta el gasto de los rubros variables de tu plan. ' : 'Como no tienes Plan, se compara con lo que entró en el periodo. ') + 'Si <b>lo que llevas</b> va por encima del <b>ritmo ideal</b>, estás gastando más rápido de lo que alcanza. Toca la gráfica para ver cada día.</p>' : '';
-  return '<section class="card">' + head + verdict + '<div class="legend">' + legend.join('') + '</div>' +
-    '<div class="chart" data-kind="ritmo"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + foot +
-    '<button class="pill" data-ritprev aria-pressed="' + showPrev + '" style="align-self:flex-start">' + (showPrev ? 'Ocultar mes pasado' : 'Comparar con el mes pasado') + '</button></section>';
+  const cifras = mode === 'dia' ? cifra('Gastas al día', avg, '', B > 0 && avg > B / N * 1.02 ? 'neg' : '') + (B > 0 ? cifra('Te alcanza al día', B / N) : '')
+    : !(B > 0) ? cifra(isCur ? 'Llevas' : 'Gastaste', spent)
+    : cifra(isCur ? 'Hoy llevas' : 'Gastaste', spent, isCur ? 'ideal ' + money(ideal) : 'de ' + money(B), malo ? 'neg' : '') +
+      (isCur ? cifra('A este paso cierras en', proj, 'tope ' + money(B), pasa ? 'neg' : '') : cifra(diff > 0 ? 'Te pasaste' : 'Te sobró', Math.abs(diff), '', malo ? 'neg' : ''));
+  const ayuda = (mode === 'dia' ? 'Cada barra es un día. ' + (B > 0 ? 'Las de color fuerte pasan de lo que te alcanza al día, la línea punteada. ' : '')
+    : B > 0 ? 'Si la línea naranja se sale de la zona gris, gastas más rápido de lo que alcanza. ' + (isCur ? 'La línea de puntos es cómo cerrarías a este paso. ' : '')
+    : 'Cuando registres ingresos o armes tu Plan, aquí verás si el gasto va más rápido de lo que alcanza. ') +
+    (bud ? 'Cuenta los rubros variables de tu plan. ' : B > 0 ? 'Como no tienes Plan, se compara con lo que entró. ' : '') + 'Toca la gráfica para ver cada día.';
+  return '<section class="card">' + conAyuda('Ritmo del gasto', '', ayuda) + verdict +
+    '<div class="chart" data-kind="ritmo"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + (legend.length ? '<div class="legend">' + legend.join('') + '</div>' : '') +
+    '<div class="cifras">' + cifras + '</div>' + botones + '</section>';
 }
 
 /* ----- mapa de categorías: cada recuadro es una carpeta del color de su categoría, del tamaño de lo que pesa ----- */
@@ -259,37 +265,30 @@ function mismoDiaCard(p){
   const vivo = iso(new Date()) <= p.e, gasto = q => totals(q).exp;
   const hoy = gasto(p), ant = gasto(corteDe(p, period(ui.offset - 1)));
   const prom = prevs.reduce((a, q) => a + gasto(corteDe(p, q)), 0) / prevs.length;
-  /* diferencia en palabras y en píldora: menos de 5% cuenta como lo mismo */
-  const dif = b => !b ? null : (hoy - b) / b;
-  const palabra = d => d === null ? '' : Math.abs(d) < .05 ? 'casi lo mismo que' : '<b class="' + (d > 0 ? 'neg' : 'pos') + '">' + Math.round(Math.abs(d) * 100) + '% ' + (d > 0 ? 'más' : 'menos') + '</b> que';
-  const pild = d => d === null ? '' : Math.abs(d) < .05 ? '<span class="delta muted">≈ igual</span>' : '<span class="delta ' + (d > 0 ? 'neg' : 'pos') + '">' + (d > 0 ? '↑ ' : '↓ ') + Math.round(Math.abs(d) * 100) + '%</span>';
-  const dA = dif(ant), dP = dif(prom), cuando = vivo ? 'a este día' : 'en todo el periodo';
-  const frase = (vivo ? 'Llevas ' : 'Gastaste ') + '<b>' + money(hoy) + '</b>.' +
-    (dA !== null ? ' Es ' + palabra(dA) + ' el periodo anterior ' + cuando : '') +
-    (dP !== null ? (dA !== null ? ' y ' : ' Es ') + palabra(dP) + ' tu promedio' : '') + (dA !== null || dP !== null ? '.' : '');
-  const mx = Math.max(1, hoy, ant, prom);
-  const fila = (lbl, v, col, d) => '<div class="mdia-r"><span>' + lbl + '</span><b class="num">' + pild(d) + money(v) + '</b><div class="mdia-bar"><i style="width:' + (v / mx * 100).toFixed(1) + '%;background:' + col + '"></i></div></div>';
-  return '<section class="card"><div class="card-h"><h2>A este mismo día</h2><span class="aside">' + (vivo ? 'Día ' + (ti + 1) + ' de ' + daysIn(p) : 'Periodo completo') + '</span></div>' +
-    '<p class="insight">' + frase + '</p><div class="mdia">' +
-    fila(vivo ? 'Este periodo, a hoy' : 'Este periodo', hoy, PAL.coral, null) +
-    fila('Periodo anterior', ant, PAL.gris, dA) +
-    fila('Tu promedio (' + prevs.length + (prevs.length === 1 ? ' periodo)' : ' periodos)'), prom, PAL.gris, dP) + '</div>' +
-    '<p class="note" style="padding:0;margin:10px 0 0">' + (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos.</p></section>';
+  /* cuánto vas por encima o por debajo de cada uno: menos de 5% cuenta como lo mismo */
+  const pild = b => { if (!b) return ''; const d = (hoy - b) / b, igual = Math.abs(d) < .05;
+    return '<span class="delta ' + (igual ? 'muted' : d > 0 ? 'neg' : 'pos') + '">' + (igual ? '≈ igual' : (vivo ? 'vas ' : '') + (d >= 3 ? Math.round(d + 1) + ' veces' : Math.round(Math.abs(d) * 100) + '% ' + (d > 0 ? 'más' : 'menos'))) + '</span>'; };
+  const mx = Math.max(1, hoy, ant, prom), alto = v => (v / mx).toFixed(3);
+  const col = (lbl, v, d, cls) => '<div class="mdia-c ' + (cls || '') + '"><div class="mdia-t"><i style="--f:' + alto(v) + '"></i></div><span>' + lbl + '</span><b class="num">' + money(v) + '</b>' + d + '</div>';
+  return '<section class="card">' + conAyuda('A este mismo día', vivo ? 'Día ' + (ti + 1) + ' de ' + daysIn(p) : 'Periodo completo',
+      (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos. ' + (prevs.length > 1 ? 'El promedio es de tus ' + prevs.length + ' periodos anteriores. ' : '') + 'La línea punteada marca dónde ' + (vivo ? 'vas.' : 'cerraste.')) +
+    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + '"><i class="mdia-l" style="--f:' + alto(hoy) + '"></i>' + (prevs.length > 1 ? col('Tu promedio', prom, pild(prom)) : '') + col('Periodo anterior', ant, pild(ant)) + col(vivo ? 'Hoy' : 'Este periodo', hoy, '', 'hoy') + '</div></section>';
 }
 
-/* cómo vas este periodo, en una frase y una barra: cuánto de lo que entró ya se gastó */
+/* cómo vas este periodo: la barra completa es lo que entró, partida en lo gastado y lo que queda. Si gastaste de más,
+   la barra completa es el gasto y lo rayado es lo que no alcanzó a cubrir lo que entró */
 function flowCard(p){
-  const { inc, exp } = totals(p), rate = inc ? Math.round((inc - exp) / inc * 100) : null, pct = inc ? Math.round(exp / inc * 100) : null;
-  const saleW = inc ? Math.min(100, exp / inc * 100) : (exp ? 100 : 0), isCur = iso(new Date()) <= p.e;
-  const frase = !inc ? (exp ? 'Este periodo no has registrado ingresos: llevas <b>' + money(exp) + '</b> gastados.' : 'Aún no hay movimientos en este periodo.')
-    : exp > inc ? '<b class="neg">Gastaste ' + money(exp - inc) + ' más de lo que entró.</b> Ese faltante salió de lo que ya tenías.'
-    : (isCur ? 'Llevas gastado ' : 'Gastaste ') + 'el <b>' + pct + '%</b> de lo que entró. ' + (isCur ? 'Te quedan ' : 'Te quedaron ') + '<b class="que">' + money(inc - exp) + '</b>.';
-  return '<section class="card"><div class="card-h"><h2>Cómo vas</h2><span class="aside">' + (rate !== null ? 'Te queda el ' + Math.max(0, rate) + '%' : '') + '</span></div>' +
-    '<p class="insight" style="margin:0 0 10px">' + frase + '</p>' +
-    '<div class="flowbar" aria-hidden="true"><i style="width:' + saleW.toFixed(1) + '%;min-width:' + (saleW > 0 ? 6 : 0) + 'px;background:var(--coral)"></i><i style="flex:1;background:var(--lila)"></i></div>' +
-    '<div class="circ-l">' + [['ingreso', 'Entró', inc], ['gasto', 'Gastaste', exp], ['queda', inc < exp ? 'Faltó' : 'Te queda', Math.abs(inc - exp)]].map(([k, n, v]) =>
-      '<button type="button" data-mesver="' + k + '"><span>' + n + '</span><b class="num">' + money(v) + '</b></button>').join('') + '</div>' +
-    '<p class="note" style="padding:0;margin:8px 0 0">Lo que pasas a tus ahorros no es gasto: sigue contando como lo que te queda.</p></section>';
+  const { inc, exp } = totals(p), isCur = iso(new Date()) <= p.e, mas = exp > inc;
+  if (!inc && !exp) return '<section class="card"><div class="card-h"><h2>Cómo vas</h2></div><div class="empty">Aún no hay movimientos en este periodo.</div></section>';
+  const pct = inc ? Math.round(exp / inc * 100) : null, a = Math.min(inc, exp) / Math.max(inc, exp) * 100; /* ancho de la primera parte */
+  /* el porcentaje va dentro de su parte; si no cabe, al lado de su nombre */
+  const cabe = w => w >= 16, parte = (w, cls, t) => w > 0 ? '<i class="' + cls + '" style="flex:' + w.toFixed(1) + ' 1 0">' + (t && cabe(w) ? t : '') + '</i>' : '';
+  const lado = (k, n, v, w, t, cls) => '<button type="button" data-mesver="' + k + '"><span>' + n + (t && !cabe(w) ? ' <em class="num">' + t + '</em>' : '') + '</span><b class="num ' + (cls || '') + '">' + money(v) + '</b></button>';
+  const tg = pct === null ? '' : pct + '%', tq = pct === null || mas ? '' : 100 - pct + '%';
+  return '<section class="card">' + conAyuda('Cómo vas', '<button type="button" data-mesver="ingreso">Entró <b class="num">' + money(inc) + '</b></button>',
+      (mas ? 'La barra completa es lo que gastaste; lo rayado es lo que pasó de lo que entró y salió de lo que ya tenías. ' : 'La barra completa es lo que entró. ') + 'Lo que pasas a tus ahorros no es gasto: sigue contando como lo que te queda.') +
+    '<div class="vas" aria-hidden="true">' + parte(a, 'g', tg) + parte(100 - a, mas ? 'f' : 'q', tq) + '</div>' +
+    '<div class="vas-l">' + lado('gasto', 'Gastaste', exp, a, tg) + lado('queda', mas ? 'Faltó' : isCur ? 'Te queda' : 'Te quedó', Math.abs(inc - exp), mas ? 100 : 100 - a, tq, mas ? 'neg' : '') + '</div></section>';
 }
 function vAnalisis(p){
   return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' +
