@@ -1137,15 +1137,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .sidesync[data-st="error"]::before,.sidesync[data-st="offline"]::before{background:var(--neg)}
   .kbd-hint{display:block;margin-top:10px;padding:0 8px;font-size:12.5px;line-height:1.7;color:var(--faint)}
   .kbd-hint b{display:inline-block;min-width:20px;margin-right:6px;padding:0 5px;border:1px solid var(--line-2);border-radius:4px;text-align:center;font-weight:500;color:var(--tint)}
-  /* vistas en columnas */
-  .view{display:block;columns:2;column-gap:16px;max-width:1320px;margin:0 auto}
-  .view>*{break-inside:avoid;margin-bottom:16px}
-  .view>.hello,.view>.ask,.view>.banner{column-span:all}
-  .view>.hello{padding-top:0}
-  .view.wide{columns:1!important;max-width:1180px}
-  .view.v-asistente{columns:1!important;max-width:820px}
   .askfix{bottom:24px}
-  .hello h1{font-size:38px}
   .ramt small{max-width:220px}
   .row:hover,.acc:hover,.catrow:hover,.bill-main:hover{background:var(--surface-2)}
   .row,.acc,.catrow{padding-inline:8px;border-radius:var(--r-ctl)}
@@ -1155,30 +1147,121 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .toast{left:auto;right:32px;bottom:32px;transform:translateY(16px)}
   .toast.on{transform:none}
   #auth .auth-in{max-width:420px}
-  /* Inicio: tablero */
-  .view.dashv{display:block;columns:auto}
-  .dash{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
-  .dash>*{min-width:0}
-  .dhead{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(340px,440px);align-items:end;gap:24px}
-  .dhead .hello{padding:0}
-  .dhead .hello p{font-size:14px}
-  .dnotes{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
-  .dnotes>*{margin:0}
-  .dnotes>.banner{grid-column:1/-1}
-  .dnotes>.banner{padding:8px 8px 8px 16px}
-  .kpis{grid-column:1/-1}
-  .kpis .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .kpis .tile.wide{grid-column:auto}
-  .kpis .tile b{font-size:24px}
-  .dside{display:flex;flex-direction:column;gap:16px}
-  .dside .minis{grid-template-columns:1fr;gap:0}
-  .dside .mini{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm amt" "grp sub";gap:2px 12px;padding:12px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
-  .dside .mini:first-child{border-top:0}
-  .dside .mini:hover{background:var(--surface-2)}
-  .dside .mini>b{grid-area:amt;font-size:17px;text-align:right}
-  .dside .mini>.nm{grid-area:nm;margin:0}
-  .dside .mini>.sub:nth-child(2){grid-area:sub;text-align:right}
-  .dside .mini>.sub:last-child{grid-area:grp}
+  /* la cuadrícula de todas las pestañas (tablero.js): título con acciones, cuatro cifras y filas de tarjetas de igual alto */
+  .view.tb{display:flex;flex-direction:column;gap:16px;max-width:1320px;margin:0 auto}
+  .tb>*{margin:0!important;min-width:0}
+  .tb>.hello{min-height:44px;padding:0}
+  .tb>.hello h1{font-size:28px;line-height:1.2}
+  .tb>.hello p{font-size:12.5px}
+  .tb-acc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+  .tb-acc .busca,.tb-acc .ask{width:min(400px,40vw);margin:0}
+  .tb-k{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .tb-k .tile{min-height:0;padding:29px 16px 13px}
+  .tb-k .tile b{margin:0;padding:0;font-size:22px}
+  .tb-k .tile .fn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tb-k .tgo{top:50%}
+  .tb-f{display:grid;gap:16px;height:var(--h);--h:max(384px,min(460px,calc((100vh - 270px)/2)))}
+  .tb-f.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tb-f.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tb-f.n2.dos-uno{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
+  .tb-f.alta{--h:max(420px,min(480px,calc((100vh - 270px)/2)))}
+  .tb-f.baja{--h:300px}
+  .tb-f.libre{height:auto}
+  .tb-f.larga{height:auto}
+  .tb-f>*{margin:0!important;min-height:0;min-width:0}
+  .tb-f .card{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
+  /* el título queda fijo mientras el contenido se desliza */
+  .tb-f .card>.card-h{position:sticky;top:-20px;z-index:3;flex:none;min-height:32px;margin:-20px -17px 0;padding:20px 17px 8px;background:var(--surface)}
+  .tb-f .card.glow>.card-h{background:var(--surface-2)}
+  .tb-f .card>.card-h{flex-wrap:nowrap}
+  .tb-f .card-h h2{white-space:nowrap}
+  .tb-f .card-h>.aside{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tb-f .card:has(>.cal) .aside,.mapa .card:last-child .aside,.mapa .card:last-child>.insight{display:none}
+  .tb-f .card>.empty{flex:1;justify-content:center}
+  /* las gráficas toman el alto que les queda, sin deformarse */
+  .tb-f .card>.chart{display:flex;flex:1 1 0;min-height:120px;justify-content:center}
+  .tb-f .chart>svg{width:auto;max-width:100%;height:100%}
+  .tb-f .chart.cal{display:grid;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:4px}
+  .tb-f .cal .c{aspect-ratio:auto;align-items:center;justify-content:center;padding:0;border-radius:9px}
+  .tb-f .card>.chart~.note,.tb-f .card>.chart~.insight,.v-inicio .tb-f .mes-c .note,.v-inicio .mes-c .qa{display:none}
+  .alta .cifras{gap:6px}
+  .alta .cifras div{padding:7px 10px}
+  .alta .cifras span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .alta .card{gap:10px}
+  .tb-f .mdia{flex:1;--alto:max(132px,calc(var(--h) - 214px))}
+  .mes-c{justify-content:space-between}
+  /* un rubro por fila */
+  .tb-r{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:3px 10px;align-items:center;width:100%;padding:8px 6px;border-radius:var(--r-ctl);text-align:left;font-size:13px}
+  .tb-r+.tb-r{border-top:1px solid var(--line)}
+  .tb-r:hover{background:var(--surface-2)}
+  .tb-r .ico{grid-row:1/3}
+  .tb-r .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .tb-r .am{font-size:12px;color:var(--muted);white-space:nowrap}
+  .tb-r .am.neg,.tb-r .am.warn{font-weight:600;color:var(--tint)}
+  .tb-r .bfol-b{grid-column:2/-1;display:flex;align-items:center;gap:10px;min-width:0;padding:4px 0 2px}
+  .tb-r .btrack{display:block;flex:1;height:7px;margin:0}
+  .tb-r .btrack>span{display:block}
+  .tb-r .bpct{width:38px;padding:0;background:none;text-align:right;font-size:12px;font-weight:600;color:var(--ink)}
+  .tb-r .bpct.neg,.tb-r .bpct.warn{color:var(--tint)}
+  /* varias tarjetas pequeñas como secciones de una sola */
+  .tb-js{display:flex;flex-direction:column}
+  .tb-js>*{height:auto!important;overflow:visible!important;margin:0!important;padding:12px 0!important;gap:8px!important;border:0!important;border-radius:0!important;background:none!important}
+  .tb-js>*+*{border-top:1px solid var(--line)!important}
+  .tb-js>:first-child{padding-top:0!important}
+  .tb-js .card-h{position:static!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important}
+  .tb-js .card-h h2{font-size:14px}
+  .tb-js .insight,.tb-js .note{font-size:12px;line-height:1.5}
+  .tb-js .card:has([data-movedone]) .insight{display:none}
+  .tb-pila{display:flex;flex-direction:column;gap:16px}
+  .tb-pila>.card{flex:1;height:auto}
+  .tb .minis{grid-template-columns:minmax(0,1fr);gap:0}
+  .tb .mini{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm amt" "grp sub";gap:1px 12px;padding:8px 6px;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+  .tb .mini:first-child{border-top:0}
+  .tb .mini:hover{background:var(--surface-2)}
+  .tb .mini>b{grid-area:amt;font-size:14px;text-align:right}
+  .tb .mini>.nm{grid-area:nm;margin:0}
+  .tb .mini>.sub:nth-child(2){grid-area:sub;text-align:right}
+  .tb .mini>.sub:last-child{grid-area:grp}
+  .tb-f .mcard{overflow:hidden}
+  .tb-f .mcard>*{flex:none}
+  .tb-f #mtbody{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
+  /* En qué se va: el mapa a la izquierda y la lista a la derecha */
+  .mapa .card:first-child:has(>[data-kind="tree"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:8px 24px;overflow:hidden}
+  .mapa .card:first-child>.card-h{grid-column:1/-1}
+  .mapa .card:first-child>.chart{min-height:0;align-items:center}
+  .mapa .card:first-child>.chart~div{min-height:0;overflow-y:auto;scrollbar-width:thin}
+  /* Explorar: el patrimonio con su gráfica y su tabla lado a lado; las listas largas se deslizan */
+  .larga>.card{max-height:max(480px,calc(100vh - 200px))}
+  .larga .insight{display:none}
+  .larga .xscroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+  .larga .xscroll thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
+  .larga>.card{overflow:hidden}
+  .partida>.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 24px;height:460px}
+  .partida>.card>.card-h{grid-column:1/-1}
+  .partida>.card>.legend{grid-column:1}
+  .partida>.card>.chart{grid-column:1;align-items:center}
+  .partida>.card>.xscroll{grid-column:2;grid-row:2/4}
+  .partida .xt{font-size:11.5px}
+  .partida .xt :is(th,td){padding-inline:4px}
+  .partida .xt th{font-size:12px}
+  .partida .xt :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}
+  .lista #xtable{display:flex;flex-direction:column;flex:1;min-height:0}
+  /* Cuentas: las carpetas de cada grupo en cuadrícula; la abierta ocupa su fila */
+  .tb .ctas-l{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+  .tb .cta{margin:0;padding:30px 14px 16px}
+  .tb .cta+.cta{margin-top:0}
+  .tb .cta.on{grid-column:1/-1}
+  /* Asistente: la conversación y, al lado, lo de hoy */
+  .tb-as{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;min-height:calc(100vh - 190px)}
+  .tb-as>*{margin:0}
+  .tb-as>.card,.tb-as>.chatv{min-height:calc(100vh - 190px)}
+  .tb-as>.card>.empty{flex:1;justify-content:center}
+  .tb-as>.chatv{display:flex;flex-direction:column;gap:14px}
+  .tb-as .askfix{margin-top:auto}
+  .tb-lado{position:sticky;top:80px;align-self:start;display:flex;flex-direction:column;gap:16px;min-height:calc(100vh - 190px)}
+  .tb-lado>*{margin:0}
+  .tb-lado>.card:last-child{flex:1}
   /* movimientos en tabla */
   .mcard{gap:10px}
   .mtools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
@@ -1198,22 +1281,8 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tdesc,.tc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tc{font-size:13px;color:var(--muted)}
   .tv{text-align:right;white-space:nowrap;font-family:var(--font-d);font-size:13px;font-weight:600}
-  /* Cuentas: resumen a lo ancho y grupos en rejilla */
-  .view.v-cuentas{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start;columns:auto}
-  .v-cuentas>*{margin:0!important}
-  .v-cuentas>.hello,.v-cuentas>.glow,.v-cuentas>.ctag,.v-cuentas>.disp,.v-cuentas>.datos,.v-cuentas>.tiles,.v-cuentas>.btn,.v-cuentas>.two,.v-cuentas>.note{grid-column:1/-1}
-  .v-cuentas>.two{display:flex;gap:12px}
-  .v-cuentas>.two>*{width:auto;padding-inline:22px}
-  /* Plan: resumen arriba, rubros como tabla y lo complementario a la derecha */
-  .pdesk{display:flex;flex-direction:column;gap:16px}
-  .pd-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
-  .pd-top.one{grid-template-columns:minmax(0,1fr)}
-  .pd-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
-  .pd-r{display:flex;flex-direction:column;gap:16px}
-  .pdesk>*>*,.pd-r>*{margin:0!important}
   /* Decidir: pestañas de planes, cuatro cifras, los rubros con su barra y al lado lo que cambia */
-  .v-decidir{display:flex!important;flex-direction:column;gap:16px}
-  .v-decidir>*,.dc-lado>*{margin:0!important}
+  .dc-lado>*{margin:0!important}
   .dc-tabs{display:flex;flex-wrap:wrap;gap:8px}
   .dc-tabs button{display:flex;align-items:center;gap:4px;height:42px;padding:0 14px;border:1px solid var(--filo);border-radius:var(--r-ctl);background:var(--surface);font-size:13.5px}
   .dc-tabs b{font-weight:500}
@@ -1221,11 +1290,10 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .dc-tabs button[aria-pressed="true"]{border:2px solid var(--main);padding:0 13px}
   .dc-sin{width:8px;height:8px;margin-left:4px;border-radius:50%;background:var(--main)}
   .dc-sin[hidden]{display:none}
-  .dc-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .dc-kpi .tile{min-height:0;padding:30px 16px 14px}
-  .dc-kpi .tile b{margin:0;padding:0;font-size:22px}
-  .dc-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
-  .dc-lado{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .dc-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+  .dc-lado{display:flex;flex-direction:column;gap:16px;min-width:0;height:0;min-height:max(100%,640px)}
+  .dc-lado>.card:first-child{flex:1 1 0;min-height:150px;overflow-y:auto;scrollbar-width:thin}
+  .dc-lado>.card{flex:none;padding-block:16px;gap:10px}
   .dc-lado svg{display:block;width:100%}
   .dc-rub{gap:2px;overflow:visible}
   .dc-rub .pgroup{margin-top:10px}
@@ -1284,34 +1352,30 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .dc-an i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--surface-2)}
   .dc-an u{display:block;height:100%;border-radius:4px}
   /* Ajustes: lista a la izquierda y la sección abierta a la derecha */
-  .view.v-ajustes{display:block;columns:auto}
-  .setdesk{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
-  .setdesk aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px}
+  .setdesk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;height:max(520px,calc(100vh - 160px))}
+  .setdesk aside{display:flex;flex-direction:column;gap:12px;min-height:0}
+  .setdesk #setres{flex:1;min-height:0}
+  .setdesk .setmenu{height:100%;overflow-y:auto;scrollbar-width:thin}
   .setdesk .setrow{width:calc(100% + 16px);margin-inline:-8px;padding:10px 8px;border-top-color:transparent;border-radius:var(--r-ctl)}
   .setdesk .setrow:hover,.setdesk .setrow[aria-current]{background:var(--surface-2)}
-  .setmain{display:flex;flex-direction:column;gap:16px;max-width:760px;min-width:0}
+  .setmain{display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;overflow-y:auto;border:1px solid var(--filo);border-radius:var(--r-card);scrollbar-width:thin}
+  .setmain>.card{flex:none}
 }
 @media (min-width:860px),(min-width:640px) and (hover:hover) and (pointer:fine){
   .nav-in>button.desk-only{display:flex}
   .nav-in>button[data-v] span{opacity:1}
-  .disp{grid-column:1/-1}
-  .dhead .busca{margin-bottom:2px}
 }
 /* pantallas medianas: columnas más angostas y menos datos por fila */
 @media (min-width:860px) and (max-width:1399px),(min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
-  .dash{grid-template-columns:minmax(0,1fr) 320px}
-  .dside .big{font-size:36px}
   .msearch{min-width:0;flex:1 1 240px}
   .mt-h,.trow{grid-template-columns:68px minmax(0,2fr) minmax(0,1.3fr) 112px}
   .mt-h>span:nth-child(4),.trow>.tc:nth-child(4){display:none}
-  .pd-main{grid-template-columns:minmax(0,1fr) 320px}
 }
-@media (min-width:1500px){.view{columns:3}}
 /* Decidir: con menos ancho lo que cambia pasa debajo de los rubros, en columnas */
 @media (min-width:860px) and (max-width:1199px),(min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
   .dc-main{grid-template-columns:minmax(0,1fr)}
-  .dc-lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start}
-  .dc-lado>:first-child{grid-row:span 2}
+  .dc-lado{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;min-height:0}
+  .dc-lado>.card:first-child{grid-row:span 2;max-height:420px}
 }
 /* computador mediano o con zoom: barra lateral solo con íconos para dejarle el ancho al contenido */
 @media (min-width:860px) and (max-width:1199px),(min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
@@ -1329,25 +1393,36 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .sidesync{justify-content:center;width:100%;padding:12px 0 0;font-size:0}
   .kbd-hint{display:none}
   .toast{right:24px;bottom:24px}
-  .dash{grid-template-columns:minmax(0,1fr) 300px}
-  .dhead{grid-template-columns:1fr minmax(300px,380px)}
-  .dside .big{font-size:32px}
-  .kpis{gap:12px}
-  .pd-main{grid-template-columns:minmax(0,1fr) 300px}
 }
 /* ventana angosta: el tablero conserva sus columnas con piezas más pequeñas */
 @media (min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
-  .dash{grid-template-columns:minmax(0,1fr)}
-  .kpis .tile b{font-size:17px}
-  .kpis .tile.wide{padding:30px 30px 16px 12px;column-gap:10px}
-  .kpis .tile.wide .fico{width:32px;height:32px}
-  .dhead .hello h1{font-size:28px}
-  .pd-main,.pd-top{grid-template-columns:minmax(0,1fr)}
-  .dside{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start}
-  .dc-kpi{gap:10px}
-  .dc-kpi .tile{padding:28px 12px 12px}
-  .dc-kpi .tile b{font-size:17px}
   .dc-r{grid-template-columns:minmax(104px,1fr) minmax(80px,1fr) 74px 76px 108px;gap:4px 10px;font-size:12px}
+}
+/* con menos de 1000 px las filas de tres pasan a dos y la última ocupa todo el ancho */
+@media (min-width:860px) and (max-width:999px),(min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
+  .tb-f.n3,.tb-f.n4{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:var(--h)}
+  .tb-f.n3.libre{grid-auto-rows:auto}
+  .tb-f.n3>:last-child{grid-column:1/-1}
+  .tb-f.n3:not(.alta){grid-template-rows:var(--h) auto}
+  .tb-f.n3.libre{grid-template-rows:auto}
+  .tb-f.n3:not(.alta)>:last-child{height:auto;max-height:var(--h)}
+  .tb-f.n2.dos-uno,.partida>.card{grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
+  .partida>.card{grid-template-rows:auto auto auto auto;max-height:none}
+  .partida>.card>.xscroll{grid-column:1;grid-row:auto}
+  .tb .ctas-l{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
+  .tb-as{grid-template-columns:minmax(0,1fr);min-height:0}
+  .tb-as>.card,.tb-as>.chatv,.tb-lado{min-height:0}
+  .tb-lado{position:static;order:-1}
+  .tb-k{gap:10px}
+  .tb-k .tile{padding:28px 12px 12px}
+  .tb-k .tile b{font-size:17px}
+}
+/* con espacio, el título sube a la altura de la cabecera */
+@media (min-width:1200px){
+  .tb>.hello{position:relative;z-index:10;margin-top:-64px!important;padding-right:300px}
+  .v-cuentas>.hello,.v-decidir>.hello,.v-asistente>.hello,.v-ajustes>.hello{padding-right:56px}
+  .top{pointer-events:none}
+  .top>*{pointer-events:auto}
 }
 
 </style>
@@ -1392,7 +1467,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261227201821';
+const BUILD = '20261227205829';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1895,10 +1970,14 @@ function render(){
   $('#pnav').style.visibility = (ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir') ? 'hidden' : 'visible';
   if (ui.view === 'explorar' && !isDesk()) ui.view = 'analisis';
   if (ui.view === 'decidir' && !isDesk()) ui.view = 'plan';
-  const v = { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, explorar:vExplorar, decidir:vDecidir, cuentas:vCuentas, ajustes:vAjustes }[ui.view] || (ui.view = 'inicio', vInicio); /* una vista que ya no existe (como Personas) abre Inicio */
+  /* en computador cada pestaña tiene su tablero (tablero.js). Una vista que ya no existe (como Personas) abre Inicio */
+  const VISTAS = { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, decidir:vDecidir, cuentas:vCuentas, ajustes:vAjustes, ...(isDesk() ? TABLERO : {}) };
+  if (!VISTAS[ui.view]) ui.view = 'inicio';
   tipHide();
-  $('#main').innerHTML = '<div class="view v-' + ui.view + (ui.view === 'explorar' ? ' wide' : '') + (['inicio', 'plan', 'decidir'].includes(ui.view) && isDesk() ? ' dashv' : '') + '">' + v(p) + '</div>';
+  const vuelve = tbPosicion();
+  $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + VISTAS[ui.view](p) + '</div>';
   if (ui.view === 'decidir') dcRefresh();
+  vuelve();
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
@@ -1945,8 +2024,15 @@ function txRow(t){
 }
 
 
+/* las n cuentas con más saldo y lo que se movió en cada una este periodo */
+function cuentasMini(p, n){
+  const b = balances(), top = S.accounts.filter(a => !a.hidden && !esDeuda(a)).sort((x, y) => (b[y.id] || 0) - (b[x.id] || 0)).slice(0, n);
+  return !top.length ? '' : '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-go="cuentas">Ver todas</button></div><div class="minis">' +
+    top.map(a => { const mv = S.transactions.filter(t => inP(t, p)).reduce((s, t) => s + (t.accountId === a.id ? (t.type === 'ingreso' || t.type === 'ajuste' ? t.amount : -t.amount) : 0) + (t.toAccountId === a.id ? t.amount : 0), 0);
+      return '<button class="mini" data-accsheet="' + esc(a.id) + '"><b class="num">' + money(b[a.id] || 0) + '</b><span class="sub num ' + (mv > 0 ? 'pos' : mv < 0 ? 'neg' : '') + '">' + (mv ? money(mv, true) + ' este periodo' : 'Sin movimiento') + '</span><span class="nm">' + esc(a.name) + '</span><span class="sub">' + esc(a.group) + '</span></button>'; }).join('') + '</div></section>';
+}
 function vInicio(p){
-  const { inc, exp } = totals(p), today = iso(new Date());
+  const today = iso(new Date());
   const head = '<div class="hello"><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
   let out = '';
   const demo = offlineBanner() + (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>');
@@ -1955,15 +2041,9 @@ function vInicio(p){
   const hero = mesCard(p) + alcanzaFila() + deudasInicio(p); /* las deudas van justo después del saldo */
   const bud = budCard(p), ases = '', bills = billsCard() + upcomingCard();
 
-  const b = balances(), top = S.accounts.filter(a => !a.hidden && !esDeuda(a)).sort((x, y) => (b[y.id] || 0) - (b[x.id] || 0)).slice(0, 4);
-  let accs = '';
-  if (top.length) accs = '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-go="cuentas">Ver todas</button></div><div class="minis">' +
-    top.map(a => { const mv = S.transactions.filter(t => inP(t, p)).reduce((s, t) => s + (t.accountId === a.id ? (t.type === 'ingreso' || t.type === 'ajuste' ? t.amount : -t.amount) : 0) + (t.toAccountId === a.id ? t.amount : 0), 0);
-      return '<button class="mini" data-accsheet="' + esc(a.id) + '"><b class="num">' + money(b[a.id] || 0) + '</b><span class="sub num ' + (mv > 0 ? 'pos' : mv < 0 ? 'neg' : '') + '">' + (mv ? money(mv, true) + ' este periodo' : 'Sin movimiento') + '</span><span class="nm">' + esc(a.name) + '</span><span class="sub">' + esc(a.group) + '</span></button>'; }).join('') + '</div></section>';
-
+  const accs = cuentasMini(p, 4);
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
   const f = ui.txf || 'todos';
-  if (isDesk()) return vInicioDesk(p, { head, demo, notices, hero, bud, ases, bills, accs, txs, inc, exp });
   out += '<section class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
     '<div class="busca"><button type="button" class="busca-t" data-buscar>' + LUPA + '<span>Buscar por nota, categoría o cuenta</span></button></div><div class="pills tipos">' + [['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>';
   if (f !== 'todos') txs = txs.filter(t => t.type === f);
@@ -1987,17 +2067,7 @@ function vInicio(p){
   return head + smartPill() + demo + mesTiles(p) + hero + notices + bills + bud + ases + accs + out + '</section>';
 }
 
-/* ---------- computador: Inicio como tablero ----------
-   Mismas piezas que el celular, organizadas para pantalla ancha: indicadores arriba,
-   movimientos en tabla a la izquierda y el resumen del mes a la derecha. */
-function vInicioDesk(p, x){
-  return '<div class="dash">' +
-    '<div class="dhead">' + x.head + smartPill() + '</div>' +
-    '<div class="kpis">' + mesTiles(p) + '</div>' +
-    (x.demo || x.notices ? '<div class="dnotes">' + x.demo + x.notices + '</div>' : '') +
-    '<div class="dmain">' + movsDesk(p, x.txs) + '</div>' +
-    '<aside class="dside">' + x.hero + x.bills + x.bud + x.accs + x.ases + '</aside></div>';
-}
+/* ---------- movimientos en tabla (computador) ---------- */
 function txCells(t){
   const a = accById(t.accountId), nm = id => { const z = accById(id); return z ? accShort(z.id) : '?'; };
   if (t.type === 'transferencia') return { ico:'⇄', desc:t.note || 'Transferencia', cat:'Transferencia', acc:nm(t.accountId) + ' → ' + nm(t.toAccountId), amt:money(t.amount), cls:'mov' };
@@ -2404,10 +2474,17 @@ function porGrupo(b, marcada){
 let dselAbierto = false;
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('dsel-box')) dselAbierto = e.target.open; }, true);
 document.addEventListener('click', e => { if (e.target.closest('[data-v]')) dselAbierto = false; }, true);
+function dispDatos(b){
+  const sel = dispSel(), todas = S.accounts.filter(a => !a.hidden), suma = l => l.reduce((x, a) => x + (b[a.id] || 0), 0), marcadas = todas.filter(a => dispCuenta(a, sel));
+  return { total:suma(marcadas), patrimonio:suma(todas), marcadas:marcadas.length, todas:todas.length };
+}
 function dispCard(b){
-  const sel = dispSel(), todas = S.accounts.filter(a => !a.hidden), marcada = a => dispCuenta(a, sel);
-  const marcadas = todas.filter(marcada), total = marcadas.reduce((x, a) => x + (b[a.id] || 0), 0);
-  const patrimonio = todas.reduce((x, a) => x + (b[a.id] || 0), 0), cambiado = todas.some(a => a.id in sel);
+  const d = dispDatos(b);
+  return '<section class="disp"><div class="tiles">' + carpeta('gray', ICO_BILLETERA, signo(d.patrimonio), 'Patrimonio') + carpeta('hero', tipoIcono('ingreso', 20), signo(d.total), 'Disponible') + '</div>' + dispDetalle(b) + '</section>';
+}
+/* de qué está hecho el disponible y qué cuentas suman */
+function dispDetalle(b){
+  const sel = dispSel(), todas = S.accounts.filter(a => !a.hidden), marcada = a => dispCuenta(a, sel), marcadas = todas.filter(marcada), cambiado = todas.some(a => a.id in sel);
   const gr = porGrupo(b, marcada), grTotal = gr.reduce((x, g) => x + g.v, 0) || 1;
   const chip = a => { const on = dispCuenta(a, sel), v = b[a.id] || 0;
     return '<button type="button" class="dsel' + (madreDe(a) ? ' sub' : '') + '" data-dsel="' + esc(a.id) + '" aria-pressed="' + on + '"><span class="ck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
@@ -2416,8 +2493,7 @@ function dispCard(b){
   const grupo = (tit, l, porBanco) => l.length ? '<div class="dsel-g"><span class="dsel-t">' + tit + '</span>' +
     (porBanco ? agruparPorBanco(l.filter(a => !madreDe(a))).map(x => x.acc ? chip(x.acc) + subsDe(x.acc.id).map(chip).join('') : '<span class="dsel-banco">' + esc(x.banco) + '</span>' + x.list.map(chipBol).join('')).join('') : l.map(chip).join('')) + '</div>' : '';
   const orden = cuentasOrden().filter(a => !isCard(a));
-  return '<section class="disp"><div class="tiles">' + carpeta('gray', ICO_BILLETERA, signo(patrimonio), 'Patrimonio') + carpeta('hero', tipoIcono('ingreso', 20), signo(total), 'Disponible') + '</div>' +
-    '<div class="card"><div class="card-h"><h2>De qué está hecho</h2><span class="aside">tu disponible</span></div>' +
+  return '<div class="card"><div class="card-h"><h2>De qué está hecho</h2><span class="aside">tu disponible</span></div>' +
     /* la barra va por banco (con sus bolsillos), no bolsillo por bolsillo: el detalle está en la lista de abajo */
     '<div class="dist" aria-hidden="true">' + gr.map((g, i) => '<i style="width:' + (g.v / grTotal * 100).toFixed(1) + '%;background:' + serieColor(i) + '"></i>').join('') + '</div>' +
     '<div class="distlg">' + gr.map((g, i) => '<div><i style="background:' + serieColor(i) + '"></i><span>' + esc(g.nombre) + '</span><b class="num">' + Math.round(g.v / grTotal * 100) + '%</b></div>').join('') + '</div>' +
@@ -2425,7 +2501,7 @@ function dispCard(b){
       grupo('Efectivo', orden.filter(a => esEfectivoAcc(madreDe(a) || a)), true) + grupo('Cuentas', orden.filter(a => !esEfectivoAcc(madreDe(a) || a)), true) +
       grupo('Tarjetas de crédito', todas.filter(isCard)) + grupo('Deudas', todas.filter(esDeuda)) +
       '<p class="note" style="padding:0;margin:4px 0 0">Marca o desmarca para ver cuánto tendrías. Solo cambia este total, en este celular: tus cuentas no se tocan.</p>' +
-      (cambiado ? '<button type="button" class="btn ghost sm" data-dselreset>Volver a lo normal</button>' : '') + '</div></details></div></section>';
+      (cambiado ? '<button type="button" class="btn ghost sm" data-dselreset>Volver a lo normal</button>' : '') + '</div></details></div>';
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-dsel],[data-dselreset]'); if (!el) return; e.stopPropagation();
@@ -2437,6 +2513,8 @@ document.addEventListener('click', e => {
    Una tarjeta para Efectivo, una por cada banco con sus bolsillos (por parentAcc o por nombre) y una con las cuentas sueltas.
    Adentro, cada cuenta o bolsillo es una carpeta apilada sobre la anterior, como en un cajón, en tres grises que se alternan y la abierta en naranja. Los grupos se ven abiertos; "Ocultar" los recoge y se
    recuerda solo en este dispositivo (caudal.ctasOcultas) */
+/* en computador las carpetas van en cuadrícula: columnas para que las filas queden completas o casi */
+const columnas = n => n < 6 ? n : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : n % 5 === 0 ? 5 : 4;
 const ctasOcultas = () => lsGet('ctasOcultas').split('|').filter(Boolean);
 function cuentasGrupos(){
   const tops = cuentasOrden().filter(a => !madreDe(a) && !isCard(a)), ef = tops.filter(esEfectivoAcc), out = [], sueltas = [];
@@ -2449,8 +2527,9 @@ function cuentasGrupos(){
   if (sueltas.length) out.push({ k:'otras', nombre:out.length ? 'Otras cuentas' : 'Tus cuentas', list:sueltas, que:['cuenta', 'cuentas'] });
   return out;
 }
-function vCuentas(){
-  const b = balances(), G = cuentasGrupos(), ocultas = ctasOcultas();
+/* las carpetas de todos los grupos y cuántas cuentas hay */
+function cuentasCarpetas(b){
+  const G = cuentasGrupos(), ocultas = ctasOcultas();
   const totalDe = a => (b[a.id] || 0) + subsDe(a.id).reduce((x, s) => x + (b[s.id] || 0), 0);
   /* una carpeta por cuenta, montada sobre la anterior. Empieza guardada, con su emoji, nombre y saldo; al tocarla se abre en su sitio con lo
      principal (parte del grupo, periodo, disponible, cuadre y lo último que se movió). Una abierta a la vez (ui.cta) */
@@ -2469,13 +2548,16 @@ function vCuentas(){
       '<div class="cta-b"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '">Movimientos y cuadre</button><button type="button" class="btn sm sec" data-accedit="' + esc(a.id) + '">Editar</button></div></section>'; };
   const grupo = g => { const abierto = !ocultas.includes(g.k), libre = g.madre ? b[g.madre.id] || 0 : 0, tot = g.list.reduce((x, a) => x + totalDe(a), 0) + libre;
     return '<section class="card ctag"><button type="button" class="ctag-h" data-ctatog="' + esc(g.k) + '" aria-expanded="' + abierto + '"><span class="nm"><b>' + esc(g.nombre) + '</b><small>' + plural(g.list.length, ...g.que) + ' · ' + (abierto ? 'Ocultar' : 'Ver') + '</small></span><b class="num' + (tot < 0 ? ' neg' : '') + '">' + signo(tot) + '</b>' + CHEV + '</button>' +
-      (!abierto ? '' : '<div class="ctas-l">' + g.list.map((a, i) => una(a, g.madre ? a.name : nombreBolsillo(a), totalDe(a), tot, i)).join('') +
+      (!abierto ? '' : '<div class="ctas-l" style="--n:' + columnas(g.list.length + (libre ? 1 : 0)) + '">' + g.list.map((a, i) => una(a, g.madre ? a.name : nombreBolsillo(a), totalDe(a), tot, i)).join('') +
         (libre ? una(g.madre, 'Saldo libre', libre, tot, g.list.length, 'Fuera de los bolsillos') : '') + '</div>' +
         (g.madre ? '<button type="button" class="cta-mas" data-accedit="" data-madre="' + esc(g.madre.id) + '">+ Bolsillo</button>' : '') +
         (g.madre ? '<div class="two"><button type="button" class="btn sm ghost" data-accsheet="' + esc(g.madre.id) + '">Movimientos</button><button type="button" class="btn sm ghost" data-accedit="' + esc(g.madre.id) + '">Editar</button></div>' : '')) + '</section>'; };
-  return '<div class="hello con"><div><h1>Cuentas</h1><p>' + plural(G.reduce((x, g) => x + g.list.length, 0), 'cuenta activa', 'cuentas activas') + '</p></div><button type="button" class="btn sm" data-newacc>+ Nueva</button></div>' +
-    dispCard(b) + (G.length ? G.map(grupo).join('') : '<section class="card"><p class="insight">Aún no tienes cuentas.</p></section>') +
-    cuadrarFila() + cardSummary() + deudasCard();
+  return { n:G.reduce((x, g) => x + g.list.length, 0), html:G.length ? G.map(grupo).join('') : '<section class="card"><p class="insight">Aún no tienes cuentas.</p></section>' };
+}
+function vCuentas(){
+  const b = balances(), { n, html } = cuentasCarpetas(b);
+  return '<div class="hello con"><div><h1>Cuentas</h1><p>' + plural(n, 'cuenta activa', 'cuentas activas') + '</p></div><button type="button" class="btn sm" data-newacc>+ Nueva</button></div>' +
+    dispCard(b) + html + cuadrarFila() + cardSummary() + deudasCard();
 }
 /* tocar una carpeta la abre (carpetaGuardar, en inicio.js, la guarda al tocar fuera de un botón); deslizar a los lados pasa a la vecina */
 const ctaAbrir = (id, tocada) => { ui.cta = id; renderFijo('data-ctaver', tocada); };
@@ -4257,19 +4339,13 @@ function vPlan(p){
   const nPl = (S.plans || []).length;
   out += '<button class="card pswitch" type="button" data-pvers><span class="ico" aria-hidden="true">📋</span><span class="nm"><small>' + (isCur ? 'Plan que usas' : 'Plan de ese periodo') + '</small><b>' + esc(pl.name || 'Plan') + '</b>' +
     (isCur && prox ? '<small>Desde el ' + fechaLarga(prox.start) + ': ' + esc(prox.name || 'Plan') + '</small>' : '') + '</span><span class="pill">' + (nPl > 1 ? 'Mis planes' : 'Ver') + '</span></button>';
-  /* en computador las secciones se reacomodan en columnas: se marcan los cortes */
-  const mk = [out.length];
   /* resumen: lo que queda por gastar y, debajo, ingreso, lo que ha entrado y lo que no tiene destino */
   out += '<section class="card glow"><div class="card-h"><span class="label">' + (isCur ? 'Te queda por gastar' : 'Quedó sin gastar') + '</span><button class="pill solid" data-pedit>Editar</button></div>' +
     '<div class="big num ' + (left < 0 ? 'neg' : '') + '">' + (left < 0 ? '<small>−</small>' : '') + '<small>$</small>' + nf.format(Math.abs(left)) + '</div>' +
     '<div class="stats3"><div><span>Ingreso</span><b class="num">' + money(pl.income) + '</b></div><div><span>Ha entrado</span><b class="num ' + (R.inc >= pl.income ? 'pos' : '') + '">' + money(R.inc) + '</b></div>' +
     '<div><span>' + (free >= 0 ? 'Sin asignar' : 'Asignas de más') + '</span><b class="num ' + (free < 0 ? 'neg' : '') + '">' + money(Math.abs(free)) + '</b></div></div></section>';
 
-  mk.push(out.length);
   out += repartirCard(pl, p, R, isCur);
-  mk.push(out.length);
-
-  mk.push(out.length);
   /* rubros */
   out += '<section class="card p-rub"><div class="card-h"><h2>Rubros</h2><div class="pills">' + (isCur ? '<button class="pill solid" data-preac>Reacomodar</button>' : '') + '<button class="pill" data-padd>Agregar</button></div></div>';
   for (const [k, col] of CLS.concat([['_otros', PAL.gris]])) {
@@ -4278,24 +4354,18 @@ function vPlan(p){
       its.map((i, n) => carpetaRubro(pl, i, p, R, n, true)).join('') + '</div></div>';
   }
   out += '</section>';
-  mk.push(out.length);
-
   out += excCard(pl, p, R);
-  /* fuera del plan */
-  if (R.out > 0 || R.fromSaved > 0) {
-    const rows = Object.entries(R.outCats).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    out += '<section class="card"><div class="card-h"><h2>Fuera del plan</h2><span class="aside num">' + money(R.out) + '</span></div>' +
+  out += fueraPlanCard(R);
+  return out + metas;
+}
+
+/* gastos que ningún rubro cubre y lo pagado con ahorros */
+function fueraPlanCard(R){
+  if (!(R.out > 0 || R.fromSaved > 0)) return '';
+  const rows = Object.entries(R.outCats).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  return '<section class="card"><div class="card-h"><h2>Fuera del plan</h2><span class="aside num">' + money(R.out) + '</span></div>' +
       '<p class="insight">' + (R.out > 0 ? 'Gastos en categorías que ningún rubro cubre.' : 'Todo tu gasto cae dentro de algún rubro.') + (R.fromSaved > 0 ? ' Además pagaste <b>' + money(R.fromSaved) + '</b> con tus ahorros.' : '') + '</p>' +
       (rows.length ? '<div>' + rows.map(([id, v]) => { const c = cat(id); return '<div class="set"><div class="t"><b>' + esc(c ? c.emoji + ' ' + c.name : 'Sin categoría') + '</b></div><span class="num">' + money(v) + '</span></div>'; }).join('') + '</div>' : '') + '</section>';
-  }
-
-  if (isDesk()) {
-    const seg = k => out.slice(mk[k], mk[k + 1] != null ? mk[k + 1] : out.length);
-    const hero = seg(0), rep = seg(1), mix = seg(2), rub = seg(3), side = seg(4);
-    return out.slice(0, mk[0]) + '<div class="pdesk"><div class="pd-top' + (rep ? '' : ' one') + '">' + hero + rep + '</div>' +
-      '<div class="pd-main"><div class="pd-l">' + rub + '</div><div class="pd-r">' + mix + metas + side + '</div></div></div>';
-  }
-  return out + metas;
 }
 
 function repartirCard(pl, p, R, isCur){
@@ -4553,16 +4623,22 @@ const pctPill = (s, b, cls) => b > 0 ? '<span class="bpct num' + (cls ? ' ' + cl
    Guardada: ícono, nombre, lo que queda, la barra y el porcentaje. El gris solo distingue la carpeta; el estado va en la barra y el texto.
    enPlan: también los ahorros, con la cuenta donde vive la plata y el botón para editar el rubro */
 const budMovs = (pl, it, p) => S.transactions.filter(t => (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it && enRubro(t, pl, p) > 0);
-function carpetaRubro(pl, i, p, R, n, enPlan){
+/* cómo va un rubro: lo usado, el tope, a cuánto debería ir hoy y su mensaje; lo comparten la carpeta y el tablero de computador */
+function rubroEstado(pl, i, p, R, enPlan){
   const N = daysIn(p), ti = todayIdx(p), today = iso(new Date()), isCur = today >= p.s && today <= p.e, el = isCur ? (ti + 1) / N : 1, daysLeft = isCur ? N - ti : 0;
-  const s = R.r[i.id] || 0, b = itemBudget(pl, i, p), left = b - s, mx = Math.max(b, s, 1) * 1.04, ideal = b * el, g = isGastoItem(i), fx = isFijo(i), c0 = g ? cat(i.cats[0]) : null;
+  const s = R.r[i.id] || 0, b = itemBudget(pl, i, p), left = b - s, mx = Math.max(b, s, 1) * 1.04, ideal = b * el, g = isGastoItem(i), fx = isFijo(i), c0 = g ? cat(i.cats[0]) : null, ico = g ? (c0 && c0.emoji) || '•' : '💰';
   let cls = '', msg;
   if (!g) { msg = s >= b ? 'Guardado ✓' : (s > 0 ? 'Faltan ' : 'Por guardar ') + money(left); cls = s >= b ? 'pos' : ''; }
   else if (enPlan ? !fx && s > b : s > b * 1.02 && !quietItem(i)) { cls = 'neg'; msg = 'Te pasaste ' + money(s - b); }
   else if (fx) [cls, msg] = fijoState(s, b);
   else { msg = 'Quedan ' + money(Math.max(0, left)); if (isCur && s > ideal * 1.1 && s > 0) { cls = 'warn'; msg = msg.replace('Quedan', 'Rápido, quedan'); } }
-  const cab = '<span class="bfol-h"><span class="fico" aria-hidden="true">' + esc(g ? (c0 && c0.emoji) || '•' : '💰') + '</span><span class="cta-n">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + cls + '">' + msg.replace(/^([^$]+) (\$.+)$/, '<small>$1</small>$2') + '</span></span>' +
-    '<span class="bfol-b"><span class="btrack"><span class="fill ' + (cls === 'pos' ? '' : cls) + '" style="width:' + (s / mx * 100).toFixed(1) + '%"></span><span class="cap" style="left:calc(' + (b / mx * 100).toFixed(1) + '% - 1px)"></span>' + (isCur && g && !fx ? '<span class="pace" style="left:' + (ideal / mx * 100).toFixed(1) + '%"></span>' : '') + '</span>' + pctPill(s, b, cls) + '</span>';
+  return { s, b, left, mx, ideal, g, fx, ico, cls, msg, isCur, daysLeft };
+}
+/* su barra: lo usado, el tope, el punto donde debería ir hoy y el porcentaje */
+const rubroBarra = e => '<span class="bfol-b"><span class="btrack"><span class="fill ' + (e.cls === 'pos' ? '' : e.cls) + '" style="width:' + (e.s / e.mx * 100).toFixed(1) + '%"></span><span class="cap" style="left:calc(' + (e.b / e.mx * 100).toFixed(1) + '% - 1px)"></span>' + (e.isCur && e.g && !e.fx ? '<span class="pace" style="left:' + (e.ideal / e.mx * 100).toFixed(1) + '%"></span>' : '') + '</span>' + pctPill(e.s, e.b, e.cls) + '</span>';
+function carpetaRubro(pl, i, p, R, n, enPlan){
+  const e = rubroEstado(pl, i, p, R, enPlan), { s, b, left, ideal, g, fx, cls, msg, isCur, daysLeft } = e;
+  const cab = '<span class="bfol-h"><span class="fico" aria-hidden="true">' + esc(e.ico) + '</span><span class="cta-n">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + cls + '">' + msg.replace(/^([^$]+) (\$.+)$/, '<small>$1</small>$2') + '</span></span>' + rubroBarra(e);
   if (ui.bud !== i.id) return '<button type="button" class="folder bfol k' + (n % 3 + 1) + '" data-budver="' + esc(i.id) + '" aria-expanded="false">' + cab + '</button>';
   const ult = (g ? budMovs(pl, i, p) : S.transactions.filter(t => t.type === 'transferencia' && !fueraDelPlan(t) && inP(t, p) && t.toAccountId === i.acc && t.accountId !== i.acc))
     .sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0));
@@ -4603,6 +4679,8 @@ document.addEventListener('click', e => {
   if (el.dataset.pbud) { e.stopPropagation(); return budSheet(el.dataset.pbud); }
   if (el.dataset.budver) { e.stopPropagation(); ui.bud = ui.bud === el.dataset.budver ? '' : el.dataset.budver; return renderFijo('data-budver', el.dataset.budver); }
   if (el.dataset.budall !== undefined) { e.stopPropagation(); ui.budAll = !ui.budAll; return render(); }
+  /* en computador se edita ahí mismo, en el panel */
+  if (el.dataset.pitemgo && isDesk()) { e.stopPropagation(); PF = planFor(period(ui.offset)); return itemSheet(PF.items.find(i => i.id === el.dataset.pitemgo)); }
   if (el.dataset.pitemgo) { e.stopPropagation(); closeSheet(); go('plan'); /* deja a la vista la carpeta de ese rubro, abierta */
     ui.bud = el.dataset.pitemgo; render(); const f = document.querySelector('.bfol.on'); if (f) scrollBy(0, f.getBoundingClientRect().top - 110); return; }
 }, true);
@@ -4902,7 +4980,7 @@ const dcTope = (d, i, prom) => { const m = Math.max(d.base[i.id], d.amt[i.id], p
 let DH = null; /* historia y plan de comparación de lo que está en pantalla */
 function vDecidir(){
   const act = planFor(period(0)), pl = dcActual();
-  const head = '<div class="hello"><h1>Decidir</h1><p>Mueve tu plan y mira qué cambia. Nada se guarda hasta que tú lo digas.</p></div>';
+  const head = tbCab('Decidir', '', 'Nada se guarda hasta que tú lo digas');
   if (!pl) return head + '<section class="card"><div class="empty"><span>Primero necesitas un plan.</span><button class="btn sm" data-go="plan">Ir a Plan</button></div></section>';
   const d = dcEstado(pl), h = dcHistoria(pl); DH = { h, act };
   const tabs = '<div class="dc-tabs" role="group" aria-label="Plan que acomodas">' + dcPlanes().map(v => { const [c, t] = PL_CHIP[planEstado(v)], x = DC[v.id];
@@ -4914,7 +4992,7 @@ function vDecidir(){
     filas += '<div class="pgroup"><i style="background:' + col + '"></i>' + (k === '_otros' ? 'Otros' : k) + '<span class="num" data-dcg="' + esc(k) + '"></span></div>' + its.map(i => dcFila(d, i, h, act)).join('');
   }
   const quitados = act && act !== pl ? act.items.filter(o => !pl.items.some(i => i.name === o.name)) : [];
-  return head + tabs + '<div class="tiles dc-kpi" id="dc-kpi"></div><div class="dc-main"><section class="card dc-rub"><div class="card-h"><h2>Rubros</h2>' +
+  return head + tabs + '<div class="tiles tb-k" id="dc-kpi"></div><div class="dc-main"><section class="card dc-rub"><div class="card-h"><h2>Rubros</h2>' +
       '<label class="dc-comp">Compensar con<select class="inp" id="dc-comp"><option value="">Lo cuadro yo</option>' + pl.items.map(i => '<option value="' + esc(i.id) + '"' + (d.comp === i.id ? ' selected' : '') + '>' + esc(partirEmoji(i.name).name) + '</option>').join('') + '</select></label>' +
       '<button class="pill" type="button" data-pedit="' + esc(pl.id) + '">Ingreso, nombre y rubros</button></div>' +
     '<div class="dc-r dc-h"><span></span><span></span><span title="Promedio de tus últimos periodos cerrados">' + (h.length ? '<i></i>Usual' : '') + '</span><span>' + (act === pl ? 'Hoy' : 'El que usas') + '</span><span>' + (act === pl ? 'Prueba' : 'Este plan') + '</span></div>' + filas +
@@ -4947,9 +5025,8 @@ function dcRefresh(){
   /* arriba: a dónde va el ingreso, frente al plan que usas */
   const act = DH.act, usa = f => act ? act.items.filter(f).reduce((a, i) => a + (i.amount || 0), 0) : 0, gas = de(isGastoItem, d.amt), aho = de(ah, d.amt), libre = pl.income - gas - aho;
   const cmp = x => !x ? 'igual al plan que usas' : (x > 0 ? '↑ ' : '↓ ') + money(Math.abs(x)) + ' frente al que usas';
-  const kpi = (c, v, n, s) => '<div class="folder tile c-' + c + '"><span class="fn">' + n + '</span><b class="num">' + v + '</b><span class="fn num">' + s + '</span></div>';
-  $('#dc-kpi').innerHTML = kpi('gray', money(pl.income), 'Ingreso del plan', cmp(pl.income - (act ? act.income : pl.income))) + kpi('gray', money(gas), 'Para gastar', cmp(gas - usa(isGastoItem))) +
-    kpi('hero', money(aho), 'Para ahorrar', cmp(aho - usa(ah))) + kpi(libre < 0 ? 'main' : 'gray2', money(Math.abs(libre)), libre < 0 ? 'Asignas de más' : 'Sin asignar', libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino');
+  $('#dc-kpi').innerHTML = tbCifra('gray', 'Ingreso del plan', money(pl.income), cmp(pl.income - (act ? act.income : pl.income))) + tbCifra('gray', 'Para gastar', money(gas), cmp(gas - usa(isGastoItem))) +
+    tbCifra('hero', 'Para ahorrar', money(aho), cmp(aho - usa(ah))) + tbCifra(libre < 0 ? 'main' : 'gray2', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino');
   $('#dc-bar').innerHTML = dcBarra(d);
   const sin = document.querySelector('[data-dcver="' + CSS.escape(pl.id) + '"] .dc-sin'); if (sin) sin.hidden = !dcTocados(d).length;
   $('#dc-lado').innerHTML = dcRealista(d) + dcPeriodos(d, gas) + dcAnual(aho, usa(ah), act === pl);
@@ -4984,7 +5061,7 @@ function dcPeriodos(d, gas){
   return '<section class="card"><div class="card-h"><h2>Con este plan</h2><span class="aside num">' + (cupo === v.length ? 'habría alcanzado siempre' : 'habría alcanzado ' + cupo + ' de ' + v.length) + '</span></div>' +
     '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gasto de los últimos periodos frente a ' + money(gas) + '">' +
     v.map((n, k) => { const x = w * k + (w - bw) / 2, c = n > gas ? PAL.coral : PAL.medio;
-      return '<path d="M' + x + ' ' + b + 'V' + (y(n) + 5) + 'q0-5 5-5h' + (bw - 10) + 'q5 0 5 5V' + b + 'z" fill="' + c + '"/><text class="num" x="' + (x + bw / 2) + '" y="' + (b - 8) + '" text-anchor="middle" font-size="11" font-weight="600" fill="' + sobre(c) + '">' + short(n) + '</text><text x="' + (x + bw / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="' + PAL.gris + '">' + MES[h[k].q.start.getMonth()] + '</text>'; }).join('') +
+      return '<path d="M' + x + ' ' + b + 'V' + (y(n) + 5) + 'q0-5 5-5h' + (bw - 10) + 'q5 0 5 5V' + b + 'z" fill="' + c + '"/><text class="num" x="' + (x + bw / 2) + '" y="' + (b - 8) + '" text-anchor="middle" font-size="11" font-weight="600" fill="' + sobre(c) + '">' + short(n) + '</text><text x="' + (x + bw / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="' + PAL.gris + '">' + MES[h[k].q.end.getMonth()] + '</text>'; }).join('') +
     '<line x1="0" x2="' + W + '" y1="' + y(gas) + '" y2="' + y(gas) + '" stroke="' + PAL.tinta + '" stroke-width="1.6" stroke-dasharray="4 4"/></svg><div class="dc-ley"><span><i class="ln"></i>Para gastar ' + short(gas) + '</span><span><i></i>Se pasó</span></div></section>';
 }
 /* lo que guardarías en un año con este plan y con el que usas */
@@ -5019,6 +5096,105 @@ document.addEventListener('click', e => {
     return dcEscribir(d, 'Tu plan quedó con los nuevos valores'); }
 });
 function dcEscribir(d, msg){ d.pl.items.forEach(i => i.amount = d.amt[i.id]); dcGuardaPrueba(); save(); render(); toast(msg, 2600); }
+
+/* ---------- Tablero: las pestañas en computador ----------
+   Todas comparten la misma cuadrícula: el título con sus acciones (tbCab), cuatro cifras en carpetas (tbCifras) y filas de
+   tarjetas de igual alto (tbFila). Lo que no cabe en una tarjeta se desliza por dentro: ninguna crece más que sus vecinas.
+   Aquí solo se organiza; los cálculos y las gráficas son los del celular. Las usa render() en inicio.js.
+   Decidir (decidir.js) y Ajustes (ajustes.js) ya traen sus dos paneles y usan los mismos estilos (sección 9 de styles.css) */
+const tbCab = (titulo, acciones, sub) => '<div class="hello con"><div><h1>' + titulo + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acciones ? '<div class="tb-acc">' + acciones + '</div>' : '') + '</div>';
+/* cifra clave en su carpeta: nombre, valor y una línea de contexto; con attrs se puede tocar */
+function tbCifra(color, nombre, valor, sub, attrs){
+  const tag = attrs ? 'button' : 'div';
+  return '<' + tag + (attrs ? ' type="button" ' + attrs : '') + ' class="folder tile c-' + color + '"><span class="fn">' + nombre + '</span><b class="num">' + valor + '</b><span class="fn num">' + (sub || '&nbsp;') + '</span>' + (attrs ? '<span class="tgo">' + CHEV + '</span>' : '') + '</' + tag + '>';
+}
+const tbCifras = l => '<div class="tiles tb-k">' + l.join('') + '</div>';
+/* fila de tarjetas de igual alto; las vacías no ocupan lugar. cls: 'dos-uno' (la primera al doble) o 'libre' (el alto de la más alta) */
+const tbFila = (l, cls) => { l = l.filter(Boolean); return l.length ? '<div class="tb-f n' + l.length + (cls ? ' ' + cls : '') + '">' + l.join('') + '</div>' : ''; };
+/* varias tarjetas pequeñas como secciones de una sola */
+const tbJunta = (titulo, lado, partes, vacio) => { const h = partes.filter(Boolean).join('');
+  return '<section class="card tb-j"><div class="card-h"><h2>' + titulo + '</h2>' + (lado || '') + '</div>' + (h ? '<div class="tb-js">' + h + '</div>' : '<div class="empty">' + vacio + '</div>') + '</section>'; };
+const tbVs = (v, antes) => { if (!antes) return ''; const d = Math.round((v - antes) / antes * 100); return d ? (d > 0 ? '↑ ' : '↓ ') + Math.abs(d) + '% frente al anterior' : 'igual al anterior'; };
+/* un rubro en una fila: nombre, lo que queda, la barra y el porcentaje. Tocarlo abre su detalle a la derecha */
+function tbRubro(pl, i, p, R){
+  const e = rubroEstado(pl, i, p, R, true);
+  return '<button type="button" class="tb-r" ' + (e.g ? 'data-pbud="' : 'data-pitem="') + esc(i.id) + '"><span class="ico sm" aria-hidden="true">' + esc(e.ico) + '</span><span class="nm">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + e.cls + '">' + e.msg + '</span>' + rubroBarra(e) + '</button>';
+}
+
+function tbInicio(p){
+  const m = mesDatos(p), pl = planFor(p), ahorro = Math.min(mesAhorro(p), Math.max(0, m.queda));
+  let x = null; try { x = ui.offset ? null : alcanzaDatos(); } catch (_) {} /* igual que alcanzaFila: si falla, no impide abrir */
+  const k4 = x ? tbCifra(x.margen < 0 ? 'main' : 'gray2', '¿Me alcanza?', (x.margen < 0 ? '−' : '') + money(Math.abs(x.margen)), x.margen < 0 ? 'No, te faltan' : 'Sí, te sobran', 'data-alcanza')
+    : tbCifra('gray2', 'Ahorraste', money(ahorro), m.inc ? pctDe(ahorro, m.inc) + '% de lo que entró' : '', 'data-mesver="queda"');
+  let bud = '';
+  if (pl) { const R = planReal(pl, p), pct = i => (R.r[i.id] || 0) / (itemBudget(pl, i, p) || 1);
+    /* primero lo que más se ha usado; los pagos fijos ya hechos van al final */
+    const l = pl.items.filter(isGastoItem).map(i => ({ i, v:pct(i), fin:isFijo(i) && fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p)) })).sort((a, b) => a.fin - b.fin || b.v - a.v);
+    bud = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div><div>' + l.map(z => tbRubro(pl, z.i, p, R)).join('') + '</div></section>'; }
+  const atender = tbJunta('Por atender', '',
+    [inboxCard(), pendingCard(), movesCard(), iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges(), billsCard(), upcomingCard(), deudasInicio(p)], 'Todo al día: no hay nada pendiente.');
+  return tbCab('Hola' + (userName() ? ', ' + esc(userName()) : ''), smartPill()) + offlineBanner() +
+    (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>') +
+    tbCifras([tbCifra('gray', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbCifra('gray', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
+      tbCifra(m.queda < 0 ? 'main' : 'hero', m.queda < 0 ? 'Gastaste de más' : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"'), k4]) +
+    tbFila([mesCard(p), bud, atender]) +
+    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), cuentasMini(p, 8)], 'dos-uno');
+}
+
+function tbPlan(p){
+  const pl = planFor(p); if (!pl) return vPlan(p);
+  const R = planReal(pl, p), today = iso(new Date()), cur = today >= p.s && today <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl), prox = planesOrden().find(v => v.start > p.e);
+  const clase = (k, its) => its.length ? '<section class="card"><div class="card-h"><h2>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div>' + its.map(i => tbRubro(pl, i, p, R)).join('') + '</div></section>' : '';
+  return tbCab('Plan', '<button class="pill" data-pvers>' + esc(pl.name || 'Plan') + ' · Mis planes</button><button class="pill" data-pedit>Editar</button><button class="pill" data-padd>+ Rubro</button>' + (cur ? '<button class="pill solid" data-go="decidir">Acomodar en Decidir</button>' : ''),
+      cur && prox ? 'Desde el ' + fechaLarga(prox.start) + ': ' + esc(prox.name || 'Plan') : '') +
+    tbCifras([tbCifra(left < 0 ? 'main' : 'hero', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbCifra('gray', 'Ingreso del plan', money(pl.income), 'cada mes'),
+      tbCifra('gray', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''), tbCifra(libre < 0 ? 'main' : 'gray2', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
+    tbFila([...CLS.map(([k]) => clase(k, pl.items.filter(i => i.cls === k))), clase('Otros', pl.items.filter(i => !CLS.some(c => c[0] === i.cls)))]) +
+    tbFila([repartirCard(pl, p, R, cur) || tbJunta('Repartir el sueldo', '', [], 'Todo repartido: cada cuenta recibió lo de su plan.'),
+      tbJunta('Fuera del plan', '<span class="aside num">' + money(R.out) + '</span>', [fueraPlanCard(R), excCard(pl, p, R)], 'Todo tu gasto cae dentro de algún rubro.'), metasCard()], 'baja');
+}
+
+function tbAnalisis(p){
+  const m = mesDatos(p), ahorro = Math.min(mesAhorro(p), Math.max(0, m.queda)), top = Object.entries(spentByParent(p, 'gasto')).sort((a, b) => b[1].total - a[1].total)[0], c = top && cat(top[0]);
+  const de = v => m.inc ? pctDe(v, m.inc) + '% de lo que entró' : '';
+  return tbCab('Análisis') +
+    tbCifras([tbCifra('main', 'Gastaste', money(m.exp), tbVs(m.exp, m.antes.exp) || de(m.exp), 'data-mesver="gasto"'), tbCifra('hero', 'Ahorraste', money(ahorro), de(ahorro), 'data-mesver="queda"'),
+      tbCifra('gray2', m.queda < 0 ? 'Faltó' : 'Se mantiene', money(Math.abs(m.queda - ahorro)), de(Math.abs(m.queda - ahorro)), 'data-mesver="queda"'),
+      tbCifra('gray', 'En lo que más gastas', c ? esc(c.name) : 'Sin gastos', top ? money(top[1].total) + ' · ' + pctDe(top[1].total, m.exp) + '%' : '')]) +
+    tbFila([chartRitmo(p), mismoDiaCard(p), chartCalendario(p)], 'alta') + tbFila([chartCategorias(p), chartPeriodos()], 'dos-uno mapa') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre'));
+}
+
+function tbExplorar(p){
+  /* promedios de los periodos cerrados con ingresos, hasta seis */
+  const ts = []; for (let o = 1; o <= 6; o++) { const t = totals(period(ui.offset - o)); if (t.inc) ts.push(t); }
+  const prom = f => ts.length ? ts.reduce((a, t) => a + f(t), 0) / ts.length : 0, b = balances(), pat = S.accounts.filter(a => !a.hidden).reduce((s, a) => s + (b[a.id] || 0), 0), sub = ts.length ? 'promedio de ' + plural(ts.length, 'periodo', 'periodos') : 'sin periodos cerrados';
+  const e = prom(t => t.inc), g = prom(t => t.exp);
+  return tbCab('Explorar') + tbCifras([tbCifra('hero', 'Patrimonio hoy', signo(pat), 'ya descontadas tus deudas'), tbCifra('gray', 'Entra al mes', money(e), sub), tbCifra('gray', 'Sale al mes', money(g), sub), tbCifra(e < g ? 'main' : 'gray2', e < g ? 'Falta al mes' : 'Queda al mes', money(Math.abs(e - g)), e ? pctDe(Math.abs(e - g), e) + '% de lo que entra' : sub)]) +
+    tbFila([xMonthly()], 'larga') + tbFila([xWorth()], 'larga partida') + tbFila([xExplorer()], 'larga lista');
+}
+
+function tbCuentas(){
+  const b = balances(), d = dispDatos(b), C = deudaAcc('cobrar'), debes = debesTotal(b), teDeben = C ? Math.max(0, b[C.id] || 0) : 0, tcs = S.accounts.filter(a => isCard(a) && !a.hidden), tc = tcs.reduce((s, a) => s - (b[a.id] || 0), 0);
+  const { n, html } = cuentasCarpetas(b);
+  return tbCab('Cuentas', '<button type="button" class="btn sm" data-newacc>+ Nueva</button>') +
+    tbCifras([tbCifra('gray', 'Patrimonio', signo(d.patrimonio), plural(n, 'cuenta activa', 'cuentas activas')), tbCifra('hero', 'Disponible', signo(d.total), d.marcadas + ' de ' + d.todas + ' cuentas suman'),
+      tbCifra(tc > 0 ? 'main' : 'gray', 'Debes en tarjetas', money(Math.max(0, tc)), tcs.length ? plural(tcs.length, 'tarjeta', 'tarjetas') : 'sin tarjetas'), tbCifra('gray2', 'Te deben', money(teDeben), debes ? 'y debes ' + money(debes) : 'no debes nada', 'data-dhoja')]) +
+    tbFila([dispDetalle(b), cardSummary() ? '<div class="tb-pila">' + cardSummary() + '</div>' : '', '<div class="tb-pila">' + cuadrarFila() + deudasCard() + '</div>'], 'libre') + html;
+}
+
+/* la conversación a la izquierda, suelta en la página como en el celular; a la derecha lo de hoy, siempre a la vista */
+function tbAsistente(){
+  const lado = '<aside class="tb-lado">' + paraHoyCard() + aiCard() + '</aside>', con = aiOn() && !S.demo;
+  return tbCab('Asistente') + '<div class="tb-as">' + (con ? chatCard() : '<section class="card"><div class="card-h"><h2>Conversa</h2></div><div class="empty">La conversación funciona cuando inicias sesión con tu cuenta. Tus datos de ejemplo no se le envían.</div></section>') + lado + '</div>';
+}
+/* al repintar la misma pestaña, cada tarjeta queda deslizada donde estaba. Devuelve la función que lo restaura */
+const TB_DESLIZA = '.tb-f .card, .tb-f .card > div, .setmenu, .dc-lado > .card';
+function tbPosicion(){
+  const antes = isDesk() && document.querySelector('.view.v-' + ui.view) ? [...document.querySelectorAll(TB_DESLIZA)].map(e => e.scrollTop) : [];
+  if (!antes.some(Boolean)) return () => {};
+  return () => { const l = document.querySelectorAll(TB_DESLIZA); if (l.length === antes.length) antes.forEach((y, i) => { if (y) l[i].scrollTop = y; }); };
+}
+const TABLERO = { inicio:tbInicio, analisis:tbAnalisis, plan:tbPlan, asistente:tbAsistente, explorar:tbExplorar, cuentas:tbCuentas };
 
 /* ---------- Preguntar: Caudal hace las cuentas, la IA interpreta ---------- */
 const COP = v => '$' + nf.format(Math.round(v));
@@ -5102,17 +5278,14 @@ function mdLite(s){
   return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>').replace(/^\s*[-•]\s+/gm, '• ');
 }
 
-/* ---------- Explorar: análisis detallado solo en computador ---------- */
+/* ---------- Explorar: análisis detallado solo en computador (lo organiza tbExplorar en tablero.js) ---------- */
 ui.xopen = ui.xopen || new Set();
-function vExplorar(p){
-  let out = '<div class="hello"><h1>Explorar <em>a fondo</em></h1><p>Tus números con detalle, para revisar con calma en el computador.</p></div>';
-  out += xMonthly() + xWorth() + xExplorer();
-  return out;
-}
 
+/* cuántos periodos mostrar: hasta 12, sin los que son de antes de tu primer movimiento (mínimo 6) */
+const xCuantos = () => { const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, '9999'); let n = 6; while (n < 12 && period(ui.offset - n).e >= ini) n++; return n; };
 /* ----- 1. mes a mes por categoría ----- */
 function xMonthly(){
-  const type = ui.xmType || 'gasto', N = 12;
+  const type = ui.xmType || 'gasto', N = xCuantos();
   const ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
   const idx = t => { for (let i = 0; i < ps.length; i++) if (inP(t, ps[i])) return i; return -1; };
   const rows = {}, tot = new Array(N).fill(0);
@@ -5214,7 +5387,7 @@ function xCsv(){
 
 /* ----- 3. evolución del patrimonio ----- */
 function xWorth(){
-  const N = 12, ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
+  const N = xCuantos(), ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
   const accs = S.accounts.filter(a => !a.hidden), today = iso(new Date());
   const ends = ps.map(q => q.e < today ? q.e : today);
   const bal = ends.map(() => ({}));

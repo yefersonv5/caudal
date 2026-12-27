@@ -1,14 +1,11 @@
-/* ---------- Explorar: análisis detallado solo en computador ---------- */
+/* ---------- Explorar: análisis detallado solo en computador (lo organiza tbExplorar en tablero.js) ---------- */
 ui.xopen = ui.xopen || new Set();
-function vExplorar(p){
-  let out = '<div class="hello"><h1>Explorar <em>a fondo</em></h1><p>Tus números con detalle, para revisar con calma en el computador.</p></div>';
-  out += xMonthly() + xWorth() + xExplorer();
-  return out;
-}
 
+/* cuántos periodos mostrar: hasta 12, sin los que son de antes de tu primer movimiento (mínimo 6) */
+const xCuantos = () => { const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, '9999'); let n = 6; while (n < 12 && period(ui.offset - n).e >= ini) n++; return n; };
 /* ----- 1. mes a mes por categoría ----- */
 function xMonthly(){
-  const type = ui.xmType || 'gasto', N = 12;
+  const type = ui.xmType || 'gasto', N = xCuantos();
   const ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
   const idx = t => { for (let i = 0; i < ps.length; i++) if (inP(t, ps[i])) return i; return -1; };
   const rows = {}, tot = new Array(N).fill(0);
@@ -110,7 +107,7 @@ function xCsv(){
 
 /* ----- 3. evolución del patrimonio ----- */
 function xWorth(){
-  const N = 12, ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
+  const N = xCuantos(), ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
   const accs = S.accounts.filter(a => !a.hidden), today = iso(new Date());
   const ends = ps.map(q => q.e < today ? q.e : today);
   const bal = ends.map(() => ({}));

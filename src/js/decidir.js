@@ -35,7 +35,7 @@ const dcTope = (d, i, prom) => { const m = Math.max(d.base[i.id], d.amt[i.id], p
 let DH = null; /* historia y plan de comparación de lo que está en pantalla */
 function vDecidir(){
   const act = planFor(period(0)), pl = dcActual();
-  const head = '<div class="hello"><h1>Decidir</h1><p>Mueve tu plan y mira qué cambia. Nada se guarda hasta que tú lo digas.</p></div>';
+  const head = tbCab('Decidir', '', 'Nada se guarda hasta que tú lo digas');
   if (!pl) return head + '<section class="card"><div class="empty"><span>Primero necesitas un plan.</span><button class="btn sm" data-go="plan">Ir a Plan</button></div></section>';
   const d = dcEstado(pl), h = dcHistoria(pl); DH = { h, act };
   const tabs = '<div class="dc-tabs" role="group" aria-label="Plan que acomodas">' + dcPlanes().map(v => { const [c, t] = PL_CHIP[planEstado(v)], x = DC[v.id];
@@ -47,7 +47,7 @@ function vDecidir(){
     filas += '<div class="pgroup"><i style="background:' + col + '"></i>' + (k === '_otros' ? 'Otros' : k) + '<span class="num" data-dcg="' + esc(k) + '"></span></div>' + its.map(i => dcFila(d, i, h, act)).join('');
   }
   const quitados = act && act !== pl ? act.items.filter(o => !pl.items.some(i => i.name === o.name)) : [];
-  return head + tabs + '<div class="tiles dc-kpi" id="dc-kpi"></div><div class="dc-main"><section class="card dc-rub"><div class="card-h"><h2>Rubros</h2>' +
+  return head + tabs + '<div class="tiles tb-k" id="dc-kpi"></div><div class="dc-main"><section class="card dc-rub"><div class="card-h"><h2>Rubros</h2>' +
       '<label class="dc-comp">Compensar con<select class="inp" id="dc-comp"><option value="">Lo cuadro yo</option>' + pl.items.map(i => '<option value="' + esc(i.id) + '"' + (d.comp === i.id ? ' selected' : '') + '>' + esc(partirEmoji(i.name).name) + '</option>').join('') + '</select></label>' +
       '<button class="pill" type="button" data-pedit="' + esc(pl.id) + '">Ingreso, nombre y rubros</button></div>' +
     '<div class="dc-r dc-h"><span></span><span></span><span title="Promedio de tus últimos periodos cerrados">' + (h.length ? '<i></i>Usual' : '') + '</span><span>' + (act === pl ? 'Hoy' : 'El que usas') + '</span><span>' + (act === pl ? 'Prueba' : 'Este plan') + '</span></div>' + filas +
@@ -80,9 +80,8 @@ function dcRefresh(){
   /* arriba: a dónde va el ingreso, frente al plan que usas */
   const act = DH.act, usa = f => act ? act.items.filter(f).reduce((a, i) => a + (i.amount || 0), 0) : 0, gas = de(isGastoItem, d.amt), aho = de(ah, d.amt), libre = pl.income - gas - aho;
   const cmp = x => !x ? 'igual al plan que usas' : (x > 0 ? '↑ ' : '↓ ') + money(Math.abs(x)) + ' frente al que usas';
-  const kpi = (c, v, n, s) => '<div class="folder tile c-' + c + '"><span class="fn">' + n + '</span><b class="num">' + v + '</b><span class="fn num">' + s + '</span></div>';
-  $('#dc-kpi').innerHTML = kpi('gray', money(pl.income), 'Ingreso del plan', cmp(pl.income - (act ? act.income : pl.income))) + kpi('gray', money(gas), 'Para gastar', cmp(gas - usa(isGastoItem))) +
-    kpi('hero', money(aho), 'Para ahorrar', cmp(aho - usa(ah))) + kpi(libre < 0 ? 'main' : 'gray2', money(Math.abs(libre)), libre < 0 ? 'Asignas de más' : 'Sin asignar', libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino');
+  $('#dc-kpi').innerHTML = tbCifra('gray', 'Ingreso del plan', money(pl.income), cmp(pl.income - (act ? act.income : pl.income))) + tbCifra('gray', 'Para gastar', money(gas), cmp(gas - usa(isGastoItem))) +
+    tbCifra('hero', 'Para ahorrar', money(aho), cmp(aho - usa(ah))) + tbCifra(libre < 0 ? 'main' : 'gray2', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino');
   $('#dc-bar').innerHTML = dcBarra(d);
   const sin = document.querySelector('[data-dcver="' + CSS.escape(pl.id) + '"] .dc-sin'); if (sin) sin.hidden = !dcTocados(d).length;
   $('#dc-lado').innerHTML = dcRealista(d) + dcPeriodos(d, gas) + dcAnual(aho, usa(ah), act === pl);
@@ -117,7 +116,7 @@ function dcPeriodos(d, gas){
   return '<section class="card"><div class="card-h"><h2>Con este plan</h2><span class="aside num">' + (cupo === v.length ? 'habría alcanzado siempre' : 'habría alcanzado ' + cupo + ' de ' + v.length) + '</span></div>' +
     '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gasto de los últimos periodos frente a ' + money(gas) + '">' +
     v.map((n, k) => { const x = w * k + (w - bw) / 2, c = n > gas ? PAL.coral : PAL.medio;
-      return '<path d="M' + x + ' ' + b + 'V' + (y(n) + 5) + 'q0-5 5-5h' + (bw - 10) + 'q5 0 5 5V' + b + 'z" fill="' + c + '"/><text class="num" x="' + (x + bw / 2) + '" y="' + (b - 8) + '" text-anchor="middle" font-size="11" font-weight="600" fill="' + sobre(c) + '">' + short(n) + '</text><text x="' + (x + bw / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="' + PAL.gris + '">' + MES[h[k].q.start.getMonth()] + '</text>'; }).join('') +
+      return '<path d="M' + x + ' ' + b + 'V' + (y(n) + 5) + 'q0-5 5-5h' + (bw - 10) + 'q5 0 5 5V' + b + 'z" fill="' + c + '"/><text class="num" x="' + (x + bw / 2) + '" y="' + (b - 8) + '" text-anchor="middle" font-size="11" font-weight="600" fill="' + sobre(c) + '">' + short(n) + '</text><text x="' + (x + bw / 2) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="11" fill="' + PAL.gris + '">' + MES[h[k].q.end.getMonth()] + '</text>'; }).join('') +
     '<line x1="0" x2="' + W + '" y1="' + y(gas) + '" y2="' + y(gas) + '" stroke="' + PAL.tinta + '" stroke-width="1.6" stroke-dasharray="4 4"/></svg><div class="dc-ley"><span><i class="ln"></i>Para gastar ' + short(gas) + '</span><span><i></i>Se pasó</span></div></section>';
 }
 /* lo que guardarías en un año con este plan y con el que usas */
