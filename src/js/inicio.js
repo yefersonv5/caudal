@@ -1,18 +1,29 @@
 /* Vistas: render general, filas de movimientos e Inicio (celular y tablero de computador). */
 /* repinta al abrir o guardar una carpeta (data-ctaver, data-budver) o un grupo de cuentas (data-ctatog) sin que la pantalla
    salte: lo tocado queda a la misma altura. Si su pestaña ya había quedado arriba, fuera de la vista, la deja bajo la cabecera.
+   Con debajo (se tocó más abajo y su pestaña no se ve), lo que queda quieto es lo que está debajo de ella.
    Lo que cambió crece o se recoge con suavidad */
 const SIN_MOV = matchMedia('(prefers-reduced-motion: reduce)');
-function renderFijo(attr, id){
+function renderFijo(attr, id, debajo){
   const cajas = () => new Map([...document.querySelectorAll('[' + attr + ']')].map(e => { const el = e.closest('.folder,.ctag'), r = el.getBoundingClientRect();
     return [e.getAttribute(attr), { el, y:r.top, h:r.height, on:e.getAttribute('aria-expanded') === 'true' }]; }));
   const antes = cajas(), a = antes.get(id); render(); const ya = cajas(), z = ya.get(id);
   if (!a || !z) return;
+  if (debajo && a.y < 0) return window.scrollBy(0, z.y + z.h - a.y - a.h);
   window.scrollBy(0, z.y - (a.y < 0 ? 90 : a.y));
   if (SIN_MOV.matches || !z.el.animate) return;
   /* una que se guarda arriba de la tocada cambia de una vez: animarla empujaría la pantalla */
   for (const [k, c] of ya) { const v = antes.get(k); if (v && v.on !== c.on && c.y >= z.y - 1) animarCaja(c, v); }
 }
+/* la carpeta abierta (de Cuentas o de Tus presupuestos) se guarda al tocar cualquier parte de la página que no haga algo:
+   dentro o fuera de ella. Los botones, campos y gráficas siguen con lo suyo */
+document.addEventListener('click', e => {
+  const b = document.querySelector('.cta.on [data-ctaver], .bfol.on [data-budver]');
+  if (!b || !e.target.closest('#app') || e.target.closest('button, a, input, select, textarea, label, summary, [role="button"], [data-kind], [data-cid]')) return;
+  const cta = 'ctaver' in b.dataset, r = b.closest('.folder').getBoundingClientRect(), id = cta ? b.dataset.ctaver : b.dataset.budver;
+  if (cta) ui.cta = ''; else ui.bud = '';
+  renderFijo(cta ? 'data-ctaver' : 'data-budver', id, e.clientY > r.bottom);
+});
 function animarCaja(c, v){
   const o = { duration:360, easing:'cubic-bezier(.4,0,.2,1)' }, el = c.el, f = v.el.cloneNode(true);
   /* encima, cómo se veía antes, que se desvanece */

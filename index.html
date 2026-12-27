@@ -415,6 +415,8 @@ button.tile:active{filter:brightness(.94)}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
 button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
 button.cta:active{filter:brightness(.94)}
+/* el iPhone solo avisa de un toque en lo que se ve tocable: con una carpeta abierta, toda la página lo es (para guardarla) */
+@media (hover:none){.app:has(.cta.on,.bfol.on){min-height:100vh;cursor:pointer}}
 .cta.on{flex-direction:column;align-items:stretch;gap:12px;cursor:pointer}
 .cta-h{display:flex;align-items:center;gap:11px;width:100%;text-align:left}
 .cta.on .cta-n{font-size:18px}
@@ -1309,7 +1311,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261227044843';
+const BUILD = '20261227045416';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1764,18 +1766,29 @@ window.addEventListener('resize', perCerrar);
 /* Vistas: render general, filas de movimientos e Inicio (celular y tablero de computador). */
 /* repinta al abrir o guardar una carpeta (data-ctaver, data-budver) o un grupo de cuentas (data-ctatog) sin que la pantalla
    salte: lo tocado queda a la misma altura. Si su pestaña ya había quedado arriba, fuera de la vista, la deja bajo la cabecera.
+   Con debajo (se tocó más abajo y su pestaña no se ve), lo que queda quieto es lo que está debajo de ella.
    Lo que cambió crece o se recoge con suavidad */
 const SIN_MOV = matchMedia('(prefers-reduced-motion: reduce)');
-function renderFijo(attr, id){
+function renderFijo(attr, id, debajo){
   const cajas = () => new Map([...document.querySelectorAll('[' + attr + ']')].map(e => { const el = e.closest('.folder,.ctag'), r = el.getBoundingClientRect();
     return [e.getAttribute(attr), { el, y:r.top, h:r.height, on:e.getAttribute('aria-expanded') === 'true' }]; }));
   const antes = cajas(), a = antes.get(id); render(); const ya = cajas(), z = ya.get(id);
   if (!a || !z) return;
+  if (debajo && a.y < 0) return window.scrollBy(0, z.y + z.h - a.y - a.h);
   window.scrollBy(0, z.y - (a.y < 0 ? 90 : a.y));
   if (SIN_MOV.matches || !z.el.animate) return;
   /* una que se guarda arriba de la tocada cambia de una vez: animarla empujaría la pantalla */
   for (const [k, c] of ya) { const v = antes.get(k); if (v && v.on !== c.on && c.y >= z.y - 1) animarCaja(c, v); }
 }
+/* la carpeta abierta (de Cuentas o de Tus presupuestos) se guarda al tocar cualquier parte de la página que no haga algo:
+   dentro o fuera de ella. Los botones, campos y gráficas siguen con lo suyo */
+document.addEventListener('click', e => {
+  const b = document.querySelector('.cta.on [data-ctaver], .bfol.on [data-budver]');
+  if (!b || !e.target.closest('#app') || e.target.closest('button, a, input, select, textarea, label, summary, [role="button"], [data-kind], [data-cid]')) return;
+  const cta = 'ctaver' in b.dataset, r = b.closest('.folder').getBoundingClientRect(), id = cta ? b.dataset.ctaver : b.dataset.budver;
+  if (cta) ui.cta = ''; else ui.bud = '';
+  renderFijo(cta ? 'data-ctaver' : 'data-budver', id, e.clientY > r.bottom);
+});
 function animarCaja(c, v){
   const o = { duration:360, easing:'cubic-bezier(.4,0,.2,1)' }, el = c.el, f = v.el.cloneNode(true);
   /* encima, cómo se veía antes, que se desvanece */
@@ -2380,11 +2393,10 @@ function vCuentas(){
     dispCard(b) + (G.length ? G.map(grupo).join('') : '<section class="card"><p class="insight">Aún no tienes cuentas.</p></section>') +
     cuadrarFila() + cardSummary() + deudasCard();
 }
-/* tocar una carpeta la abre; cualquier parte de la abierta que no sea otro botón la guarda; deslizar a los lados pasa a la vecina */
+/* tocar una carpeta la abre (carpetaGuardar, en inicio.js, la guarda al tocar fuera de un botón); deslizar a los lados pasa a la vecina */
 const ctaAbrir = (id, tocada) => { ui.cta = id; renderFijo('data-ctaver', tocada); };
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-ctaver]'); if (t) return ctaAbrir(ui.cta === t.dataset.ctaver ? '' : t.dataset.ctaver, t.dataset.ctaver);
-  if (e.target.closest('[data-ctaon]') && !e.target.closest('button')) ctaAbrir('', ui.cta);
 });
 (() => {
   let on = null, x0 = 0, y0 = 0;
