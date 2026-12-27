@@ -2,11 +2,16 @@
    En la nube solo vive su huella (settings.pin = { salt, hash, iter }, PBKDF2-SHA256), nunca la clave.
    Se pide siempre al abrir Caudal, en el navegador y en la app instalada. Al pasar a otra app y volver
    no se pide, salvo que en ese dispositivo se elija un tiempo máximo fuera (Ajustes › Seguridad).
+   En la app del celular hay un tiempo de gracia: si la cierras y vuelves pronto, no la pide otra vez; y se puede
+   registrar un gasto sin escribirla (rapido.js). En el navegador se pide siempre.
    Tras varios intentos fallidos hay que esperar, y si se olvida se recupera con la contraseña de la cuenta. */
 const PIN_ITER = 150000;
 const PIN_TIEMPOS = [[-1, 'Solo al cerrar'], [0, 'Apenas salgas'], [60, 'Tras 1 minuto fuera'], [300, 'Tras 5 minutos fuera'], [900, 'Tras 15 minutos fuera'], [3600, 'Tras 1 hora fuera']];
-/* abierto: la app está a la vista. modo: abrir (bloqueo), actual (confirmar antes de cambiar o quitar), nueva, confirmar u olvido */
-const PIN = { abierto:true, modo:null, luego:null, dig:'', nueva:'', msg:'', fuera:0, ocupado:false, reloj:null };
+/* tiempo de gracia al cerrar la app y volver a abrirla */
+const PIN_GRACIA = [[0, 'Pedirla siempre'], [300, 'Hasta 5 minutos'], [900, 'Hasta 15 minutos'], [1800, 'Hasta 30 minutos'], [3600, 'Hasta 1 hora']];
+/* abierto: la app está a la vista. modo: abrir (bloqueo), actual (confirmar antes de cambiar o quitar), nueva, confirmar, olvido
+   o rapido (registrar sin clave). bien: el mensaje es una buena noticia, no un error */
+const PIN = { abierto:true, modo:null, luego:null, dig:'', nueva:'', msg:'', bien:false, fuera:0, ocupado:false, reloj:null };
 
 /* ----- huella de la clave ----- */
 const b64 = u8 => btoa(String.fromCharCode.apply(null, u8));
@@ -21,6 +26,13 @@ async function pinValida(clave){ const p = S.settings.pin; return !!p && await p
 /* ----- preferencias de este dispositivo ----- */
 const pinTiempo = () => { const v = lsGet('pintiempo'); return v === '' ? -1 : +v; };
 const pinTiempoTxt = () => (PIN_TIEMPOS.find(x => x[0] === pinTiempo()) || PIN_TIEMPOS[0])[1].toLowerCase();
+/* app instalada en el celular; en el computador, aunque se instale, la clave se pide siempre */
+const pinCel = () => navigator.standalone === true || matchMedia('(display-mode: standalone) and (pointer: coarse)').matches;
+const pinGracia = () => { const v = lsGet('pingracia'); return !pinCel() ? 0 : v === '' ? 900 : +v; };
+/* última vez que Caudal estuvo abierta con la clave puesta; bloquear la borra */
+const pinUso = () => { if (PIN.abierto && S.settings.pin) lsSet('pinuso', Date.now()); };
+/* manda el más estricto: la gracia al reabrir y el tiempo máximo fuera, si se eligió uno */
+const pinEnGracia = () => { const f = Date.now() - (+lsGet('pinuso') || 0), t = pinTiempo(); return f >= 0 && f < pinGracia() * 1000 && (t < 0 || f < t * 1000); };
 /* intentos fallidos: "n:hasta" (hasta = momento en que se puede volver a intentar) */
 const pinFallos = () => { const [n, h] = lsGet('pinfallos').split(':'); return { n:+n || 0, hasta:+h || 0 }; };
 const pinEspera = () => Math.max(0, Math.ceil((pinFallos().hasta - Date.now()) / 1000));
@@ -38,6 +50,7 @@ function pinPintar(mal){
   let el = document.getElementById('pin');
   if (!el) { el = document.createElement('div'); el.id = 'pin'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
   document.documentElement.classList.add('pinon');
+  if (PIN.modo === 'rapido') { clearInterval(PIN.reloj); el.innerHTML = rapidoVista(); return; }
   const m = PIN.modo, [titulo, sub] = PIN_TXT[m], espera = m === 'abrir' || m === 'actual' ? pinEspera() : 0;
   const off = espera || PIN.ocupado;
   const msg = espera ? 'Demasiados intentos. Espera ' + (espera > 59 ? Math.ceil(espera / 60) + ' min' : espera + ' s') + '.' : PIN.msg;
@@ -47,22 +60,23 @@ function pinPintar(mal){
     ? '<form class="form pin-olv" id="pin-olv" novalidate><input class="inp" id="pin-pass" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña de tu cuenta">' +
       '<button class="btn block" type="submit">Recuperar</button><button class="tool" type="button" data-pk="volver" style="align-self:center;border:0">Volver</button></form>'
     : '<div class="pin-dots' + (mal ? ' mal' : '') + '" aria-label="' + PIN.dig.length + ' de 4 dígitos">' + [0, 1, 2, 3].map(i => '<i' + (i < PIN.dig.length ? ' class="on"' : '') + '></i>').join('') + '</div>' +
-      '<div class="pin-msg" role="alert">' + esc(msg) + '</div>' +
+      '<div class="pin-msg' + (PIN.bien && !espera ? ' bien' : '') + '" role="alert">' + esc(msg) + '</div>' +
       '<div class="folder c-pin"><div class="pin-kb">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => (n ? '' : izq) + '<button data-pk="' + n + '"' + (off ? ' disabled' : '') + '>' + n + pinHap(off) + '</button>').join('') +
-      '<button class="txt" data-pk="del" aria-label="Borrar">' + PIN_BORRAR + pinHap() + '</button></div></div>';
+      '<button class="txt" data-pk="del" aria-label="Borrar">' + PIN_BORRAR + pinHap() + '</button></div></div>' +
+      (m === 'abrir' && rapidoPuede() ? '<button class="btn block pin-reg" data-pk="rapido">Registrar un gasto sin clave</button>' : '');
   el.innerHTML = '<div class="pin-in"><div class="brand" style="justify-content:center">' + $('.top .mark').outerHTML + 'Caudal</div>' +
     '<h1>' + titulo + '</h1><p class="insight">' + esc(sub()) + '</p>' + (m === 'olvido' ? '<div class="pin-msg" role="alert">' + esc(PIN.msg) + '</div>' : '') + abajo + '</div>';
   /* mientras dura la espera, la cuenta regresiva se actualiza sola */
   clearInterval(PIN.reloj); if (espera) PIN.reloj = setInterval(() => { if (!pinEspera()) { clearInterval(PIN.reloj); PIN.msg = ''; } pinPintar(); }, 1000);
 }
-function pinMostrar(modo, luego){ PIN.modo = modo; PIN.luego = luego || null; PIN.dig = ''; PIN.nueva = ''; PIN.msg = ''; pinPintar(); }
+function pinMostrar(modo, luego){ PIN.modo = modo; PIN.luego = luego || null; PIN.dig = ''; PIN.nueva = ''; PIN.msg = ''; PIN.bien = false; pinPintar(); }
 function pinCerrar(){
   clearInterval(PIN.reloj); PIN.modo = null; PIN.dig = ''; PIN.nueva = ''; PIN.msg = '';
   const el = document.getElementById('pin'); if (el) el.remove();
   document.documentElement.classList.remove('pinon');
 }
-function pinBloquear(){ if (!S.settings.pin) return; PIN.abierto = false; pinMostrar('abrir'); }
-function pinAbrirApp(){ PIN.abierto = true; lsSet('pinfallos', ''); pinCerrar(); }
+function pinBloquear(){ if (!S.settings.pin) return; PIN.abierto = false; lsSet('pinuso', ''); pinMostrar('abrir'); }
+function pinAbrirApp(){ PIN.abierto = true; pinUso(); lsSet('pinfallos', ''); pinCerrar(); }
 
 /* ----- vibración ----- */
 /* Android usa navigator.vibrate. Safari en iPhone no lo tiene: la única vía es el interruptor nativo
@@ -74,6 +88,7 @@ const pinHap = off => navigator.vibrate ? '' : '<input type="checkbox" switch cl
 /* ----- teclado ----- */
 async function pinTecla(k){
   if (PIN.ocupado) return;
+  PIN.bien = false;
   if (k === 'del') { if (PIN.dig) pinVibrar(10); PIN.dig = PIN.dig.slice(0, -1); PIN.msg = ''; return pinPintar(); }
   if (PIN.dig.length >= 4 || ((PIN.modo === 'abrir' || PIN.modo === 'actual') && pinEspera())) return;
   pinVibrar(10); PIN.dig += k; PIN.msg = ''; pinPintar();
@@ -113,13 +128,21 @@ async function pinRecuperar(){
 }
 
 /* ----- Ajustes › Seguridad ----- */
+/* solo en la app del celular: tiempo de gracia al reabrir y registrar sin clave */
+function claveCel(){
+  if (!pinCel()) return '';
+  const g = pinGracia(), on = rapidoOn();
+  return '<div class="set"><div class="t"><b>Al cerrar y volver a abrir</b><span>Si vuelves pronto, no la pide otra vez.</span></div><select id="pingracia" aria-label="Tiempo de gracia al volver a abrir">' +
+      PIN_GRACIA.map(([v, txt]) => '<option value="' + v + '"' + (v === g ? ' selected' : '') + '>' + txt + '</option>').join('') + '</select></div>' +
+    '<div class="set"><div class="t"><b>Registrar sin clave</b><span>Anota un gasto sin ver saldos ni movimientos.</span></div><button class="btn sm ghost" data-pinacc="rapido" aria-pressed="' + on + '">' + (on ? 'Desactivar' : 'Activar') + '</button></div>';
+}
 function claveCard(){
   const on = !!S.settings.pin, t = pinTiempo();
   return '<section class="card"><div class="card-h"><h2>Clave de acceso</h2></div><div>' +
-    '<div class="set" style="border-top:0"><div class="t"><b>' + (on ? 'Clave activa' : 'Pedir una clave al abrir') + '</b><span>' + (on ? 'Es la misma en todos tus dispositivos y se pide cada vez que abres Caudal.' : '4 dígitos, la misma en el celular y en el computador.') + '</span></div>' +
+    '<div class="set" style="border-top:0"><div class="t"><b>' + (on ? 'Clave activa' : 'Pedir una clave al abrir') + '</b><span>' + (on ? 'Es la misma en todos tus dispositivos.' : '4 dígitos, la misma en el celular y en el computador.') + '</span></div>' +
     '<button class="btn sm' + (on ? ' ghost' : '') + '" data-pinacc="' + (on ? 'cambiar' : 'crear') + '">' + (on ? 'Cambiar' : 'Crear') + '</button></div>' +
     (on ? '<div class="set"><div class="t"><b>Pedirla otra vez</b><span>Al volver de otra app, en este dispositivo.</span></div><select id="pintiempo" aria-label="Pedir la clave otra vez">' +
-        PIN_TIEMPOS.map(([v, txt]) => '<option value="' + v + '"' + (v === t ? ' selected' : '') + '>' + txt + '</option>').join('') + '</select></div>' +
+        PIN_TIEMPOS.map(([v, txt]) => '<option value="' + v + '"' + (v === t ? ' selected' : '') + '>' + txt + '</option>').join('') + '</select></div>' + claveCel() +
       '<div class="set"><div class="t"><b>Bloquear ahora</b><span>Tapa Caudal hasta que escribas la clave.</span></div><button class="btn sm ghost" data-pinacc="bloquear">Bloquear</button></div>' +
       '<div class="set"><div class="t"><b>Quitar la clave</b><span>Caudal vuelve a abrir sin pedir nada en ningún dispositivo.</span></div><button class="btn sm ghost" data-pinacc="quitar">Quitar</button></div>' : '') +
     '</div></section><p class="note">La clave tapa tus datos a quien tome tu celular o tu computador. Si la olvidas, la recuperas con la contraseña de tu cuenta.</p>';
@@ -131,19 +154,22 @@ document.addEventListener('click', e => {
   const k = b.dataset.pk, a = b.dataset.pinacc;
   if (k === 'cancelar') return pinCerrar();
   if (k === 'olvido') return pinMostrar('olvido');
-  if (k === 'volver') return pinMostrar('abrir');
+  if (k === 'rapido') return rapidoAbrir();
+  if (k === 'volver') { QR = null; return pinMostrar('abrir'); }
   if (k) return pinTecla(k);
   if (a === 'crear') return pinMostrar('nueva');
   if (a === 'cambiar' || a === 'quitar') return pinMostrar('actual', a);
   if (a === 'bloquear') return pinBloquear();
+  if (a === 'rapido') { lsSet('rapido', rapidoOn() ? 'no' : ''); SETIDX = null; render(); return toast(rapidoOn() ? 'Puedes registrar sin clave' : 'Registrar pedirá la clave'); }
 });
-document.addEventListener('change', e => { if (e.target.id === 'pintiempo') { lsSet('pintiempo', e.target.value); SETIDX = null; toast('Listo: ' + pinTiempoTxt()); } });
+document.addEventListener('change', e => { if (e.target.id === 'pintiempo') { lsSet('pintiempo', e.target.value); SETIDX = null; toast('Listo: ' + pinTiempoTxt()); }
+  if (e.target.id === 'pingracia') { lsSet('pingracia', e.target.value); SETIDX = null; toast('Listo'); } });
 document.addEventListener('submit', e => { if (e.target.id === 'pin-olv') { e.preventDefault(); e.stopImmediatePropagation(); pinRecuperar(); } }, true);
 /* con la pantalla de la clave a la vista, el teclado del computador solo escribe en ella (ningún atajo de la app) */
 window.addEventListener('keydown', e => {
   if (!document.getElementById('pin')) return;
   e.stopImmediatePropagation();
-  if (e.target.id === 'pin-pass' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (PIN.modo === 'rapido' || e.target.id === 'pin-pass' || e.metaKey || e.ctrlKey || e.altKey) return;
   if (/^\d$/.test(e.key)) { e.preventDefault(); pinTecla(e.key); }
   else if (e.key === 'Backspace') { e.preventDefault(); pinTecla('del'); }
   else if (e.key === 'Escape' && PIN.modo !== 'abrir') pinCerrar();
@@ -153,12 +179,13 @@ window.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => {
   if (!S.settings.pin) return;
   const t = pinTiempo();
-  if (document.hidden) { PIN.fuera = Date.now(); if (t === 0 && PIN.abierto) pinBloquear(); }
+  if (document.hidden) { PIN.fuera = Date.now(); pinUso(); if (t === 0 && PIN.abierto) pinBloquear(); }
   else if (PIN.abierto && t > 0 && PIN.fuera && Date.now() - PIN.fuera >= t * 1000) pinBloquear();
 });
-/* al abrir: siempre se pide. La única excepción es la recarga automática por versión nueva (checkVersion),
+window.addEventListener('pagehide', pinUso);
+/* al abrir se pide, salvo en el tiempo de gracia del celular o tras la recarga automática por versión nueva (checkVersion),
    que deja un pase de un solo uso si la app ya estaba abierta */
 (() => {
   let pase = 0; try { pase = +sessionStorage.getItem('caudal.pinpase') || 0; sessionStorage.removeItem('caudal.pinpase'); } catch (_) {}
-  if (Date.now() - pase > 30000) pinBloquear();
+  if (Date.now() - pase > 30000 && !pinEnGracia()) pinBloquear();
 })();
