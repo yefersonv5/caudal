@@ -15,6 +15,7 @@ ORDEN = [
     'iconos.js',             # íconos de línea en lugar de los emojis guardados
     'nucleo.js',             # utilidades, estado y guardado
     'periodos.js', 'consultas.js',
+    'elegir-periodo.js',     # lista de periodos al tocar las fechas de la cabecera
     'inicio.js', 'analisis.js', 'cuentas.js', 'ajustes.js',
     'detalles.js', 'tooltips.js',
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',

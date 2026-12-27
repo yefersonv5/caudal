@@ -176,8 +176,19 @@ input,select,textarea{font:inherit;color:inherit}
 .logost-s svg{width:11px;height:11px}
 .logost.sena .logost-s{transform:none}
 .pnav{display:flex;align-items:center;height:38px;padding:0 3px;border-radius:999px;background:var(--surface-2)}
-.pnav button{position:relative;width:28px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
-.pnav span{padding-inline:2px;white-space:nowrap;font-size:12.5px;font-weight:500}
+.pnav button:not(#plabel){position:relative;width:28px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
+.pnav #plabel{height:32px;padding-inline:2px;white-space:nowrap;font-size:12.5px;font-weight:500}
+.pnav #plabel:active{opacity:.6}
+/* periodos al tocar las fechas: la misma píldora, desplegada; el que se mira va como la sección elegida de la barra */
+.permenu{position:fixed;inset:0;z-index:19;touch-action:none}
+.per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:24px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra);transform-origin:50% 0;animation:perabre .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes perabre{from{opacity:0;transform:translateY(-8px) scaleY(.85)}}
+.per{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;padding:0 14px;border-radius:999px;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink)}
+.per small{font-size:11px;font-weight:400;color:var(--muted)}
+.per:active{background:var(--surface-3)}
+.per[aria-current]{background:var(--elegido);color:var(--bg)}
+.per[aria-current] small{color:inherit;opacity:.75}
+.per-a{flex:none;padding:8px 14px 3px;font-size:11px;font-weight:500;color:var(--muted)}
 .view{display:flex;flex-direction:column;gap:24px;padding-top:6px}
 .view.navfwd{animation:navfwd .22s ease-out}
 .view.navback{animation:navback .22s ease-out}
@@ -213,8 +224,8 @@ body.lock>.fab{visibility:hidden}
 .top .brand{gap:8px}
 .top .brand .mark{width:34px;height:30px}
 .nav-in>button.desk-only{display:none}
-@media (max-width:374px){.tright{gap:4px} .hbtn{width:34px;height:34px} .pnav{height:34px} .pnav button{width:24px} .pnav span{font-size:11.5px;padding-inline:0}}
-@media (max-width:339px){.tright{gap:3px} .pnav button{width:18px} .pnav span{font-size:10.5px}}
+@media (max-width:374px){.tright{gap:4px} .hbtn{width:34px;height:34px} .pnav{height:34px} .pnav button:not(#plabel){width:24px} .pnav #plabel{font-size:11.5px;padding-inline:0}}
+@media (max-width:339px){.tright{gap:3px} .pnav button:not(#plabel){width:18px} .pnav #plabel{font-size:10.5px}}
 /* la app instalada en el iPhone dibuja la hora y la batería siempre en blanco; en tema claro
    esa franja lleva un fondo oscuro para que se lean */
 @media (display-mode:standalone){[data-tema="claro"] body::before{content:"";position:fixed;z-index:100;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#141311;pointer-events:none}}
@@ -1229,7 +1240,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
     <div class="tright">
     <div class="pnav" id="pnav">
       <button id="prev" aria-label="Periodo anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <span id="plabel" class="num">…</span>
+      <button id="plabel" class="num" type="button" aria-haspopup="true" aria-expanded="false" title="Elegir periodo">…</button>
       <button id="next" aria-label="Periodo siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <button class="hbtn eyetop" id="eyebtn" aria-label="Ocultar valores"></button>
@@ -1261,7 +1272,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261227032011';
+const BUILD = '20261227032847';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1594,6 +1605,12 @@ function period(offset){
 const fmtShort = d => d.getDate() + ' ' + MES[d.getMonth()];
 const pLabel = p => (S.settings.startDay === 1 && S.settings.periodMode !== 'sueldo' ? MES[p.start.getMonth()] + ' ' + p.start.getFullYear() : fmtShort(p.start) + ' – ' + fmtShort(p.end));
 const inP = (t, p) => t.date >= p.s && t.date <= p.e;
+/* los periodos desde el primer movimiento hasta el actual (o el que se está mirando), del más nuevo al más viejo */
+function periodosLista(){
+  const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, iso(new Date())), out = [];
+  for (let o = Math.max(0, ui.offset); o > -240; o--) { const p = period(o); out.push({ o, p }); if (p.s <= ini && o <= Math.min(0, ui.offset)) break; }
+  return out;
+}
 
 /* Consultas y utilidades de análisis: totales, saldos, presupuestos y ritmo de gasto. */
 const cat = id => S.categories.find(c => c.id === id);
@@ -1675,6 +1692,37 @@ function mono(pts){
   return d;
 }
 
+
+/* Elegir periodo: al tocar las fechas de la cabecera, la píldora se despliega con los periodos para saltar a cualquiera. */
+function perCerrar(){
+  const m = document.getElementById('permenu'); if (!m) return;
+  m.remove(); $('#plabel').setAttribute('aria-expanded', 'false');
+}
+function perAbrir(){
+  const l = periodosLista(), varios = l[0].p.start.getFullYear() !== l[l.length - 1].p.start.getFullYear();
+  let anio = 0, h = '';
+  for (const { o, p } of l) {
+    const a = p.start.getFullYear(); if (varios && a !== anio) h += '<span class="per-a">' + a + '</span>'; anio = a;
+    h += '<button type="button" class="per" data-irper="' + o + '"' + (o === ui.offset ? ' aria-current="true"' : '') + '>' + pLabel(p) + (o === 0 ? '<small>Actual</small>' : '') + '</button>';
+  }
+  const m = document.createElement('div'); m.id = 'permenu'; m.className = 'permenu';
+  m.innerHTML = '<div class="per-l" role="group" aria-label="Elegir periodo">' + h + '</div>';
+  document.body.appendChild(m);
+  /* cae justo debajo de la píldora, con su mismo ancho */
+  const r = $('#pnav').getBoundingClientRect(), c = m.firstChild, w = Math.max(r.width, 176);
+  c.style.width = w + 'px'; c.style.top = r.bottom + 6 + 'px'; c.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + (r.width - w) / 2)) + 'px';
+  const s = c.querySelector('[aria-current]'); if (s) { c.scrollTop = s.offsetTop - (c.clientHeight - s.offsetHeight) / 2; s.focus({ preventScroll:true }); }
+  $('#plabel').setAttribute('aria-expanded', 'true');
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#plabel')) return document.getElementById('permenu') ? perCerrar() : perAbrir();
+  if (!e.target.closest('#permenu')) return;
+  const b = e.target.closest('[data-irper]'); if (!b) { if (!e.target.closest('.per-l')) perCerrar(); return; } /* tocar afuera solo cierra */
+  perCerrar(); $('#plabel').focus({ preventScroll:true });
+  if (+b.dataset.irper !== ui.offset) { ui.offset = +b.dataset.irper; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('permenu')) { perCerrar(); $('#plabel').focus({ preventScroll:true }); } });
+window.addEventListener('resize', perCerrar);
 
 /* Vistas: render general, filas de movimientos e Inicio (celular y tablero de computador). */
 /* repinta al abrir o guardar una carpeta (data-ctaver, data-budver) o un grupo de cuentas (data-ctatog) sin que la pantalla
@@ -8176,12 +8224,6 @@ const bqTexto = t => {
   const c = cat(t.categoryId), pc = c ? parentOf(c) : null;
   return normP([t.note, c && c.name, pc && pc.name, accShort(t.accountId), t.toAccountId ? accShort(t.toAccountId) : '', TIPOS[t.type] ? TIPOS[t.type].corto : ''].filter(Boolean).join(' '));
 };
-/* los periodos desde el primer movimiento hasta el actual (o el que se está mirando), del más nuevo al más viejo */
-function bqPeriodos(){
-  const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, iso(new Date())), out = [];
-  for (let o = Math.max(0, ui.offset); o > -240; o--) { const p = period(o); out.push({ o, p }); if (p.s <= ini && o <= Math.min(0, ui.offset)) break; }
-  return out;
-}
 /* de qué fecha a qué fecha se busca; null si es en todas */
 function bqRango(){
   if (BQ.per === '') return null;
@@ -8217,7 +8259,7 @@ function bqDibujar(){
   const op = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(t) + '</option>';
   const sel = (id, l, opts) => '<label class="bqf"><span class="label">' + l + '</span><select class="inp" data-bqsel="' + id + '">' + opts + '</select></label>';
   const fecha = (id, l) => '<label class="bqf"><span class="label">' + l + '</span><input class="inp" type="date" data-bqsel="' + id + '" value="' + esc(BQ[id]) + '"></label>';
-  const pers = bqPeriodos().map(({ o, p }) => op(o, o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p) + (o < -10 ? ' ' + p.start.getFullYear() : ''), BQ.per)).join('');
+  const pers = periodosLista().map(({ o, p }) => op(o, o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p) + (o < -10 ? ' ' + p.start.getFullYear() : ''), BQ.per)).join('');
   const cats = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).map(c => op(c.id, c.name, BQ.cat) +
     S.categories.filter(s => s.parentId === c.id && (!s.hidden || s.id === BQ.cat)).map(s => op(s.id, '   ' + c.name + ' · ' + s.name, BQ.cat)).join('')).join('');
   box.innerHTML = '<input class="inp" id="bq-q" type="search" autocomplete="off" placeholder="Nota, categoría, cuenta o valor" aria-label="Buscar" value="' + esc(BQ.q) + '">' +
@@ -8233,7 +8275,7 @@ function bqDibujar(){
 const bqSuma = l => [['gasto', 'gas', 'Gastos', '−'], ['ingreso', 'pos', 'Ingresos', '+'], ['transferencia', '', 'Transferencias', '']]
   .map(([k, c, n, g]) => ({ c, n, g, v:l.reduce((a, t) => a + (t.type === k ? t.amount : 0), 0) })).filter(x => x.v);
 function bqGrupos(l){
-  const g = new Map(), pers = BQ.ver === 'periodo' ? bqPeriodos() : [], sinCat = t => t.type === 'transferencia' ? ['_t', 'Transferencias'] : t.type === 'ajuste' ? ['_a', 'Ajustes'] : ['_', 'Sin categoría'];
+  const g = new Map(), pers = BQ.ver === 'periodo' ? periodosLista() : [], sinCat = t => t.type === 'transferencia' ? ['_t', 'Transferencias'] : t.type === 'ajuste' ? ['_a', 'Ajustes'] : ['_', 'Sin categoría'];
   const clave = { periodo:t => { const x = pers.find(x => inP(t, x.p)); return x ? [x.p.s, (x.o === 0 ? 'Este periodo · ' : '') + pLabel(x.p)] : ['9', 'Más adelante']; },
     /* con una categoría elegida, el resultado se junta por sus subcategorías */
     cat:t => { const c = BQ.cat ? cat(t.categoryId) : parentOf(cat(t.categoryId)); return c ? [c.id, c.name] : sinCat(t); },

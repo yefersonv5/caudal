@@ -153,8 +153,19 @@ input,select,textarea{font:inherit;color:inherit}
 .logost-s svg{width:11px;height:11px}
 .logost.sena .logost-s{transform:none}
 .pnav{display:flex;align-items:center;height:38px;padding:0 3px;border-radius:999px;background:var(--surface-2)}
-.pnav button{position:relative;width:28px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
-.pnav span{padding-inline:2px;white-space:nowrap;font-size:12.5px;font-weight:500}
+.pnav button:not(#plabel){position:relative;width:28px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
+.pnav #plabel{height:32px;padding-inline:2px;white-space:nowrap;font-size:12.5px;font-weight:500}
+.pnav #plabel:active{opacity:.6}
+/* periodos al tocar las fechas: la misma píldora, desplegada; el que se mira va como la sección elegida de la barra */
+.permenu{position:fixed;inset:0;z-index:19;touch-action:none}
+.per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:24px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra);transform-origin:50% 0;animation:perabre .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes perabre{from{opacity:0;transform:translateY(-8px) scaleY(.85)}}
+.per{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;padding:0 14px;border-radius:999px;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink)}
+.per small{font-size:11px;font-weight:400;color:var(--muted)}
+.per:active{background:var(--surface-3)}
+.per[aria-current]{background:var(--elegido);color:var(--bg)}
+.per[aria-current] small{color:inherit;opacity:.75}
+.per-a{flex:none;padding:8px 14px 3px;font-size:11px;font-weight:500;color:var(--muted)}
 .view{display:flex;flex-direction:column;gap:24px;padding-top:6px}
 .view.navfwd{animation:navfwd .22s ease-out}
 .view.navback{animation:navback .22s ease-out}
@@ -190,8 +201,8 @@ body.lock>.fab{visibility:hidden}
 .top .brand{gap:8px}
 .top .brand .mark{width:34px;height:30px}
 .nav-in>button.desk-only{display:none}
-@media (max-width:374px){.tright{gap:4px} .hbtn{width:34px;height:34px} .pnav{height:34px} .pnav button{width:24px} .pnav span{font-size:11.5px;padding-inline:0}}
-@media (max-width:339px){.tright{gap:3px} .pnav button{width:18px} .pnav span{font-size:10.5px}}
+@media (max-width:374px){.tright{gap:4px} .hbtn{width:34px;height:34px} .pnav{height:34px} .pnav button:not(#plabel){width:24px} .pnav #plabel{font-size:11.5px;padding-inline:0}}
+@media (max-width:339px){.tright{gap:3px} .pnav button:not(#plabel){width:18px} .pnav #plabel{font-size:10.5px}}
 /* la app instalada en el iPhone dibuja la hora y la batería siempre en blanco; en tema claro
    esa franja lleva un fondo oscuro para que se lean */
 @media (display-mode:standalone){[data-tema="claro"] body::before{content:"";position:fixed;z-index:100;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#141311;pointer-events:none}}
