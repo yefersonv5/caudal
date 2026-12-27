@@ -46,7 +46,7 @@ function paceBudget(p){ const pl = planFor(p); return pl ? varBudget(pl, p) : ex
 function dailyExp(p, budgeted){
   const a = new Array(daysIn(p)).fill(0), c = new Array(daysIn(p)).fill(0);
   const pl = budgeted ? planFor(p) : null;
-  for (const t of S.transactions) { if (t.type !== 'gasto' || !inP(t, p)) continue; if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || (budgeted === 'var' && isFijo(it)) || pagaAhorro(t, pl, it)) continue; } const i = dayIdx(p, t.date); a[i] += t.amount; c[i]++; }
+  for (const t of S.transactions) { if (t.type !== 'gasto' || !inP(t, p)) continue; if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || (budgeted === 'var' && isFijo(it)) || yaDescontado(t) || pagaAhorro(t, pl, it)) continue; } const i = dayIdx(p, t.date); a[i] += t.amount; c[i]++; }
   a.counts = c; return a;
 }
 /* "a este mismo día": un periodo cortado en su día n (0 es el día de pago). Los periodos no duran lo mismo,
