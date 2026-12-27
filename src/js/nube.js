@@ -209,17 +209,21 @@ function setSync(st, msg){
   const el = document.getElementById('syncline'); if (el) el.textContent = syncText();
   const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = st; }
 }
-/* ícono de nube del celular según el estado de la sincronización */
-const CLOUD_P = 'M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.55A6.2 6.2 0 0 0 6 9.4a4.6 4.6 0 0 0 1 9.1z';
-const CLOUD_X = { ok:'<path d="M9.4 14l2 2 3.8-3.9"/>', subiendo:'<path d="M12 16.5v-5M9.7 13.6l2.3-2.3 2.3 2.3"/>', pendiente:'<path d="M12 16.5v-5M9.7 13.6l2.3-2.3 2.3 2.3"/>',
-  offline:'<path d="M4 4l16 16"/>', error:'<path d="M12 11.2v2.8M12 16.4v.1"/>', vacio:'' };
+/* el logo de la cabecera muestra el estado (los movimientos y colores están en .logost, styles.css). SENAS: la seña sobre
+   su punto cuando algo pide atención; la de ok solo se asoma un momento al terminar de subir */
+const SENAS = { ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', offline:'<path d="M5 5l14 14M19 5L5 19"/>', error:'<path d="M12 4v9M12 19v.1"/>', vacio:'<path d="M12 4v9M12 19v.1"/>',
+  local:'<rect x="7" y="3" width="10" height="18" rx="2.5"/>' };
+let senaT = 0;
 function cloudIcon(){
   const b = document.getElementById('cloudst'); if (!b) return;
-  const st = syncState || 'local'; if (b.dataset.st === st && b.innerHTML) { b.setAttribute('aria-label', syncText()); return; }
-  b.dataset.st = st; b.setAttribute('aria-label', syncText()); b.title = syncText();
-  b.innerHTML = st === 'local'
-    ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>'
-    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + CLOUD_P + '"/>' + (CLOUD_X[st] || '') + '</svg>';
+  const st = syncState || 'local', antes = b.dataset.st;
+  b.title = syncText(); b.setAttribute('aria-label', 'Caudal. ' + b.title);
+  if (antes === st) return;
+  b.dataset.st = st; clearTimeout(senaT);
+  const listo = st === 'ok' && antes === 'subiendo';
+  if (SENAS[st]) b.querySelector('.logost-s').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' + SENAS[st] + '</svg>';
+  b.classList.toggle('sena', listo || (st !== 'ok' && !!SENAS[st]));
+  if (listo) senaT = setTimeout(() => b.classList.remove('sena'), 1600);
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('#cloudst')) return;
