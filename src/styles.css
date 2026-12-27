@@ -140,14 +140,19 @@ input,select,textarea{font:inherit;color:inherit}
 .mark{flex:none;width:40px;height:35px}
 .ptitle,.sidesync,.kbd-hint{display:none}
 .tright{display:flex;align-items:center;gap:6px}
-.cloudst,.eyetop{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--ink)}
-.cloudst,.eyetop{color:var(--muted)}
-.cloudst[data-st="ok"]{color:var(--pos)}
-.cloudst[data-st="subiendo"],.cloudst[data-st="pendiente"],.cloudst[data-st="vacio"]{color:var(--warn)}
-.cloudst[data-st="error"],.cloudst[data-st="offline"]{color:var(--neg)}
-.cloudst[data-st="subiendo"] svg{animation:cloudup 1.1s ease-in-out infinite}
-@keyframes cloudup{50%{transform:translateY(-1.5px)}}
-.pnav{display:flex;align-items:center;height:36px;padding:0 3px;border-radius:999px;background:var(--surface-2)}
+/* el logo dice cómo están los datos: quieto, todo guardado; las olas corren mientras sube; gris, sin internet.
+   Lo que pide atención sale en una seña sobre su punto. Cada ola mide dos periodos (pathLength 2) y se ve uno:
+   al correr, el trazo avanza y la parte visible retrocede lo mismo, así no se sale de la carpeta */
+.logost{position:relative;flex:none;display:grid;place-items:center;padding:6px 4px;margin:0 -4px;color:inherit}
+.logost .mark{transition:filter .3s}
+.olas path{stroke-dasharray:1 2;stroke-dashoffset:-1}
+.logost[data-st="subiendo"] .olas path,.logost[data-st="pendiente"] .olas path{animation:olas 1.3s linear infinite}
+@keyframes olas{from{stroke-dashoffset:-1;transform:translateX(0)}to{stroke-dashoffset:0;transform:translateX(33px)}}
+.logost[data-st="offline"] .mark{filter:grayscale(1)}
+.logost-s{position:absolute;right:-1px;bottom:1px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);transform:scale(0);transition:transform .2s}
+.logost-s svg{width:11px;height:11px}
+.logost.sena .logost-s{transform:none}
+.pnav{display:flex;align-items:center;height:38px;padding:0 3px;border-radius:999px;background:var(--surface-2)}
 .pnav button{position:relative;width:28px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
 .pnav span{padding-inline:2px;white-space:nowrap;font-size:12.5px;font-weight:500}
 .view{display:flex;flex-direction:column;gap:24px;padding-top:6px}
@@ -179,14 +184,14 @@ body.lock>.fab{visibility:hidden}
 @media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden}}
 .fab svg{width:26px;height:26px}
 .fab:active{transform:scale(.94)}
-/* accesos de la cabecera (Cuentas y Ajustes): grises; en negro cuando estás en esa sección */
-.gear{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--ink)}
+/* botones de la cabecera (ojo, Cuentas y Ajustes): un solo estilo; en negro cuando estás en esa sección */
+.hbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--ink)}
 .gear[aria-current="page"]{background:var(--ink);color:var(--bg)}
-.top .brand{gap:4px}
+.top .brand{gap:8px}
 .top .brand .mark{width:34px;height:30px}
-@media (min-width:441px) and (max-width:859px),(max-width:374px){.top .brand .mark{display:none}}
 .nav-in>button.desk-only{display:none}
-@media (max-width:399px){.tright{gap:4px} .gear,.eyetop,.cloudst{width:34px;height:34px} .pnav span{font-size:11.5px;padding-inline:0}}
+@media (max-width:374px){.tright{gap:4px} .hbtn{width:34px;height:34px} .pnav{height:34px} .pnav button{width:24px} .pnav span{font-size:11.5px;padding-inline:0}}
+@media (max-width:339px){.tright{gap:3px} .pnav button{width:18px} .pnav span{font-size:10.5px}}
 /* la app instalada en el iPhone dibuja la hora y la batería siempre en blanco; en tema claro
    esa franja lleva un fondo oscuro para que se lean */
 @media (display-mode:standalone){[data-tema="claro"] body::before{content:"";position:fixed;z-index:100;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#141311;pointer-events:none}}
@@ -1038,8 +1043,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .ptitle{display:block;font-family:var(--font-d);font-size:14px;font-weight:600;opacity:0;transition:opacity .2s}
   body.scrolled .ptitle{opacity:1}
   .top .brand{position:fixed;left:26px;top:14px;z-index:12}
-  .top .brand .mark{display:block}
-  .cloudst,.gear{display:none}
+  .gear{display:none}
   /* barra lateral negra */
   .nav{top:0;right:auto;width:240px;padding:0;pointer-events:auto}
   .nav-in{display:flex;flex-direction:column;align-items:stretch;gap:2px;max-width:none;height:100%;padding:76px 14px 18px;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;background:var(--side);-webkit-backdrop-filter:none;backdrop-filter:none}

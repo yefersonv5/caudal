@@ -163,14 +163,19 @@ input,select,textarea{font:inherit;color:inherit}
 .mark{flex:none;width:40px;height:35px}
 .ptitle,.sidesync,.kbd-hint{display:none}
 .tright{display:flex;align-items:center;gap:6px}
-.cloudst,.eyetop{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;color:var(--ink)}
-.cloudst,.eyetop{color:var(--muted)}
-.cloudst[data-st="ok"]{color:var(--pos)}
-.cloudst[data-st="subiendo"],.cloudst[data-st="pendiente"],.cloudst[data-st="vacio"]{color:var(--warn)}
-.cloudst[data-st="error"],.cloudst[data-st="offline"]{color:var(--neg)}
-.cloudst[data-st="subiendo"] svg{animation:cloudup 1.1s ease-in-out infinite}
-@keyframes cloudup{50%{transform:translateY(-1.5px)}}
-.pnav{display:flex;align-items:center;height:36px;padding:0 3px;border-radius:999px;background:var(--surface-2)}
+/* el logo dice cómo están los datos: quieto, todo guardado; las olas corren mientras sube; gris, sin internet.
+   Lo que pide atención sale en una seña sobre su punto. Cada ola mide dos periodos (pathLength 2) y se ve uno:
+   al correr, el trazo avanza y la parte visible retrocede lo mismo, así no se sale de la carpeta */
+.logost{position:relative;flex:none;display:grid;place-items:center;padding:6px 4px;margin:0 -4px;color:inherit}
+.logost .mark{transition:filter .3s}
+.olas path{stroke-dasharray:1 2;stroke-dashoffset:-1}
+.logost[data-st="subiendo"] .olas path,.logost[data-st="pendiente"] .olas path{animation:olas 1.3s linear infinite}
+@keyframes olas{from{stroke-dashoffset:-1;transform:translateX(0)}to{stroke-dashoffset:0;transform:translateX(33px)}}
+.logost[data-st="offline"] .mark{filter:grayscale(1)}
+.logost-s{position:absolute;right:-1px;bottom:1px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);transform:scale(0);transition:transform .2s}
+.logost-s svg{width:11px;height:11px}
+.logost.sena .logost-s{transform:none}
+.pnav{display:flex;align-items:center;height:38px;padding:0 3px;border-radius:999px;background:var(--surface-2)}
 .pnav button{position:relative;width:28px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
 .pnav span{padding-inline:2px;white-space:nowrap;font-size:12.5px;font-weight:500}
 .view{display:flex;flex-direction:column;gap:24px;padding-top:6px}
@@ -202,14 +207,14 @@ body.lock>.fab{visibility:hidden}
 @media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden}}
 .fab svg{width:26px;height:26px}
 .fab:active{transform:scale(.94)}
-/* accesos de la cabecera (Cuentas y Ajustes): grises; en negro cuando estás en esa sección */
-.gear{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--ink)}
+/* botones de la cabecera (ojo, Cuentas y Ajustes): un solo estilo; en negro cuando estás en esa sección */
+.hbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--ink)}
 .gear[aria-current="page"]{background:var(--ink);color:var(--bg)}
-.top .brand{gap:4px}
+.top .brand{gap:8px}
 .top .brand .mark{width:34px;height:30px}
-@media (min-width:441px) and (max-width:859px),(max-width:374px){.top .brand .mark{display:none}}
 .nav-in>button.desk-only{display:none}
-@media (max-width:399px){.tright{gap:4px} .gear,.eyetop,.cloudst{width:34px;height:34px} .pnav span{font-size:11.5px;padding-inline:0}}
+@media (max-width:374px){.tright{gap:4px} .hbtn{width:34px;height:34px} .pnav{height:34px} .pnav button{width:24px} .pnav span{font-size:11.5px;padding-inline:0}}
+@media (max-width:339px){.tright{gap:3px} .pnav button{width:18px} .pnav span{font-size:10.5px}}
 /* la app instalada en el iPhone dibuja la hora y la batería siempre en blanco; en tema claro
    esa franja lleva un fondo oscuro para que se lean */
 @media (display-mode:standalone){[data-tema="claro"] body::before{content:"";position:fixed;z-index:100;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#141311;pointer-events:none}}
@@ -1061,8 +1066,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .ptitle{display:block;font-family:var(--font-d);font-size:14px;font-weight:600;opacity:0;transition:opacity .2s}
   body.scrolled .ptitle{opacity:1}
   .top .brand{position:fixed;left:26px;top:14px;z-index:12}
-  .top .brand .mark{display:block}
-  .cloudst,.gear{display:none}
+  .gear{display:none}
   /* barra lateral negra */
   .nav{top:0;right:auto;width:240px;padding:0;pointer-events:auto}
   .nav-in{display:flex;flex-direction:column;align-items:stretch;gap:2px;max-width:none;height:100%;padding:76px 14px 18px;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;background:var(--side);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -1220,7 +1224,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 
 <div class="app" id="app">
   <header class="top">
-    <div class="brand"><svg class="mark" viewBox="18 22 64 56" aria-hidden="true"><path d="M18.5 35.5a13 13 0 0 1 13-13H41c5 0 7.5 2.2 10 5.5s5 5.5 10 5.5h7.5a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-37a13 13 0 0 1-13-13z" fill="#FC5602"/><g fill="none" stroke="#141311" stroke-width="6" stroke-linecap="round"><path d="M29 47c5.5-6 11-6 16.5 0s11 6 16.5 0"/><path d="M29 62c5.5-6 11-6 16.5 0s11 6 16.5 0"/></g><circle cx="71.5" cy="62" r="3.8" fill="#141311"/></svg><span class="bname">Caudal</span><button class="cloudst" id="cloudst" type="button" aria-label="Estado de tus datos"></button></div>
+    <div class="brand"><button class="logost" id="cloudst" type="button" aria-label="Estado de tus datos"><svg class="mark" viewBox="18 22 64 56" aria-hidden="true"><path d="M18.5 35.5a13 13 0 0 1 13-13H41c5 0 7.5 2.2 10 5.5s5 5.5 10 5.5h7.5a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-37a13 13 0 0 1-13-13z" fill="#FC5602"/><g class="olas" fill="none" stroke="#141311" stroke-width="6" stroke-linecap="round"><path pathLength="2" d="M-4 47c5.5-6 11-6 16.5 0s11 6 16.5 0 11-6 16.5 0 11 6 16.5 0"/><path pathLength="2" d="M-4 62c5.5-6 11-6 16.5 0s11 6 16.5 0 11-6 16.5 0 11 6 16.5 0"/></g><circle cx="71.5" cy="62" r="3.8" fill="#141311"/></svg><span class="logost-s" aria-hidden="true"></span></button><span class="bname">Caudal</span></div>
     <span class="ptitle" id="ptitle"></span>
     <div class="tright">
     <div class="pnav" id="pnav">
@@ -1228,9 +1232,9 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
       <span id="plabel" class="num">…</span>
       <button id="next" aria-label="Periodo siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
-    <button class="eyetop" id="eyebtn" aria-label="Ocultar valores"></button>
-    <button class="gear" data-v="cuentas" aria-label="Cuentas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9.5h18M15.5 15h2"/></svg></button>
-    <button class="gear" data-v="ajustes" aria-label="Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <button class="hbtn eyetop" id="eyebtn" aria-label="Ocultar valores"></button>
+    <button class="hbtn gear" data-v="cuentas" aria-label="Cuentas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9.5h18M15.5 15h2"/></svg></button>
+    <button class="hbtn gear" data-v="ajustes" aria-label="Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     </div>
   </header>
   <main id="main"></main>
@@ -1257,7 +1261,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261227031039';
+const BUILD = '20261227032011';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -7250,17 +7254,21 @@ function setSync(st, msg){
   const el = document.getElementById('syncline'); if (el) el.textContent = syncText();
   const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = st; }
 }
-/* ícono de nube del celular según el estado de la sincronización */
-const CLOUD_P = 'M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.55A6.2 6.2 0 0 0 6 9.4a4.6 4.6 0 0 0 1 9.1z';
-const CLOUD_X = { ok:'<path d="M9.4 14l2 2 3.8-3.9"/>', subiendo:'<path d="M12 16.5v-5M9.7 13.6l2.3-2.3 2.3 2.3"/>', pendiente:'<path d="M12 16.5v-5M9.7 13.6l2.3-2.3 2.3 2.3"/>',
-  offline:'<path d="M4 4l16 16"/>', error:'<path d="M12 11.2v2.8M12 16.4v.1"/>', vacio:'' };
+/* el logo de la cabecera muestra el estado (los movimientos y colores están en .logost, styles.css). SENAS: la seña sobre
+   su punto cuando algo pide atención; la de ok solo se asoma un momento al terminar de subir */
+const SENAS = { ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', offline:'<path d="M5 5l14 14M19 5L5 19"/>', error:'<path d="M12 4v9M12 19v.1"/>', vacio:'<path d="M12 4v9M12 19v.1"/>',
+  local:'<rect x="7" y="3" width="10" height="18" rx="2.5"/>' };
+let senaT = 0;
 function cloudIcon(){
   const b = document.getElementById('cloudst'); if (!b) return;
-  const st = syncState || 'local'; if (b.dataset.st === st && b.innerHTML) { b.setAttribute('aria-label', syncText()); return; }
-  b.dataset.st = st; b.setAttribute('aria-label', syncText()); b.title = syncText();
-  b.innerHTML = st === 'local'
-    ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>'
-    : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + CLOUD_P + '"/>' + (CLOUD_X[st] || '') + '</svg>';
+  const st = syncState || 'local', antes = b.dataset.st;
+  b.title = syncText(); b.setAttribute('aria-label', 'Caudal. ' + b.title);
+  if (antes === st) return;
+  b.dataset.st = st; clearTimeout(senaT);
+  const listo = st === 'ok' && antes === 'subiendo';
+  if (SENAS[st]) b.querySelector('.logost-s').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">' + SENAS[st] + '</svg>';
+  b.classList.toggle('sena', listo || (st !== 'ok' && !!SENAS[st]));
+  if (listo) senaT = setTimeout(() => b.classList.remove('sena'), 1600);
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('#cloudst')) return;
@@ -8276,8 +8284,8 @@ document.addEventListener('click', e => {
 let toastT;
 function toast(m, ms){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2000); }
 function scrollMovs(){ requestAnimationFrame(() => { const m = document.getElementById('movs'); if (m) window.scrollTo({ top:m.getBoundingClientRect().top + window.scrollY - 70, behavior:'smooth' }); }); }
-const EYE_ON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5C4.6 9.6 8 7.5 12 7.5s7.4 2.1 9.5 6"/><circle cx="12" cy="14" r="2.6"/></svg>';
-const EYE_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10.5c2.1 3.4 5.5 5.3 9.5 5.3s7.4-1.9 9.5-5.3"/><path d="M5.6 14l-1.5 2M12 15.9v2.4M18.4 14l1.5 2M8.6 15.4l-.8 2.3M15.4 15.4l.8 2.3"/></svg>';
+const EYE_ON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2-3.9 5.2-5.8 9-5.8s7 1.9 9 5.8c-2 3.9-5.2 5.8-9 5.8S5 15.9 3 12z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+const EYE_OFF = EYE_ON.replace('</svg>', '<path d="M4.5 19.5l15-15"/></svg>');
 /* privacidad al estilo Nu: el ojo arriba oculta todos los montos con •••• */
 const privOn = () => document.body.classList.contains('priv');
 const MASK_RX = [/(−|-)?\$\s?\d[\d.]*(,\d+)?/g, /\b\d{1,3}(\.\d{3})+(,\d+)?\b/g];
