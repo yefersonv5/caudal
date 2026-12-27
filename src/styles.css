@@ -555,17 +555,16 @@ button.cta:active{filter:brightness(.94)}
 .plegend .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
 .plegend .pc{width:36px;text-align:right;font-weight:600;color:var(--faint)}
 /* a este mismo día: tres filas con su barra */
-/* columnas a la misma escala; la línea punteada cruza a la altura de hoy */
-.mdia{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;--alto:132px}
+/* tres recipientes iguales que se llenan a la misma escala: se compara el nivel */
+.mdia{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
 .mdia-c{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
 .mdia-c>span:first-of-type{font-size:12px;line-height:1.3;color:var(--muted)}
-.mdia-t{display:flex;align-items:flex-end;width:100%;height:var(--alto);margin-bottom:2px}
-.mdia-t i{position:relative;width:100%;height:calc(var(--alto) * var(--f));min-height:4px;border-radius:14px;background:var(--k2);font-style:normal}
+.mdia-t{display:flex;align-items:flex-end;width:100%;height:132px;margin-bottom:2px;overflow:hidden;border-radius:18px;background:var(--surface-2)}
+.mdia-t i{width:100%;min-height:4px;background:var(--k2)}
 .mdia-c>b{margin-top:-4px;font-size:clamp(12.5px,3.7vw,14.5px);font-weight:600;white-space:nowrap}
 @media (max-width:359px){.mdia .delta{padding:1px 5px;font-size:10px}}
 .mdia-c.hoy i{background:var(--main)}
 .mdia-c.hoy>span:first-of-type{font-weight:600;color:var(--ink)}
-.mdia-l{position:absolute;z-index:1;left:0;right:0;top:calc(var(--alto) - var(--alto) * var(--f));border-top:1.5px dashed var(--main);pointer-events:none}
 /* revisar la tarjeta compra por compra (cotejo.js) */
 .cotrow{padding-bottom:10px;border-top:1px solid var(--line)}
 .cotrow .pills{align-items:center}
@@ -651,18 +650,20 @@ button.cta:active{filter:brightness(.94)}
 .ay[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
 .card-h .aside:has(.ay){display:inline-flex;align-items:center;gap:10px}
 .aside button b{color:var(--ink);font-weight:600}
-/* Cómo vas: lo que entró, partido en gastado y lo que queda */
+/* Cómo vas: lo que entró, partido en gastado, ahorrado y lo que se mantiene */
 .vas{display:flex;gap:4px;height:56px}
 .vas i{display:grid;place-items:center;min-width:8px;overflow:hidden;border-radius:14px;font-style:normal;font-size:19px;font-weight:600}
-.vas .g{background:var(--main);color:var(--on-c)}
-.vas .q{background:var(--k2);color:var(--k2t)}
-.vas .f{background:repeating-linear-gradient(135deg,var(--main) 0 5px,transparent 5px 10px);box-shadow:inset 0 0 0 1.5px var(--main)}
-.vas-l{display:flex;justify-content:space-between;gap:12px}
+.vas .g,.vas-l .g{background:var(--main);color:var(--on-c)}
+.vas .q,.vas-l .q{background:var(--k2);color:var(--k2t)}
+.vas .a,.vas-l .a{background:var(--teal);color:var(--bg)}
+.vas .f,.vas-l .f{background:repeating-linear-gradient(135deg,var(--main) 0 5px,transparent 5px 10px);box-shadow:inset 0 0 0 1.5px var(--main)}
+.vas-l{display:flex;justify-content:space-between;gap:8px}
 .vas-l button{display:flex;flex-direction:column;gap:1px;text-align:left}
-.vas-l button:last-child{text-align:right}
-.vas-l span{font-size:12px;color:var(--muted)}
+.vas-l span i{flex:none;width:8px;height:8px;border-radius:50%}
+.vas-l span{display:flex;align-items:center;gap:5px;font-size:clamp(11px,3.1vw,12px);white-space:nowrap;color:var(--muted)}
 .vas-l em{font-style:normal;font-weight:600;color:var(--ink)}
-.vas-l b{font-size:18px;font-weight:600}
+.vas-l b{font-size:clamp(13px,4.1vw,17px);font-weight:600;white-space:nowrap}
+@media (max-width:339px){.vas-l{gap:4px} .vas-l span{gap:3px;font-size:10px} .vas-l b{font-size:12px}}
 /* presupuestos en columnas (barrasRubros): el tono de la categoría, el tope punteado y los datos abajo */
 .mbars{display:flex;gap:10px;overflow-x:auto;margin:0 -17px;padding:0 17px 4px;scrollbar-width:none}
 .mbars::-webkit-scrollbar{display:none}

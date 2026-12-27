@@ -268,27 +268,30 @@ function mismoDiaCard(p){
   /* cuánto vas por encima o por debajo de cada uno: menos de 5% cuenta como lo mismo */
   const pild = b => { if (!b) return ''; const d = (hoy - b) / b, igual = Math.abs(d) < .05;
     return '<span class="delta ' + (igual ? 'muted' : d > 0 ? 'neg' : 'pos') + '">' + (igual ? '≈ igual' : (vivo ? 'vas ' : '') + (d >= 3 ? Math.round(d + 1) + ' veces' : Math.round(Math.abs(d) * 100) + '% ' + (d > 0 ? 'más' : 'menos'))) + '</span>'; };
-  const mx = Math.max(1, hoy, ant, prom), alto = v => (v / mx).toFixed(3);
-  const col = (lbl, v, d, cls) => '<div class="mdia-c ' + (cls || '') + '"><div class="mdia-t"><i style="--f:' + alto(v) + '"></i></div><span>' + lbl + '</span><b class="num">' + money(v) + '</b>' + d + '</div>';
+  const mx = Math.max(1, hoy, ant, prom), alto = v => (v / mx * 86).toFixed(1); /* el más lleno deja un borde libre arriba */
+  const col = (lbl, v, d, cls) => '<div class="mdia-c ' + (cls || '') + '"><div class="mdia-t"><i style="height:' + alto(v) + '%"></i></div><span>' + lbl + '</span><b class="num">' + money(v) + '</b>' + d + '</div>';
   return '<section class="card">' + conAyuda('A este mismo día', vivo ? 'Día ' + (ti + 1) + ' de ' + daysIn(p) : 'Periodo completo',
-      (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos. ' + (prevs.length > 1 ? 'El promedio es de tus ' + prevs.length + ' periodos anteriores. ' : '') + 'La línea punteada marca dónde ' + (vivo ? 'vas.' : 'cerraste.')) +
-    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + '"><i class="mdia-l" style="--f:' + alto(hoy) + '"></i>' + (prevs.length > 1 ? col('Tu promedio', prom, pild(prom)) : '') + col('Periodo anterior', ant, pild(ant)) + col(vivo ? 'Hoy' : 'Este periodo', hoy, '', 'hoy') + '</div></section>';
+      (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos. ' + (prevs.length > 1 ? 'El promedio es de tus ' + prevs.length + ' periodos anteriores. ' : '') + 'Entre más lleno, más gasto.') +
+    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + '">' + (prevs.length > 1 ? col('Tu promedio', prom, pild(prom)) : '') + col('Periodo anterior', ant, pild(ant)) + col(vivo ? 'Hoy' : 'Este periodo', hoy, '', 'hoy') + '</div></section>';
 }
 
-/* cómo vas este periodo: la barra completa es lo que entró, partida en lo gastado y lo que queda. Si gastaste de más,
-   la barra completa es el gasto y lo rayado es lo que no alcanzó a cubrir lo que entró */
+/* cómo vas este periodo: la barra completa es lo que entró, partida en lo gastado, lo que pasaste a tus ahorros y lo que se
+   mantiene en tus cuentas, con las mismas cifras de Cómo va el mes (Inicio). Si gastaste de más, la barra completa es el gasto y lo rayado es lo que no alcanzó a cubrir lo que entró */
 function flowCard(p){
   const { inc, exp } = totals(p), isCur = iso(new Date()) <= p.e, mas = exp > inc;
   if (!inc && !exp) return '<section class="card"><div class="card-h"><h2>Cómo vas</h2></div><div class="empty">Aún no hay movimientos en este periodo.</div></section>';
-  const pct = inc ? Math.round(exp / inc * 100) : null, a = Math.min(inc, exp) / Math.max(inc, exp) * 100; /* ancho de la primera parte */
-  /* el porcentaje va dentro de su parte; si no cabe, al lado de su nombre */
-  const cabe = w => w >= 16, parte = (w, cls, t) => w > 0 ? '<i class="' + cls + '" style="flex:' + w.toFixed(1) + ' 1 0">' + (t && cabe(w) ? t : '') + '</i>' : '';
-  const lado = (k, n, v, w, t, cls) => '<button type="button" data-mesver="' + k + '"><span>' + n + (t && !cabe(w) ? ' <em class="num">' + t + '</em>' : '') + '</span><b class="num ' + (cls || '') + '">' + money(v) + '</b></button>';
-  const tg = pct === null ? '' : pct + '%', tq = pct === null || mas ? '' : 100 - pct + '%';
+  const queda = Math.max(0, inc - exp), ahorro = Math.min(mesAhorro(p), queda), total = Math.max(inc, exp), g = inc ? pctDe(exp, inc) : null, a = pctDe(ahorro, inc);
+  /* partes de la barra: clase, nombre, valor, ancho (si gastaste de más, lo que entró y lo que faltó), porcentaje y detalle que abre */
+  const partes = [['g', 'Gastaste', exp, Math.min(inc, exp), g, 'gasto']];
+  if (mas) partes.push(['f', 'Faltó', exp - inc, exp - inc, null, 'queda']);
+  else { if (ahorro > 0) partes.push(['a', 'Ahorraste', ahorro, ahorro, a, 'queda']);
+    partes.push(['q', ahorro > 0 ? 'Se mantiene' : isCur ? 'Te queda' : 'Te quedó', queda - ahorro, queda - ahorro, Math.max(0, 100 - g - a), 'queda']); }
+  const cabe = w => w / total >= .15; /* el porcentaje va dentro de su parte; si no cabe, al lado de su nombre */
   return '<section class="card">' + conAyuda('Cómo vas', '<button type="button" data-mesver="ingreso">Entró <b class="num">' + money(inc) + '</b></button>',
-      (mas ? 'La barra completa es lo que gastaste; lo rayado es lo que pasó de lo que entró y salió de lo que ya tenías. ' : 'La barra completa es lo que entró. ') + 'Lo que pasas a tus ahorros no es gasto: sigue contando como lo que te queda.') +
-    '<div class="vas" aria-hidden="true">' + parte(a, 'g', tg) + parte(100 - a, mas ? 'f' : 'q', tq) + '</div>' +
-    '<div class="vas-l">' + lado('gasto', 'Gastaste', exp, a, tg) + lado('queda', mas ? 'Faltó' : isCur ? 'Te queda' : 'Te quedó', Math.abs(inc - exp), mas ? 100 : 100 - a, tq, mas ? 'neg' : '') + '</div></section>';
+      mas ? 'La barra completa es lo que gastaste; lo rayado es lo que pasó de lo que entró y salió de lo que ya tenías.'
+        : 'La barra completa es lo que entró.' + (ahorro > 0 ? ' Ahorraste es lo que pasaste a tus ahorros, menos lo que sacaste de ellos. Se mantiene es lo que no has gastado ni ahorrado.' : '')) +
+    '<div class="vas" aria-hidden="true">' + partes.map(([k, , , w, t]) => w > 0 ? '<i class="' + k + '" style="flex:' + (w / total * 100).toFixed(1) + ' 1 0">' + (t !== null && cabe(w) ? t + '%' : '') + '</i>' : '').join('') + '</div>' +
+    '<div class="vas-l">' + partes.map(([k, n, v, w, t, ver]) => '<button type="button" data-mesver="' + ver + '"><span><i class="' + k + '"></i>' + n + (t !== null && !cabe(w) ? ' <em class="num">' + t + '%</em>' : '') + '</span><b class="num' + (k === 'f' ? ' neg' : '') + '">' + money(v) + '</b></button>').join('') + '</div></section>';
 }
 function vAnalisis(p){
   return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' +
