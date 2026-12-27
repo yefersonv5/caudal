@@ -34,8 +34,8 @@ const alcanzaTxt = x => x.margen < 0 ? 'No te alcanza' : 'Sí, te alcanza';
 /* fila en Inicio, solo en el periodo actual. Si el cálculo falla, no sale: nunca impide abrir la app */
 function alcanzaFila(){
   let x = null; try { x = ui.offset ? null : alcanzaDatos(); } catch (_) {} if (!x) return '';
-  const no = x.margen < 0, s = no ? 'Te faltan ' + money(-x.margen) + ' para la tarjeta y el plan' : 'Pagas la tarjeta, cubres el plan y te sobran ' + money(x.margen);
-  return '<button class="card cqrow" type="button" data-alcanza><span class="ico" aria-hidden="true">' + (no ? '⚠️' : '✅') + '</span><span class="nm"><small>¿Me alcanza?</small><b' + (no ? ' class="neg"' : '') + '>' + alcanzaTxt(x) + '</b><small>' + s + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  const no = x.margen < 0;
+  return '<button class="card cqrow resalta" type="button" data-alcanza><span class="ico" aria-hidden="true">' + (no ? '⚠️' : '✅') + '</span><span class="nm"><b>¿Me alcanza?</b><small>' + (no ? 'No, te faltan ' : 'Sí, te sobran ') + '<strong class="num">' + money(Math.abs(x.margen)) + '</strong></small></span>' + CHEV + '</button>';
 }
 
 function alcanzaHoja(){
