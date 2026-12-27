@@ -131,11 +131,10 @@ function vCuentas(){
     dispCard(b) + (G.length ? G.map(grupo).join('') : '<section class="card"><p class="insight">Aún no tienes cuentas.</p></section>') +
     cuadrarFila() + cardSummary() + deudasCard();
 }
-/* tocar una carpeta la abre; cualquier parte de la abierta que no sea otro botón la guarda; deslizar a los lados pasa a la vecina */
+/* tocar una carpeta la abre (carpetaGuardar, en inicio.js, la guarda al tocar fuera de un botón); deslizar a los lados pasa a la vecina */
 const ctaAbrir = (id, tocada) => { ui.cta = id; renderFijo('data-ctaver', tocada); };
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-ctaver]'); if (t) return ctaAbrir(ui.cta === t.dataset.ctaver ? '' : t.dataset.ctaver, t.dataset.ctaver);
-  if (e.target.closest('[data-ctaon]') && !e.target.closest('button')) ctaAbrir('', ui.cta);
 });
 (() => {
   let on = null, x0 = 0, y0 = 0;

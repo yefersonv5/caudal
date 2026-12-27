@@ -392,6 +392,8 @@ button.tile:active{filter:brightness(.94)}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
 button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
 button.cta:active{filter:brightness(.94)}
+/* el iPhone solo avisa de un toque en lo que se ve tocable: con una carpeta abierta, toda la página lo es (para guardarla) */
+@media (hover:none){.app:has(.cta.on,.bfol.on){min-height:100vh;cursor:pointer}}
 .cta.on{flex-direction:column;align-items:stretch;gap:12px;cursor:pointer}
 .cta-h{display:flex;align-items:center;gap:11px;width:100%;text-align:left}
 .cta.on .cta-n{font-size:18px}
