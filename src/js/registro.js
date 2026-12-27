@@ -79,7 +79,7 @@ function drawForm(){
     const deu = g && esDeuda(accById(F.accountId));
     /* dividido: cada fila trae su cuenta, así que aquí solo se resume de dónde sale la plata */
     h += m ? '</div><div class="field"><span class="label">' + (g ? 'Sale de' : 'Llega a') + '</span><div class="xres" id="f-xres">' + splitCuentas() + '</div></div>' + (g ? fundField() : '')
-      : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + '</div>' + (deu ? '' : fundField() + excField());
+      : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + (g ? porOtroBtn() : '') + '</div>' + (deu ? '' : fundField() + excField());
     if (g) mas = (m ? '' : deudaToggle()) + (deu ? '' : ajenaField());
     masOn = deu || !!F.pending || (g && !!(F.ajena && F.ajena.on));
     mas += '<button type="button" class="pill pendt" id="f-pend" aria-pressed="' + !!F.pending + '">' + (F.pending ? '◐ Valor aproximado: por confirmar' : '◐ ¿No recuerdas el valor exacto? Márcalo por confirmar') + '</button>';

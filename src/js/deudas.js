@@ -320,10 +320,11 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ----- en el formulario: "Lo pagó otra persona" (gasto) y "Es un préstamo" (transferencia) ----- */
+/* a la vista debajo de la cuenta, no en Más opciones: Yeferson la busca al momento de registrar */
+const porOtroBtn = () => F.grp || F.splitMode || (F.ajena && F.ajena.on) || esDeuda(accById(F.accountId)) ? '' : '<button type="button" class="pill pendt" data-fpor>🤝 ¿Lo pagaste por otra persona? Te lo debe</button>';
 function deudaToggle(){
   if (F.type === 'gasto') { const on = esDeuda(accById(F.accountId));
-    return '<button type="button" class="pill pendt" data-fdeuda aria-pressed="' + on + '">' + (on ? '🤝 Lo pagó otra persona: queda en Por pagar' : '🤝 ¿Lo pagó otra persona? Regístralo como deuda') + '</button>' +
-      (on || F.grp || (F.ajena && F.ajena.on) ? '' : '<button type="button" class="pill pendt" data-fpor>🤝 ¿Lo pagaste por otra persona? Te lo debe</button>'); }
+    return '<button type="button" class="pill pendt" data-fdeuda aria-pressed="' + on + '">' + (on ? '🤝 Lo pagó otra persona: queda en Por pagar' : '🤝 ¿Lo pagó otra persona? Regístralo como deuda') + '</button>'; }
   if (F.type === 'transferencia') { const on = esDeuda(accById(F.toAccountId));
     return '<button type="button" class="pill pendt" data-fdeuda aria-pressed="' + on + '">' + (on ? '🤝 Es un préstamo: queda en Por cobrar' : '🤝 ¿Es un préstamo? Regístralo para que te paguen') + '</button>'; }
   return '';
