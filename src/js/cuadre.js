@@ -18,8 +18,8 @@ const cqVieja = id => { const l = lastCuadre(id); return !l || daysAgo(l.date) >
 const cqCuentas = () => S.accounts.filter(a => !a.hidden && !esDeuda(a));
 function cuadrarFila(){
   const n = cqCuentas().filter(a => cqVieja(a.id)).length;
-  return '<button class="card cqrow" type="button" data-cqhub><span class="ico" aria-hidden="true">⚖️</span><span class="nm"><b>Cuadrar con el banco</b><small>' +
-    (n ? plural(n, 'cuenta sin cuadrar', 'cuentas sin cuadrar') + ' en la última semana' : 'Todo cuadrado esta semana') + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  return '<button class="card cqrow resalta" type="button" data-cqhub><span class="ico" aria-hidden="true">⚖️</span><span class="nm"><b>Cuadrar con el banco</b><small>' +
+    (n ? '<strong>' + plural(n, 'cuenta', 'cuentas') + '</strong> sin cuadrar' : 'Todo cuadrado esta semana') + '</small></span>' + CHEV + '</button>';
 }
 function cuadrarHub(){
   const b = balances(), l = cqCuentas(), tcs = l.filter(isCard), resto = l.filter(a => !isCard(a));

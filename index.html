@@ -380,6 +380,14 @@ button.tile:active{filter:brightness(.94)}
 .pswitch .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pswitch .nm small,.cqrow .nm small,.cqop .nm small{font-size:11.5px;line-height:1.4;color:var(--muted)}
 .cqrow .chev{font-size:22px}
+/* ¿Me alcanza? y Cuadrar con el banco: filas principales, rellenas como la carpeta del saldo y con el ícono en naranja */
+.card.resalta{gap:14px;padding:18px;border-color:transparent;background:var(--hero);color:var(--hero-t)}
+.resalta .ico{flex-basis:48px;height:48px;font-size:21px;background:var(--main);color:var(--on-c)}
+.cqrow.resalta .nm b{font-size:17px}
+.cqrow.resalta .nm small{font-size:13px;color:inherit;opacity:.85}
+.resalta strong{font-weight:600}
+.resalta .chev{width:20px;height:20px;color:inherit}
+.card.resalta:active{filter:brightness(.94)}
 .cqop{background:var(--surface-2)}
 .dmini{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .dmini b{color:var(--ink);font-weight:600}
@@ -1301,7 +1309,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261227041804';
+const BUILD = '20261227044843';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -5043,8 +5051,8 @@ const cqVieja = id => { const l = lastCuadre(id); return !l || daysAgo(l.date) >
 const cqCuentas = () => S.accounts.filter(a => !a.hidden && !esDeuda(a));
 function cuadrarFila(){
   const n = cqCuentas().filter(a => cqVieja(a.id)).length;
-  return '<button class="card cqrow" type="button" data-cqhub><span class="ico" aria-hidden="true">⚖️</span><span class="nm"><b>Cuadrar con el banco</b><small>' +
-    (n ? plural(n, 'cuenta sin cuadrar', 'cuentas sin cuadrar') + ' en la última semana' : 'Todo cuadrado esta semana') + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  return '<button class="card cqrow resalta" type="button" data-cqhub><span class="ico" aria-hidden="true">⚖️</span><span class="nm"><b>Cuadrar con el banco</b><small>' +
+    (n ? '<strong>' + plural(n, 'cuenta', 'cuentas') + '</strong> sin cuadrar' : 'Todo cuadrado esta semana') + '</small></span>' + CHEV + '</button>';
 }
 function cuadrarHub(){
   const b = balances(), l = cqCuentas(), tcs = l.filter(isCard), resto = l.filter(a => !isCard(a));
@@ -6685,8 +6693,8 @@ const alcanzaTxt = x => x.margen < 0 ? 'No te alcanza' : 'Sí, te alcanza';
 /* fila en Inicio, solo en el periodo actual. Si el cálculo falla, no sale: nunca impide abrir la app */
 function alcanzaFila(){
   let x = null; try { x = ui.offset ? null : alcanzaDatos(); } catch (_) {} if (!x) return '';
-  const no = x.margen < 0, s = no ? 'Te faltan ' + money(-x.margen) + ' para la tarjeta y el plan' : 'Pagas la tarjeta, cubres el plan y te sobran ' + money(x.margen);
-  return '<button class="card cqrow" type="button" data-alcanza><span class="ico" aria-hidden="true">' + (no ? '⚠️' : '✅') + '</span><span class="nm"><small>¿Me alcanza?</small><b' + (no ? ' class="neg"' : '') + '>' + alcanzaTxt(x) + '</b><small>' + s + '</small></span><span class="chev" aria-hidden="true">›</span></button>';
+  const no = x.margen < 0;
+  return '<button class="card cqrow resalta" type="button" data-alcanza><span class="ico" aria-hidden="true">' + (no ? '⚠️' : '✅') + '</span><span class="nm"><b>¿Me alcanza?</b><small>' + (no ? 'No, te faltan ' : 'Sí, te sobran ') + '<strong class="num">' + money(Math.abs(x.margen)) + '</strong></small></span>' + CHEV + '</button>';
 }
 
 function alcanzaHoja(){

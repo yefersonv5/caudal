@@ -357,6 +357,14 @@ button.tile:active{filter:brightness(.94)}
 .pswitch .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pswitch .nm small,.cqrow .nm small,.cqop .nm small{font-size:11.5px;line-height:1.4;color:var(--muted)}
 .cqrow .chev{font-size:22px}
+/* ¿Me alcanza? y Cuadrar con el banco: filas principales, rellenas como la carpeta del saldo y con el ícono en naranja */
+.card.resalta{gap:14px;padding:18px;border-color:transparent;background:var(--hero);color:var(--hero-t)}
+.resalta .ico{flex-basis:48px;height:48px;font-size:21px;background:var(--main);color:var(--on-c)}
+.cqrow.resalta .nm b{font-size:17px}
+.cqrow.resalta .nm small{font-size:13px;color:inherit;opacity:.85}
+.resalta strong{font-weight:600}
+.resalta .chev{width:20px;height:20px;color:inherit}
+.card.resalta:active{filter:brightness(.94)}
 .cqop{background:var(--surface-2)}
 .dmini{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .dmini b{color:var(--ink);font-weight:600}
