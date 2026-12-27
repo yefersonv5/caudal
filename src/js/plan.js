@@ -52,7 +52,7 @@ const savedAccs = pl => new Set(pl.items.filter(i => !isGastoItem(i) && i.acc).m
    esconder un bolsillo no cambie lo gastado */
 const AHORRO_DESDE = '2026-12-27';
 const deAhorro = (id, pl) => { const a = accById(id); return !!a && !esDeuda(a) && !isCard(a) && a.id !== pl.from && (/ahorro/i.test(a.group || '') || savedAccs(pl).has(id)); };
-const pagaAhorro = (t, pl, it) => !!it && t.type === 'gasto' && t.date >= AHORRO_DESDE && !isFijo(it) && deAhorro(t.fund || t.accountId, pl);
+const pagaAhorro = (t, pl, it) => !!it && t.type === 'gasto' && t.date >= AHORRO_DESDE && !isFijo(it) && deAhorro(t.fund || (deudaOrigen(t) || t).accountId, pl);
 
 /* lo real del periodo contra el plan */
 function planReal(pl, p){
@@ -63,6 +63,7 @@ function planReal(pl, p){
     if (t.type === 'ingreso') inc += t.amount;
     else if (t.type === 'gasto') {
       if (pagaExc(t, pl, p)) { exc += t.amount; continue; } /* pagado con Excedentes: no gasta del plan */
+      if (yaDescontado(t)) continue; /* asumiste un préstamo que su rubro ya había descontado */
       const it = itemOfCat(pl, t.categoryId);
       if (it && !pagaAhorro(t, pl, it)) r[it.id] += t.amount;
       else if (it || saved.has(t.fund || t.accountId)) fromSaved += t.amount;
