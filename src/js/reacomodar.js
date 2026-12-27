@@ -15,23 +15,24 @@ function ajIniciar(pl){
   AJ = { pl, p, vivo, R:vivo ? planReal(pl, p) : null, base, amt, total:Object.values(base).reduce((a, v) => a + v, 0),
     comp:prev && prev.comp in base ? prev.comp : null, paso:prev ? prev.paso : AJ_PASOS[1] };
 }
-const ajSum = () => Object.values(AJ.amt).reduce((a, v) => a + v, 0);
+/* las que usa Decidir reciben su estado (d); la hoja usa AJ */
+const ajSum = (d = AJ) => Object.values(d.amt).reduce((a, v) => a + v, 0);
 const ajItem = id => AJ.pl.items.find(i => i.id === id);
 /* lo ya gastado o guardado en el periodo actual; bajar de ahí deja el rubro pasado */
-const ajUsado = i => AJ.R ? AJ.R.r[i.id] || 0 : 0;
+const ajUsado = (i, d = AJ) => d.R ? d.R.r[i.id] || 0 : 0;
 const ajCambios = () => AJ.pl.items.filter(i => AJ.amt[i.id] !== AJ.base[i.id]);
 
 /* cambia un rubro y, si hay rubro para compensar, le pasa la diferencia */
-function ajPoner(id, v){
-  v = Math.max(0, Math.round(v)); const d = v - AJ.amt[id]; AJ.amt[id] = v;
-  if (AJ.comp && AJ.comp !== id) AJ.amt[AJ.comp] = Math.max(0, AJ.amt[AJ.comp] - d);
+function ajPoner(id, v, d = AJ){
+  v = Math.max(0, Math.round(v)); const dif = v - d.amt[id]; d.amt[id] = v;
+  if (d.comp && d.comp !== id) d.amt[d.comp] = Math.max(0, d.amt[d.comp] - dif);
 }
 /* rubro sugerido para cuadrar: si sobra plata, el primer ahorro (o el rubro más grande);
    si falta, el rubro sin tocar con más margen libre (su valor menos lo ya gastado) */
-function ajSugerido(dif){
-  const libres = AJ.pl.items.filter(i => AJ.amt[i.id] === AJ.base[i.id]);
-  if (dif > 0) return libres.find(i => !isGastoItem(i)) || libres.slice().sort((a, b) => AJ.amt[b.id] - AJ.amt[a.id])[0] || null;
-  const margen = i => AJ.amt[i.id] - ajUsado(i);
+function ajSugerido(dif, d = AJ){
+  const libres = d.pl.items.filter(i => d.amt[i.id] === d.base[i.id]);
+  if (dif > 0) return libres.find(i => !isGastoItem(i)) || libres.slice().sort((a, b) => d.amt[b.id] - d.amt[a.id])[0] || null;
+  const margen = i => d.amt[i.id] - ajUsado(i, d);
   return libres.filter(i => !isFijo(i) && margen(i) >= -dif).sort((a, b) => margen(b) - margen(a))[0] || null;
 }
 
