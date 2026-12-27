@@ -271,8 +271,8 @@ function mismoDiaCard(p){
   const mx = Math.max(1, hoy, ant, prom), alto = v => (v / mx * 86).toFixed(1); /* el más lleno deja un borde libre arriba */
   const col = (lbl, v, d, cls) => '<div class="mdia-c ' + (cls || '') + '"><div class="mdia-t"><i style="height:' + alto(v) + '%"></i></div><span>' + lbl + '</span><b class="num">' + money(v) + '</b>' + d + '</div>';
   return '<section class="card">' + conAyuda('A este mismo día', vivo ? 'Día ' + (ti + 1) + ' de ' + daysIn(p) : 'Periodo completo',
-      (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos. ' + (prevs.length > 1 ? 'El promedio es de tus ' + prevs.length + ' periodos anteriores. ' : '') + 'Entre más lleno, más gasto.') +
-    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + '">' + (prevs.length > 1 ? col('Tu promedio', prom, pild(prom)) : '') + col('Periodo anterior', ant, pild(ant)) + col(vivo ? 'Hoy' : 'Este periodo', hoy, '', 'hoy') + '</div></section>';
+      (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos. ' + (prevs.length > 1 ? 'El promedio es de tus ' + prevs.length + ' periodos anteriores. ' : '') + 'Entre más lleno, más gasto; la línea punteada marca dónde ' + (vivo ? 'vas hoy.' : 'cerraste.')) +
+    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + '"><i class="mdia-l" style="--f:' + (hoy / mx * .86).toFixed(3) + '"></i>' + (prevs.length > 1 ? col('Tu promedio', prom, pild(prom)) : '') + col('Periodo anterior', ant, pild(ant)) + col(vivo ? 'Hoy' : 'Este periodo', hoy, '', 'hoy') + '</div></section>';
 }
 
 /* cómo vas este periodo: la barra completa es lo que entró, partida en lo gastado, lo que pasaste a tus ahorros y lo que se
