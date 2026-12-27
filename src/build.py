@@ -22,7 +22,9 @@ ORDEN = [
     'recibos.js', 'categorias.js', 'teclado.js',
     'plan.js', 'reacomodar.js', 'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'tarjeta.js', 'cotejo.js', 'excedentes.js', 'deudas.js', 'mes.js', 'diapago.js', 'alcanza.js', 'intereses.js', 'aprendizaje.js', 'avisos.js', 'nube.js', 'clave.js',
     'saldos.js',             # aviso cuando una cuenta quedaría en negativo
-    'registro.js', 'importacion.js',
+    'registro.js',
+    'rapido.js',             # registrar un gasto desde la pantalla de la clave, sin escribirla
+    'importacion.js',
     'cuentas-editar.js',     # crear y editar cuentas, tarjetas de crédito, bolsillos y su orden
     'copias.js',             # copias diarias en el celular para cuando no hay internet
     'notas.js',              # notas habituales: sugerencias y misma forma de escribirlas

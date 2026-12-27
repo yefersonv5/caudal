@@ -346,7 +346,7 @@ if (sb) {
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).then(r => r.update()).catch(() => {});
 /* versión nueva publicada: se recarga sola al abrir o volver a la app */
 async function checkVersion(){
-  if (location.protocol !== 'https:' || (SM || F || BF || RF || PF || IF)) return;
+  if (location.protocol !== 'https:' || (SM || F || BF || RF || PF || IF || QR)) return;
   try { const v = (await (await fetch('version.json?t=' + Date.now(), { cache:'no-store' })).json()).v;
     if (v && v !== BUILD) { let last = 0; try { last = +sessionStorage.getItem('caudal.reloaded') || 0; } catch (_) {}
       if (Date.now() - last > 60000) { try { sessionStorage.setItem('caudal.reloaded', String(Date.now())); if (PIN.abierto) sessionStorage.setItem('caudal.pinpase', String(Date.now())); } catch (_) {} location.reload(); } } } catch (_) {}
