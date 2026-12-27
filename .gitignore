@@ -1,0 +1,8 @@
+# Repo público: las capturas y los respaldos no se suben. En la raíz solo van los íconos de la app.
+/*.png
+!/apple-touch-icon.png
+!/icon-*.png
+*.csv
+*.xlsx
+.env*
+caudal-*.json
