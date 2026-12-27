@@ -1256,7 +1256,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261227003618';
+const BUILD = '20261227025121';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1638,7 +1638,7 @@ function paceBudget(p){ const pl = planFor(p); return pl ? varBudget(pl, p) : ex
 function dailyExp(p, budgeted){
   const a = new Array(daysIn(p)).fill(0), c = new Array(daysIn(p)).fill(0);
   const pl = budgeted ? planFor(p) : null;
-  for (const t of S.transactions) { if (t.type !== 'gasto' || !inP(t, p)) continue; if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || (budgeted === 'var' && isFijo(it))) continue; } const i = dayIdx(p, t.date); a[i] += t.amount; c[i]++; }
+  for (const t of S.transactions) { if (t.type !== 'gasto' || !inP(t, p)) continue; if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || (budgeted === 'var' && isFijo(it)) || pagaAhorro(t, pl, it)) continue; } const i = dayIdx(p, t.date); a[i] += t.amount; c[i]++; }
   a.counts = c; return a;
 }
 /* "a este mismo día": un periodo cortado en su día n (0 es el día de pago). Los periodos no duran lo mismo,
@@ -2546,7 +2546,7 @@ function daySheet(ds){
   const d = parseISO(ds), exp = list.filter(t => t.type === 'gasto'), tot = exp.reduce((a, t) => a + t.amount, 0);
   const inc = list.filter(t => t.type === 'ingreso').reduce((a, t) => a + t.amount, 0);
   const byCat = {}; for (const t of exp) { const pc = parentOf(cat(t.categoryId)); const k = pc ? pc.id : '_'; byCat[k] = (byCat[k] || 0) + t.amount; }
-  const pl = planFor(periodFor(ds)), inPlan = pl ? exp.filter(t => itemOfCat(pl, t.categoryId)).reduce((a, t) => a + t.amount, 0) : null;
+  const pl = planFor(periodFor(ds)), inPlan = pl ? exp.filter(t => { const it = itemOfCat(pl, t.categoryId); return it && !pagaAhorro(t, pl, it); }).reduce((a, t) => a + t.amount, 0) : null;
   let h = '<div class="sheet-h"><b id="sheet-title">' + DIAL[d.getDay()] + ' ' + d.getDate() + ' de ' + MESL[d.getMonth()] + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
   h += '<section class="card glow" style="padding:16px"><span class="label">Gastaste ese día</span><div class="tile-v num">' + money(tot) + '</div><span class="tile-s">' + exp.length + (exp.length === 1 ? ' gasto' : ' gastos') +
     (inPlan !== null && tot ? ' · ' + money(inPlan) + ' dentro del plan' + (tot - inPlan > 0 ? ', ' + money(tot - inPlan) + ' fuera' : '') : '') + (inc ? ' · entraron ' + money(inc) : '') + '</span>';
@@ -2965,7 +2965,7 @@ function periodFor(ds){
 function budgetMsg(t){
   if (!t || t.type !== 'gasto') return '';
   { const pp = periodFor(t.date), pl = planFor(pp);
-    if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || (quietItem(it))) return '';
+    if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || quietItem(it) || pagaAhorro(t, pl, it)) return '';
       const spent = planReal(pl, pp).r[it.id], b = itemBudget(pl, it, pp), before = spent - t.amount;
       if (spent > b) return it.name + ': te pasaste ' + money(spent - b) + ' del plan';
       if (spent / b >= .85 && before / b < .85) return it.name + ': ya usaste el ' + Math.round(spent / b * 100) + '% del plan';
@@ -3997,6 +3997,13 @@ const quietItem = i => !!i && (i.every || 1) > 1;
 const everyTxt = n => n === 2 ? 'cada 2 meses' : n === 3 ? 'cada 3 meses' : n > 1 ? 'cada ' + n + ' meses' : 'mensual';
 function planTotal(pl){ return pl.items.reduce((a, i) => a + i.amount, 0); }
 const savedAccs = pl => new Set(pl.items.filter(i => !isGastoItem(i) && i.acc).map(i => i.acc).concat(pl.surplus ? [pl.surplus] : []));
+/* gasto pagado desde un bolsillo de ahorro (directo o con tarjeta): no descuenta del presupuesto, sin importar su categoría.
+   Vale solo para gastos desde AHORRO_DESDE: los de antes se siguen contando como siempre, para no cambiar periodos ni cuentas
+   ya revisadas. Un pago fijo (recibo, cadena) sí cuenta: si no, saldría por pagar. No mira si la cuenta está oculta, para que
+   esconder un bolsillo no cambie lo gastado */
+const AHORRO_DESDE = '2026-12-27';
+const deAhorro = (id, pl) => { const a = accById(id); return !!a && !esDeuda(a) && !isCard(a) && a.id !== pl.from && (/ahorro/i.test(a.group || '') || savedAccs(pl).has(id)); };
+const pagaAhorro = (t, pl, it) => !!it && t.type === 'gasto' && t.date >= AHORRO_DESDE && !isFijo(it) && deAhorro(t.fund || t.accountId, pl);
 
 /* lo real del periodo contra el plan */
 function planReal(pl, p){
@@ -4008,8 +4015,8 @@ function planReal(pl, p){
     else if (t.type === 'gasto') {
       if (pagaExc(t, pl, p)) { exc += t.amount; continue; } /* pagado con Excedentes: no gasta del plan */
       const it = itemOfCat(pl, t.categoryId);
-      if (it) r[it.id] += t.amount;
-      else if (saved.has(t.fund || t.accountId)) fromSaved += t.amount;
+      if (it && !pagaAhorro(t, pl, it)) r[it.id] += t.amount;
+      else if (it || saved.has(t.fund || t.accountId)) fromSaved += t.amount;
       else { out += t.amount; const pc = parentOf(cat(t.categoryId)); const k = pc ? pc.id : '_'; outCats[k] = (outCats[k] || 0) + t.amount; }
     } else if (t.type === 'transferencia') {
       const pr = prestamoEnPeriodo(t, p), ir = pr && itemOfCat(pl, t.categoryId); /* préstamo: cuenta en el rubro de donde salió */
@@ -4430,6 +4437,7 @@ function formBud(){
   let name, b, s = 0;
   const it = pl && itemOfCat(pl, cid);
   if (it && quietItem(it)) return '<div class="fbud" id="f-bud" data-left=""><span>' + esc(it.name) + ': se paga ' + everyTxt(it.every) + ' con lo que apartas, no cuenta como exceso</span></div>';
+  if (pagaAhorro({ type:'gasto', date:F.date || iso(new Date()), accountId:F.accountId, fund:cardOf(F.accountId) ? F.fund : null }, pl, it)) return '<div class="fbud" id="f-bud" data-left=""><span>Sale de ' + esc(accShort(cardOf(F.accountId) ? F.fund : F.accountId)) + ': no se descuenta de ' + esc(it.name) + '</span></div>';
   if (pl && pl.surplus && excOn(p) && excTodo(pl)) return '<div class="fbud" id="f-bud" data-left=""><span>Se paga con Excedentes: no se descuenta del presupuesto</span></div>';
   if (it) { name = it.name; b = itemBudget(pl, it, p); for (const t of S.transactions) if (t.id !== F.id && (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it) s += enRubro(t, pl, p); }
   else { const pc = parentOf(cat(cid)); b = pc && (S.budgets || {})[pc.id]; if (!b) return pl ? '<div class="fbud" id="f-bud" data-left="" ><span>Fuera del plan</span></div>' : ''; name = pc.name;
@@ -5884,9 +5892,9 @@ function prestamoEnPeriodo(t, p){
   const devuelto = S.transactions.filter(x => x.type === 'transferencia' && x.src === 'deuda' && x.auto === t.id && inP(x, p)).reduce((a, x) => a + x.amount, 0);
   return Math.max(0, t.amount - devuelto);
 }
-/* cuánto cuenta un movimiento en el rubro que le corresponde: gastos (salvo los pagados con Excedentes) y préstamos */
+/* cuánto cuenta un movimiento en el rubro que le corresponde: gastos (salvo los pagados con Excedentes o desde un ahorro) y préstamos */
 function enRubro(t, pl, p){
-  if (t.type === 'gasto') return pagaExc(t, pl, p) ? 0 : t.amount;
+  if (t.type === 'gasto') return pagaExc(t, pl, p) || pagaAhorro(t, pl, itemOfCat(pl, t.categoryId)) ? 0 : t.amount;
   return prestamoEnPeriodo(t, p);
 }
 

@@ -46,6 +46,13 @@ const quietItem = i => !!i && (i.every || 1) > 1;
 const everyTxt = n => n === 2 ? 'cada 2 meses' : n === 3 ? 'cada 3 meses' : n > 1 ? 'cada ' + n + ' meses' : 'mensual';
 function planTotal(pl){ return pl.items.reduce((a, i) => a + i.amount, 0); }
 const savedAccs = pl => new Set(pl.items.filter(i => !isGastoItem(i) && i.acc).map(i => i.acc).concat(pl.surplus ? [pl.surplus] : []));
+/* gasto pagado desde un bolsillo de ahorro (directo o con tarjeta): no descuenta del presupuesto, sin importar su categoría.
+   Vale solo para gastos desde AHORRO_DESDE: los de antes se siguen contando como siempre, para no cambiar periodos ni cuentas
+   ya revisadas. Un pago fijo (recibo, cadena) sí cuenta: si no, saldría por pagar. No mira si la cuenta está oculta, para que
+   esconder un bolsillo no cambie lo gastado */
+const AHORRO_DESDE = '2026-12-27';
+const deAhorro = (id, pl) => { const a = accById(id); return !!a && !esDeuda(a) && !isCard(a) && a.id !== pl.from && (/ahorro/i.test(a.group || '') || savedAccs(pl).has(id)); };
+const pagaAhorro = (t, pl, it) => !!it && t.type === 'gasto' && t.date >= AHORRO_DESDE && !isFijo(it) && deAhorro(t.fund || t.accountId, pl);
 
 /* lo real del periodo contra el plan */
 function planReal(pl, p){
@@ -57,8 +64,8 @@ function planReal(pl, p){
     else if (t.type === 'gasto') {
       if (pagaExc(t, pl, p)) { exc += t.amount; continue; } /* pagado con Excedentes: no gasta del plan */
       const it = itemOfCat(pl, t.categoryId);
-      if (it) r[it.id] += t.amount;
-      else if (saved.has(t.fund || t.accountId)) fromSaved += t.amount;
+      if (it && !pagaAhorro(t, pl, it)) r[it.id] += t.amount;
+      else if (it || saved.has(t.fund || t.accountId)) fromSaved += t.amount;
       else { out += t.amount; const pc = parentOf(cat(t.categoryId)); const k = pc ? pc.id : '_'; outCats[k] = (outCats[k] || 0) + t.amount; }
     } else if (t.type === 'transferencia') {
       const pr = prestamoEnPeriodo(t, p), ir = pr && itemOfCat(pl, t.categoryId); /* préstamo: cuenta en el rubro de donde salió */
@@ -479,6 +486,7 @@ function formBud(){
   let name, b, s = 0;
   const it = pl && itemOfCat(pl, cid);
   if (it && quietItem(it)) return '<div class="fbud" id="f-bud" data-left=""><span>' + esc(it.name) + ': se paga ' + everyTxt(it.every) + ' con lo que apartas, no cuenta como exceso</span></div>';
+  if (pagaAhorro({ type:'gasto', date:F.date || iso(new Date()), accountId:F.accountId, fund:cardOf(F.accountId) ? F.fund : null }, pl, it)) return '<div class="fbud" id="f-bud" data-left=""><span>Sale de ' + esc(accShort(cardOf(F.accountId) ? F.fund : F.accountId)) + ': no se descuenta de ' + esc(it.name) + '</span></div>';
   if (pl && pl.surplus && excOn(p) && excTodo(pl)) return '<div class="fbud" id="f-bud" data-left=""><span>Se paga con Excedentes: no se descuenta del presupuesto</span></div>';
   if (it) { name = it.name; b = itemBudget(pl, it, p); for (const t of S.transactions) if (t.id !== F.id && (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it) s += enRubro(t, pl, p); }
   else { const pc = parentOf(cat(cid)); b = pc && (S.budgets || {})[pc.id]; if (!b) return pl ? '<div class="fbud" id="f-bud" data-left="" ><span>Fuera del plan</span></div>' : ''; name = pc.name;

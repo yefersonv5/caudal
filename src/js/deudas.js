@@ -59,9 +59,9 @@ function prestamoEnPeriodo(t, p){
   const devuelto = S.transactions.filter(x => x.type === 'transferencia' && x.src === 'deuda' && x.auto === t.id && inP(x, p)).reduce((a, x) => a + x.amount, 0);
   return Math.max(0, t.amount - devuelto);
 }
-/* cuánto cuenta un movimiento en el rubro que le corresponde: gastos (salvo los pagados con Excedentes) y préstamos */
+/* cuánto cuenta un movimiento en el rubro que le corresponde: gastos (salvo los pagados con Excedentes o desde un ahorro) y préstamos */
 function enRubro(t, pl, p){
-  if (t.type === 'gasto') return pagaExc(t, pl, p) ? 0 : t.amount;
+  if (t.type === 'gasto') return pagaExc(t, pl, p) || pagaAhorro(t, pl, itemOfCat(pl, t.categoryId)) ? 0 : t.amount;
   return prestamoEnPeriodo(t, p);
 }
 
