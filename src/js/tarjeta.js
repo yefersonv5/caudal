@@ -26,13 +26,15 @@ function syncFund(t){
   S.transactions.push({ id:uid(), type:'transferencia', amount:t.amount, date:t.date, ts:Date.now(), accountId:t.fund, toAccountId:pk, note, src:'tarjeta', auto:t.id, pending:true });
 }
 
+/* bolsillos con los que se puede pagar una compra de la tarjeta: el suyo y los de ahorro */
+const fondosTc = pk => S.accounts.filter(a => !a.hidden && !isCard(a) && (a.id === pk || /ahorro/i.test(a.group || '')));
 /* campo "Se paga con" en el formulario */
 function fundField(){
   const card = F.type === 'gasto' ? cardOf(F.accountId) : null; if (!card) return '';
   const pk = cardPocket(card); if (!F.fund) F.fund = pk;
   const omitido = F.id && S.transactions.find(x => x.auto === F.id && x.pending && movOmitido(x) && x.accountId === F.fund);
-  const opts = S.accounts.filter(a => !a.hidden && !isCard(a) && (a.id === pk || /ahorro/i.test(a.group || '')));
-  return '<div class="field"><span class="label">Se paga con</span><div class="cgrid">' + opts.map(a => '<button type="button" class="ctile sm" data-fa="fund" data-id="' + esc(a.id) + '" aria-pressed="' + (F.fund === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div>' +
+  const opts = fondosTc(pk);
+  return '<div class="field"><span class="label">' + ((F.parts || []).length ? 'La parte 1 se paga con' : 'Se paga con') + '</span><div class="cgrid">' + opts.map(a => '<button type="button" class="ctile sm" data-fa="fund" data-id="' + esc(a.id) + '" aria-pressed="' + (F.fund === a.id) + '"><span class="nm">' + esc(accShort(a.id)) + '</span></button>').join('') + '</div>' +
     (F.fund && F.fund !== pk ? '<p class="note" style="padding:0;margin:4px 0 0">' + (omitido ? 'Omitiste el traslado de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + '. <button type="button" class="xtog" data-movvolver="' + esc(omitido.id) + '">Volver a mostrarlo</button>'
       : 'Te queda pendiente pasar el valor de ' + esc(accShort(F.fund)) + ' a ' + esc(accShort(pk)) + ' para pagar la tarjeta.') + '</p>' : '') + '</div>';
 }

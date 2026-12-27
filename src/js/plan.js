@@ -46,6 +46,13 @@ const quietItem = i => !!i && (i.every || 1) > 1;
 const everyTxt = n => n === 2 ? 'cada 2 meses' : n === 3 ? 'cada 3 meses' : n > 1 ? 'cada ' + n + ' meses' : 'mensual';
 function planTotal(pl){ return pl.items.reduce((a, i) => a + i.amount, 0); }
 const savedAccs = pl => new Set(pl.items.filter(i => !isGastoItem(i) && i.acc).map(i => i.acc).concat(pl.surplus ? [pl.surplus] : []));
+/* gasto pagado desde un bolsillo de ahorro (directo o con tarjeta): no descuenta del presupuesto, sin importar su categoría.
+   Vale solo para gastos desde AHORRO_DESDE: los de antes se siguen contando como siempre, para no cambiar periodos ni cuentas
+   ya revisadas. Un pago fijo (recibo, cadena) sí cuenta: si no, saldría por pagar. No mira si la cuenta está oculta, para que
+   esconder un bolsillo no cambie lo gastado */
+const AHORRO_DESDE = '2026-12-27';
+const deAhorro = (id, pl) => { const a = accById(id); return !!a && !esDeuda(a) && !isCard(a) && a.id !== pl.from && (/ahorro/i.test(a.group || '') || savedAccs(pl).has(id)); };
+const pagaAhorro = (t, pl, it) => !!it && t.type === 'gasto' && t.date >= AHORRO_DESDE && !isFijo(it) && deAhorro(t.fund || t.accountId, pl);
 
 /* lo real del periodo contra el plan */
 function planReal(pl, p){
@@ -57,8 +64,8 @@ function planReal(pl, p){
     else if (t.type === 'gasto') {
       if (pagaExc(t, pl, p)) { exc += t.amount; continue; } /* pagado con Excedentes: no gasta del plan */
       const it = itemOfCat(pl, t.categoryId);
-      if (it) r[it.id] += t.amount;
-      else if (saved.has(t.fund || t.accountId)) fromSaved += t.amount;
+      if (it && !pagaAhorro(t, pl, it)) r[it.id] += t.amount;
+      else if (it || saved.has(t.fund || t.accountId)) fromSaved += t.amount;
       else { out += t.amount; const pc = parentOf(cat(t.categoryId)); const k = pc ? pc.id : '_'; outCats[k] = (outCats[k] || 0) + t.amount; }
     } else if (t.type === 'transferencia') {
       const pr = prestamoEnPeriodo(t, p), ir = pr && itemOfCat(pl, t.categoryId); /* préstamo: cuenta en el rubro de donde salió */
@@ -473,25 +480,41 @@ document.addEventListener('click', e => {
 /* ----- al registrar: cuánto queda en ese presupuesto antes de guardar ----- */
 /* lo que de verdad cuenta en el presupuesto: el total sin las otras partes, lo de Excedentes ni la parte de otra persona */
 const tuParte = () => Math.max(0, Math.abs(F.amount || 0) - partsSum() - excMonto() - ajenaMonto());
+/* de lo que se está registrando, cuánto descuenta del rubro y cuánto sale de un ahorro. Cada parte de un gasto dividido
+   cuenta por aparte, según con qué cuenta o bolsillo se paga */
+function formRubro(pl, it){
+  const r = { plan:0, ahorro:0, de:new Set() }, date = F.date || iso(new Date());
+  const suma = (acc, fund, v) => { const f = cardOf(acc) ? fund || null : null;
+    if (pagaAhorro({ type:'gasto', date, accountId:acc, fund:f }, pl, it)) { r.ahorro += v; r.de.add(f || acc); } else r.plan += v; };
+  suma(F.accountId, F.fund, tuParte());
+  for (const p of F.parts || []) if (itemOfCat(pl, p.cat) === it) suma(p.acc, p.fund, p.amount || 0);
+  return r;
+}
 function formBud(){
   if (!F || F.type !== 'gasto' || !(F.sub || F.parent)) return '';
-  const cid = F.sub || F.parent, p = periodFor(F.date || iso(new Date())), pl = planFor(p);
-  let name, b, s = 0;
-  const it = pl && itemOfCat(pl, cid);
-  if (it && quietItem(it)) return '<div class="fbud" id="f-bud" data-left=""><span>' + esc(it.name) + ': se paga ' + everyTxt(it.every) + ' con lo que apartas, no cuenta como exceso</span></div>';
-  if (pl && pl.surplus && excOn(p) && excTodo(pl)) return '<div class="fbud" id="f-bud" data-left=""><span>Se paga con Excedentes: no se descuenta del presupuesto</span></div>';
-  if (it) { name = it.name; b = itemBudget(pl, it, p); for (const t of S.transactions) if (t.id !== F.id && (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it) s += enRubro(t, pl, p); }
-  else { const pc = parentOf(cat(cid)); b = pc && (S.budgets || {})[pc.id]; if (!b) return pl ? '<div class="fbud" id="f-bud" data-left="" ><span>Fuera del plan</span></div>' : ''; name = pc.name;
-    for (const t of S.transactions) if (t.id !== F.id && t.type === 'gasto' && inP(t, p) && parentOf(cat(t.categoryId)) === pc) s += t.amount; }
-  return '<div class="fbud" id="f-bud" data-left="' + (b - s) + '" data-name="' + esc(name) + '">' + fbudTxt(name, b - s, tuParte()) + '</div>';
+  const caja = h => '<div class="fbud" id="f-bud">' + h + '</div>';
+  const cid = F.sub || F.parent, p = periodFor(F.date || iso(new Date())), pl = planFor(p), it = pl && itemOfCat(pl, cid);
+  if (it && quietItem(it)) return caja('<span>' + esc(it.name) + ': se paga ' + everyTxt(it.every) + ' con lo que apartas, no cuenta como exceso</span>');
+  if (pl && pl.surplus && excOn(p) && excTodo(pl)) return caja('<span>Se paga con Excedentes: no se descuenta del presupuesto</span>');
+  /* lo ya gastado, sin este gasto ni sus otras partes */
+  const otro = t => t.id !== F.id && !(F.grp && t.grp === F.grp && t.type === 'gasto') && inP(t, p);
+  if (it) {
+    const r = formRubro(pl, it), de = [...r.de].map(accShort).join(' y ');
+    if (r.de.size && !r.plan) return caja('<span>Sale de ' + esc(de) + ': no se descuenta de ' + esc(it.name) + '</span>');
+    const s = S.transactions.reduce((a, t) => a + ((t.type === 'gasto' || t.type === 'transferencia') && otro(t) && itemOfCat(pl, t.categoryId) === it ? enRubro(t, pl, p) : 0), 0);
+    return caja(fbudTxt(it.name, itemBudget(pl, it, p) - s, r.plan) + (r.ahorro ? '<br><span>Descuenta <b>' + money(r.plan) + '</b>; ' + money(r.ahorro) + ' salen de ' + esc(de) + '</span>' : ''));
+  }
+  const pc = parentOf(cat(cid)), b = pc && (S.budgets || {})[pc.id]; if (!b) return pl ? caja('<span>Fuera del plan</span>') : '';
+  const s = S.transactions.reduce((a, t) => a + (t.type === 'gasto' && otro(t) && parentOf(cat(t.categoryId)) === pc ? t.amount : 0), 0);
+  return caja(fbudTxt(pc.name, b - s, tuParte()));
 }
 function fbudTxt(name, left, amt){
   if (!amt) return left >= 0 ? '<span>' + esc(name) + ': te quedan <b>' + money(left) + '</b></span>' : '<span>' + esc(name) + ': ya te pasaste <b class="neg">' + money(-left) + '</b></span>';
   const after = left - amt;
   return after >= 0 ? '<span>' + esc(name) + ': después de este gasto te quedan <b>' + money(after) + '</b></span>' : '<span>' + esc(name) + ': con este gasto te pasas <b class="neg">' + money(-after) + '</b></span>';
 }
-/* el aviso se actualiza al escribir el valor en el listener de eventos.js, con tuParte() */
-const fbudRefrescar = () => { const fb = $('#f-bud'); if (fb && fb.dataset.left !== '') fb.innerHTML = fbudTxt(fb.dataset.name, +fb.dataset.left, tuParte()); };
+/* el aviso se rehace al escribir un valor o cambiar con qué se paga una parte (eventos.js) */
+const fbudRefrescar = () => { const fb = $('#f-bud'); if (fb) fb.outerHTML = formBud(); };
 
 /* ----- repartir lo que sobró del mes: a Excedentes o entre los bolsillos de ahorro.
    Con la regla de Excedentes activa (excedentes.js) la hoja llega ya repartida: parte a Excedentes hasta su techo,

@@ -345,7 +345,7 @@ function periodFor(ds){
 function budgetMsg(t){
   if (!t || t.type !== 'gasto') return '';
   { const pp = periodFor(t.date), pl = planFor(pp);
-    if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || (quietItem(it))) return '';
+    if (pl) { const it = itemOfCat(pl, t.categoryId); if (!it || quietItem(it) || pagaAhorro(t, pl, it)) return '';
       const spent = planReal(pl, pp).r[it.id], b = itemBudget(pl, it, pp), before = spent - t.amount;
       if (spent > b) return it.name + ': te pasaste ' + money(spent - b) + ' del plan';
       if (spent / b >= .85 && before / b < .85) return it.name + ': ya usaste el ' + Math.round(spent / b * 100) + '% del plan';

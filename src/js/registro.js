@@ -38,7 +38,7 @@ function txForm(t, tipo){
     F = { id:t.id, type:t.type, amount:t.amount, date:t.date, note:t.note || '', accountId:t.accountId, toAccountId:t.toAccountId || null,
       parent: c ? (c.parentId || c.id) : null, sub: c && c.parentId ? c.id : null, pending:!!t.pending, fund:t.fund || null };
     if (t.grp) { const all = S.transactions.filter(x => x.grp === t.grp && x.id !== t.id && x.type === t.type), sib = t.type === 'gasto' ? excCargar(t, all) : all;
-      F.grp = t.grp; F.amount += all.filter(x => !sib.includes(x)).reduce((a, x) => a + x.amount, 0); F.parts = sib.map(x => ({ id:x.id, cat:x.categoryId || '', acc:x.accountId, amount:x.amount })); F.amount += sib.reduce((a, x) => a + x.amount, 0);
+      F.grp = t.grp; F.amount += all.filter(x => !sib.includes(x)).reduce((a, x) => a + x.amount, 0); F.parts = sib.map(x => ({ id:x.id, cat:x.categoryId || '', acc:x.accountId, fund:x.fund || null, amount:x.amount })); F.amount += sib.reduce((a, x) => a + x.amount, 0);
       F.splitMode = F.parts.length ? 'multi' : null;
       /* si las partes y la principal valen lo mismo (con diferencia de redondeo), sigue en partes iguales */
       const vs = F.parts.map(x => x.amount).concat(F.amount - partsSum()); F.igual = Math.max(...vs) - Math.min(...vs) <= vs.length; }
@@ -149,13 +149,16 @@ function splitCuentas(){
 function splitField(){
   if (!(F.parts || []).length) return '';
   const accOpts = sel => S.accounts.filter(a => (!a.hidden && !esDeuda(a)) || a.id === sel).map(a => '<option value="' + esc(a.id) + '"' + (sel === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('');
+  /* parte pagada con la tarjeta: con qué bolsillo se paga, para que una parte salga del presupuesto y otra de un ahorro */
+  const fondo = (p, i) => { const c = cardOf(p.acc), pk = cardPocket(c); if (F.type !== 'gasto' || !pk) return '';
+    return '<span class="xacc"><select class="xsub" data-xfund="' + i + '" aria-label="Con qué se paga la parte ' + (i + 2) + '">' + fondosTc(pk).map(a => '<option value="' + esc(a.id) + '"' + ((p.fund || pk) === a.id ? ' selected' : '') + '>con ' + esc(accShort(a.id)) + '</option>').join('') + '</select></span>'; };
   const c0 = cat(F.sub || F.parent), abierta = F.parts.findIndex(p => p._open || !p.cat);
   let h = '<div class="field split"><div class="lrow"><span class="label">Dividido en ' + (F.parts.length + 1) + ' partes</span>' +
     '<div class="seg sm" role="group" aria-label="Cómo repartir"><button type="button" data-xigual="1" aria-pressed="' + !!F.igual + '">Iguales</button><button type="button" data-xigual="0" aria-pressed="' + !F.igual + '">Exactos</button></div></div><div class="xlist">';
   h += '<div class="xrow main"><span class="em">' + esc((c0 && c0.emoji) || '•') + '</span><div class="xt"><b class="xname">' + esc(c0 ? c0.name : 'Categoría de arriba') + '</b><span class="xacc"><select class="xsub" data-xacc="main" aria-label="Cuenta de la parte 1">' + accOpts(F.accountId) + '</select></span></div><b class="num xv" id="f-rest">' + splitMainTxt() + '</b><span></span></div>';
   F.parts.forEach((p, i) => { const c = cat(p.cat);
     h += '<div class="xrow' + (i === abierta ? ' on' : '') + '"><span class="em">' + esc((c && c.emoji) || '＋') + '</span><div class="xt"><button type="button" class="xname' + (c ? '' : ' vacio') + '" data-xpick="' + i + '">' + esc(c ? c.name : 'Elige la categoría') + '</button>' +
-      '<span class="xacc"><select class="xsub" data-xacc="' + i + '" aria-label="Cuenta de la parte ' + (i + 2) + '">' + accOpts(p.acc) + '</select></span></div>' +
+      '<span class="xacc"><select class="xsub" data-xacc="' + i + '" aria-label="Cuenta de la parte ' + (i + 2) + '">' + accOpts(p.acc) + '</select></span>' + fondo(p, i) + '</div>' +
       '<input class="num xv" inputmode="numeric" autocomplete="off" placeholder="$ 0" data-xamt="' + i + '" value="' + (p.amount ? nf.format(p.amount) : '') + '" aria-label="Valor de la parte ' + (i + 2) + '">' +
       '<button type="button" class="xdel" data-xdel="' + i + '" aria-label="Quitar esta parte">✕</button></div>';
   });
@@ -253,6 +256,7 @@ function submitForm(){
   if (grp || F.grp) { /* partes del gasto o ingreso dividido: crea, actualiza y borra las que quitaste */
     const keep = new Set([t.id]);
     for (const p of parts) { const x = { id:p.id || uid(), type:t.type, amount:p.amount, date:t.date, ts:t.ts, accountId:p.acc, categoryId:p.cat, note:t.note, grp };
+      if (t.type === 'gasto' && p.fund && cardOf(p.acc)) x.fund = p.fund;
       if (t.pending) x.pending = true; keep.add(x.id);
       const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); syncFund(x); }
     excGuardar(t, grp, keep);
