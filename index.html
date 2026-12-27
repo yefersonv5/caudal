@@ -579,11 +579,13 @@ button.cta:active{filter:brightness(.94)}
 .plegend .pc{width:36px;text-align:right;font-weight:600;color:var(--faint)}
 /* a este mismo día: tres filas con su barra */
 /* tres recipientes iguales que se llenan a la misma escala: se compara el nivel */
-.mdia{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.mdia{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;--alto:132px}
 .mdia-c{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
 .mdia-c>span:first-of-type{font-size:12px;line-height:1.3;color:var(--muted)}
-.mdia-t{display:flex;align-items:flex-end;width:100%;height:132px;margin-bottom:2px;overflow:hidden;border-radius:18px;background:var(--surface-2)}
+.mdia-t{display:flex;align-items:flex-end;width:100%;height:var(--alto);margin-bottom:2px;overflow:hidden;border-radius:18px;background:var(--surface-2)}
 .mdia-t i{width:100%;min-height:4px;background:var(--k2)}
+/* nivel de hoy: cruza los tres de lado a lado, en negro (blanco en oscuro) para que se vea igual sobre el gris y el naranja */
+.mdia-l{position:absolute;z-index:1;left:0;right:0;top:calc(var(--alto) * (1 - var(--f)) - 1px);border-top:2px dashed var(--ink);pointer-events:none}
 .mdia-c>b{margin-top:-4px;font-size:clamp(12.5px,3.7vw,14.5px);font-weight:600;white-space:nowrap}
 @media (max-width:359px){.mdia .delta{padding:1px 5px;font-size:10px}}
 .mdia-c.hoy i{background:var(--main)}
@@ -1299,7 +1301,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261227041125';
+const BUILD = '20261227041804';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2210,8 +2212,8 @@ function mismoDiaCard(p){
   const mx = Math.max(1, hoy, ant, prom), alto = v => (v / mx * 86).toFixed(1); /* el más lleno deja un borde libre arriba */
   const col = (lbl, v, d, cls) => '<div class="mdia-c ' + (cls || '') + '"><div class="mdia-t"><i style="height:' + alto(v) + '%"></i></div><span>' + lbl + '</span><b class="num">' + money(v) + '</b>' + d + '</div>';
   return '<section class="card">' + conAyuda('A este mismo día', vivo ? 'Día ' + (ti + 1) + ' de ' + daysIn(p) : 'Periodo completo',
-      (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos. ' + (prevs.length > 1 ? 'El promedio es de tus ' + prevs.length + ' periodos anteriores. ' : '') + 'Entre más lleno, más gasto.') +
-    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + '">' + (prevs.length > 1 ? col('Tu promedio', prom, pild(prom)) : '') + col('Periodo anterior', ant, pild(ant)) + col(vivo ? 'Hoy' : 'Este periodo', hoy, '', 'hoy') + '</div></section>';
+      (vivo ? 'Cada periodo se cuenta desde su día de pago hasta su día ' + (ti + 1) + ', para comparar parejo. ' : '') + 'Suma todos los gastos. ' + (prevs.length > 1 ? 'El promedio es de tus ' + prevs.length + ' periodos anteriores. ' : '') + 'Entre más lleno, más gasto; la línea punteada marca dónde ' + (vivo ? 'vas hoy.' : 'cerraste.')) +
+    '<div class="mdia" style="--n:' + (prevs.length > 1 ? 3 : 2) + '"><i class="mdia-l" style="--f:' + (hoy / mx * .86).toFixed(3) + '"></i>' + (prevs.length > 1 ? col('Tu promedio', prom, pild(prom)) : '') + col('Periodo anterior', ant, pild(ant)) + col(vivo ? 'Hoy' : 'Este periodo', hoy, '', 'hoy') + '</div></section>';
 }
 
 /* cómo vas este periodo: la barra completa es lo que entró, partida en lo gastado, lo que pasaste a tus ahorros y lo que se
