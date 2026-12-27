@@ -680,7 +680,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .ctile[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .ctile[aria-expanded="true"]{border-color:var(--brand)}
 .csubs{grid-column:1/-1;padding:8px;border-radius:var(--r-tile);background:var(--surface-2)}
-.csubs .ctile{min-height:48px;background:var(--surface)}
+.csubs .ctile{min-height:48px}
+.csubs .ctile:not([aria-pressed="true"]){background:var(--surface)} /* sin tocar la elegida, que conserva su relleno de color */
 .csel{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border:1px solid var(--line-2);border-radius:var(--r-field);text-align:left}
 .csel .em{font-size:20px}
 .csel b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
