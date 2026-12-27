@@ -70,3 +70,9 @@ function period(offset){
 const fmtShort = d => d.getDate() + ' ' + MES[d.getMonth()];
 const pLabel = p => (S.settings.startDay === 1 && S.settings.periodMode !== 'sueldo' ? MES[p.start.getMonth()] + ' ' + p.start.getFullYear() : fmtShort(p.start) + ' – ' + fmtShort(p.end));
 const inP = (t, p) => t.date >= p.s && t.date <= p.e;
+/* los periodos desde el primer movimiento hasta el actual (o el que se está mirando), del más nuevo al más viejo */
+function periodosLista(){
+  const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, iso(new Date())), out = [];
+  for (let o = Math.max(0, ui.offset); o > -240; o--) { const p = period(o); out.push({ o, p }); if (p.s <= ini && o <= Math.min(0, ui.offset)) break; }
+  return out;
+}
