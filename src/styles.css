@@ -1105,7 +1105,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .nav-in>button[data-v] span{font-size:13.5px;opacity:1}
   .bname{display:inline;margin:0 8px}
   .desk-only{display:flex!important}
-  .top{max-width:1320px;height:64px;margin:0 auto 4px;padding:0;z-index:11;top:0}
+  .top{max-width:1640px;height:64px;margin:0 auto 4px;padding:0;z-index:11;top:0}
   .top::before{inset:0 -32px;background:var(--velo);border-bottom:1px solid var(--line);opacity:0;transition:opacity .2s}
   body.scrolled .top::before{opacity:1}
   .ptitle{display:block;font-family:var(--font-d);font-size:14px;font-weight:600;opacity:0;transition:opacity .2s}
@@ -1140,7 +1140,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .toast.on{transform:none}
   #auth .auth-in{max-width:420px}
   /* la cuadrícula de todas las pestañas (tablero.js): título con acciones, cuatro cifras y filas de tarjetas de igual alto */
-  .view.tb{display:flex;flex-direction:column;gap:16px;max-width:1320px;margin:0 auto}
+  .view.tb{display:flex;flex-direction:column;gap:16px;max-width:1640px;margin:0 auto}
   .tb>*{margin:0!important;min-width:0}
   .tb>.hello{min-height:44px;padding:0}
   .tb>.hello h1{font-size:28px;line-height:1.2}
@@ -1160,6 +1160,13 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.alta{--h:max(420px,min(480px,calc((100vh - 270px)/2)))}
   .tb-f.baja{--h:460px}
   .tb-f.movs{--h:560px}
+  /* el patrimonio en Inicio: cifras a la izquierda, línea a la derecha */
+  .tb-f.anio{--h:330px}
+  .anio>.card{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 24px}
+  .anio>.card>.card-h{grid-column:1/-1}
+  .anio .chart{min-width:0;overflow:hidden}
+  .anio>.card>.cifras{grid-template-columns:minmax(0,1fr)}
+  .anio>.card>.cifras div{justify-content:center}
   .tb-f.libre{height:auto}
   .tb-f.larga{height:auto}
   .tb-f>*{margin:0!important;min-height:0;min-width:0}
@@ -1242,6 +1249,38 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las tablas van completas en la página */
   .larga .insight{display:none}
   .larga .xscroll{overflow-y:hidden;scrollbar-width:thin}
+  /* la tabla mes a mes siempre cabe en la ventana, sin deslizarse de lado: letra y columnas según el ancho que tenga */
+  .larga .xscroll{container-type:inline-size}
+  .xmes{table-layout:fixed;font-size:clamp(10px,1.2cqw,14px)}
+  .xmes th{font-size:1.04em}
+  .xmes :is(th,td){padding-inline:clamp(2px,.5cqw,8px)}
+  .xmes th.xl{width:15.5%}
+  .xmes td.xl{white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+  .xmes .xname{min-width:0;max-width:100%}
+  .xmes tr.xsub td{font-size:.96em}
+  .xmes tr.xsub td.xl{padding-left:clamp(12px,2.4cqw,30px)}
+  .xmes th:nth-last-child(2){width:8%}
+  .xmes th:last-child{width:7.5%}
+  .xmes td:last-child svg{display:block;width:100%}
+  .xmes .xp{display:none}
+  @container (max-width:940px){
+    .xmes .xg{display:none}
+    .xmes .xp{display:inline}
+    .xmes .xchev{width:8px}
+    .xmes .xname{gap:4px}
+  }
+  @container (max-width:760px){
+    .xmes tr>:last-child{display:none}
+    .xmes th:nth-last-child(2){width:10.5%}
+    .xmes th.xl{width:19%}
+  }
+  @container (max-width:520px){.xmes th:nth-last-child(2){width:12.5%}}
+  @container (max-width:600px){.partida .xt :is(th,td):nth-child(4){display:none}}
+  @container (max-width:480px){.partida .xt,.partida .xt th{font-size:10.5px}}
+  /* con el ojo cerrado tampoco se leen las cifras cortas de estas tablas y gráficas */
+  body.priv .xmes :is(.xg,.xp){font-size:0}
+  body.priv .xmes :is(.xg,.xp)::after{content:"••••";font-size:10px}
+  body.priv :is(.anio,.partida) .chart text[text-anchor="end"],body.priv .partida .chart text[style]{visibility:hidden}
   .partida>.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 24px;min-height:400px}
   .partida>.card>.card-h{grid-column:1/-1}
   .partida>.card>.legend{grid-column:1}
