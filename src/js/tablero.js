@@ -33,7 +33,7 @@ function tbInicio(p){
     const l = pl.items.filter(isGastoItem).map(i => ({ i, v:pct(i), fin:isFijo(i) && fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p)) })).sort((a, b) => a.fin - b.fin || b.v - a.v);
     bud = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div><div>' + l.map(z => tbRubro(pl, z.i, p, R)).join('') + '</div></section>'; }
   const atender = tbJunta('Por atender', '',
-    [inboxCard(), pendingCard(), movesCard(), iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges(), billsCard(), upcomingCard(), deudasInicio(p)], 'Todo al día: no hay nada pendiente.');
+    [inboxCard(), pendingCard(), movesCard(), iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges(), semanasCard(), billsCard(), upcomingCard(), deudasInicio(p)], 'Todo al día: no hay nada pendiente.');
   return tbCab('Hola' + (userName() ? ', ' + esc(userName()) : ''), smartPill()) + offlineBanner() +
     (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>') +
     tbCifras([tbCifra('gray', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbCifra('gray', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),

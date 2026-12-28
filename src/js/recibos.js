@@ -79,7 +79,8 @@ function servicesSheet(){
     '<span class="tile-s">Con Pagar ↗ copio el número de cuenta y abro el sitio. Al volver, registras el valor y el recibo queda al día.</span></section>' +
     (list.length ? '<div>' + list.map(x => billRow(x.b, x.c, true)).join('') + '</div>' : '<p class="insight">Aún no tienes recibos.</p>') +
     (earned > 0 ? '<p class="insight">Este año pagar a tiempo y no antes te ha dejado <b>≈ ' + money(earned) + '</b> en rendimientos.</p>' : '') +
-    '<button class="btn ghost block" data-newbill>Agregar recibo</button>');
+    '<button class="btn ghost block" data-newbill>Agregar recibo</button>' +
+    '<button class="btn ghost block" type="button" data-semver>' + (semCfg() ? 'Ver semanas de ' + esc(semCfg().nombre) : 'Llevar la cuenta de un pago semanal') + '</button>');
 }
 /* ir a pagar: abre el sitio, copia la cuenta y, al volver a la app, pregunta el valor para registrarlo */
 let BGO = null;

@@ -267,6 +267,7 @@ function submitForm(){
     S.transactions = S.transactions.filter(y => !gone.has(y.id) && !(gone.has(y.auto) && y.pending && y.type === 'transferencia'));
   }
   if (!esDeuda(accById(F.accountId))) S.lastAccount = F.accountId;
+  if (F.semana && t.type === 'gasto') semLigar(F.semana, t.id);
   sortTx(S); save();
   const wasEdit = !!F.id, ret = CQ_RET; closeSheet();
   if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado'); }

@@ -19,6 +19,7 @@ ORDEN = [
     'inicio.js', 'analisis.js', 'cuentas.js', 'ajustes.js',
     'detalles.js', 'tooltips.js',
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',
+    'semanas.js',            # la cuenta de un pago semanal: pendientes, dadas y no necesarias
     'recibos.js', 'categorias.js', 'teclado.js',
     'plan.js', 'reacomodar.js',
     'decidir.js',            # acomodar los planes en computador
