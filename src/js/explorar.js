@@ -1,4 +1,4 @@
-/* ---------- análisis detallado, solo en computador: las vistas Mes a mes y Movimientos de Análisis (tbAnalisis en tablero.js) ---------- */
+/* ---------- análisis detallado, solo en computador: las vistas Mes a mes y Movimientos de Análisis (tbAnalisis en tablero.js) y las dos tarjetas del último año en Inicio ---------- */
 ui.xopen = ui.xopen || new Set();
 
 /* cuántos periodos mostrar: hasta 12, sin los que son de antes de tu primer movimiento (mínimo 6) */
@@ -106,46 +106,87 @@ function xCsv(){
 }
 
 /* ----- 3. evolución del patrimonio ----- */
-function xWorth(){
+/* saldo de cada cuenta y patrimonio (ya restadas las deudas) al cierre de cada periodo; el que va en curso, a hoy.
+   Es la misma suma de "Patrimonio" en Cuentas. first: el primer periodo con movimientos */
+function patrimonioDatos(){
   const N = xCuantos(), ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
-  const accs = S.accounts.filter(a => !a.hidden), today = iso(new Date());
-  const ends = ps.map(q => q.e < today ? q.e : today);
-  const bal = ends.map(() => ({}));
-  const txs = S.transactions.slice().sort((a, b) => a.date.localeCompare(b.date));
-  const run = {}; let j = 0;
-  ends.forEach((e, k) => {
-    while (j < txs.length && txs[j].date <= e) { const t = txs[j++]; const add = (id, v) => { if (id) run[id] = (run[id] || 0) + v; };
-      if (t.type === 'ingreso' || t.type === 'ajuste') add(t.accountId, t.amount); else if (t.type === 'gasto') add(t.accountId, -t.amount); else if (t.type === 'transferencia') { add(t.accountId, -t.amount); add(t.toAccountId, t.amount); } }
-    for (const a of accs) bal[k][a.id] = run[a.id] || 0;
-  });
-  const totals = bal.map(b => accs.reduce((s, a) => s + Math.max(0, b[a.id] || 0), 0));
-  const first = totals.findIndex(v => v > 0); if (first < 0) return '';
+  const accs = S.accounts.filter(a => !a.hidden), today = iso(new Date()), ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, '9999');
+  const bal = ps.map(q => balances(q.e < today ? q.e : ''));
+  return { N, ps, accs, bal, neto:bal.map(b => accs.reduce((s, a) => s + (b[a.id] || 0), 0)), first:ps.findIndex(q => q.e >= ini) };
+}
+function xWorth(){
+  const { N, ps, accs, bal, neto, first } = patrimonioDatos(); if (first < 0) return '';
+  const suma = signo => bal.map(b => accs.reduce((s, a) => s + Math.max(0, signo * (b[a.id] || 0)), 0)), totals = suma(1), debe = suma(-1);
   const order = accs.slice().sort((a, b) => (bal[N - 1][b.id] || 0) - (bal[N - 1][a.id] || 0));
   const top = order.slice(0, 6), rest = order.slice(6);
   const series = top.map((a, i) => ({ name:accShort(a.id), col:serieColor(i), v:bal.map(b => Math.max(0, b[a.id] || 0)) }));
   if (rest.length) series.push({ name:'Otras', col:PAL.gris, v:bal.map(b => rest.reduce((s, a) => s + Math.max(0, b[a.id] || 0), 0)) });
-  const W = 760, H = 260, L = 56, R = 16, T = 16, B = 28, pw = W - L - R, ph = H - T - B, mx = Math.max(...totals) * 1.1, cw = pw / N, bw = cw * .6;
-  const Y = v => T + ph - v / mx * ph;
+  const W = 760, H = 260, L = 56, R = 16, T = 16, B = 28, pw = W - L - R, ph = H - T - B, mx = Math.max(1, ...totals) * 1.1, mn = Math.max(...debe) * 1.1, cw = pw / N, bw = cw * .6;
+  const Y = v => T + ph - (v + mn) / (mx + mn) * ph;
   let g = ''; const step = niceStep(mx / 4);
   for (let v = 0; v <= mx; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + PAL.velo(.06) + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" text-anchor="end">' + (v ? short(v) : '0') + '</text>';
   ps.forEach((q, k) => { let y = Y(0); const cx = L + cw * (k + .5);
     series.forEach(s => { const v = s.v[k]; if (!v) return; const h = Y(0) - Y(v); y -= h;
       g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, h - 1).toFixed(1) + '" fill="' + s.col + '" opacity=".85"><title>' + esc(s.name) + ': ' + money(v) + '</title></rect>'; });
-    g += '<text x="' + cx.toFixed(1) + '" y="' + (Y(totals[k]) - 6).toFixed(1) + '" text-anchor="middle" style="font-size:10px;fill:var(--ink)">' + short(totals[k]) + '</text>';
+    if (debe[k]) g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + Y(0).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (Y(-debe[k]) - Y(0)).toFixed(1) + '" fill="none" stroke="' + PAL.gris + '" stroke-dasharray="3 2"><title>Deudas: −' + money(debe[k]) + '</title></rect>';
+    g += '<text x="' + cx.toFixed(1) + '" y="' + (Y(totals[k]) - 6).toFixed(1) + '" text-anchor="middle" style="font-size:10px;fill:var(--ink)">' + signoCorto(neto[k]) + '</text>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + MES[q.end.getMonth()] + '</text>'; });
-  const d12 = totals[N - 1] - totals[first], d1 = totals[N - 1] - totals[N - 2];
+  const d12 = neto[N - 1] - neto[first], d1 = neto[N - 1] - neto[N - 2];
   const months = N - 1 - first;
   let h = '<section class="card xwide"><div class="card-h"><h2>Evolución de tu patrimonio</h2><span class="aside">saldo de tus cuentas al cierre de cada periodo</span></div>' +
-    '<p class="insight">Hoy tienes <b>' + money(totals[N - 1]) + '</b> en total. ' + (months > 0 ? 'En ' + months + (months === 1 ? ' periodo' : ' periodos') + ' ' + (d12 >= 0 ? 'creció' : 'bajó') + ' <b class="' + (d12 >= 0 ? 'pos' : 'neg') + '">' + money(Math.abs(d12)) + '</b>' + (months > 1 ? ', unos ' + money(Math.abs(d12) / months) + ' por periodo en promedio' : '') + '. ' : '') +
+    '<p class="insight">Hoy tienes <b>' + signo(neto[N - 1]) + '</b> en total. ' + (months > 0 ? 'En ' + months + (months === 1 ? ' periodo' : ' periodos') + ' ' + (d12 >= 0 ? 'creció' : 'bajó') + ' <b class="' + (d12 >= 0 ? 'pos' : 'neg') + '">' + money(Math.abs(d12)) + '</b>' + (months > 1 ? ', unos ' + money(Math.abs(d12) / months) + ' por periodo en promedio' : '') + '. ' : '') +
     'Frente al periodo anterior: <b class="' + (d1 >= 0 ? 'pos' : 'neg') + '">' + (d1 >= 0 ? '+' : '−') + money(Math.abs(d1)) + '</b>.</p>' +
-    '<div class="legend">' + series.map(s => '<span><i class="box" style="background:' + s.col + '"></i>' + esc(s.name) + '</span>').join('') + '</div>' +
+    '<div class="legend">' + series.map(s => '<span><i class="box" style="background:' + s.col + '"></i>' + esc(s.name) + '</span>').join('') + (mn ? '<span><i class="box" style="background:none;border:1px dashed ' + PAL.gris + '"></i>Deudas (restan)</span>' : '') + '</div>' +
     '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Saldo total por cuenta al cierre de cada periodo">' + g + '</svg></div>';
   const cols = ps.slice(-6), off = N - 6;
   h += '<div class="xscroll"><table class="xt"><thead><tr><th class="xl">Cuenta</th>' + cols.map(q => '<th class="num">' + MES[q.end.getMonth()] + '</th>').join('') + '<th class="num">Cambio 6 meses</th></tr></thead><tbody>' +
     order.map(a => { const v = bal.slice(off).map(b => b[a.id] || 0), d = v[5] - v[0];
       return '<tr><td class="xl">' + esc(accShort(a.id)) + '</td>' + v.map(x => '<td class="num">' + money(x) + '</td>').join('') + '<td class="num ' + (d > 0 ? 'pos' : d < 0 ? 'neg' : '') + '">' + (d ? (d > 0 ? '+' : '−') + money(Math.abs(d)) : '·') + '</td></tr>'; }).join('') +
-    '<tr class="xtot"><td class="xl">Total</td>' + totals.slice(off).map(x => '<td class="num">' + money(x) + '</td>').join('') + '<td class="num ' + (totals[N - 1] - totals[off] >= 0 ? 'pos' : 'neg') + '">' + money(totals[N - 1] - totals[off]) + '</td></tr></tbody></table></div></section>';
+    '<tr class="xtot"><td class="xl">Total</td>' + neto.slice(off).map(x => '<td class="num">' + money(x) + '</td>').join('') + '<td class="num ' + (neto[N - 1] - neto[off] >= 0 ? 'pos' : 'neg') + '">' + money(neto[N - 1] - neto[off], true) + '</td></tr></tbody></table></div></section>';
   return h;
+}
+
+/* ----- 4. el último año en Inicio: el patrimonio y lo que entra frente a lo que sale, periodo por periodo ----- */
+const signoCorto = v => (v < 0 ? '−' : '') + short(Math.abs(v));
+const anioCab = (t, ir) => '<div class="card-h"><h2>' + t + '</h2><button type="button" class="pill" data-anv="historia" data-ir="' + ir + '">Ver detalle</button></div>';
+/* zona de cada periodo: su mes debajo y el recuadro invisible que abre el globo con las cifras */
+const ANIO = { W:560, H:210, L:44, R:8, T:20, B:24 };
+const anioCols = (ps, cw) => ps.map((q, i) => { const { L, H } = ANIO, act = i === ps.length - 1;
+  return '<text x="' + (L + cw * (i + .5)).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" style="font-size:11px' + (act ? ';fill:var(--ink);font-weight:600' : '') + '">' + MES[q.end.getMonth()] + '</text>' +
+    '<rect data-i="' + i + '" x="' + (L + cw * i).toFixed(1) + '" y="0" width="' + cw.toFixed(1) + '" height="' + H + '" fill="transparent"/>'; }).join('');
+function anioReja(lo, hi, Y){
+  const { W, L, R } = ANIO, step = niceStep((hi - lo) / 4); let g = '';
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + PAL.velo(v ? .06 : .18) + '"/><text x="' + (L - 6) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" text-anchor="end">' + (v ? signoCorto(v) : '0') + '</text>';
+  return g;
+}
+const anioSvg = (kind, label, g) => '<div class="chart" data-kind="' + kind + '"><svg viewBox="0 0 ' + ANIO.W + ' ' + ANIO.H + '" role="img" aria-label="' + label + '">' + g + '</svg></div>';
+function patrimonioCard(){
+  const d = patrimonioDatos(); if (d.first < 0 || d.N - d.first < 2) return '';
+  const ps = d.ps.slice(d.first), v = d.neto.slice(d.first), n = v.length, { W, H, L, R, T, B } = ANIO, cw = (W - L - R) / n;
+  const hi = Math.max(1, ...v) * 1.08, lo = Math.min(0, ...v) * 1.08, Y = x => T + (hi - x) / (hi - lo) * (H - T - B), X = i => L + cw * (i + .5);
+  const pts = v.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' '), y0 = Y(0).toFixed(1);
+  CH.patri = ps.map((q, i) => ({ title:pLabel(q), rows:[[PAL.verde, 'Patrimonio', signo(v[i])]].concat(i ? [[PAL.gris, 'Cambio', money(v[i] - v[i - 1], true)]] : []) }));
+  const g = anioReja(lo, hi, Y) + '<polygon points="' + X(0).toFixed(1) + ',' + y0 + ' ' + pts + ' ' + X(n - 1).toFixed(1) + ',' + y0 + '" fill="' + PAL.velo(.08) + '"/><polyline points="' + pts + '" fill="none" stroke="' + PAL.verde + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+    v.map((x, i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x).toFixed(1) + '" r="' + (i === n - 1 ? 5 : 3) + '" fill="' + (i === n - 1 ? PAL.coral : PAL.verde) + '"/>').join('') + anioCols(ps, cw);
+  const cambio = (t, x, sub) => '<div><span>' + t + '</span><b class="num">' + money(x, true) + '</b><small class="num">' + sub + '</small></div>';
+  return '<section class="card">' + anioCab('Tu patrimonio', '.partida') + '<div class="cifras"><div><span>' + (ui.offset ? 'Al cierre' : 'Hoy') + '</span><b class="num">' + signo(v[n - 1]) + '</b><small>deudas restadas</small></div>' +
+    cambio('En ' + plural(n - 1, 'periodo', 'periodos'), v[n - 1] - v[0], 'desde ' + MESL[ps[0].end.getMonth()]) + cambio('Frente al anterior', v[n - 1] - v[n - 2], 'era ' + signo(v[n - 2])) + '</div>' + anioSvg('patri', 'Tu patrimonio al cierre de cada periodo', g) + '</section>';
+}
+function anioCard(){
+  const N = xCuantos(), today = iso(new Date()), l = [];
+  for (let k = N - 1; k >= 0; k--) { const q = period(ui.offset - k), t = totals(q); if (l.length || t.inc || t.exp) l.push({ q, ...t, vivo:today <= q.e }); }
+  /* promedio y mes más alto salen de los periodos cerrados: el que va en curso todavía no se puede comparar */
+  const c = l.filter(x => !x.vivo), n = l.length; if (!c.length) return '';
+  const prom = c.reduce((a, x) => a + x.exp, 0) / c.length, alto = c.reduce((a, x) => x.exp > a.exp ? x : a, c[0]), bajo = c.reduce((a, x) => x.exp < a.exp ? x : a, c[0]);
+  const { W, H, L, R, T, B } = ANIO, cw = (W - L - R) / n, bw = Math.min(16, cw * .34), hi = Math.max(1, ...l.map(x => Math.max(x.inc, x.exp))) * 1.08, Y = v => T + (hi - v) / hi * (H - T - B);
+  const barra = (x, v, col, op) => v ? '<rect x="' + x.toFixed(1) + '" y="' + Y(v).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (Y(0) - Y(v)).toFixed(1) + '" rx="3" fill="' + col + '" fill-opacity="' + op + '"/>' : '';
+  CH.anio = l.map(x => ({ title:pLabel(x.q) + (x.vivo ? ' (en curso)' : ''), rows:[[PAL.verde, 'Entró', money(x.inc)], [PAL.coral, 'Salió', money(x.exp)], [PAL.gris, x.inc < x.exp ? 'Faltó' : 'Quedó', money(Math.abs(x.inc - x.exp))]] }));
+  const g = anioReja(0, hi, Y) + l.map((x, i) => { const m = L + cw * (i + .5), op = x.vivo ? .5 : 1; return barra(m - bw - 1, x.inc, PAL.verde, op) + barra(m + 1, x.exp, PAL.coral, op); }).join('') +
+    '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(prom).toFixed(1) + '" y2="' + Y(prom).toFixed(1) + '" stroke="' + PAL.gris + '" stroke-width="1.5" stroke-dasharray="4 4"/>' + anioCols(l.map(x => x.q), cw);
+  const mes = x => MESL[x.q.end.getMonth()];
+  return '<section class="card">' + anioCab('Tu último año', '.larga') + '<div class="cifras">' + cifra('Gasto promedio', prom, 'en ' + plural(c.length, 'periodo', 'periodos')) + cifra('El más alto', alto.exp, mes(alto)) + cifra('El más bajo', bajo.exp, mes(bajo)) + '</div>' +
+    anioSvg('anio', 'Lo que entró y lo que salió en cada periodo', g) +
+    '<div class="legend"><span><i class="box" style="background:' + PAL.verde + '"></i>Entró</span><span><i class="box" style="background:' + PAL.coral + '"></i>Salió</span><span><i style="border-top:2px dashed ' + PAL.gris + ';width:14px;height:0"></i>Gasto promedio</span></div></section>';
 }
 
 /* ----- eventos ----- */

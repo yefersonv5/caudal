@@ -39,6 +39,7 @@ function tbInicio(p){
     tbCifras([tbCifra('gray', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbCifra('gray', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
       tbCifra(m.queda < 0 ? 'main' : 'hero', m.queda < 0 ? 'Gastaste de más' : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"'), k4]) +
     tbFila([mesCard(p), bud, atender]) +
+    tbFila([patrimonioCard(), anioCard()], 'anio') +
     tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), cuentasMini(p, 8)], 'dos-uno movs');
 }
 
@@ -62,7 +63,8 @@ function tbAnalisis(p){
   const v = TB_ANALISIS[ui.anv] ? ui.anv : 'periodo';
   return tbCab('Análisis', Object.entries(TB_ANALISIS).map(([k, [n]]) => '<button type="button" class="pill' + (k === v ? ' solid' : '') + '" data-anv="' + k + '" aria-pressed="' + (k === v) + '">' + n + '</button>').join('')) + TB_ANALISIS[v][1](p);
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (b) { ui.anv = b.dataset.anv; window.scrollTo(0, 0); render(); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis');
+  const d = b.dataset.ir && document.querySelector('.v-analisis ' + b.dataset.ir); if (d) window.scrollTo(0, d.getBoundingClientRect().top + scrollY - 90); }); /* data-ir: la fila a la que lleva "Ver detalle" en Inicio */
 function tbPeriodo(p){
   const m = mesDatos(p), ahorro = Math.min(mesAhorro(p), Math.max(0, m.queda)), top = Object.entries(spentByParent(p, 'gasto')).sort((a, b) => b[1].total - a[1].total)[0], c = top && cat(top[0]);
   const de = v => m.inc ? pctDe(v, m.inc) + '% de lo que entró' : '';
