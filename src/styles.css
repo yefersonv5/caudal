@@ -1208,7 +1208,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .mapa .card:first-child>.card-h{grid-column:1/-1}
   .mapa .card:first-child>.chart{min-height:0;align-items:center}
   .mapa .card:first-child>.chart~div{min-height:0;overflow-y:auto;scrollbar-width:thin}
-  /* Explorar: el patrimonio con su gráfica y su tabla lado a lado; las listas largas se deslizan */
+  /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las listas largas se deslizan */
   .larga>.card{max-height:max(480px,calc(100vh - 200px))}
   .larga .insight{display:none}
   .larga .xscroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
@@ -1223,6 +1223,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .partida .xt :is(th,td){padding-inline:4px}
   .partida .xt th{font-size:12px}
   .partida .xt :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}
+  .lista>.card{height:max(480px,calc(100vh - 110px));max-height:none}
   .lista #xtable{display:flex;flex-direction:column;flex:1;min-height:0}
   /* Cuentas: las carpetas de cada grupo en cuadrícula; la abierta ocupa su fila */
   .tb .ctas-l{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}

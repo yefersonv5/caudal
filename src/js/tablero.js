@@ -55,23 +55,29 @@ function tbPlan(p){
       tbJunta('Fuera del plan', '<span class="aside num">' + money(R.out) + '</span>', [fueraPlanCard(R), excCard(pl, p, R)], 'Todo tu gasto cae dentro de algún rubro.'), metasCard()], 'baja');
 }
 
+/* Análisis se reparte en tres vistas para no cargar la pantalla ni el menú: el periodo, la historia y los movimientos */
+const TB_ANALISIS = { periodo:['Periodo', tbPeriodo], historia:['Mes a mes', tbHistoria], movs:['Movimientos', () => tbFila([xExplorer()], 'larga lista')] };
 function tbAnalisis(p){
+  const v = TB_ANALISIS[ui.anv] ? ui.anv : 'periodo';
+  return tbCab('Análisis', Object.entries(TB_ANALISIS).map(([k, [n]]) => '<button type="button" class="pill' + (k === v ? ' solid' : '') + '" data-anv="' + k + '" aria-pressed="' + (k === v) + '">' + n + '</button>').join('')) + TB_ANALISIS[v][1](p);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (b) { ui.anv = b.dataset.anv; window.scrollTo(0, 0); render(); } });
+function tbPeriodo(p){
   const m = mesDatos(p), ahorro = Math.min(mesAhorro(p), Math.max(0, m.queda)), top = Object.entries(spentByParent(p, 'gasto')).sort((a, b) => b[1].total - a[1].total)[0], c = top && cat(top[0]);
   const de = v => m.inc ? pctDe(v, m.inc) + '% de lo que entró' : '';
-  return tbCab('Análisis') +
-    tbCifras([tbCifra('main', 'Gastaste', money(m.exp), tbVs(m.exp, m.antes.exp) || de(m.exp), 'data-mesver="gasto"'), tbCifra('hero', 'Ahorraste', money(ahorro), de(ahorro), 'data-mesver="queda"'),
+  return tbCifras([tbCifra('main', 'Gastaste', money(m.exp), tbVs(m.exp, m.antes.exp) || de(m.exp), 'data-mesver="gasto"'), tbCifra('hero', 'Ahorraste', money(ahorro), de(ahorro), 'data-mesver="queda"'),
       tbCifra('gray2', m.queda < 0 ? 'Faltó' : 'Se mantiene', money(Math.abs(m.queda - ahorro)), de(Math.abs(m.queda - ahorro)), 'data-mesver="queda"'),
       tbCifra('gray', 'En lo que más gastas', c ? esc(c.name) : 'Sin gastos', top ? money(top[1].total) + ' · ' + pctDe(top[1].total, m.exp) + '%' : '')]) +
     tbFila([chartRitmo(p), mismoDiaCard(p), chartCalendario(p)], 'alta') + tbFila([chartCategorias(p), chartPeriodos()], 'dos-uno mapa') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre'));
 }
 
-function tbExplorar(p){
+function tbHistoria(){
   /* promedios de los periodos cerrados con ingresos, hasta seis */
   const ts = []; for (let o = 1; o <= 6; o++) { const t = totals(period(ui.offset - o)); if (t.inc) ts.push(t); }
   const prom = f => ts.length ? ts.reduce((a, t) => a + f(t), 0) / ts.length : 0, b = balances(), pat = S.accounts.filter(a => !a.hidden).reduce((s, a) => s + (b[a.id] || 0), 0), sub = ts.length ? 'promedio de ' + plural(ts.length, 'periodo', 'periodos') : 'sin periodos cerrados';
   const e = prom(t => t.inc), g = prom(t => t.exp);
-  return tbCab('Explorar') + tbCifras([tbCifra('hero', 'Patrimonio hoy', signo(pat), 'ya descontadas tus deudas'), tbCifra('gray', 'Entra al mes', money(e), sub), tbCifra('gray', 'Sale al mes', money(g), sub), tbCifra(e < g ? 'main' : 'gray2', e < g ? 'Falta al mes' : 'Queda al mes', money(Math.abs(e - g)), e ? pctDe(Math.abs(e - g), e) + '% de lo que entra' : sub)]) +
-    tbFila([xMonthly()], 'larga') + tbFila([xWorth()], 'larga partida') + tbFila([xExplorer()], 'larga lista');
+  return tbCifras([tbCifra('hero', 'Patrimonio hoy', signo(pat), 'ya descontadas tus deudas'), tbCifra('gray', 'Entra al mes', money(e), sub), tbCifra('gray', 'Sale al mes', money(g), sub), tbCifra(e < g ? 'main' : 'gray2', e < g ? 'Falta al mes' : 'Queda al mes', money(Math.abs(e - g)), e ? pctDe(Math.abs(e - g), e) + '% de lo que entra' : sub)]) +
+    tbFila([xMonthly()], 'larga') + tbFila([xWorth()], 'larga partida');
 }
 
 function tbCuentas(){
@@ -95,4 +101,4 @@ function tbPosicion(){
   if (!antes.some(Boolean)) return () => {};
   return () => { const l = document.querySelectorAll(TB_DESLIZA); if (l.length === antes.length) antes.forEach((y, i) => { if (y) l[i].scrollTop = y; }); };
 }
-const TABLERO = { inicio:tbInicio, analisis:tbAnalisis, plan:tbPlan, asistente:tbAsistente, explorar:tbExplorar, cuentas:tbCuentas };
+const TABLERO = { inicio:tbInicio, analisis:tbAnalisis, plan:tbPlan, asistente:tbAsistente, cuentas:tbCuentas };

@@ -45,8 +45,7 @@ function render(){
   const p = period(ui.offset);
   $('#plabel').textContent = pLabel(p);
   document.querySelectorAll('button[data-v]').forEach(b => b.dataset.v === ui.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('#pnav').style.visibility = (ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir') ? 'hidden' : 'visible';
-  if (ui.view === 'explorar' && !isDesk()) ui.view = 'analisis';
+  $('#pnav').style.visibility = (ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir' || (ui.view === 'analisis' && ui.anv === 'movs' && isDesk())) ? 'hidden' : 'visible';
   if (ui.view === 'decidir' && !isDesk()) ui.view = 'plan';
   /* en computador cada pestaña tiene su tablero (tablero.js). Una vista que ya no existe (como Personas) abre Inicio */
   const VISTAS = { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, decidir:vDecidir, cuentas:vCuentas, ajustes:vAjustes, ...(isDesk() ? TABLERO : {}) };
@@ -59,7 +58,7 @@ function render(){
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
-  const pt = document.getElementById('ptitle'); if (pt) pt.textContent = { inicio:'Inicio', analisis:'Análisis', plan:'Plan', explorar:'Explorar', decidir:'Decidir', cuentas:'Cuentas', ajustes:'Ajustes' }[ui.view] || '';
+  const pt = document.getElementById('ptitle'); if (pt) pt.textContent = { inicio:'Inicio', analisis:'Análisis', plan:'Plan', decidir:'Decidir', cuentas:'Cuentas', ajustes:'Ajustes' }[ui.view] || '';
 }
 
 /* pantalla de carga: la marca y un aviso. Si en 8 segundos no llegan los datos (sin internet o la nube

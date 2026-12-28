@@ -1,4 +1,4 @@
-/* ---------- Explorar: análisis detallado solo en computador (lo organiza tbExplorar en tablero.js) ---------- */
+/* ---------- análisis detallado, solo en computador: las vistas Mes a mes y Movimientos de Análisis (tbAnalisis en tablero.js) ---------- */
 ui.xopen = ui.xopen || new Set();
 
 /* cuántos periodos mostrar: hasta 12, sin los que son de antes de tu primer movimiento (mínimo 6) */
