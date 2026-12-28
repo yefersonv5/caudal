@@ -4,7 +4,9 @@ const CLOUD = { url:'https://mxozutrbhjucrlzgqzzz.supabase.co', key:'sb_publisha
 const PEND = 'caudal.pending';
 let cerrandoSesion = false;
 let sb = null, session = null, lastSnap = null, syncT = null, syncing = false, syncState = 'local', syncedAt = 0, CTOKEN = null;
-try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:true, storageKey:'caudal.auth' } }); } catch (_) { sb = null; }
+/* leer o guardar datos no espera más de 30 segundos: una petición colgada (pasa al volver de otra app) frenaría la sincronización */
+const fetchTope = (u, o) => fetch(u, String(u && u.url || u).includes('/rest/v1/') && !(o && o.signal) && AbortSignal.timeout ? { ...o, signal:AbortSignal.timeout(30000) } : o);
+try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:true, storageKey:'caudal.auth' }, global:{ fetch:fetchTope } }); } catch (_) { sb = null; }
 function cloudAI(){ return !!(sb && session); }
 
 /* filas ↔ estado */
@@ -96,9 +98,12 @@ function mezclar(local, remote, base, pending){
 function snapIgual(a, b){ for (const t of TABLAS) { const x = a[t], y = b[t]; if (x.size !== y.size) return false; for (const [k, v] of x) if (y.get(k) !== v) return false; } return true; }
 async function pull(){
   if (!sb || !session) return;
-  if (pulling) return; pulling = true;
+  if (pulling) return; pulling = true; const desde = Date.now();
   try {
     const R = {}, res = await Promise.all(TABLAS.map(fetchAll)); TABLAS.forEach((t, i) => R[t] = res[i]);
+    /* mientras bajaba, este dispositivo subió algo: lo que llegó ya es viejo y haría desaparecer lo recién anotado. Se vuelve a traer */
+    if (syncing || pushedAt >= desde) return rtLuego(300);
+    pulledAt = Date.now(); nubeVista = nubeMarca(R.transactions.length, R.transactions.reduce((m, r) => r.updated_at > m ? r.updated_at : m, ''));
     const empty = !R.settings.length && !R.accounts.length && !R.transactions.length;
     const remote = empty ? null : fromRows(R), rsnap = remote ? snapshot(remote) : emptySnap();
     const pending = leerPend();
@@ -131,7 +136,7 @@ async function pushNow(desdePull){
   if (navigator.onLine === false) { setSync('offline'); return; }
   /* si la primera descarga falló (abrió sin internet), primero se trae y se mezcla; pull sube lo que falte */
   if (!lastSnap) { if (!desdePull) { try { await pull(); } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); scheduleSync(30000); } } return; }
-  if (syncing) { scheduleSync(1500); return; }
+  if (syncing) { scheduleSync(400); return; }
   syncing = true; setSync('subiendo');
   try { const { data } = await sb.auth.getSession(); if (data && data.session) session = data.session; } catch (_) {}
   const snap = snapshot(S), uidv = session.user.id;
@@ -143,6 +148,8 @@ async function pushNow(desdePull){
       const cur = snap[t], old = lastSnap[t] || new Map(), up = [], del = [];
       for (const [k, v] of cur) if (old.get(k) !== v) up.push({ ...JSON.parse(v), user_id:uidv });
       for (const k of old.keys()) if (!cur.has(k)) del.push(k);
+      for (const [k, v] of cur) if (old.get(k) !== v) propios.set(t + '|' + k, v);
+      for (const k of del) propios.set(t + '|' + k, null);
       const conflict = t === 'settings' ? 'user_id' : t === 'budgets' ? 'user_id,category_id' : 'user_id,id';
       let ok = true;
       for (let i = 0; i < up.length; i += 500) {
@@ -164,28 +171,52 @@ async function pushNow(desdePull){
   finally { syncing = false; }
 }
 /* tiempo real: cuando otro dispositivo cambia algo, Supabase avisa y se traen los datos.
-   Se ignoran los ecos de lo que este mismo dispositivo acaba de subir, y se espera si hay un formulario abierto. */
+   Se ignoran los ecos de lo que este mismo dispositivo subió (se reconocen por su contenido, no por el tiempo: así nunca se
+   pierde un cambio del otro dispositivo que llegue al mismo tiempo) y se espera si hay un formulario abierto.
+   Por si un aviso no llega (red caída, computador dormido): se trae todo al reconectar y al volver a la ventana, y cada 30
+   segundos se compara con la nube cuántos movimientos hay y cuándo cambió el último. */
 const RT_TABLES = ['transactions','accounts','categories','budgets','bills','recurring','plans','settings','inbox'];
-let RT = null, rtT = null, pushedAt = 0;
+let RT = null, rtT = null, pushedAt = 0, pulledAt = 0, nubeVista = '';
+const propios = new Map(), nubeMarca = (n, u) => n + '|' + u, ocupado = () => !!(SM || F || BF || RF || PF || IF);
 function rtStart(){
   if (RT || !sb || !session) return;
-  const uidv = session.user.id; RT = sb.channel('caudal-' + uidv);
-  for (const t of RT_TABLES) RT.on('postgres_changes', { event:'*', schema:'public', table:t, filter:'user_id=eq.' + uidv }, rtHit);
-  RT.subscribe(st => { if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { try { sb.removeChannel(RT); } catch (_) {} RT = null; setTimeout(rtStart, 15000); } });
+  const uidv = session.user.id, ch = RT = sb.channel('caudal-' + uidv);
+  for (const t of RT_TABLES) ch.on('postgres_changes', { event:'*', schema:'public', table:t, filter:'user_id=eq.' + uidv }, rtHit);
+  ch.subscribe(st => { if (RT !== ch) return;
+    if (st === 'SUBSCRIBED') return rtLuego(300); /* lo que cambió mientras no había conexión */
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { rtStop(); setTimeout(rtStart, 5000); } });
 }
-function rtStop(){ if (RT) { try { sb.removeChannel(RT); } catch (_) {} RT = null; } }
-function rtHit(){ if (syncing || Date.now() - pushedAt < 4000) return; clearTimeout(rtT); rtT = setTimeout(rtPull, 1200); }
+function rtStop(){ const ch = RT; RT = null; if (ch) try { sb.removeChannel(ch); } catch (_) {} }
+/* un valor con sus llaves en orden, porque la nube las devuelve en otro */
+const enOrden = v => JSON.stringify(v === undefined ? null : v, (_, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((a, b) => a[0] < b[0] ? -1 : 1)) : x);
+function esEco(ev){
+  const n = ev.new || {}, o = ev.old || {}, k = ev.table === 'settings' ? 'me' : ev.table === 'budgets' ? n.category_id || o.category_id : n.id || o.id, v = propios.get(ev.table + '|' + k);
+  if (v === undefined) return false; if (ev.eventType === 'DELETE') return v === null;
+  return v !== null && Object.entries(JSON.parse(v)).every(([c, x]) => enOrden(x) === enOrden(n[c]));
+}
+function rtLuego(ms){ clearTimeout(rtT); rtT = setTimeout(rtPull, ms); }
+function rtHit(ev){ try { if (esEco(ev)) return; } catch (_) {} rtLuego(250); }
 async function rtPull(){
-  if (syncing || leerPend() || (SM || F || BF || RF || PF || IF)) { clearTimeout(rtT); rtT = setTimeout(rtPull, 3000); return; }
-  const y = window.scrollY; try { await pull(); window.scrollTo(0, y); } catch (_) {}
+  if (!session) return;
+  if (syncing || pulling || leerPend() || ocupado()) return rtLuego(navigator.onLine === false ? 3000 : 500);
+  const y = window.scrollY; try { await pull(); window.scrollTo(0, y); ctaLadoAlDia(); } catch (_) {}
 }
+/* ¿la nube tiene algo que aquí no se ha visto? Una consulta pequeña; si cambió, se trae todo */
+async function revisarNube(){
+  if (!sb || !session || !lastSnap || S.demo || document.hidden || navigator.onLine === false || syncing || pulling || leerPend() || ocupado()) return;
+  if (Date.now() - pulledAt > 300000) return rtPull();
+  try { const { data, count, error } = await sb.from('transactions').select('updated_at', { count:'exact' }).order('updated_at', { ascending:false }).limit(1);
+    if (!error && nubeMarca(count, data.length ? data[0].updated_at : '') !== nubeVista) rtPull(); } catch (_) {}
+}
+setInterval(revisarNube, 30000);
+window.addEventListener('focus', () => { if (session && lastSnap && Date.now() - pulledAt > 3000) rtLuego(100); });
 function scheduleSync(ms){ clearTimeout(syncT); syncT = setTimeout(pushNow, ms || 900); }
 /* todo lo que se guarda queda marcado como pendiente, haya o no sesión: así nunca se pisa al sincronizar */
 function afterSave(){
   if (!sb || S.demo) return;
   try { localStorage.setItem(PEND, '1'); } catch (_) {}
   if (!session || navigator.onLine === false) { offlineHubo = true; setSync(session || cuentaGuardada() ? 'offline' : 'local'); if (!session) reintentarSesion(); return; }
-  setSync('pendiente'); scheduleSync();
+  setSync('pendiente'); scheduleSync(250);
 }
 /* hay una cuenta guardada en el celular aunque la sesión no se haya podido renovar (sin internet) */
 function cuentaGuardada(){ try { return !!localStorage.getItem('caudal.auth'); } catch (_) { return false; } }
@@ -234,13 +265,15 @@ document.addEventListener('click', e => {
 function syncText(){
   return { ok:'Sincronizado' + (syncedAt ? ' · ' + new Date(syncedAt).toLocaleTimeString('es-CO', { hour:'numeric', minute:'2-digit' }) : ''), subiendo:'Guardando en tu nube…', pendiente:'Cambios por guardar…', offline:'Sin internet: todo queda guardado en el celular y se sube solo al volver', error:'No se pudo guardar. Reintentando…', vacio:'Tu nube está vacía: importa tu respaldo', local:'Solo en este dispositivo' }[syncState] || '';
 }
-window.addEventListener('online', () => { if (session) scheduleSync(500); else reintentarSesion(); });
+window.addEventListener('online', () => { if (session) { scheduleSync(500); rtLuego(900); } else reintentarSesion(); });
 window.addEventListener('offline', () => { if (session || cuentaGuardada()) setSync('offline'); });
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState !== 'visible' || !sb) return;
+  if (!sb) return;
+  /* al salir de la app lo recién anotado se sube de una vez, sin esperar */
+  if (document.visibilityState !== 'visible') { if (session && leerPend() && !syncing) { clearTimeout(syncT); pushNow(); } return; }
   if (!session) { reintentarSesion(); return; }
   if (syncing) return;
-  if (leerPend()) scheduleSync(300); else if (!(SM || F || BF || RF || PF || IF)) { try { await pull(); } catch (_) {} }
+  if (leerPend()) scheduleSync(300); else if (!ocupado()) { try { await pull(); } catch (_) {} }
   rtStart();
 });
 

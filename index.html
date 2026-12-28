@@ -1257,11 +1257,10 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .partida .xt :is(th,td){padding-inline:4px}
   .partida .xt th{font-size:12px}
   .partida .xt :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}
-  /* Cuentas: las carpetas de cada grupo en cuadrícula; la abierta ocupa su fila */
+  /* Cuentas: las carpetas de cada grupo en cuadrícula; al tocar una, su detalle sale en el panel de la derecha (ctaLado) */
   .tb .ctas-l{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
   .tb .cta{margin:0;padding:30px 14px 16px}
   .tb .cta+.cta{margin-top:0}
-  .tb .cta.on{grid-column:1/-1}
   /* Asistente: la conversación y, al lado, lo de hoy */
   .tb-as{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;min-height:calc(100vh - 190px)}
   .tb-as>*{margin:0}
@@ -1477,7 +1476,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228024000';
+const BUILD = '20261228025041';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2535,24 +2534,43 @@ function cuentasGrupos(){
   if (sueltas.length) out.push({ k:'otras', nombre:out.length ? 'Otras cuentas' : 'Tus cuentas', list:sueltas, que:['cuenta', 'cuentas'] });
   return out;
 }
+const ctaTotal = (a, b) => (b[a.id] || 0) + subsDe(a.id).reduce((x, s) => x + (b[s.id] || 0), 0);
+/* lo que cuenta una carpeta abierta: sus datos y sus movimientos, del más nuevo al más viejo */
+function ctaDatos(a, v, tot, nota){
+  const p = period(0), movs = S.transactions.filter(t => (t.accountId === a.id || t.toAccountId === a.id) && !hiddenTx(t) && !t.pending);
+  const efecto = t => t.accountId === a.id ? (t.type === 'ingreso' || t.type === 'ajuste' ? t.amount : -t.amount) : t.amount;
+  const mv = movs.filter(t => inP(t, p)).reduce((x, t) => x + efecto(t), 0), pct = v > 0 && v < tot ? Math.round(v / tot * 100) : null;
+  return { efecto, ult:movs.sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0)),
+    datos:(nota ? dato('Qué es', nota) : '') + (pct !== null ? dato('Parte del grupo', (pct || '<1') + '%') : '') + dato('Este periodo', mv ? money(mv, true) : 'Sin movimiento') +
+      dato('En el disponible', dispCuenta(a, dispSel()) ? 'Suma' : a.apart ? 'Apartada' : 'No suma') + dato('Cuadre', esc(cuadreTxt(a.id))) };
+}
+/* en computador la carpeta no se abre en su sitio: su detalle sale en el panel de la derecha, completo y sin mover la página (Yeferson, 27 dic 2026) */
+function ctaLado(id){
+  const b = balances(), g = cuentasGrupos().find(x => x.list.some(a => a.id === id) || (x.madre && x.madre.id === id)), a = accById(id); if (!g || !a) return '';
+  const libre = g.madre ? b[g.madre.id] || 0 : 0, esLibre = !!g.madre && g.madre.id === id, tot = g.list.reduce((x, y) => x + ctaTotal(y, b), 0) + libre, v = esLibre ? libre : ctaTotal(a, b);
+  const { datos, ult } = ctaDatos(a, v, tot, esLibre ? 'Fuera de los bolsillos' : '');
+  return '<div class="sheet-h"><b id="sheet-title">' + esc(esLibre ? 'Saldo libre' : g.madre ? a.name : nombreBolsillo(a)) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+    '<section class="folder cta on"><span class="cta-n">' + esc(g.nombre) + '</span><div class="cta-v num">' + signo(v) + '</div></section><div class="datos">' + datos + '</div>' +
+    '<div class="two"><button type="button" class="btn" data-accsheet="' + esc(id) + '">Movimientos y cuadre</button><button type="button" class="btn ghost" data-accedit="' + esc(id) + '">Editar</button></div>' +
+    (ult.length ? '<section class="card" style="padding:12px 16px"><div class="card-h"><h2 style="font-size:15px">Lo último</h2></div><div>' + ult.slice(0, 8).map(txRow).join('') + '</div></section>' : '') + '</div>';
+}
+function ctaLadoAbrir(id){ const h = ctaLado(id); if (h) openSheet('<div id="ctalado" data-id="' + esc(id) + '">' + h + '</div>'); }
+/* llegó un cambio del otro dispositivo con el panel abierto */
+function ctaLadoAlDia(){ const e = document.getElementById('ctalado'), h = e && ctaLado(e.dataset.id); if (h) e.innerHTML = h; }
 /* las carpetas de todos los grupos y cuántas cuentas hay */
 function cuentasCarpetas(b){
   const G = cuentasGrupos(), ocultas = ctasOcultas();
-  const totalDe = a => (b[a.id] || 0) + subsDe(a.id).reduce((x, s) => x + (b[s.id] || 0), 0);
+  const totalDe = a => ctaTotal(a, b);
   /* una carpeta por cuenta, montada sobre la anterior. Empieza guardada, con su emoji, nombre y saldo; al tocarla se abre en su sitio con lo
      principal (parte del grupo, periodo, disponible, cuadre y lo último que se movió). Una abierta a la vez (ui.cta) */
-  const p = period(0), una = (a, nombre, v, tot, n, nota) => {
-    const e = partirEmoji(nombre), capa = 'k' + (n % 3 + 1), on = ui.cta === a.id;
+  const una = (a, nombre, v, tot, n, nota) => {
+    const e = partirEmoji(nombre), capa = 'k' + (n % 3 + 1), on = ui.cta === a.id && !isDesk();
     const cab = '<span class="fico" aria-hidden="true">' + esc(e.emoji !== '•' ? e.emoji : esEfectivoAcc(madreDe(a) || a) ? '💵' : madreDe(a) || bolsilloNombre(a) ? '💰' : '🏦') + '</span><span class="cta-n">' + esc(e.name) + '</span>';
     if (!on) return '<button type="button" class="folder cta ' + capa + '" data-ctaver="' + esc(a.id) + '" aria-expanded="false">' + cab + '<b class="num">' + signo(v) + '</b></button>';
-    const movs = S.transactions.filter(t => (t.accountId === a.id || t.toAccountId === a.id) && !hiddenTx(t) && !t.pending);
-    const efecto = t => t.accountId === a.id ? (t.type === 'ingreso' || t.type === 'ajuste' ? t.amount : -t.amount) : t.amount;
-    const mv = movs.filter(t => inP(t, p)).reduce((x, t) => x + efecto(t), 0), pct = v > 0 && v < tot ? Math.round(v / tot * 100) : null;
-    const ult = movs.slice().sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0)).slice(0, 3);
+    const { datos, ult, efecto } = ctaDatos(a, v, tot, nota);
     return '<section class="folder cta on" data-ctaon="' + esc(a.id) + '"><button type="button" class="cta-h" data-ctaver="' + esc(a.id) + '" aria-expanded="true">' + cab + CHEV + '</button><div class="cta-v num">' + signo(v) + '</div><div class="cta-d">' +
-      (nota ? dato('Qué es', nota) : '') + (pct !== null ? dato('Parte del grupo', (pct || '<1') + '%') : '') + dato('Este periodo', mv ? money(mv, true) : 'Sin movimiento') +
-      dato('En el disponible', dispCuenta(a, dispSel()) ? 'Suma' : a.apart ? 'Apartada' : 'No suma') + dato('Cuadre', esc(cuadreTxt(a.id))) + '</div>' +
-      (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.map(t => { const x = txCells(t); return dato(esc(x.desc) + ' · ' + fmtShort(parseISO(t.date)), money(efecto(t), true)); }).join('') + '</div>' : '') +
+      datos + '</div>' +
+      (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.slice(0, 3).map(t => { const x = txCells(t); return dato(esc(x.desc) + ' · ' + fmtShort(parseISO(t.date)), money(efecto(t), true)); }).join('') + '</div>' : '') +
       '<div class="cta-b"><button type="button" class="btn sm" data-accsheet="' + esc(a.id) + '">Movimientos y cuadre</button><button type="button" class="btn sm sec" data-accedit="' + esc(a.id) + '">Editar</button></div></section>'; };
   const grupo = g => { const abierto = !ocultas.includes(g.k), libre = g.madre ? b[g.madre.id] || 0 : 0, tot = g.list.reduce((x, a) => x + totalDe(a), 0) + libre;
     return '<section class="card ctag"><button type="button" class="ctag-h" data-ctatog="' + esc(g.k) + '" aria-expanded="' + abierto + '"><span class="nm"><b>' + esc(g.nombre) + '</b><small>' + plural(g.list.length, ...g.que) + ' · ' + (abierto ? 'Ocultar' : 'Ver') + '</small></span><b class="num' + (tot < 0 ? ' neg' : '') + '">' + signo(tot) + '</b>' + CHEV + '</button>' +
@@ -2570,7 +2588,8 @@ function vCuentas(){
 /* tocar una carpeta la abre (carpetaGuardar, en inicio.js, la guarda al tocar fuera de un botón); deslizar a los lados pasa a la vecina */
 const ctaAbrir = (id, tocada) => { ui.cta = id; renderFijo('data-ctaver', tocada); };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-ctaver]'); if (t) return ctaAbrir(ui.cta === t.dataset.ctaver ? '' : t.dataset.ctaver, t.dataset.ctaver);
+  const t = e.target.closest('[data-ctaver]'); if (t && isDesk()) return ctaLadoAbrir(t.dataset.ctaver);
+  if (t) return ctaAbrir(ui.cta === t.dataset.ctaver ? '' : t.dataset.ctaver, t.dataset.ctaver);
 });
 (() => {
   let on = null, x0 = 0, y0 = 0;
@@ -7673,7 +7692,9 @@ const CLOUD = { url:'https://mxozutrbhjucrlzgqzzz.supabase.co', key:'sb_publisha
 const PEND = 'caudal.pending';
 let cerrandoSesion = false;
 let sb = null, session = null, lastSnap = null, syncT = null, syncing = false, syncState = 'local', syncedAt = 0, CTOKEN = null;
-try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:true, storageKey:'caudal.auth' } }); } catch (_) { sb = null; }
+/* leer o guardar datos no espera más de 30 segundos: una petición colgada (pasa al volver de otra app) frenaría la sincronización */
+const fetchTope = (u, o) => fetch(u, String(u && u.url || u).includes('/rest/v1/') && !(o && o.signal) && AbortSignal.timeout ? { ...o, signal:AbortSignal.timeout(30000) } : o);
+try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:true, storageKey:'caudal.auth' }, global:{ fetch:fetchTope } }); } catch (_) { sb = null; }
 function cloudAI(){ return !!(sb && session); }
 
 /* filas ↔ estado */
@@ -7765,9 +7786,12 @@ function mezclar(local, remote, base, pending){
 function snapIgual(a, b){ for (const t of TABLAS) { const x = a[t], y = b[t]; if (x.size !== y.size) return false; for (const [k, v] of x) if (y.get(k) !== v) return false; } return true; }
 async function pull(){
   if (!sb || !session) return;
-  if (pulling) return; pulling = true;
+  if (pulling) return; pulling = true; const desde = Date.now();
   try {
     const R = {}, res = await Promise.all(TABLAS.map(fetchAll)); TABLAS.forEach((t, i) => R[t] = res[i]);
+    /* mientras bajaba, este dispositivo subió algo: lo que llegó ya es viejo y haría desaparecer lo recién anotado. Se vuelve a traer */
+    if (syncing || pushedAt >= desde) return rtLuego(300);
+    pulledAt = Date.now(); nubeVista = nubeMarca(R.transactions.length, R.transactions.reduce((m, r) => r.updated_at > m ? r.updated_at : m, ''));
     const empty = !R.settings.length && !R.accounts.length && !R.transactions.length;
     const remote = empty ? null : fromRows(R), rsnap = remote ? snapshot(remote) : emptySnap();
     const pending = leerPend();
@@ -7800,7 +7824,7 @@ async function pushNow(desdePull){
   if (navigator.onLine === false) { setSync('offline'); return; }
   /* si la primera descarga falló (abrió sin internet), primero se trae y se mezcla; pull sube lo que falte */
   if (!lastSnap) { if (!desdePull) { try { await pull(); } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); scheduleSync(30000); } } return; }
-  if (syncing) { scheduleSync(1500); return; }
+  if (syncing) { scheduleSync(400); return; }
   syncing = true; setSync('subiendo');
   try { const { data } = await sb.auth.getSession(); if (data && data.session) session = data.session; } catch (_) {}
   const snap = snapshot(S), uidv = session.user.id;
@@ -7812,6 +7836,8 @@ async function pushNow(desdePull){
       const cur = snap[t], old = lastSnap[t] || new Map(), up = [], del = [];
       for (const [k, v] of cur) if (old.get(k) !== v) up.push({ ...JSON.parse(v), user_id:uidv });
       for (const k of old.keys()) if (!cur.has(k)) del.push(k);
+      for (const [k, v] of cur) if (old.get(k) !== v) propios.set(t + '|' + k, v);
+      for (const k of del) propios.set(t + '|' + k, null);
       const conflict = t === 'settings' ? 'user_id' : t === 'budgets' ? 'user_id,category_id' : 'user_id,id';
       let ok = true;
       for (let i = 0; i < up.length; i += 500) {
@@ -7833,28 +7859,52 @@ async function pushNow(desdePull){
   finally { syncing = false; }
 }
 /* tiempo real: cuando otro dispositivo cambia algo, Supabase avisa y se traen los datos.
-   Se ignoran los ecos de lo que este mismo dispositivo acaba de subir, y se espera si hay un formulario abierto. */
+   Se ignoran los ecos de lo que este mismo dispositivo subió (se reconocen por su contenido, no por el tiempo: así nunca se
+   pierde un cambio del otro dispositivo que llegue al mismo tiempo) y se espera si hay un formulario abierto.
+   Por si un aviso no llega (red caída, computador dormido): se trae todo al reconectar y al volver a la ventana, y cada 30
+   segundos se compara con la nube cuántos movimientos hay y cuándo cambió el último. */
 const RT_TABLES = ['transactions','accounts','categories','budgets','bills','recurring','plans','settings','inbox'];
-let RT = null, rtT = null, pushedAt = 0;
+let RT = null, rtT = null, pushedAt = 0, pulledAt = 0, nubeVista = '';
+const propios = new Map(), nubeMarca = (n, u) => n + '|' + u, ocupado = () => !!(SM || F || BF || RF || PF || IF);
 function rtStart(){
   if (RT || !sb || !session) return;
-  const uidv = session.user.id; RT = sb.channel('caudal-' + uidv);
-  for (const t of RT_TABLES) RT.on('postgres_changes', { event:'*', schema:'public', table:t, filter:'user_id=eq.' + uidv }, rtHit);
-  RT.subscribe(st => { if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { try { sb.removeChannel(RT); } catch (_) {} RT = null; setTimeout(rtStart, 15000); } });
+  const uidv = session.user.id, ch = RT = sb.channel('caudal-' + uidv);
+  for (const t of RT_TABLES) ch.on('postgres_changes', { event:'*', schema:'public', table:t, filter:'user_id=eq.' + uidv }, rtHit);
+  ch.subscribe(st => { if (RT !== ch) return;
+    if (st === 'SUBSCRIBED') return rtLuego(300); /* lo que cambió mientras no había conexión */
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { rtStop(); setTimeout(rtStart, 5000); } });
 }
-function rtStop(){ if (RT) { try { sb.removeChannel(RT); } catch (_) {} RT = null; } }
-function rtHit(){ if (syncing || Date.now() - pushedAt < 4000) return; clearTimeout(rtT); rtT = setTimeout(rtPull, 1200); }
+function rtStop(){ const ch = RT; RT = null; if (ch) try { sb.removeChannel(ch); } catch (_) {} }
+/* un valor con sus llaves en orden, porque la nube las devuelve en otro */
+const enOrden = v => JSON.stringify(v === undefined ? null : v, (_, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((a, b) => a[0] < b[0] ? -1 : 1)) : x);
+function esEco(ev){
+  const n = ev.new || {}, o = ev.old || {}, k = ev.table === 'settings' ? 'me' : ev.table === 'budgets' ? n.category_id || o.category_id : n.id || o.id, v = propios.get(ev.table + '|' + k);
+  if (v === undefined) return false; if (ev.eventType === 'DELETE') return v === null;
+  return v !== null && Object.entries(JSON.parse(v)).every(([c, x]) => enOrden(x) === enOrden(n[c]));
+}
+function rtLuego(ms){ clearTimeout(rtT); rtT = setTimeout(rtPull, ms); }
+function rtHit(ev){ try { if (esEco(ev)) return; } catch (_) {} rtLuego(250); }
 async function rtPull(){
-  if (syncing || leerPend() || (SM || F || BF || RF || PF || IF)) { clearTimeout(rtT); rtT = setTimeout(rtPull, 3000); return; }
-  const y = window.scrollY; try { await pull(); window.scrollTo(0, y); } catch (_) {}
+  if (!session) return;
+  if (syncing || pulling || leerPend() || ocupado()) return rtLuego(navigator.onLine === false ? 3000 : 500);
+  const y = window.scrollY; try { await pull(); window.scrollTo(0, y); ctaLadoAlDia(); } catch (_) {}
 }
+/* ¿la nube tiene algo que aquí no se ha visto? Una consulta pequeña; si cambió, se trae todo */
+async function revisarNube(){
+  if (!sb || !session || !lastSnap || S.demo || document.hidden || navigator.onLine === false || syncing || pulling || leerPend() || ocupado()) return;
+  if (Date.now() - pulledAt > 300000) return rtPull();
+  try { const { data, count, error } = await sb.from('transactions').select('updated_at', { count:'exact' }).order('updated_at', { ascending:false }).limit(1);
+    if (!error && nubeMarca(count, data.length ? data[0].updated_at : '') !== nubeVista) rtPull(); } catch (_) {}
+}
+setInterval(revisarNube, 30000);
+window.addEventListener('focus', () => { if (session && lastSnap && Date.now() - pulledAt > 3000) rtLuego(100); });
 function scheduleSync(ms){ clearTimeout(syncT); syncT = setTimeout(pushNow, ms || 900); }
 /* todo lo que se guarda queda marcado como pendiente, haya o no sesión: así nunca se pisa al sincronizar */
 function afterSave(){
   if (!sb || S.demo) return;
   try { localStorage.setItem(PEND, '1'); } catch (_) {}
   if (!session || navigator.onLine === false) { offlineHubo = true; setSync(session || cuentaGuardada() ? 'offline' : 'local'); if (!session) reintentarSesion(); return; }
-  setSync('pendiente'); scheduleSync();
+  setSync('pendiente'); scheduleSync(250);
 }
 /* hay una cuenta guardada en el celular aunque la sesión no se haya podido renovar (sin internet) */
 function cuentaGuardada(){ try { return !!localStorage.getItem('caudal.auth'); } catch (_) { return false; } }
@@ -7903,13 +7953,15 @@ document.addEventListener('click', e => {
 function syncText(){
   return { ok:'Sincronizado' + (syncedAt ? ' · ' + new Date(syncedAt).toLocaleTimeString('es-CO', { hour:'numeric', minute:'2-digit' }) : ''), subiendo:'Guardando en tu nube…', pendiente:'Cambios por guardar…', offline:'Sin internet: todo queda guardado en el celular y se sube solo al volver', error:'No se pudo guardar. Reintentando…', vacio:'Tu nube está vacía: importa tu respaldo', local:'Solo en este dispositivo' }[syncState] || '';
 }
-window.addEventListener('online', () => { if (session) scheduleSync(500); else reintentarSesion(); });
+window.addEventListener('online', () => { if (session) { scheduleSync(500); rtLuego(900); } else reintentarSesion(); });
 window.addEventListener('offline', () => { if (session || cuentaGuardada()) setSync('offline'); });
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState !== 'visible' || !sb) return;
+  if (!sb) return;
+  /* al salir de la app lo recién anotado se sube de una vez, sin esperar */
+  if (document.visibilityState !== 'visible') { if (session && leerPend() && !syncing) { clearTimeout(syncT); pushNow(); } return; }
   if (!session) { reintentarSesion(); return; }
   if (syncing) return;
-  if (leerPend()) scheduleSync(300); else if (!(SM || F || BF || RF || PF || IF)) { try { await pull(); } catch (_) {} }
+  if (leerPend()) scheduleSync(300); else if (!ocupado()) { try { await pull(); } catch (_) {} }
   rtStart();
 });
 

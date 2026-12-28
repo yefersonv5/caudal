@@ -1234,11 +1234,10 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .partida .xt :is(th,td){padding-inline:4px}
   .partida .xt th{font-size:12px}
   .partida .xt :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}
-  /* Cuentas: las carpetas de cada grupo en cuadrícula; la abierta ocupa su fila */
+  /* Cuentas: las carpetas de cada grupo en cuadrícula; al tocar una, su detalle sale en el panel de la derecha (ctaLado) */
   .tb .ctas-l{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
   .tb .cta{margin:0;padding:30px 14px 16px}
   .tb .cta+.cta{margin-top:0}
-  .tb .cta.on{grid-column:1/-1}
   /* Asistente: la conversación y, al lado, lo de hoy */
   .tb-as{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;min-height:calc(100vh - 190px)}
   .tb-as>*{margin:0}
