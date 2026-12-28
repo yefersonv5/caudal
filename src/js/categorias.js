@@ -65,6 +65,7 @@ function catUnir(c, dest){
   const subs = catSubs(c.id);
   for (const t of S.transactions) if (t.categoryId === c.id) t.categoryId = dest.id;
   for (const b of S.bills || []) if (b.categoryId === c.id) b.categoryId = dest.id;
+  if (semCfg() && semCfg().cat === c.id) semCfg().cat = dest.id;
   for (const r of S.recurring || []) if (r.categoryId === c.id) r.categoryId = dest.id;
   for (const p of S.plans || []) for (const i of p.items || []) if ((i.cats || []).includes(c.id)) i.cats = [...new Set(i.cats.map(x => x === c.id ? dest.id : x))];
   if (S.budgets[c.id]) { if (!dest.parentId) S.budgets[dest.id] = (S.budgets[dest.id] || 0) + S.budgets[c.id]; delete S.budgets[c.id]; }
@@ -139,6 +140,7 @@ function catUsos(c){
   const n = catUso()[c.id] || 0, out = [];
   if (n) out.push(plural(n, 'movimiento', 'movimientos'));
   const subs = catSubs(c.id).length; if (subs) out.push(plural(subs, 'subcategoría', 'subcategorías'));
+  if (semCfg() && semCfg().cat === c.id) out.push('la cuenta de semanas');
   if ((S.bills || []).some(b => b.categoryId === c.id) || (S.recurring || []).some(r => r.categoryId === c.id)) out.push('recibos o pagos fijos');
   if ((S.plans || []).some(p => (p.items || []).some(i => (i.cats || []).includes(c.id)))) out.push('tu Plan');
   return out;

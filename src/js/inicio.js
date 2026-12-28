@@ -115,7 +115,7 @@ function vInicio(p){
   out += inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
   const notices = out; out = '';
   const hero = mesCard(p) + alcanzaFila() + deudasInicio(p); /* las deudas van justo después del saldo */
-  const bud = budCard(p), ases = '', bills = billsCard() + upcomingCard();
+  const bud = budCard(p), ases = '', bills = semanasCard() + billsCard() + upcomingCard();
 
   const accs = cuentasMini(p, 4);
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
