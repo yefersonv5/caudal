@@ -39,7 +39,6 @@ function tbInicio(p){
     tbCifras([tbCifra('gray', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbCifra('gray', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
       tbCifra(m.queda < 0 ? 'main' : 'hero', m.queda < 0 ? 'Gastaste de más' : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"'), k4]) +
     tbFila([mesCard(p), bud, atender]) +
-    tbFila([patrimonioCard()], 'anio') + tbFila([xMonthly(8)], 'larga') +
     tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), cuentasMini(p, 8)], 'dos-uno movs');
 }
 
@@ -57,30 +56,34 @@ function tbPlan(p){
       tbJunta('Fuera del plan', '<span class="aside num">' + money(R.out) + '</span>', [fueraPlanCard(R), excCard(pl, p, R)], 'Todo tu gasto cae dentro de algún rubro.'), metasCard()], 'baja');
 }
 
-/* Análisis se reparte en tres vistas para no cargar la pantalla ni el menú: el periodo, la historia y los movimientos */
-const TB_ANALISIS = { periodo:['Periodo', tbPeriodo], historia:['Mes a mes', tbHistoria], movs:['Movimientos', () => tbFila([xExplorer()], 'larga lista')] };
+/* Análisis: cada vista mira un solo lapso (el periodo, el último año o los movimientos uno a uno) y adentro cada apartado
+   (tbApar) junta las gráficas que responden una misma pregunta. Una gráfica nueva entra en el apartado que le toca, nunca suelta */
+const tbApar = (nombre, pregunta, filas) => filas ? '<div class="tb-ap"><h2>' + nombre + '</h2><p>' + pregunta + '</p></div>' + filas : '';
+const TB_ANALISIS = { periodo:['Periodo', tbPeriodo], historia:['Último año', tbHistoria], movs:['Movimientos', () => tbFila([xExplorer()], 'larga lista')] };
 function tbAnalisis(p){
   const v = TB_ANALISIS[ui.anv] ? ui.anv : 'periodo';
   return tbCab('Análisis', Object.entries(TB_ANALISIS).map(([k, [n]]) => '<button type="button" class="pill' + (k === v ? ' solid' : '') + '" data-anv="' + k + '" aria-pressed="' + (k === v) + '">' + n + '</button>').join('')) + TB_ANALISIS[v][1](p);
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis');
-  const d = b.dataset.ir && document.querySelector('.v-analisis ' + b.dataset.ir); if (d) window.scrollTo(0, d.getBoundingClientRect().top + scrollY - 90); }); /* data-ir: la fila a la que lleva "Ver detalle" en Inicio */
+document.addEventListener('click', e => { const b = e.target.closest('[data-anv]'); if (!b) return; ui.anv = b.dataset.anv; go('analisis'); });
 function tbPeriodo(p){
   const m = mesDatos(p), ahorro = Math.min(mesAhorro(p), Math.max(0, m.queda)), top = Object.entries(spentByParent(p, 'gasto')).sort((a, b) => b[1].total - a[1].total)[0], c = top && cat(top[0]);
   const de = v => m.inc ? pctDe(v, m.inc) + '% de lo que entró' : '';
   return tbCifras([tbCifra('main', 'Gastaste', money(m.exp), tbVs(m.exp, m.antes.exp) || de(m.exp), 'data-mesver="gasto"'), tbCifra('hero', 'Ahorraste', money(ahorro), de(ahorro), 'data-mesver="queda"'),
       tbCifra('gray2', m.queda < 0 ? 'Faltó' : 'Se mantiene', money(Math.abs(m.queda - ahorro)), de(Math.abs(m.queda - ahorro)), 'data-mesver="queda"'),
       tbCifra('gray', 'En lo que más gastas', c ? esc(c.name) : 'Sin gastos', top ? money(top[1].total) + ' · ' + pctDe(top[1].total, m.exp) + '%' : '')]) +
-    tbFila([chartRitmo(p), mismoDiaCard(p), chartCalendario(p)], 'alta') + tbFila([chartCategorias(p), chartPeriodos()], 'dos-uno mapa') + (planFor(p) ? '' : tbFila([chartPresupuestos(p)], 'libre'));
+    tbApar('Ritmo', p.e < iso(new Date()) ? '¿Fuiste bien?' : '¿Vas bien para el día en que estás?', tbFila([chartRitmo(p), mismoDiaCard(p)], 'alta')) +
+    tbApar('Reparto', '¿En qué se va y qué días?', tbFila([chartCategorias(p), chartCalendario(p)], 'dos-uno mapa')) +
+    (planFor(p) ? '' : tbApar('Presupuestos', '¿Cuánto le queda a cada uno?', tbFila([chartPresupuestos(p)], 'libre')));
 }
 
 function tbHistoria(){
-  /* promedios de los periodos cerrados con ingresos, hasta seis */
-  const ts = []; for (let o = 1; o <= 6; o++) { const t = totals(period(ui.offset - o)); if (t.inc) ts.push(t); }
+  /* promedios de los periodos cerrados con ingresos: los mismos que muestran las gráficas */
+  const ts = []; for (let o = xCuantos() - 1; o >= 0; o--) { const q = period(ui.offset - o), t = totals(q); if (t.inc && q.e < iso(new Date())) ts.push(t); }
   const prom = f => ts.length ? ts.reduce((a, t) => a + f(t), 0) / ts.length : 0, b = balances(), pat = S.accounts.filter(a => !a.hidden).reduce((s, a) => s + (b[a.id] || 0), 0), sub = ts.length ? 'promedio de ' + plural(ts.length, 'periodo', 'periodos') : 'sin periodos cerrados';
   const e = prom(t => t.inc), g = prom(t => t.exp);
   return tbCifras([tbCifra('hero', 'Patrimonio hoy', signo(pat), 'ya descontadas tus deudas'), tbCifra('gray', 'Entra al mes', money(e), sub), tbCifra('gray', 'Sale al mes', money(g), sub), tbCifra(e < g ? 'main' : 'gray2', e < g ? 'Falta al mes' : 'Queda al mes', money(Math.abs(e - g)), e ? pctDe(Math.abs(e - g), e) + '% de lo que entra' : sub)]) +
-    tbFila([xMonthly()], 'larga') + tbFila([xWorth()], 'larga partida');
+    tbApar('Lo que te queda', '¿Cuánto sobra cada mes?', tbFila([quedaCard()], 'ancha')) + tbApar('Categorías', '¿Qué sube y qué baja?', tbFila([xMonthly()], 'larga')) +
+    tbApar('Patrimonio', '¿Está creciendo y en qué cuentas?', tbFila([patrimonioCard()], 'ancha') + tbFila([xWorth()], 'larga partida'));
 }
 
 function tbCuentas(){
@@ -113,7 +116,7 @@ function tbCorta(el, lim){
 }
 function tbAjustar(){
   if (!isDesk()) return;
-  patrimonioAjustar();
+  anchasAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-corta').forEach(c => { c.classList.remove('tb-corta'); c.style.minHeight = ''; }); document.querySelectorAll('.tb-mas').forEach(e => e.remove());
   document.querySelectorAll(TB_FILAS).forEach((f, i) => {
     const k = tbClave(i), abierta = k in ui.tbv, cs = [...f.children].filter(c => c.matches('.card')).slice(0, f.matches('.dc-lado') ? 1 : 9);

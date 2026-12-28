@@ -1160,13 +1160,17 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.alta{--h:max(420px,min(480px,calc((100vh - 270px)/2)))}
   .tb-f.baja{--h:460px}
   .tb-f.movs{--h:560px}
-  /* el patrimonio en Inicio: cifras a la izquierda, línea a la derecha */
-  .tb-f.anio{--h:330px}
-  .anio>.card{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 24px}
-  .anio>.card>.card-h{grid-column:1/-1}
-  .anio .chart{min-width:0;overflow:hidden}
-  .anio>.card>.cifras{grid-template-columns:minmax(0,1fr)}
-  .anio>.card>.cifras div{justify-content:center}
+  /* gráfica ancha: cifras a la izquierda, dibujo a la derecha */
+  /* apartado de Análisis: su nombre y la pregunta que responde */
+  .tb-ap{display:flex;align-items:baseline;gap:10px;margin:18px 4px -4px}
+  .tb-ap h2{margin:0;font-size:19px;font-weight:600}
+  .tb-ap p{margin:0;font-size:13.5px;color:var(--muted)}
+  .tb-f.ancha{--h:330px}
+  .ancha>.card{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 24px}
+  .ancha>.card>.card-h{grid-column:1/-1}
+  .ancha .chart{min-width:0;overflow:hidden}
+  .ancha>.card>.cifras{grid-template-columns:minmax(0,1fr)}
+  .ancha>.card>.cifras div{justify-content:center}
   .tb-f.libre{height:auto}
   .tb-f.larga{height:auto}
   .tb-f>*{margin:0!important;min-height:0;min-width:0}
@@ -1186,7 +1190,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f .card>.card-h{flex-wrap:nowrap}
   .tb-f .card-h h2{white-space:nowrap}
   .tb-f .card-h>.aside{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tb-f .card:has(>.cal) .aside,.mapa .card:last-child .aside,.mapa .card:last-child>.insight{display:none}
+  .tb-f .card:has(>.cal) .aside{display:none}
   .tb-f .card>.empty{flex:1;justify-content:center}
   /* las gráficas toman el alto que les queda, sin deformarse */
   .tb-f .card>.chart{display:flex;flex:1 1 0;min-height:120px;justify-content:center}
@@ -1280,7 +1284,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   /* con el ojo cerrado tampoco se leen las cifras cortas de estas tablas y gráficas */
   body.priv .xmes :is(.xg,.xp){font-size:0}
   body.priv .xmes :is(.xg,.xp)::after{content:"••••";font-size:10px}
-  body.priv :is(.anio,.partida) .chart text[text-anchor="end"],body.priv .partida .chart text[style]{visibility:hidden}
+  body.priv :is(.ancha,.partida) .chart text[text-anchor="end"],body.priv .partida .chart text[style],body.priv .ancha [data-kind="cols"] text[style*="10.5px"]{visibility:hidden}
   .partida>.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 24px;min-height:400px}
   .partida>.card>.card-h{grid-column:1/-1}
   .partida>.card>.legend{grid-column:1}
