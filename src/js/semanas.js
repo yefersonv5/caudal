@@ -11,17 +11,18 @@ const semEsPago = (t, c) => { if (t.type !== 'gasto' || t.pending || !/^semana\b
 const semTxt = k => { const a = parseISO(semMas(k, -6)), b = parseISO(k); return 'del ' + (a.getMonth() === b.getMonth() ? a.getDate() : diaMes(a)) + ' al ' + diaMes(b); };
 const semPend = n => plural(n, 'semana pendiente', 'semanas pendientes');
 
-/* todas las semanas, de la más vieja a la actual, cada una con su estado: ok, no, pend o actual (todavía no se pasa) */
-function semDatos(){
+/* todas las semanas, de la más vieja a la actual, cada una con su estado: ok, no, pend o actual (todavía no se pasa).
+   movs: los movimientos con que se calcula; el formulario le suma el gasto que se está escribiendo */
+function semDatos(movs = S.transactions){
   const c = semCfg(); if (!c || !c.desde) return null;
-  const hoy = iso(new Date()), W = [], porId = new Map(S.transactions.map(t => [t.id, t])), usados = new Set();
+  const hoy = iso(new Date()), W = [], porId = new Map(movs.map(t => [t.id, t])), usados = new Set();
   for (let k = semFin(c.desde, c.dia), n = 0; n < 520 && semMas(k, -6) <= hoy; k = semMas(k, 7), n++) W.push({ k, ini:semMas(k, -6), e:'', tx:null });
   for (const w of W) { const m = (c.sem || {})[w.k]; if (!m) continue;
     const t = m.tx ? porId.get(m.tx) : null; if (m.tx && !t) continue; /* borraste ese gasto: la semana vuelve a quedar pendiente */
     w.e = m.e; w.tx = t; w.mano = true; if (t) usados.add(t.id); }
   /* cada pago va a su semana. Uno del primer o segundo día cubre la anterior si estaba pendiente; uno de más, la pendiente más cercana */
   const libre = w => w && !w.e;
-  for (const t of S.transactions.filter(t => W.length && t.date >= W[0].ini && !usados.has(t.id) && semEsPago(t, c.cat)).sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0))) {
+  for (const t of movs.filter(t => W.length && t.date >= W[0].ini && !usados.has(t.id) && semEsPago(t, c.cat)).sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0))) {
     const i = W.findIndex(w => t.date <= w.k); if (i < 0) continue;
     const d = libre(W[i - 1]) && t.date <= semMas(W[i].ini, 1) ? W[i - 1] : W.slice(0, i + 1).reverse().find(libre);
     if (d) { d.e = 'ok'; d.tx = t; }
@@ -114,10 +115,31 @@ function semLigar(k, id){ const c = semCfg(); if (c) { c.sem = c.sem || {}; c.se
 function semPagar(k){
   const D = semDatos(); if (!D) return; const u = D.W.filter(w => w.tx).pop(), c = cat(D.c.cat);
   txForm(null, 'gasto');
-  Object.assign(F, { amount:D.monto || 0, note:'Semana ' + semTxt(k), semana:k, catOpen:!c, ...(c ? { parent:c.parentId || c.id, sub:c.parentId ? c.id : null } : {}) });
+  Object.assign(F, { amount:D.monto || 0, note:semNota(D.hoy), semana:k, catOpen:!c, ...(c ? { parent:c.parentId || c.id, sub:c.parentId ? c.id : null } : {}) });
   if (u && accById(u.tx.accountId) && !accById(u.tx.accountId).hidden) F.accountId = u.tx.accountId;
   drawForm();
 }
+/* cómo se llama el siguiente pago: numera las semanas de cada periodo, como lo hace él (Semana 1, Semana 2...) */
+function semNota(fecha, menos){
+  const c = semCfg(); let o = 1; while (o > -24 && !inP({ date:fecha }, period(o))) o--;
+  const p = period(o), l = S.transactions.filter(t => t.id !== menos && inP(t, p) && semEsPago(t, c.cat));
+  return 'Semana ' + (Math.max(l.length, ...l.map(t => +(/^semana (\d{1,2})$/.exec(normP(t.note)) || [])[1] || 0)) + 1);
+}
+/* en el registro de un gasto de esa categoría: cuál fue la última semana, cómo se llama la que sigue y qué semana cubre */
+function semForm(){
+  const vacio = '<div id="f-sem" hidden></div>';
+  try {
+    const c = semCfg(); if (!c || F.type !== 'gasto' || F.splitMode || !(F.sub === c.cat || F.parent === c.cat)) return vacio;
+    const otros = S.transactions.filter(t => t.id !== F.id), u = otros.filter(t => semEsPago(t, c.cat)).sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0)).pop();
+    const nota = semNota(F.date, F.id), es = /^semana\b/.test(normP(F.note)), t = { id:F.id || '_', type:'gasto', amount:1, date:F.date, ts:Date.now(), categoryId:c.cat, note:nota };
+    const w = semDatos(otros.concat(t)).W.find(x => x.tx && x.tx.id === t.id), k = F.semana || (w && w.k);
+    return '<div class="sem-f" id="f-sem"><span>' + (u ? 'La última fue <b>' + esc(u.note) + '</b>, el ' + diaMes(parseISO(u.date)) + ' · ' + money(u.amount) : 'Aún no registras ninguna semana') + '</span>' +
+      (es ? '<b>✓ ' + (k ? 'Cubre la semana ' + semTxt(k) : 'Queda como pago de semana') + '</b>'
+        : '<span>Sigue la <b>' + nota + '</b>' + (k ? ', que cubre ' + semTxt(k) : '') + '</span><button type="button" class="pill solid" data-semnota="' + nota + '">Anotar como ' + nota + '</button>') + '</div>';
+  } catch (e) { console.warn('semanas', e); return vacio; } /* una ayuda nunca impide registrar */
+}
+const semFormPinta = () => { const el = $('#f-sem'); if (el && F) el.outerHTML = semForm(); };
+document.addEventListener('input', e => { if (!F || !['f-note', 'f-date'].includes(e.target.id)) return; if (e.target.id === 'f-note') F.note = e.target.value; else if (e.target.value) F.date = e.target.value; semFormPinta(); });
 /* avisos de los próximos 14 días: el día que toca y el siguiente, con cuántas van */
 function semAvisos(add, at){
   const D = semDatos(); if (!D) return; const n = D.pend.length, u = D.W[D.W.length - 1], antes = n ? 'Además llevas ' + semPend(n) + '.' : 'Vas al día.';
@@ -129,6 +151,7 @@ function semAvisos(add, at){
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.semnota) { if (!F) return; syncForm(); F.note = d.semnota; if (!F.amount) F.amount = (semDatos() || {}).monto || 0; return drawForm(); }
   if (d.semver !== undefined) return semanasHoja();
   if (d.sem) return semanaHoja(d.sem);
   if (d.semcfg !== undefined) return semAjustes();

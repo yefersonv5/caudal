@@ -986,6 +986,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .sem-i.pend{background:var(--main);color:var(--on-c)}
 .sem-i.no{background:var(--k2);color:var(--k2t)}
 .sem-i.actual{border:2px dashed var(--line-2);color:var(--muted)}
+.sem-f{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px;padding:12px 14px;border-radius:var(--r-field);background:var(--surface-2);font-size:13px}
+.sem-f span{font-size:12.5px;color:var(--muted)}
+.sem-f b{font-weight:600;color:var(--ink)}
+.sem-f[hidden]{display:none}
 .sem-p{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
 .sem-p>div{display:flex;gap:8px}
 .pill.sello{background:transparent;border:1px solid var(--in);color:var(--in);pointer-events:none}
