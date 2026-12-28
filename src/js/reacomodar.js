@@ -23,9 +23,9 @@ const ajUsado = (i, d = AJ) => d.R ? d.R.r[i.id] || 0 : 0;
 const ajCambios = () => AJ.pl.items.filter(i => AJ.amt[i.id] !== AJ.base[i.id]);
 
 /* cambia un rubro y, si hay rubro para compensar, le pasa la diferencia */
-function ajPoner(id, v, d = AJ){
-  v = Math.max(0, Math.round(v)); const dif = v - d.amt[id]; d.amt[id] = v;
-  if (d.comp && d.comp !== id) d.amt[d.comp] = Math.max(0, d.amt[d.comp] - dif);
+function ajPoner(id, v){
+  v = Math.max(0, Math.round(v)); const dif = v - AJ.amt[id]; AJ.amt[id] = v;
+  if (AJ.comp && AJ.comp !== id) AJ.amt[AJ.comp] = Math.max(0, AJ.amt[AJ.comp] - dif);
 }
 /* rubro sugerido para cuadrar: si sobra plata, el primer ahorro (o el rubro más grande);
    si falta, el rubro sin tocar con más margen libre (su valor menos lo ya gastado) */

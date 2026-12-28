@@ -255,6 +255,8 @@ function planVer(id){
   if (est !== 'activo') mas.push('<button class="pill" type="button" data-pborrar="' + esc(v.id) + '">Eliminar</button>');
   pintarHoja(h + '<div class="pills" style="justify-content:center">' + mas.join('') + '</div></div>');
 }
+/* primer número libre: al eliminar borradores no se repiten nombres */
+function borradorNombre(){ let n = 1; while (S.plans.some(v => v.name === 'Borrador ' + n)) n++; return 'Borrador ' + n; }
 /* copia de un plan como borrador nuevo */
 function planDuplicar(v, nombre){
   const pl = { ...JSON.parse(JSON.stringify(v)), id:uid(), name:nombre, start:period(0).s };
@@ -340,7 +342,7 @@ document.addEventListener('click', e => {
   if (d.pvers !== undefined) return misPlanes();
   if (d.pver) return planVer(d.pver);
   if (d.pnuevo !== undefined) { const act = planFor(period(0)); if (!act) return;
-    const pl = planDuplicar(act, 'Borrador ' + (S.plans.filter(esBorrador).length + 1)); save(); render(); toast('Borrador creado: cámbialo sin miedo'); return planSheet(pl); }
+    const pl = planDuplicar(act, borradorNombre()); save(); render(); toast('Borrador creado: cámbialo sin miedo'); return planSheet(pl); }
   if (d.pdup) { const v = S.plans.find(x => x.id === d.pdup); if (!v) return; const pl = planDuplicar(v, (v.name || 'Plan') + ' (copia)'); save(); render(); toast('Copia guardada en borradores'); return planVer(pl.id); }
   if (d.pusar) { const v = S.plans.find(x => x.id === d.pusar); if (v) planUsar(v, d.desde); return; }
   if (d.pborrar) { const v = S.plans.find(x => x.id === d.pborrar); if (!v) return;
