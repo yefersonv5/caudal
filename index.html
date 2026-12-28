@@ -657,18 +657,12 @@ button.cta:active{filter:brightness(.94)}
 .cui-m{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted)}
 .cui-b .p{background:color-mix(in srgb,var(--main) 32%,var(--surface-3))}
 .cui-b .s{background:var(--main)}
-.cal .c small{display:block;font-size:9px;font-weight:500;line-height:1.1;opacity:.85}
-.cal .c:has(small){flex-direction:column;align-items:flex-end;justify-content:space-between}
 /* lo normal de cada día de la semana, debajo de su columna del calendario */
 .cal-s>span{display:block;margin-bottom:6px;font-size:11.5px;color:var(--muted)}
 .cal-s>div{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.cal-s>div>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:52px}
+.cal-s>div>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:32px}
 .cal-s i{flex:none;width:60%;height:calc(4px + 28px * var(--v));border-radius:5px;background:var(--k2)}
-.cal-s small{font-size:10.5px;color:var(--muted)}
 .cal-s .on i{background:var(--main)}
-.cal-s .on small{font-weight:600;color:var(--ink)}
-.scale .mm{margin-left:auto}
-body.priv :is(.cal small,.cal-s small){color:transparent!important}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .wd{padding-bottom:2px;text-align:center;font-size:11px;font-weight:500;color:var(--faint)}
 .cal .c{aspect-ratio:1;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 7px;border-radius:12px;background:var(--surface-2);font-size:11px;color:var(--muted)}
@@ -1255,7 +1249,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f .card>.chart{display:flex;flex:1 1 0;min-height:120px;justify-content:center}
   .tb-f .chart>svg{width:auto;max-width:100%;height:100%}
   .tb-f .chart.cal{display:grid;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:4px}
-  .tb-f .cal .c{aspect-ratio:auto;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0;border-radius:9px}
+  .tb-f .cal .c{aspect-ratio:auto;align-items:center;justify-content:center;padding:0;border-radius:9px}
   .tb-f .cal-s{flex:none}
   .tb-f.dias{--h:580px}
   .dias .catline .delta{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -1318,34 +1312,31 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las tablas van completas en la página */
   .larga .insight{display:none}
   .larga .xscroll{overflow-y:hidden;scrollbar-width:thin}
-  /* la tabla mes a mes siempre cabe en la ventana, sin deslizarse de lado: letra y columnas según el ancho que tenga */
-  .larga .xscroll{container-type:inline-size}
-  .xmes{table-layout:fixed;font-size:clamp(10px,1.2cqw,14px)}
+  /* las tablas anchas siempre caben en la ventana, sin deslizarse de lado: letra y columnas según el ancho que tengan. Lo mide
+     anchasAjustar (explorar.js): --cq es el 1% y data-a, los tramos. No usar container queries aquí: esconder columnas con
+     @container dentro de la cuadrícula cerraba la pestaña en Chrome 159 (STATUS_BREAKPOINT, 28 dic 2026) */
+  .xmes{table-layout:fixed;font-size:clamp(10px,calc(1.2 * var(--cq,10px)),14px)}
   .xmes th{font-size:1.04em}
-  .xmes :is(th,td){padding-inline:clamp(2px,.5cqw,8px)}
+  .xmes :is(th,td){padding-inline:clamp(2px,calc(.5 * var(--cq,10px)),8px)}
   .xmes th.xl{width:15.5%}
   .xmes td.xl{white-space:normal;overflow-wrap:anywhere;hyphens:auto}
   .xmes .xname{min-width:0;max-width:100%}
   .xmes tr.xsub td{font-size:.96em}
-  .xmes tr.xsub td.xl{padding-left:clamp(12px,2.4cqw,30px)}
+  .xmes tr.xsub td.xl{padding-left:clamp(12px,calc(2.4 * var(--cq,10px)),30px)}
   .xmes th:nth-last-child(2){width:8%}
   .xmes th:last-child{width:7.5%}
   .xmes td:last-child svg{display:block;width:100%}
   .xmes .xp{display:none}
-  @container (max-width:940px){
-    .xmes .xg{display:none}
-    .xmes .xp{display:inline}
-    .xmes .xchev{width:8px}
-    .xmes .xname{gap:4px}
-  }
-  @container (max-width:760px){
-    .xmes tr>:last-child{display:none}
-    .xmes th:nth-last-child(2){width:10.5%}
-    .xmes th.xl{width:19%}
-  }
-  @container (max-width:520px){.xmes th:nth-last-child(2){width:12.5%}}
-  @container (max-width:600px){.partida .xt :is(th,td):nth-child(4){display:none}}
-  @container (max-width:480px){.partida .xt,.partida .xt th{font-size:10.5px}}
+  [data-a~="940"] .xmes .xg{display:none}
+  [data-a~="940"] .xmes .xp{display:inline}
+  [data-a~="940"] .xmes .xchev{width:8px}
+  [data-a~="940"] .xmes .xname{gap:4px}
+  [data-a~="760"] .xmes tr>:last-child{display:none}
+  [data-a~="760"] .xmes th:nth-last-child(2){width:10.5%}
+  [data-a~="760"] .xmes th.xl{width:19%}
+  [data-a~="520"] .xmes th:nth-last-child(2){width:12.5%}
+  .partida [data-a~="600"] .xt :is(th,td):nth-child(4){display:none}
+  .partida [data-a~="480"] :is(.xt,.xt th){font-size:10.5px}
   /* con el ojo cerrado tampoco se leen las cifras cortas de estas tablas y gráficas */
   body.priv .xmes :is(.xg,.xp){font-size:0}
   body.priv .xmes :is(.xg,.xp)::after{content:"••••";font-size:10px}
@@ -1582,7 +1573,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228182714';
+const BUILD = '20261228184829';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2330,7 +2321,7 @@ function chartRitmo(p){
   const ayuda = (mode === 'dia' ? 'Cada barra es un día. ' + (B > 0 ? 'Las de color fuerte pasan de lo que te alcanza al día, la línea punteada. ' : '')
     : B > 0 ? 'Si la línea naranja se sale de la zona gris, gastas más rápido de lo que alcanza. ' + (isCur ? 'La línea de puntos es dónde cerrarías: a lo que llevas le suma lo que sueles gastar en cada rubro según tus últimos periodos, así una compra grande no la dispara. El abanico es lo que suele fallar ese cálculo. ' : '')
     : 'Cuando registres ingresos o armes tu Plan, aquí verás si el gasto va más rápido de lo que alcanza. ') +
-    (bud ? 'Cuenta los rubros variables de tu plan. ' : B > 0 ? 'Como no tienes Plan, se compara con lo que entró. ' : '') + 'Toca la gráfica para ver cada día.';
+    (bud ? 'Cuenta los rubros variables de tu plan. ' : B > 0 ? 'Como no tienes Plan, se compara con lo que entró. ' : '') + (bud && P && pasa && N > 34 ? 'Este periodo dura ' + N + ' días y tu plan está pensado para un mes: por eso el cierre sale más alto que el presupuesto aunque gastes como siempre. ' : '') + 'Toca la gráfica para ver cada día.';
   return '<section class="card">' + conAyuda('Ritmo del gasto', '', ayuda) + verdict +
     '<div class="chart" data-kind="ritmo"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + (legend.length ? '<div class="legend">' + legend.join('') + '</div>' : '') +
     '<div class="cifras">' + cifras + '</div>' + botones + '</section>';
@@ -2454,15 +2445,15 @@ function chartCalendario(p){
     if (i > ti) { cells += '<div class="c fut">' + d.getDate() + '</div>'; continue; }
     const pc = v ? Math.round(15 + 85 * Math.sqrt(v / max)) : 0; /* raíz: un solo día muy caro no deja pálidos a los demás */
     CH.cal.push({ title:longDate(d), rows:[[PAL.coral, 'Gastaste', money(v)], [PAL.gris, 'Movimientos', String(daily.counts[i])]] });
-    cells += '<div class="c' + (pc > 50 ? ' hi' : pc ? ' con' : '') + (iso(d) === todayS ? ' today' : '') + '" data-i="' + (CH.cal.length - 1) + '" data-day="' + iso(d) + '" role="button" tabindex="0" style="' + (v ? 'background:color-mix(in srgb,var(--coral) ' + pc + '%,var(--surface-2))' : '') + '">' + d.getDate() + (v ? '<small class="num">' + short(v).replace(' mil', '').replace(' ', '') + '</small>' : '') + '</div>';
+    cells += '<div class="c' + (pc > 50 ? ' hi' : pc ? ' con' : '') + (iso(d) === todayS ? ' today' : '') + '" data-i="' + (CH.cal.length - 1) + '" data-day="' + iso(d) + '" role="button" tabindex="0" style="' + (v ? 'background:color-mix(in srgb,var(--coral) ' + pc + '%,var(--surface-2))' : '') + '">' + d.getDate() + '</div>';
   }
   /* lo normal de cada día de la semana en este periodo y los seis anteriores; un día muy caro cuenta hasta el tope de tus días altos, para no inventar un patrón */
   const dias = []; for (const q of [p, ...previosConDatos(6)]) { const qi = todayIdx(q), dq = dailyExp(q); for (let i = 0; i <= qi; i++) { const d = new Date(q.start); d.setDate(d.getDate() + i); dias.push([d.getDay(), dq[i]]); } }
   const altos = dias.map(x => x[1]).filter(Boolean).sort((a, b) => a - b), topeD = altos.length ? altos[Math.floor((altos.length - 1) * .9)] : 0;
   const sem = [1, 2, 3, 4, 5, 6, 0].map(w => { const l = dias.filter(x => x[0] === w); return l.length ? l.reduce((a, x) => a + Math.min(x[1], topeD), 0) / l.length : 0; }), mxS = Math.max(...sem);
   return '<section class="card"><div class="card-h"><h2>Cuándo gastas</h2><span class="aside">toca un día para ver el detalle</span></div>' + '<div class="chart cal" data-kind="cal">' + cells + '</div>' +
-    (mxS > 0 ? '<div class="cal-s"><span>Lo que sueles gastar cada día de la semana</span><div>' + sem.map(v => '<div' + (v === mxS ? ' class="on"' : '') + '><i style="--v:' + (v / mxS).toFixed(2) + '"></i><small class="num">' + (v ? short(v).replace(' mil', '').replace(' ', '') : '·') + '</small></div>').join('') + '</div></div>' : '') +
-    '<div class="scale"><span>Menos</span>' + [0, 30, 55, 80, 100].map(x => '<i style="background:' + (x ? 'color-mix(in srgb,var(--coral) ' + x + '%,var(--surface-2))' : PAL.velo(.04)) + '"></i>').join('') + '<span>Más</span><span class="mm">cifras en miles</span></div></section>';
+    (mxS > 0 ? '<div class="cal-s"><span>Sueles gastar más los ' + ['lunes','martes','miércoles','jueves','viernes','sábados','domingos'][sem.indexOf(mxS)] + '</span><div>' + sem.map(v => '<div' + (v === mxS ? ' class="on"' : '') + '><i style="--v:' + (v / mxS).toFixed(2) + '"></i></div>').join('') + '</div></div>' : '') +
+    '<div class="scale"><span>Menos</span>' + [0, 30, 55, 80, 100].map(x => '<i style="background:' + (x ? 'color-mix(in srgb,var(--coral) ' + x + '%,var(--surface-2))' : PAL.velo(.04)) + '"></i>').join('') + '<span>Más</span></div></section>';
 }
 
 /* los días más caros del periodo y en qué se fue la plata; al tocar uno se abre su detalle */
@@ -2487,7 +2478,7 @@ function chartPeriodos(n = 6, W = 340, H = 214, dibujo){
   CH.cols = [];
   data.forEach((d, i) => {
     const cx = L + cw * (i + .5), pos = d.net >= 0, top = Math.min(Y(d.net), y0), h = Math.max(2, Math.abs(Y(d.net) - y0));
-    const col = pos ? PAL.verde : PAL.coral, rate = d.inc ? Math.round(d.net / d.inc * 100) : null;
+    const col = pos ? PAL.verde : PAL.coral, rate = d.inc && d.net >= -d.inc ? Math.round(d.net / d.inc * 100) : null /* si casi no entró plata, el porcentaje no dice nada */;
     g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="8" fill="' + col + '" fill-opacity="' + (d.cur && isLive ? .45 : .85) + '"' + (d.cur && isLive ? ' stroke="' + col + '" stroke-dasharray="3 3"' : '') + '/>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (pos ? top - 7 : top + h + 13).toFixed(1) + '" text-anchor="middle" style="fill:' + col + ';font-size:10.5px;font-weight:600">' + (pos ? '+' : '−') + short(Math.abs(d.net)) + '</text>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 21) + '" text-anchor="middle" style="' + (d.cur ? 'fill:var(--ink);font-weight:600;' : '') + 'font-size:11px">' + d.l + (d.cur && isLive ? '*' : '') + '</text>';
@@ -5889,6 +5880,7 @@ function patrimonioSvg(){
 }
 const QUEDA = { W:760, H:230, n:12 }, quedaSvg = () => chartPeriodos(QUEDA.n, QUEDA.W, QUEDA.H, true);
 function anchasAjustar(){
+  document.querySelectorAll('.larga .xscroll').forEach(x => { const w = x.clientWidth; x.style.setProperty('--cq', w / 100 + 'px'); x.dataset.a = [940, 760, 600, 520, 480].filter(a => w <= a).join(' '); });
   for (const [k, d, f] of [['patri', PATRI, patrimonioSvg], ['cols', QUEDA, quedaSvg]]) {
     const c = document.querySelector('.ancha .chart[data-kind="' + k + '"]'); if (!c) continue;
     const W = Math.max(300, Math.round(c.clientWidth)), H = Math.max(120, Math.round(c.clientHeight));
@@ -5900,7 +5892,7 @@ function quedaCard(){
   const N = QUEDA.n = xCuantos(), hoy = iso(new Date()), l = [];
   for (let k = N - 1; k >= 0; k--) { const q = period(ui.offset - k), t = totals(q); if (q.e < hoy && t.inc) l.push({ q, v:t.inc - t.exp, pct:Math.round((t.inc - t.exp) / t.inc * 100) }); }
   const mejor = l.reduce((a, x) => !a || x.v > a.v ? x : a, null), peor = l.reduce((a, x) => !a || x.v < a.v ? x : a, null), rojo = l.filter(x => x.v < 0);
-  const c = (t, x) => '<div><span>' + t + '</span><b class="num' + (x.v < 0 ? ' neg' : '') + '">' + money(x.v, true) + '</b><small class="num">' + MESL[x.q.end.getMonth()] + ', ' + x.pct + '% de lo que entró</small></div>';
+  const c = (t, x) => '<div><span>' + t + '</span><b class="num' + (x.v < 0 ? ' neg' : '') + '">' + money(x.v, true) + '</b><small class="num">' + MESL[x.q.end.getMonth()] + ', ' + (x.pct < -100 ? 'casi no entró plata' : x.pct + '% de lo que entró') + '</small></div>';
   return '<section class="card"><div class="card-h"><h2>Lo que entró menos lo que gastaste</h2><span class="aside">' + plural(N, 'periodo', 'periodos') + '</span></div><div class="cifras">' +
     (l.length ? c('El mejor mes', mejor) + c('El más ajustado', peor) + '<div><span>Gastaste de más en</span><b class="num">' + rojo.length + ' de ' + plural(l.length, 'mes', 'meses') + '</b><small>' + (rojo.length ? rojo.map(x => MES[x.q.end.getMonth()]).join(', ') : 'ninguno') + '</small></div>' : '<div><span>Aún sin periodos cerrados</span></div>') +
     '</div><div class="chart" data-kind="cols">' + quedaSvg() + '</div></section>';
