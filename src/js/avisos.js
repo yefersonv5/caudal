@@ -10,6 +10,7 @@ const AV_KINDS = [
   ['mover', 'Traslados y por confirmar', { on:true, h:'19:00' }],
   ['cierre', 'Cierre del periodo', { on:true, h:'09:00', titulo:'Cerró tu periodo', texto:'Mira cómo te fue y qué ajustar del plan.' }],
   ['intereses', 'Intereses del mes', { on:true, h:'09:00' }],
+  ['semana', 'Pago de la semana', { on:true, h:'18:00' }],
 ];
 const DIAS_CORTOS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'], DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 let AV = { on:false, busy:false, msg:'' };
@@ -24,7 +25,7 @@ function avCfg(k){
 /* un aviso de Caudal se puede eliminar de la lista (borrado) y recuperar luego desde "+ Nuevo" */
 const avBorrado = k => avCfg(k).borrado === true;
 const avOn = k => !avBorrado(k) && avCfg(k).on !== false;
-const avDeCaudal = () => AV_KINDS.filter(([k]) => k !== 'intereses' || S.settings.rate);
+const avDeCaudal = () => AV_KINDS.filter(([k]) => k === 'intereses' ? S.settings.rate : k !== 'semana' || semCfg());
 const avPropios = () => avConf().propios || [];
 /* cambia la configuración y la guarda (save reprograma los avisos y sincroniza) */
 function avGuardar(fn){ const c = JSON.parse(JSON.stringify(avConf())); c.tipos = c.tipos || {}; c.propios = c.propios || []; fn(c); S.settings.avisos = c; save(); render(); }
@@ -100,6 +101,7 @@ function avItems(){
   if (avOn('cierre')) { const p1 = period(1), C = avCfg('cierre'); add('cierre', atK(p1.start, 'cierre'), C.titulo || 'Cerró tu periodo', C.texto || 'Mira cómo te fue y qué ajustar del plan.'); }
   if (avOn('intereses') && S.settings.rate) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
     add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + m, INT_DIA), 'intereses'), 'Llegaron los intereses', 'Regístralos en Caudal con una captura de tus bolsillos.'); }
+  if (avOn('semana')) semAvisos(add, d => atK(d, 'semana'));
   /* recordatorios propios: una vez en su fecha; diarios y semanales en los próximos 14 días; mensuales, el próximo */
   for (const R of avPropios().filter(x => x.on !== false)) {
     const [h, m] = hm(R.h), k = 'propio-' + R.id, tit = R.titulo || 'Recordatorio', txt = R.texto || '';
@@ -139,6 +141,7 @@ function avResumen(k){
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
   if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';
   if (k === 'cierre') return 'El primer día del periodo nuevo, ' + h;
+  if (k === 'semana') return 'El ' + DIAS_LARGOS[semCfg().dia] + ' y al día siguiente si sigue pendiente, ' + h;
   return 'El día ' + INT_DIA + ' de cada mes, ' + h;
 }
 const repTxt = R => { const t = R.rep === 'una' ? (R.fecha ? fmtShort(parseISO(R.fecha)) : 'Sin fecha') : R.rep === 'mes' ? 'El ' + (R.dia || 1) + ' de cada mes' : R.rep === 'diario' ? 'Todos los días' : diasTxt(R.dias); return t[0].toUpperCase() + t.slice(1); };
