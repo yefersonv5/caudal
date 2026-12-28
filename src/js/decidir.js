@@ -20,8 +20,8 @@ function dcEstado(pl){
   const incB = pl.income || 0, inc = v.incB === incB ? v.inc : incB;
   return DC[pl.id] = { pl, base, amt, incB, inc, cand:v.cand || {}, comp:v.comp === 'yo' || v.comp in base ? v.comp : '', R:planReal(pl, p) };
 }
-/* los planes que se pueden acomodar: el que usas, el que viene y los borradores (los anteriores siguen en Mis planes) */
-const dcPlanes = () => { const o = { activo:0, proxima:1, borrador:2 }; return (S.plans || []).filter(v => planEstado(v) in o).sort((a, b) => o[planEstado(a)] - o[planEstado(b)]); };
+/* los planes que se pueden acomodar: el que usas, el que viene, los guardados y los borradores (los anteriores siguen en Mis planes) */
+const dcPlanes = () => { const o = { activo:0, proxima:1, guardado:2, borrador:3 }; return (S.plans || []).filter(v => planEstado(v) in o).sort((a, b) => o[planEstado(a)] - o[planEstado(b)]); };
 const dcActual = () => { const l = dcPlanes(); return l.find(v => v.id === ui.dc) || l[0] || null; };
 const dcCambios = d => d.pl.items.filter(i => d.amt[i.id] !== d.base[i.id]).length + (d.inc !== d.incB ? 1 : 0);
 /* lo que falta por repartir del ingreso; negativo si se pasa */
@@ -59,9 +59,8 @@ function vDecidir(){
   if (!pl) return head + '<section class="card"><div class="empty"><span>Primero necesitas un plan.</span><button class="btn sm" data-go="plan">Ir a Plan</button></div></section>';
   const d = dcEstado(pl), h = dcHistoria(pl); DH = { h, act };
   const tabs = '<div class="dc-tabs" role="group" aria-label="Plan que acomodas">' + dcPlanes().map(v => { const [c, t] = PL_CHIP[planEstado(v)], x = DC[v.id];
-      const bor = planEstado(v) === 'borrador';
       return '<span class="dc-tab"><button type="button" data-dcver="' + esc(v.id) + '" aria-pressed="' + (v === pl) + '"><b>' + esc(v.name || 'Plan') + '</b><span class="vchip ' + c + '">' + t + '</span><i class="dc-sin"' + (x && x.pl && dcCambios(x) ? '' : ' hidden') + ' title="Tiene cambios sin guardar"></i></button>' +
-        (bor ? '<button type="button" class="dc-x" data-dcborrar="' + esc(v.id) + '" aria-label="Eliminar ' + esc(v.name || 'borrador') + '" title="Eliminar borrador">✕</button>' : '') + '</span>'; }).join('') +
+        (esBorrador(v) ? '<button type="button" class="dc-x" data-dcborrar="' + esc(v.id) + '" aria-label="Eliminar ' + esc(v.name || 'borrador') + '" title="Eliminar">✕</button>' : '') + '</span>'; }).join('') +
     '<button type="button" data-dcnuevo>+ Nuevo borrador</button></div>';
   let filas = '';
   for (const [k, col] of CLS.concat([['_otros', PAL.gris]])) {
@@ -130,8 +129,8 @@ function dcBarra(d){
   return '<div class="dc-est"><b class="num ' + (dif < 0 ? 'neg' : '') + '">' + est + '</b><span>' + sub + '</span></div>' +
     (s ? '<button class="pill" type="button" data-dccuadrar="' + esc(s.id) + '">Llevarlo a ' + esc(partirEmoji(s.name).name) + '</button>' : dif < 0 && dcFuentes(d).some(k => d.amt[k] > 0) ? '<button class="pill" type="button" data-dcajustar>Ajustar al ingreso</button>' : '') + '<span class="dc-acc">' +
     (n ? '<button class="btn ghost sm" type="button" data-dcdeshacer>Descartar prueba</button>' : '') +
-    (act ? (n ? '<button class="btn ghost sm" type="button" data-dcaplicar>Cambiar mi plan</button><button class="btn sm" type="button" data-dcnuevo>Guardar como borrador</button>' : '')
-      : (n ? '<button class="btn sm" type="button" data-dcguardar>Guardar</button>' : '<button class="btn sm" type="button" data-pver="' + esc(pl.id) + '">Usar este plan</button>')) + '</span>';
+    (act ? (n ? '<button class="btn ghost sm" type="button" data-dcaplicar>Cambiar mi plan</button><button class="btn sm" type="button" data-dccomo>Guardar</button>' : '')
+      : (planEstado(pl) === 'borrador' ? '<button class="btn ghost sm" type="button" data-dccomo>Guardar como plan</button>' : '') + (n ? '<button class="btn sm" type="button" data-dcguardar>Guardar</button>' : '<button class="btn sm" type="button" data-pver="' + esc(pl.id) + '">Usar este plan</button>')) + '</span>';
 }
 /* ¿Es realista?: en cuántos de los últimos periodos el gasto cupo en lo que pones ahora. Primero lo más difícil */
 function dcRealista(d){
@@ -205,10 +204,16 @@ document.addEventListener('click', e => {
   if (x.dcajustar !== undefined) { dcAjustar(d); return dcListo(); }
   const limpia = () => { d.amt = { ...d.base }; d.inc = d.incB; d.tope = false; };
   if (x.dcdeshacer !== undefined) { limpia(); return dcListo(); }
-  /* un borrador nuevo sale de lo que hay en pantalla; el plan de donde salió queda como estaba */
-  if (x.dcnuevo !== undefined) { const amt = pl.items.map(i => d.amt[i.id]), b = planDuplicar(pl, borradorNombre());
-    b.income = d.inc; b.items.forEach((i, k) => i.amount = amt[k]); limpia(); ui.dc = b.id; dcGuardaPrueba(); save(); render(); return toast('«' + b.name + '» guardado. Tu plan sigue igual', 2800); }
-  if (x.dcguardar !== undefined) return dcEscribir(d, 'Borrador guardado');
+  /* un borrador (o plan guardado) nuevo sale de lo que hay en pantalla; el plan de donde salió queda como estaba */
+  const nuevo = (nombre, plan) => { const amt = pl.items.map(i => d.amt[i.id]), b = planDuplicar(pl, nombre); if (plan) b.guardado = true;
+    b.income = d.inc; b.items.forEach((i, k) => i.amount = amt[k]); limpia(); ui.dc = b.id; dcGuardaPrueba(); save(); render(); return toast('«' + b.name + '» guardado. Tu plan sigue igual', 2800); };
+  if (x.dcnuevo !== undefined) return nuevo(borradorNombre());
+  /* dejarlo listo para más adelante: un borrador se vuelve plan guardado; desde otro plan se crea aparte */
+  if (x.dccomo !== undefined) {
+    if (dcLibre(d) < 0) return toast('Te pasas de tu ingreso: ajusta la diferencia', 3200);
+    return planGuardarHoja(esBorrador(pl) ? { nombre:pl.name, hecho:n => { pl.name = n; pl.guardado = true; dcEscribir(d, '«' + n + '» quedó guardado'); } }
+      : { borr:true, hecho:(n, plan) => nuevo(plan ? n : borradorNombre(), plan) }); }
+  if (x.dcguardar !== undefined) return dcEscribir(d, 'Cambios guardados');
   /* cambiar el plan que usas: todo el ingreso debe quedar con destino (o tan suelto como estaba) y se confirma con un segundo toque */
   if (x.dcaplicar !== undefined) { const libre = dcLibre(d);
     if (libre < 0) return toast('Te pasas de tu ingreso: ajusta la diferencia', 3200);

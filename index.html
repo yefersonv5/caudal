@@ -1588,7 +1588,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228191206';
+const BUILD = '20261228191631';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -4572,7 +4572,8 @@ const fijoPaid = (s, b) => s > 0 && s >= b * 0.5;
 function fijoState(s, b){ return fijoPaid(s, b) ? ['pos', 'Pagado ✓'] : s > 0 ? ['', 'Faltan ' + money(b - s)] : ['', 'Por pagar ' + money(b)]; }
 S.plans = S.plans || [];
 
-/* borrador: plan guardado para experimentar, que no rige hasta que lo uses (columna plans.borrador) */
+/* borrador: plan que no rige hasta que lo uses (columna plans.borrador). Con guardado además (plans.guardado) ya no es una prueba:
+   es un plan que él dejó listo para más adelante. Todo lo que ignora borradores ignora también los guardados */
 const esBorrador = pl => !!(pl && pl.borrador);
 function planFor(p){
   const ps = (S.plans || []).filter(x => x.start <= p.e && !esBorrador(x)).sort((a, b) => b.start.localeCompare(a.start));
@@ -4753,7 +4754,7 @@ function newPlan(fromBudgets){
 function planSheet(pl){
   PF = pl;
   ajIniciar(pl);
-  let h = '<div class="sheet-h"><b id="sheet-title">' + esc(pl.name || 'Tu plan') + (esBorrador(pl) ? ' <span class="vchip draft">Borrador</span>' : '') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+  let h = '<div class="sheet-h"><b id="sheet-title">' + esc(pl.name || 'Tu plan') + (esBorrador(pl) ? ' <span class="vchip ' + PL_CHIP[planEstado(pl)][0] + '">' + PL_CHIP[planEstado(pl)][1] + '</span>' : '') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     ajBloque() +
     '<details class="fold"><summary>Ingreso, cuentas y Excedentes<span class="num">' + money(pl.income) + '</span></summary><div class="form">' +
     '<div class="field"><label class="label" for="p-inc">Ingreso mensual</label><input class="inp num" id="p-inc" inputmode="numeric" value="' + (pl.income ? nf.format(pl.income) : '') + '" placeholder="0"></div>' +
@@ -4767,25 +4768,26 @@ function planSheet(pl){
     '<button class="btn block" type="button" id="p-listo" data-close>Listo</button></div>';
   openSheet(h); ajRefresh();
 }
-/* ----- Mis planes: el que usas (activo), el que viene si lo programaste, los borradores para experimentar
+/* ----- Mis planes: el que usas (activo), el que viene si lo programaste, los guardados para más adelante, los borradores para experimentar
    y los anteriores. Un plan rige desde su fecha hasta que empieza el siguiente; los periodos pasados se siguen
    comparando con el que tenían. Usar un borrador lo saca de borradores; usar uno anterior crea una copia. ----- */
 const planesOrden = () => (S.plans || []).filter(x => !esBorrador(x)).sort((a, b) => a.start.localeCompare(b.start));
 const fechaLarga = ds => fmtShort(parseISO(ds)) + ' ' + ds.slice(0, 4);
 const diaAntes = ds => iso(new Date(parseISO(ds).getTime() - 864e5));
 const proxInicio = () => iso(new Date(parseISO(period(0).e).getTime() + 864e5));
-function planEstado(v){ const p0 = period(0); return esBorrador(v) ? 'borrador' : v === planFor(p0) ? 'activo' : v.start > p0.e ? 'proxima' : 'anterior'; }
-const PL_CHIP = { activo:['on', 'Activo'], proxima:['next', 'Próximo'], borrador:['draft', 'Borrador'], anterior:['', 'Anterior'] };
+function planEstado(v){ const p0 = period(0); return esBorrador(v) ? (v.guardado ? 'guardado' : 'borrador') : v === planFor(p0) ? 'activo' : v.start > p0.e ? 'proxima' : 'anterior'; }
+const PL_CHIP = { activo:['on', 'Activo'], proxima:['next', 'Próximo'], guardado:['', 'Guardado'], borrador:['draft', 'Borrador'], anterior:['', 'Anterior'] };
 function planFila(v){
   const [c, t] = PL_CHIP[planEstado(v)], vs = planesOrden(), sig = vs[vs.indexOf(v) + 1];
-  const sub = esBorrador(v) ? plural(v.items.length, 'rubro', 'rubros') + ' · sin usar' : 'Desde el ' + fechaLarga(v.start) + (sig ? ' hasta el ' + fechaLarga(diaAntes(sig.start)) : '');
+  const sub = esBorrador(v) ? plural(v.items.length, 'rubro', 'rubros') + (v.guardado ? ' · listo para usar' : ' · sin usar') : 'Desde el ' + fechaLarga(v.start) + (sig ? ' hasta el ' + fechaLarga(diaAntes(sig.start)) : '');
   return '<button class="acc ver" type="button" data-pver="' + esc(v.id) + '"><span class="nm">' + esc(v.name || 'Plan') + ' <span class="vchip ' + c + '">' + t + '</span><small>' + sub + '</small></span><span class="am num">' + money(planTotal(v)) + '</span></button>';
 }
 function misPlanes(){
   const todos = S.plans || [], est = v => planEstado(v), lista = l => '<section class="card" style="padding:4px 16px">' + l.map(planFila).join('') + '</section>';
-  const usa = todos.filter(v => ['activo', 'proxima'].includes(est(v))).sort((a, b) => a.start.localeCompare(b.start)), bor = todos.filter(v => est(v) === 'borrador'), ant = planesOrden().filter(v => est(v) === 'anterior').reverse();
+  const usa = todos.filter(v => ['activo', 'proxima'].includes(est(v))).sort((a, b) => a.start.localeCompare(b.start)), gua = todos.filter(v => est(v) === 'guardado'), bor = todos.filter(v => est(v) === 'borrador'), ant = planesOrden().filter(v => est(v) === 'anterior').reverse();
   pintarHoja('<div class="sheet-h"><b id="sheet-title">Mis planes</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     lista(usa) +
+    (gua.length ? '<span class="label">Guardados para más adelante</span>' + lista(gua) : '') +
     '<span class="label">Borradores</span>' + (bor.length ? lista(bor) : '<p class="note" style="padding:0;margin:-6px 0 0">Prueba otra forma de repartir tu plata sin tocar la que usas. Cuando te convenza, la usas desde el próximo periodo.</p>') +
     '<button class="btn ghost block" type="button" data-pnuevo>+ Nuevo borrador</button>' +
     (ant.length ? '<details class="fold"><summary>Planes anteriores<span>' + ant.length + '</span></summary><section class="card" style="padding:4px 16px;margin-top:8px">' + ant.map(planFila).join('') + '</section></details>' : '') + '</div>');
@@ -4811,6 +4813,7 @@ function planVer(id){
     '<p class="note" style="padding:0;margin:0">' + plural(v.items.length, 'rubro', 'rubros') + (esBorrador(v) ? ' · sin usar' : ' · desde el ' + fechaLarga(v.start)) + '</p></section>';
   h += '<button class="btn block' + (est === 'activo' ? ' accent' : ' ghost') + '" type="button" data-pedit="' + esc(v.id) + '">' + (est === 'activo' ? 'Editar rubros' : 'Ver y editar rubros') + '</button>';
   const mas = [];
+  if (est === 'borrador') mas.push('<button class="pill" type="button" data-pguardar="' + esc(v.id) + '">Guardar como plan</button>');
   if (est !== 'activo') mas.push('<button class="pill" type="button" data-pusar="' + esc(v.id) + '" data-desde="este">Usar desde este periodo</button>');
   mas.push('<button class="pill" type="button" data-pdup="' + esc(v.id) + '">Duplicar como borrador</button>');
   if (est !== 'activo') mas.push('<button class="pill" type="button" data-pborrar="' + esc(v.id) + '">Eliminar</button>');
@@ -4821,18 +4824,33 @@ function borradorNombre(){ let n = 1; while (S.plans.some(v => v.name === 'Borra
 /* copia de un plan como borrador nuevo */
 function planDuplicar(v, nombre){
   const pl = { ...JSON.parse(JSON.stringify(v)), id:uid(), name:nombre, start:period(0).s };
-  pl.borrador = true; pl.items.forEach(i => i.id = uid()); S.plans.push(pl); return pl;
+  pl.borrador = true; delete pl.guardado; pl.items.forEach(i => i.id = uid()); S.plans.push(pl); return pl;
 }
-/* usar un plan desde este periodo o el próximo. Si otro plan ya empezaba ese mismo día, pasa a borradores.
-   Un borrador se usa tal cual; uno que ya rigió antes se copia, para no cambiar los periodos pasados. */
+/* ponerle nombre a lo que se guarda. o = { nombre, borr, hecho(nombre, esPlan) }; con borr también se puede dejar como borrador */
+let PG = null;
+function planGuardarHoja(o){
+  PG = o; const propio = o.nombre && !/^Borrador \d+$/.test(o.nombre), f = parseISO(proxInicio());
+  openSheet('<div class="sheet-h"><b id="sheet-title">Guardar como plan</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="pgf">' +
+    '<div class="field"><label class="label" for="pg-n">Nombre</label><input class="inp" id="pg-n" autocomplete="off" maxlength="60" value="' + esc(propio ? o.nombre : 'Plan ' + MESL[f.getMonth()] + ' ' + f.getFullYear()) + '"></div>' +
+    '<p class="note" style="padding:0">Queda guardado para más adelante y no cambia el plan que usas. Cuando llegue el momento, lo abres y tocas Usar.</p>' +
+    '<button class="btn accent block" type="submit">Guardar como plan</button>' + (o.borr ? '<button class="btn ghost block" type="submit" data-pgborr>Dejarlo como borrador</button>' : '') + '</form>');
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'pgf') return; e.preventDefault();
+  const o = PG, plan = !(e.submitter && e.submitter.dataset.pgborr !== undefined), n = $('#pg-n').value.trim(); if (!o) return;
+  if (plan && !n) return toast('Escribe un nombre');
+  PG = null; closeSheet(); o.hecho(n, plan);
+});
+/* usar un plan desde este periodo o el próximo. Si otro plan ya empezaba ese mismo día, pasa a guardados.
+   Un borrador o un guardado se usa tal cual; uno que ya rigió antes se copia, para no cambiar los periodos pasados. */
 function planUsar(v, desde){
   const ini = desde === 'este' ? period(0).s : proxInicio();
-  for (const o of S.plans) if (o !== v && !esBorrador(o) && o.start === ini) o.borrador = true;
+  for (const o of S.plans) if (o !== v && !esBorrador(o) && o.start === ini) o.borrador = o.guardado = true;
   let pl = v;
-  if (esBorrador(v)) { delete v.borrador; v.start = ini; }
+  if (esBorrador(v)) { delete v.borrador; delete v.guardado; v.start = ini; }
   else if (v.start !== ini) { pl = planDuplicar(v, v.name); delete pl.borrador; pl.start = ini; }
-  /* lo programado más adelante que este queda como borrador, para que no lo tape */
-  for (const o of S.plans) if (o !== pl && !esBorrador(o) && o.start > ini) o.borrador = true;
+  /* lo programado más adelante que este vuelve a guardados, para que no lo tape */
+  for (const o of S.plans) if (o !== pl && !esBorrador(o) && o.start > ini) o.borrador = o.guardado = true;
   save(); render(); toast('«' + (pl.name || 'Plan') + '» rige desde el ' + fechaLarga(ini), 3000); misPlanes();
 }
 
@@ -4905,6 +4923,8 @@ document.addEventListener('click', e => {
   if (d.pnuevo !== undefined) { const act = planFor(period(0)); if (!act) return;
     const pl = planDuplicar(act, borradorNombre()); save(); render(); toast('Borrador creado: cámbialo sin miedo'); return planSheet(pl); }
   if (d.pdup) { const v = S.plans.find(x => x.id === d.pdup); if (!v) return; const pl = planDuplicar(v, (v.name || 'Plan') + ' (copia)'); save(); render(); toast('Copia guardada en borradores'); return planVer(pl.id); }
+  if (d.pguardar) { const v = S.plans.find(x => x.id === d.pguardar); if (!v) return;
+    return planGuardarHoja({ nombre:v.name, hecho:n => { v.name = n; v.guardado = true; save(); render(); toast('«' + n + '» quedó guardado'); planVer(v.id); } }); }
   if (d.pusar) { const v = S.plans.find(x => x.id === d.pusar); if (v) planUsar(v, d.desde); return; }
   if (d.pborrar) { const v = S.plans.find(x => x.id === d.pborrar); if (!v) return;
     if (!el._arm) { el._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.classList.add('danger'); return; }
@@ -5368,8 +5388,8 @@ function dcEstado(pl){
   const incB = pl.income || 0, inc = v.incB === incB ? v.inc : incB;
   return DC[pl.id] = { pl, base, amt, incB, inc, cand:v.cand || {}, comp:v.comp === 'yo' || v.comp in base ? v.comp : '', R:planReal(pl, p) };
 }
-/* los planes que se pueden acomodar: el que usas, el que viene y los borradores (los anteriores siguen en Mis planes) */
-const dcPlanes = () => { const o = { activo:0, proxima:1, borrador:2 }; return (S.plans || []).filter(v => planEstado(v) in o).sort((a, b) => o[planEstado(a)] - o[planEstado(b)]); };
+/* los planes que se pueden acomodar: el que usas, el que viene, los guardados y los borradores (los anteriores siguen en Mis planes) */
+const dcPlanes = () => { const o = { activo:0, proxima:1, guardado:2, borrador:3 }; return (S.plans || []).filter(v => planEstado(v) in o).sort((a, b) => o[planEstado(a)] - o[planEstado(b)]); };
 const dcActual = () => { const l = dcPlanes(); return l.find(v => v.id === ui.dc) || l[0] || null; };
 const dcCambios = d => d.pl.items.filter(i => d.amt[i.id] !== d.base[i.id]).length + (d.inc !== d.incB ? 1 : 0);
 /* lo que falta por repartir del ingreso; negativo si se pasa */
@@ -5407,9 +5427,8 @@ function vDecidir(){
   if (!pl) return head + '<section class="card"><div class="empty"><span>Primero necesitas un plan.</span><button class="btn sm" data-go="plan">Ir a Plan</button></div></section>';
   const d = dcEstado(pl), h = dcHistoria(pl); DH = { h, act };
   const tabs = '<div class="dc-tabs" role="group" aria-label="Plan que acomodas">' + dcPlanes().map(v => { const [c, t] = PL_CHIP[planEstado(v)], x = DC[v.id];
-      const bor = planEstado(v) === 'borrador';
       return '<span class="dc-tab"><button type="button" data-dcver="' + esc(v.id) + '" aria-pressed="' + (v === pl) + '"><b>' + esc(v.name || 'Plan') + '</b><span class="vchip ' + c + '">' + t + '</span><i class="dc-sin"' + (x && x.pl && dcCambios(x) ? '' : ' hidden') + ' title="Tiene cambios sin guardar"></i></button>' +
-        (bor ? '<button type="button" class="dc-x" data-dcborrar="' + esc(v.id) + '" aria-label="Eliminar ' + esc(v.name || 'borrador') + '" title="Eliminar borrador">✕</button>' : '') + '</span>'; }).join('') +
+        (esBorrador(v) ? '<button type="button" class="dc-x" data-dcborrar="' + esc(v.id) + '" aria-label="Eliminar ' + esc(v.name || 'borrador') + '" title="Eliminar">✕</button>' : '') + '</span>'; }).join('') +
     '<button type="button" data-dcnuevo>+ Nuevo borrador</button></div>';
   let filas = '';
   for (const [k, col] of CLS.concat([['_otros', PAL.gris]])) {
@@ -5478,8 +5497,8 @@ function dcBarra(d){
   return '<div class="dc-est"><b class="num ' + (dif < 0 ? 'neg' : '') + '">' + est + '</b><span>' + sub + '</span></div>' +
     (s ? '<button class="pill" type="button" data-dccuadrar="' + esc(s.id) + '">Llevarlo a ' + esc(partirEmoji(s.name).name) + '</button>' : dif < 0 && dcFuentes(d).some(k => d.amt[k] > 0) ? '<button class="pill" type="button" data-dcajustar>Ajustar al ingreso</button>' : '') + '<span class="dc-acc">' +
     (n ? '<button class="btn ghost sm" type="button" data-dcdeshacer>Descartar prueba</button>' : '') +
-    (act ? (n ? '<button class="btn ghost sm" type="button" data-dcaplicar>Cambiar mi plan</button><button class="btn sm" type="button" data-dcnuevo>Guardar como borrador</button>' : '')
-      : (n ? '<button class="btn sm" type="button" data-dcguardar>Guardar</button>' : '<button class="btn sm" type="button" data-pver="' + esc(pl.id) + '">Usar este plan</button>')) + '</span>';
+    (act ? (n ? '<button class="btn ghost sm" type="button" data-dcaplicar>Cambiar mi plan</button><button class="btn sm" type="button" data-dccomo>Guardar</button>' : '')
+      : (planEstado(pl) === 'borrador' ? '<button class="btn ghost sm" type="button" data-dccomo>Guardar como plan</button>' : '') + (n ? '<button class="btn sm" type="button" data-dcguardar>Guardar</button>' : '<button class="btn sm" type="button" data-pver="' + esc(pl.id) + '">Usar este plan</button>')) + '</span>';
 }
 /* ¿Es realista?: en cuántos de los últimos periodos el gasto cupo en lo que pones ahora. Primero lo más difícil */
 function dcRealista(d){
@@ -5553,10 +5572,16 @@ document.addEventListener('click', e => {
   if (x.dcajustar !== undefined) { dcAjustar(d); return dcListo(); }
   const limpia = () => { d.amt = { ...d.base }; d.inc = d.incB; d.tope = false; };
   if (x.dcdeshacer !== undefined) { limpia(); return dcListo(); }
-  /* un borrador nuevo sale de lo que hay en pantalla; el plan de donde salió queda como estaba */
-  if (x.dcnuevo !== undefined) { const amt = pl.items.map(i => d.amt[i.id]), b = planDuplicar(pl, borradorNombre());
-    b.income = d.inc; b.items.forEach((i, k) => i.amount = amt[k]); limpia(); ui.dc = b.id; dcGuardaPrueba(); save(); render(); return toast('«' + b.name + '» guardado. Tu plan sigue igual', 2800); }
-  if (x.dcguardar !== undefined) return dcEscribir(d, 'Borrador guardado');
+  /* un borrador (o plan guardado) nuevo sale de lo que hay en pantalla; el plan de donde salió queda como estaba */
+  const nuevo = (nombre, plan) => { const amt = pl.items.map(i => d.amt[i.id]), b = planDuplicar(pl, nombre); if (plan) b.guardado = true;
+    b.income = d.inc; b.items.forEach((i, k) => i.amount = amt[k]); limpia(); ui.dc = b.id; dcGuardaPrueba(); save(); render(); return toast('«' + b.name + '» guardado. Tu plan sigue igual', 2800); };
+  if (x.dcnuevo !== undefined) return nuevo(borradorNombre());
+  /* dejarlo listo para más adelante: un borrador se vuelve plan guardado; desde otro plan se crea aparte */
+  if (x.dccomo !== undefined) {
+    if (dcLibre(d) < 0) return toast('Te pasas de tu ingreso: ajusta la diferencia', 3200);
+    return planGuardarHoja(esBorrador(pl) ? { nombre:pl.name, hecho:n => { pl.name = n; pl.guardado = true; dcEscribir(d, '«' + n + '» quedó guardado'); } }
+      : { borr:true, hecho:(n, plan) => nuevo(plan ? n : borradorNombre(), plan) }); }
+  if (x.dcguardar !== undefined) return dcEscribir(d, 'Cambios guardados');
   /* cambiar el plan que usas: todo el ingreso debe quedar con destino (o tan suelto como estaba) y se confirma con un segundo toque */
   if (x.dcaplicar !== undefined) { const libre = dcLibre(d);
     if (libre < 0) return toast('Te pasas de tu ingreso: ajusta la diferencia', 3200);
@@ -8201,7 +8226,7 @@ function snapshot(st){
   for (const [k, v] of Object.entries(st.budgets || {})) put('budgets', k, { category_id:k, amount:Math.round(v) });
   for (const b of st.bills || []) put('bills', b.id, { id:b.id, name:b.name, category_id:b.categoryId || null, account_id:b.accountId || null, due_day:Math.round(b.dueDay) || 1, lead:Math.round(b.lead || 0), estimate:Math.round(b.estimate || 0), active:b.active !== false, cycles:b.cycles || {}, every:Math.round(b.every || 1), anchor:b.anchor || null, url:b.url || null, ref:b.ref || null });
   for (const r of st.recurring || []) put('recurring', r.id, { id:r.id, name:r.name, amount:Math.round(r.amount || 0), type:r.type || 'gasto', day:Math.round(r.day) || 1, category_id:r.categoryId || null, account_id:r.accountId || null, active:r.active !== false, next:r.next });
-  for (const pl of st.plans || []) put('plans', pl.id, { id:pl.id, name:pl.name || null, income:Math.round(pl.income || 0), start:pl.start, from_account:pl.from || null, surplus_account:pl.surplus || null, borrador:!!pl.borrador, items:(pl.items || []).map(i => ({ id:i.id, name:i.name, amount:Math.round(i.amount || 0), cls:i.cls, cats:i.cats || [], acc:i.acc || null, ...(i.every > 1 ? { every:i.every } : {}), ...(typeof i.fijo === 'boolean' ? { fijo:i.fijo } : {}) })) });
+  for (const pl of st.plans || []) put('plans', pl.id, { id:pl.id, name:pl.name || null, income:Math.round(pl.income || 0), start:pl.start, from_account:pl.from || null, surplus_account:pl.surplus || null, borrador:!!pl.borrador, guardado:!!pl.guardado, items:(pl.items || []).map(i => ({ id:i.id, name:i.name, amount:Math.round(i.amount || 0), cls:i.cls, cats:i.cats || [], acc:i.acc || null, ...(i.every > 1 ? { every:i.every } : {}), ...(typeof i.fijo === 'boolean' ? { fijo:i.fijo } : {}) })) });
   const seen = new Set(); for (const x of st.inbox || []) { const rid = x.rowId || x.id; if (seen.has(rid)) continue; seen.add(rid); put('inbox', rid, { id:rid, raw:x.raw || null, item:x.src || x.item }); }
   return m;
 }
@@ -8216,7 +8241,7 @@ function fromRows(R){
   for (const b of R.budgets) st.budgets[b.category_id] = +b.amount;
   st.bills = R.bills.map(r => ({ id:r.id, name:r.name, categoryId:r.category_id, accountId:r.account_id, dueDay:r.due_day, lead:r.lead, estimate:+r.estimate, active:r.active, cycles:r.cycles || {}, every:+r.every || 1, anchor:r.anchor || null, url:r.url || '', ref:r.ref || '' }));
   st.recurring = R.recurring.map(r => ({ id:r.id, name:r.name, amount:+r.amount, type:r.type, day:r.day, categoryId:r.category_id, accountId:r.account_id, active:r.active, next:r.next }));
-  st.plans = (R.plans || []).map(r => ({ id:r.id, name:r.name || 'Plan', income:+r.income || 0, start:r.start, from:r.from_account || null, surplus:r.surplus_account || null, ...(r.borrador ? { borrador:true } : {}), items:Array.isArray(r.items) ? r.items : [] }));
+  st.plans = (R.plans || []).map(r => ({ id:r.id, name:r.name || 'Plan', income:+r.income || 0, start:r.start, from:r.from_account || null, surplus:r.surplus_account || null, ...(r.borrador ? { borrador:true } : {}), ...(r.guardado ? { guardado:true } : {}), items:Array.isArray(r.items) ? r.items : [] }));
   sortTx(st);
   const prev = S; S = st;
   for (const r of R.inbox) { const src = r.item || {}; if (!src.date && r.created_at) src.date = iso(new Date(r.created_at)); inboxAdd(r.id, r.raw, src, Date.parse(r.created_at) || Date.now()); }
