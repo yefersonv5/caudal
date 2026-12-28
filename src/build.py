@@ -20,7 +20,10 @@ ORDEN = [
     'detalles.js', 'tooltips.js',
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',
     'recibos.js', 'categorias.js', 'teclado.js',
-    'plan.js', 'reacomodar.js', 'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'tarjeta.js', 'cotejo.js', 'excedentes.js', 'deudas.js', 'mes.js', 'diapago.js', 'alcanza.js', 'intereses.js', 'aprendizaje.js', 'avisos.js', 'nube.js', 'clave.js',
+    'plan.js', 'reacomodar.js',
+    'decidir.js',            # acomodar los planes en computador
+    'tablero.js',            # las pestañas en computador: misma cuadrícula para todas
+    'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'tarjeta.js', 'cotejo.js', 'excedentes.js', 'deudas.js', 'mes.js', 'diapago.js', 'alcanza.js', 'intereses.js', 'aprendizaje.js', 'avisos.js', 'nube.js', 'clave.js',
     'saldos.js',             # aviso cuando una cuenta quedaría en negativo
     'registro.js',
     'rapido.js',             # registrar un gasto desde la pantalla de la clave, sin escribirla

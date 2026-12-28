@@ -1,14 +1,11 @@
-/* ---------- Explorar: análisis detallado solo en computador ---------- */
+/* ---------- análisis detallado, solo en computador: las vistas Mes a mes y Movimientos de Análisis (tbAnalisis en tablero.js) ---------- */
 ui.xopen = ui.xopen || new Set();
-function vExplorar(p){
-  let out = '<div class="hello"><h1>Explorar <em>a fondo</em></h1><p>Tus números con detalle, para revisar con calma en el computador.</p></div>';
-  out += xMonthly() + xWorth() + xExplorer();
-  return out;
-}
 
+/* cuántos periodos mostrar: hasta 12, sin los que son de antes de tu primer movimiento (mínimo 6) */
+const xCuantos = () => { const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, '9999'); let n = 6; while (n < 12 && period(ui.offset - n).e >= ini) n++; return n; };
 /* ----- 1. mes a mes por categoría ----- */
 function xMonthly(){
-  const type = ui.xmType || 'gasto', N = 12;
+  const type = ui.xmType || 'gasto', N = xCuantos();
   const ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
   const idx = t => { for (let i = 0; i < ps.length; i++) if (inP(t, ps[i])) return i; return -1; };
   const rows = {}, tot = new Array(N).fill(0);
@@ -56,7 +53,7 @@ function xCellSheet(key, i){
 }
 
 /* ----- 2. explorador de movimientos ----- */
-function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:150 }; }
+function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:50 }; }
 function xExplorer(){
   const f = ui.xf = ui.xf || xDefaults();
   const cats = '<option value="">Todas las categorías</option>' + ['gasto','ingreso'].map(ty => S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(p0 =>
@@ -95,7 +92,7 @@ function xTable(){
       '<td class="num ' + (t.type === 'ingreso' ? 'pos' : t.type === 'transferencia' ? 'muted' : '') + '">' + (t.type === 'gasto' ? '−' : t.type === 'ingreso' ? '+' : '') + money(t.amount) + '</td></tr>';
   }
   h += '</tbody></table></div>';
-  if (list.length > f.limit) h += '<button class="btn ghost block" data-xmore>Ver ' + Math.min(150, list.length - f.limit) + ' más (de ' + nf.format(list.length - f.limit) + ' restantes)</button>';
+  if (list.length > f.limit) h += '<button class="btn ghost block" data-xmore>Ver ' + Math.min(50, list.length - f.limit) + ' más (de ' + nf.format(list.length - f.limit) + ' restantes)</button>';
   if (!list.length) h += '<div class="empty">Ningún movimiento coincide con estos filtros.</div>';
   return h;
 }
@@ -110,7 +107,7 @@ function xCsv(){
 
 /* ----- 3. evolución del patrimonio ----- */
 function xWorth(){
-  const N = 12, ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
+  const N = xCuantos(), ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
   const accs = S.accounts.filter(a => !a.hidden), today = iso(new Date());
   const ends = ps.map(q => q.e < today ? q.e : today);
   const bal = ends.map(() => ({}));
@@ -160,12 +157,12 @@ document.addEventListener('click', e => {
   if (d.xopen) { ui.xopen.has(d.xopen) ? ui.xopen.delete(d.xopen) : ui.xopen.add(d.xopen); return render(); }
   if (d.xcell) { const [k, i] = d.xcell.split('|'); return xCellSheet(k, i); }
   if (d.xsort) { if (ui.xf.sort === d.xsort) ui.xf.dir *= -1; else { ui.xf.sort = d.xsort; ui.xf.dir = d.xsort === 'note' || d.xsort === 'cat' || d.xsort === 'acc' ? 1 : -1; } return xRedraw(); }
-  if (d.xmore !== undefined) { ui.xf.limit += 150; return xRedraw(); }
+  if (d.xmore !== undefined) { ui.xf.limit += 50; return xRedraw(); }
   if (d.xreset !== undefined) { ui.xf = xDefaults(); return render(); }
   if (d.xcsv !== undefined) return xCsv();
 });
 function xRedraw(){ const el = $('#xtable'); if (el) el.innerHTML = xTable(); }
 let xT = null;
-const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 150; };
+const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 50; };
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); clearTimeout(xT); xT = setTimeout(xRedraw, 220); });
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); xRedraw(); });
