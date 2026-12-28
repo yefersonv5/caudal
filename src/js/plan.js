@@ -11,7 +11,8 @@ const fijoPaid = (s, b) => s > 0 && s >= b * 0.5;
 function fijoState(s, b){ return fijoPaid(s, b) ? ['pos', 'Pagado ✓'] : s > 0 ? ['', 'Faltan ' + money(b - s)] : ['', 'Por pagar ' + money(b)]; }
 S.plans = S.plans || [];
 
-/* borrador: plan guardado para experimentar, que no rige hasta que lo uses (columna plans.borrador) */
+/* borrador: plan que no rige hasta que lo uses (columna plans.borrador). Con guardado además (plans.guardado) ya no es una prueba:
+   es un plan que él dejó listo para más adelante. Todo lo que ignora borradores ignora también los guardados */
 const esBorrador = pl => !!(pl && pl.borrador);
 function planFor(p){
   const ps = (S.plans || []).filter(x => x.start <= p.e && !esBorrador(x)).sort((a, b) => b.start.localeCompare(a.start));
@@ -192,7 +193,7 @@ function newPlan(fromBudgets){
 function planSheet(pl){
   PF = pl;
   ajIniciar(pl);
-  let h = '<div class="sheet-h"><b id="sheet-title">' + esc(pl.name || 'Tu plan') + (esBorrador(pl) ? ' <span class="vchip draft">Borrador</span>' : '') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+  let h = '<div class="sheet-h"><b id="sheet-title">' + esc(pl.name || 'Tu plan') + (esBorrador(pl) ? ' <span class="vchip ' + PL_CHIP[planEstado(pl)][0] + '">' + PL_CHIP[planEstado(pl)][1] + '</span>' : '') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     ajBloque() +
     '<details class="fold"><summary>Ingreso, cuentas y Excedentes<span class="num">' + money(pl.income) + '</span></summary><div class="form">' +
     '<div class="field"><label class="label" for="p-inc">Ingreso mensual</label><input class="inp num" id="p-inc" inputmode="numeric" value="' + (pl.income ? nf.format(pl.income) : '') + '" placeholder="0"></div>' +
@@ -206,25 +207,26 @@ function planSheet(pl){
     '<button class="btn block" type="button" id="p-listo" data-close>Listo</button></div>';
   openSheet(h); ajRefresh();
 }
-/* ----- Mis planes: el que usas (activo), el que viene si lo programaste, los borradores para experimentar
+/* ----- Mis planes: el que usas (activo), el que viene si lo programaste, los guardados para más adelante, los borradores para experimentar
    y los anteriores. Un plan rige desde su fecha hasta que empieza el siguiente; los periodos pasados se siguen
    comparando con el que tenían. Usar un borrador lo saca de borradores; usar uno anterior crea una copia. ----- */
 const planesOrden = () => (S.plans || []).filter(x => !esBorrador(x)).sort((a, b) => a.start.localeCompare(b.start));
 const fechaLarga = ds => fmtShort(parseISO(ds)) + ' ' + ds.slice(0, 4);
 const diaAntes = ds => iso(new Date(parseISO(ds).getTime() - 864e5));
 const proxInicio = () => iso(new Date(parseISO(period(0).e).getTime() + 864e5));
-function planEstado(v){ const p0 = period(0); return esBorrador(v) ? 'borrador' : v === planFor(p0) ? 'activo' : v.start > p0.e ? 'proxima' : 'anterior'; }
-const PL_CHIP = { activo:['on', 'Activo'], proxima:['next', 'Próximo'], borrador:['draft', 'Borrador'], anterior:['', 'Anterior'] };
+function planEstado(v){ const p0 = period(0); return esBorrador(v) ? (v.guardado ? 'guardado' : 'borrador') : v === planFor(p0) ? 'activo' : v.start > p0.e ? 'proxima' : 'anterior'; }
+const PL_CHIP = { activo:['on', 'Activo'], proxima:['next', 'Próximo'], guardado:['', 'Guardado'], borrador:['draft', 'Borrador'], anterior:['', 'Anterior'] };
 function planFila(v){
   const [c, t] = PL_CHIP[planEstado(v)], vs = planesOrden(), sig = vs[vs.indexOf(v) + 1];
-  const sub = esBorrador(v) ? plural(v.items.length, 'rubro', 'rubros') + ' · sin usar' : 'Desde el ' + fechaLarga(v.start) + (sig ? ' hasta el ' + fechaLarga(diaAntes(sig.start)) : '');
+  const sub = esBorrador(v) ? plural(v.items.length, 'rubro', 'rubros') + (v.guardado ? ' · listo para usar' : ' · sin usar') : 'Desde el ' + fechaLarga(v.start) + (sig ? ' hasta el ' + fechaLarga(diaAntes(sig.start)) : '');
   return '<button class="acc ver" type="button" data-pver="' + esc(v.id) + '"><span class="nm">' + esc(v.name || 'Plan') + ' <span class="vchip ' + c + '">' + t + '</span><small>' + sub + '</small></span><span class="am num">' + money(planTotal(v)) + '</span></button>';
 }
 function misPlanes(){
   const todos = S.plans || [], est = v => planEstado(v), lista = l => '<section class="card" style="padding:4px 16px">' + l.map(planFila).join('') + '</section>';
-  const usa = todos.filter(v => ['activo', 'proxima'].includes(est(v))).sort((a, b) => a.start.localeCompare(b.start)), bor = todos.filter(v => est(v) === 'borrador'), ant = planesOrden().filter(v => est(v) === 'anterior').reverse();
+  const usa = todos.filter(v => ['activo', 'proxima'].includes(est(v))).sort((a, b) => a.start.localeCompare(b.start)), gua = todos.filter(v => est(v) === 'guardado'), bor = todos.filter(v => est(v) === 'borrador'), ant = planesOrden().filter(v => est(v) === 'anterior').reverse();
   pintarHoja('<div class="sheet-h"><b id="sheet-title">Mis planes</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     lista(usa) +
+    (gua.length ? '<span class="label">Guardados para más adelante</span>' + lista(gua) : '') +
     '<span class="label">Borradores</span>' + (bor.length ? lista(bor) : '<p class="note" style="padding:0;margin:-6px 0 0">Prueba otra forma de repartir tu plata sin tocar la que usas. Cuando te convenza, la usas desde el próximo periodo.</p>') +
     '<button class="btn ghost block" type="button" data-pnuevo>+ Nuevo borrador</button>' +
     (ant.length ? '<details class="fold"><summary>Planes anteriores<span>' + ant.length + '</span></summary><section class="card" style="padding:4px 16px;margin-top:8px">' + ant.map(planFila).join('') + '</section></details>' : '') + '</div>');
@@ -250,26 +252,44 @@ function planVer(id){
     '<p class="note" style="padding:0;margin:0">' + plural(v.items.length, 'rubro', 'rubros') + (esBorrador(v) ? ' · sin usar' : ' · desde el ' + fechaLarga(v.start)) + '</p></section>';
   h += '<button class="btn block' + (est === 'activo' ? ' accent' : ' ghost') + '" type="button" data-pedit="' + esc(v.id) + '">' + (est === 'activo' ? 'Editar rubros' : 'Ver y editar rubros') + '</button>';
   const mas = [];
+  if (est === 'borrador') mas.push('<button class="pill" type="button" data-pguardar="' + esc(v.id) + '">Guardar como plan</button>');
   if (est !== 'activo') mas.push('<button class="pill" type="button" data-pusar="' + esc(v.id) + '" data-desde="este">Usar desde este periodo</button>');
   mas.push('<button class="pill" type="button" data-pdup="' + esc(v.id) + '">Duplicar como borrador</button>');
   if (est !== 'activo') mas.push('<button class="pill" type="button" data-pborrar="' + esc(v.id) + '">Eliminar</button>');
   pintarHoja(h + '<div class="pills" style="justify-content:center">' + mas.join('') + '</div></div>');
 }
+/* primer número libre: al eliminar borradores no se repiten nombres */
+function borradorNombre(){ let n = 1; while (S.plans.some(v => v.name === 'Borrador ' + n)) n++; return 'Borrador ' + n; }
 /* copia de un plan como borrador nuevo */
 function planDuplicar(v, nombre){
   const pl = { ...JSON.parse(JSON.stringify(v)), id:uid(), name:nombre, start:period(0).s };
-  pl.borrador = true; pl.items.forEach(i => i.id = uid()); S.plans.push(pl); return pl;
+  pl.borrador = true; delete pl.guardado; pl.items.forEach(i => i.id = uid()); S.plans.push(pl); return pl;
 }
-/* usar un plan desde este periodo o el próximo. Si otro plan ya empezaba ese mismo día, pasa a borradores.
-   Un borrador se usa tal cual; uno que ya rigió antes se copia, para no cambiar los periodos pasados. */
+/* ponerle nombre a lo que se guarda. o = { nombre, borr, hecho(nombre, esPlan) }; con borr también se puede dejar como borrador */
+let PG = null;
+function planGuardarHoja(o){
+  PG = o; const propio = o.nombre && !/^Borrador \d+$/.test(o.nombre), f = parseISO(proxInicio());
+  openSheet('<div class="sheet-h"><b id="sheet-title">Guardar como plan</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="pgf">' +
+    '<div class="field"><label class="label" for="pg-n">Nombre</label><input class="inp" id="pg-n" autocomplete="off" maxlength="60" value="' + esc(propio ? o.nombre : 'Plan ' + MESL[f.getMonth()] + ' ' + f.getFullYear()) + '"></div>' +
+    '<p class="note" style="padding:0">Queda guardado para más adelante y no cambia el plan que usas. Cuando llegue el momento, lo abres y tocas Usar.</p>' +
+    '<button class="btn accent block" type="submit">Guardar como plan</button>' + (o.borr ? '<button class="btn ghost block" type="submit" data-pgborr>Dejarlo como borrador</button>' : '') + '</form>');
+}
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'pgf') return; e.preventDefault();
+  const o = PG, plan = !(e.submitter && e.submitter.dataset.pgborr !== undefined), n = $('#pg-n').value.trim(); if (!o) return;
+  if (plan && !n) return toast('Escribe un nombre');
+  PG = null; closeSheet(); o.hecho(n, plan);
+});
+/* usar un plan desde este periodo o el próximo. Si otro plan ya empezaba ese mismo día, pasa a guardados.
+   Un borrador o un guardado se usa tal cual; uno que ya rigió antes se copia, para no cambiar los periodos pasados. */
 function planUsar(v, desde){
   const ini = desde === 'este' ? period(0).s : proxInicio();
-  for (const o of S.plans) if (o !== v && !esBorrador(o) && o.start === ini) o.borrador = true;
+  for (const o of S.plans) if (o !== v && !esBorrador(o) && o.start === ini) o.borrador = o.guardado = true;
   let pl = v;
-  if (esBorrador(v)) { delete v.borrador; v.start = ini; }
+  if (esBorrador(v)) { delete v.borrador; delete v.guardado; v.start = ini; }
   else if (v.start !== ini) { pl = planDuplicar(v, v.name); delete pl.borrador; pl.start = ini; }
-  /* lo programado más adelante que este queda como borrador, para que no lo tape */
-  for (const o of S.plans) if (o !== pl && !esBorrador(o) && o.start > ini) o.borrador = true;
+  /* lo programado más adelante que este vuelve a guardados, para que no lo tape */
+  for (const o of S.plans) if (o !== pl && !esBorrador(o) && o.start > ini) o.borrador = o.guardado = true;
   save(); render(); toast('«' + (pl.name || 'Plan') + '» rige desde el ' + fechaLarga(ini), 3000); misPlanes();
 }
 
@@ -340,8 +360,10 @@ document.addEventListener('click', e => {
   if (d.pvers !== undefined) return misPlanes();
   if (d.pver) return planVer(d.pver);
   if (d.pnuevo !== undefined) { const act = planFor(period(0)); if (!act) return;
-    const pl = planDuplicar(act, 'Borrador ' + (S.plans.filter(esBorrador).length + 1)); save(); render(); toast('Borrador creado: cámbialo sin miedo'); return planSheet(pl); }
+    const pl = planDuplicar(act, borradorNombre()); save(); render(); toast('Borrador creado: cámbialo sin miedo'); return planSheet(pl); }
   if (d.pdup) { const v = S.plans.find(x => x.id === d.pdup); if (!v) return; const pl = planDuplicar(v, (v.name || 'Plan') + ' (copia)'); save(); render(); toast('Copia guardada en borradores'); return planVer(pl.id); }
+  if (d.pguardar) { const v = S.plans.find(x => x.id === d.pguardar); if (!v) return;
+    return planGuardarHoja({ nombre:v.name, hecho:n => { v.name = n; v.guardado = true; save(); render(); toast('«' + n + '» quedó guardado'); planVer(v.id); } }); }
   if (d.pusar) { const v = S.plans.find(x => x.id === d.pusar); if (v) planUsar(v, d.desde); return; }
   if (d.pborrar) { const v = S.plans.find(x => x.id === d.pborrar); if (!v) return;
     if (!el._arm) { el._arm = true; el.textContent = 'Toca otra vez para eliminar'; el.classList.add('danger'); return; }
