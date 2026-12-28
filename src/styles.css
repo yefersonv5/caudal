@@ -1201,7 +1201,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .apar{margin:18px 4px -4px}
   .apar h2{font-size:19px}
   .apar p{font-size:13.5px}
-  .tb-f.ancha{--h:330px}
+  .tb-f.ancha{--h:352px}
   .ancha>.card{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 24px}
   .ancha>.card>.card-h{grid-column:1/-1}
   .ancha .chart{min-width:0;overflow:hidden}
