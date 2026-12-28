@@ -35,11 +35,17 @@ function aplicarTema(pref){
 }
 aplicarTema();
 
-/* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */
+/* tipos de movimiento: nombre, títulos del registro, flecha (como Retirar, Recargar e Intercambiar) y cls, el color de su valor:
+   gasto naranja, ingreso negro (blanco en oscuro), transferencia gris. Los rellenos son las clases .t-<tipo> de styles.css */
 const TIPOS = {
-  gasto:{ nombre:'Gasto', corto:'Gasto', nuevo:'Nuevo gasto', editar:'Editar gasto', signo:'−', icono:'<path d="M12 19V5M6 11l6-6 6 6"/>' },
-  ingreso:{ nombre:'Ingreso', corto:'Ingreso', nuevo:'Nuevo ingreso', editar:'Editar ingreso', signo:'+', icono:'<path d="M12 5v14M6 13l6 6 6-6"/>' },
-  transferencia:{ nombre:'Transferencia', corto:'Transferir', nuevo:'Nueva transferencia', editar:'Editar transferencia', signo:'', icono:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>' },
-  ajuste:{ nombre:'Ajuste', corto:'Ajuste', nuevo:'Nuevo ajuste', editar:'Editar ajuste', signo:'±', icono:'<path d="M5 12h14M12 5v14"/>' }
+  gasto:{ nombre:'Gasto', cls:'gas', corto:'Gasto', nuevo:'Nuevo gasto', editar:'Editar gasto', signo:'−', icono:'<path d="M12 19V5M6 11l6-6 6 6"/>' },
+  ingreso:{ nombre:'Ingreso', cls:'pos', corto:'Ingreso', nuevo:'Nuevo ingreso', editar:'Editar ingreso', signo:'+', icono:'<path d="M12 5v14M6 13l6 6 6-6"/>' },
+  transferencia:{ nombre:'Transferencia', cls:'mov', corto:'Transferir', nuevo:'Nueva transferencia', editar:'Editar transferencia', signo:'', icono:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>' },
+  ajuste:{ nombre:'Ajuste', cls:'muted', corto:'Ajuste', nuevo:'Nuevo ajuste', editar:'Editar ajuste', signo:'±', icono:'<path d="M5 12h14M12 5v14"/>' }
 };
 const tipoIcono = (k, s) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TIPOS[k].icono + '</svg>';
+/* clase de color del valor según su tipo; un tipo desconocido queda sin color, nunca falla */
+const tipoCls = k => TIPOS[k] ? TIPOS[k].cls : '';
+/* botones para filtrar por tipo: el elegido toma el color de su tipo */
+const filtroTipos = (attr, todo, sel, solo) => [[todo, 'Todos'], ['gasto', 'Gastos'], ['ingreso', 'Ingresos'], ['transferencia', 'Transferencias']].filter(([k]) => !solo || solo.includes(k)).map(([k, l]) =>
+  '<button type="button" class="pill' + (k && TIPOS[k] ? ' t-' + k : '') + '" ' + attr + '="' + k + '" aria-pressed="' + (sel === k) + '">' + l + '</button>').join('');

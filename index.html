@@ -76,7 +76,7 @@ d.innerHTML='<b>Caudal no pudo abrir.</b><br>Tus datos siguen en este dispositiv
   /* los mismos significados como texto y trazo */
   --tint:#FF7A33;
   --in:var(--ink);
-  --out:var(--ink);
+  --out:var(--tint);
   --move:var(--muted);
   --que:var(--ink);
   --adjust:var(--muted);
@@ -150,6 +150,11 @@ input,select,textarea{font:inherit;color:inherit}
 @media (pointer:coarse){input,select,textarea{font-size:max(16px,1em)}}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:10px}
 .num{font-variant-numeric:tabular-nums}
+/* código de colores de los movimientos, el mismo en toda la app: relleno (--tc), texto sobre él (--on-tc) y como texto (--tct).
+   Gasto en naranja, ingreso en negro (blanco en oscuro) y transferencia y ajuste en gris. Los valores usan .gas, .pos y .mov */
+.t-gasto{--tc:var(--main);--on-tc:var(--on-c);--tct:var(--out)}
+.t-ingreso{--tc:var(--ink);--on-tc:var(--bg);--tct:var(--in)}
+.t-transferencia,.t-ajuste{--tc:var(--k2);--on-tc:var(--k2t);--tct:var(--move)}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .warn{color:var(--warn)} .muted{color:var(--muted)} .gas{color:var(--out)} .mov{color:var(--move)} .que{color:var(--que)}
 .desk-only{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -240,7 +245,7 @@ body.lock>.fab{visibility:hidden}
 /* carpetas apiladas (Cuentas y presupuestos): tres grises que se alternan; la abierta, en naranja */
 .k1{--c:var(--k1);--kt:var(--k1t)} .k2{--c:var(--k2);--kt:var(--k2t)} .k3{--c:var(--k3);--kt:var(--k3t)}
 .cta.on,.bfol.on{--c:var(--main);--kt:var(--on-c)}
-.cta,.bfol{--ink:var(--kt);--muted:color-mix(in srgb,var(--kt) 78%,transparent);--line:color-mix(in srgb,var(--kt) 16%,transparent);--neg:var(--kt);--warn:var(--kt);--pos:var(--kt);color:var(--kt)}
+.cta,.bfol{--ink:var(--kt);--muted:color-mix(in srgb,var(--kt) 78%,transparent);--line:color-mix(in srgb,var(--kt) 16%,transparent);--neg:var(--kt);--warn:var(--kt);--pos:var(--kt);--out:var(--kt);--move:var(--muted);color:var(--kt)}
 .cta .fico,.bfol .fico{background:color-mix(in srgb,var(--kt) 12%,transparent);color:inherit}
 /* la pestaña y su bajada en curva son una sola pieza (máscara); el cuerpo va debajo */
 .folder::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:calc(56% + 36px);height:19px;border-radius:19px 0 0 0;background:var(--c);-webkit-mask:linear-gradient(#000 0 0) 0 0/calc(100% - 36px) 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 19' preserveAspectRatio='none'%3E%3Cpath d='M0 0C19 0 16 18 36 18V19H0Z'/%3E%3C/svg%3E") 100% 0/37px 100% no-repeat;mask:linear-gradient(#000 0 0) 0 0/calc(100% - 36px) 100% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 19' preserveAspectRatio='none'%3E%3Cpath d='M0 0C19 0 16 18 36 18V19H0Z'/%3E%3C/svg%3E") 100% 0/37px 100% no-repeat}
@@ -250,6 +255,8 @@ body.lock>.fab{visibility:hidden}
 .fico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bola);color:var(--ink);font-size:16px;font-weight:600;font-style:normal}
 .tile .fico{background:var(--main);color:var(--on-c)}
 .tile.c-gray .fico{background:var(--ink);color:var(--bg)}
+.tile[data-mesver="gasto"] .fico{background:var(--main);color:var(--on-c)}
+.tile[data-mesver="gasto"] b{color:var(--out)}
 /* emoji guardado, dibujado como ícono de línea (iconos.js) */
 .ei{width:1.3em;height:1.3em;vertical-align:-.28em;flex:none}
 .tile b{max-width:100%;margin-top:auto;padding-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(17px,5.4vw,23px);font-weight:600;line-height:1.25}
@@ -306,6 +313,7 @@ button.tile:active{filter:brightness(.94)}
 .card .pill,.card .chip,.card .seg button{background:var(--surface-3)}
 .pill{height:32px;padding-inline:13px}
 .pill[aria-pressed="true"],.pill.solid,.seg button[aria-pressed="true"],.card .pill[aria-pressed="true"],.card .pill.solid,.card .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.pill:is(.t-gasto,.t-transferencia)[aria-pressed="true"],.card .pill:is(.t-gasto,.t-transferencia)[aria-pressed="true"]{background:var(--tc);color:var(--on-tc)}
 .pill.ex{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{height:36px;padding-inline:15px}
@@ -485,7 +493,6 @@ button.cta:active{filter:brightness(.94)}
 .dayh{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0}
 .dayh .d,.dayh .n{font-size:11.5px;color:var(--muted)}
 .row{display:flex;align-items:center;gap:13px;width:100%;padding-block:9px;text-align:left}
-.ico.mov{color:var(--move)}
 .ico{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:var(--bola);color:var(--ink)}
 .rmain{flex:1;min-width:0;display:flex;flex-direction:column}
 .rmain b,.rmain span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -543,6 +550,9 @@ button.cta:active{filter:brightness(.94)}
 .goal-s{font-size:12px;color:var(--muted)}
 /* insignia de repetir en el círculo: lo registró un pago programado */
 .ico{position:relative}
+/* color por tipo en las listas: el círculo de un ingreso va lleno, el de una transferencia en gris y el de un gasto apenas teñido */
+.ico:is(.t-ingreso,.t-transferencia){background:var(--tc);color:var(--on-tc)}
+.ico.t-gasto{background:color-mix(in srgb,var(--tc) 13%,var(--bola));color:var(--tct)}
 .rep{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--main);color:var(--on-c)}
 /* porcentaje gastado de cada presupuesto */
 .bpct{display:inline-block;margin-right:7px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--surface-3);color:var(--ink)}
@@ -571,9 +581,7 @@ button.cta:active{filter:brightness(.94)}
 .qa.q4{grid-template-columns:repeat(4,1fr)}
 .qa button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--muted)}
 .qa-i{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--surface-3);color:var(--ink);font-size:19px}
-.qa [data-add="gasto"] .qa-i{background:var(--coral);color:var(--on-c)}
-.qa [data-add="ingreso"] .qa-i{background:var(--ink);color:var(--bg)}
-.qa [data-add="transferencia"] .qa-i{background:var(--k2);color:var(--k2t)}
+.qa-i:is(.t-gasto,.t-ingreso,.t-transferencia){background:var(--tc);color:var(--on-tc)}
 .qa-n{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding-inline:6px;border-radius:999px;background:var(--ambar);color:var(--on-c);font-size:11.5px;font-weight:600;line-height:20px;font-style:normal}
 /* En qué se va: fila que se abre con sus subcategorías; el aro del emoji es el color de su carpeta en el mapa */
 .catrow.plega{flex-direction:column;align-items:stretch;gap:8px}
@@ -764,11 +772,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .csel span.ch{font-size:12.5px;color:var(--tint)}
 .pendt{align-self:flex-start;max-width:100%;height:auto;min-height:32px;padding-block:6px;white-space:normal;text-align:left;color:var(--muted)}
 .pendt[aria-pressed="true"]{background:transparent;color:var(--warn);border-color:var(--warn)}
-/* registro: cada tipo pinta lo elegido con su color (--tc), con el texto que va encima (--on-tc) y su versión como texto (--tct):
-   gasto en naranja, ingreso en negro (blanco en oscuro) y transferencia y ajuste en gris */
-.sheet.t-gasto{--tc:var(--main);--on-tc:var(--on-c);--tct:var(--alert)}
-.sheet.t-ingreso{--tc:var(--ink);--on-tc:var(--bg);--tct:var(--ink)}
-.sheet.t-transferencia,.sheet.t-ajuste{--tc:var(--k2);--on-tc:var(--k2t);--tct:var(--muted)}
 .sheet[class*="t-"]{--brand:var(--tc);--on-brand:var(--on-tc)}
 .sheet-h .ttl{font-size:clamp(15.5px,4.6vw,18px)}
 .ttl{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -1047,6 +1050,7 @@ html.pinon,html.pinon body{overflow:hidden}
 .xfil .xq{grid-column:1/-1}
 .xsum{display:flex;flex-wrap:wrap;gap:8px 22px;padding:6px 0;font-size:13px;color:var(--muted)}
 .xsum b{color:var(--ink);font-weight:600}
+.xsum b.gas{color:var(--out)}
 /* de quién es la plata (dueno.js): la pregunta encima de la hoja y las etiquetas de dueño por cuenta */
 /* chat del Asistente: suelto en la página, por turnos; los anteriores van plegados y la caja de
    escribir queda fija sobre la barra. Lo tuyo en verde a la derecha; la respuesta, a todo el ancho */
@@ -1254,6 +1258,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las tablas van completas en la página */
   .larga .insight{display:none}
   .larga .xscroll{overflow-y:hidden;scrollbar-width:thin}
+  .larga:not(.lista,.partida) .xt :is(th,td){padding-inline:5px} /* las 12 columnas, el promedio y la tendencia caben en un portátil */
   .partida>.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 24px;min-height:400px}
   .partida>.card>.card-h{grid-column:1/-1}
   .partida>.card>.legend{grid-column:1}
@@ -1482,7 +1487,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228173630';
+const BUILD = '20261228173818';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1521,14 +1526,20 @@ function aplicarTema(pref){
 }
 aplicarTema();
 
-/* tipos de movimiento: nombre, títulos del registro y flecha (como Retirar, Recargar e Intercambiar) */
+/* tipos de movimiento: nombre, títulos del registro, flecha (como Retirar, Recargar e Intercambiar) y cls, el color de su valor:
+   gasto naranja, ingreso negro (blanco en oscuro), transferencia gris. Los rellenos son las clases .t-<tipo> de styles.css */
 const TIPOS = {
-  gasto:{ nombre:'Gasto', corto:'Gasto', nuevo:'Nuevo gasto', editar:'Editar gasto', signo:'−', icono:'<path d="M12 19V5M6 11l6-6 6 6"/>' },
-  ingreso:{ nombre:'Ingreso', corto:'Ingreso', nuevo:'Nuevo ingreso', editar:'Editar ingreso', signo:'+', icono:'<path d="M12 5v14M6 13l6 6 6-6"/>' },
-  transferencia:{ nombre:'Transferencia', corto:'Transferir', nuevo:'Nueva transferencia', editar:'Editar transferencia', signo:'', icono:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>' },
-  ajuste:{ nombre:'Ajuste', corto:'Ajuste', nuevo:'Nuevo ajuste', editar:'Editar ajuste', signo:'±', icono:'<path d="M5 12h14M12 5v14"/>' }
+  gasto:{ nombre:'Gasto', cls:'gas', corto:'Gasto', nuevo:'Nuevo gasto', editar:'Editar gasto', signo:'−', icono:'<path d="M12 19V5M6 11l6-6 6 6"/>' },
+  ingreso:{ nombre:'Ingreso', cls:'pos', corto:'Ingreso', nuevo:'Nuevo ingreso', editar:'Editar ingreso', signo:'+', icono:'<path d="M12 5v14M6 13l6 6 6-6"/>' },
+  transferencia:{ nombre:'Transferencia', cls:'mov', corto:'Transferir', nuevo:'Nueva transferencia', editar:'Editar transferencia', signo:'', icono:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>' },
+  ajuste:{ nombre:'Ajuste', cls:'muted', corto:'Ajuste', nuevo:'Nuevo ajuste', editar:'Editar ajuste', signo:'±', icono:'<path d="M5 12h14M12 5v14"/>' }
 };
 const tipoIcono = (k, s) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TIPOS[k].icono + '</svg>';
+/* clase de color del valor según su tipo; un tipo desconocido queda sin color, nunca falla */
+const tipoCls = k => TIPOS[k] ? TIPOS[k].cls : '';
+/* botones para filtrar por tipo: el elegido toma el color de su tipo */
+const filtroTipos = (attr, todo, sel, solo) => [[todo, 'Todos'], ['gasto', 'Gastos'], ['ingreso', 'Ingresos'], ['transferencia', 'Transferencias']].filter(([k]) => !solo || solo.includes(k)).map(([k, l]) =>
+  '<button type="button" class="pill' + (k && TIPOS[k] ? ' t-' + k : '') + '" ' + attr + '="' + k + '" aria-pressed="' + (sel === k) + '">' + l + '</button>').join('');
 
 /* Íconos de línea en lugar de emojis.
    Los emojis se siguen guardando igual en categorías, cuentas, rubros y notas (y se escriben igual en los campos):
@@ -2014,20 +2025,20 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-reintenta
 const REPITE = '<i class="rep" aria-label="Se repite"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></i>';
 const LUPA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 function txRow(t){
-  let icon, title, sub, amt, cls = '';
+  let icon, title, sub, amt; const cls = tipoCls(t.type);
   const a = accById(t.accountId);
   if (t.type === 'transferencia') {
     const b = accById(t.toAccountId);
-    icon = '<div class="ico mov"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></div>';
-    title = 'Transferencia'; sub = (a ? a.name : '?') + ' → ' + (b ? b.name : '?'); amt = money(t.amount); cls = 'mov';
+    icon = '<div class="ico t-transferencia"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg></div>';
+    title = 'Transferencia'; sub = (a ? a.name : '?') + ' → ' + (b ? b.name : '?'); amt = money(t.amount);
   } else if (t.type === 'ajuste') {
-    icon = '<div class="ico">±</div>'; title = t.src === 'cuadre' ? 'Cuadre de cuenta' : 'Ajuste de saldo'; sub = a ? a.name : ''; amt = money(t.amount, true); cls = 'muted';
+    icon = '<div class="ico">±</div>'; title = t.src === 'cuadre' ? 'Cuadre de cuenta' : 'Ajuste de saldo'; sub = a ? a.name : ''; amt = money(t.amount, true);
   } else {
     const c = cat(t.categoryId), pc = parentOf(c);
-    icon = '<div class="ico">' + esc((c && c.emoji) || (pc && pc.emoji) || '•') + '</div>';
+    icon = '<div class="ico t-' + t.type + '">' + esc((c && c.emoji) || (pc && pc.emoji) || '•') + '</div>';
     title = c ? (c.parentId && pc ? pc.name + ' · ' + c.name : c.name) : 'Sin categoría';
     sub = (a ? a.name : '') + (t.fund ? ' · se paga con ' + accShort(t.fund) : '');
-    amt = t.type === 'ingreso' ? money(t.amount, true) : money(-t.amount); cls = t.type === 'ingreso' ? 'pos' : 'gas';
+    amt = t.type === 'ingreso' ? money(t.amount, true) : money(-t.amount);
   }
   const note = t.note && t.type !== 'ajuste' ? t.note : '';
   if (t.src === 'programado') icon = icon.replace('</div>', REPITE + '</div>'); /* lo registró un pago programado */
@@ -2058,7 +2069,7 @@ function vInicio(p){
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
   const f = ui.txf || 'todos';
   out += '<section class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
-    '<div class="busca"><button type="button" class="busca-t" data-buscar>' + LUPA + '<span>Buscar por nota, categoría o cuenta</span></button></div><div class="pills tipos">' + [['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>';
+    '<div class="busca"><button type="button" class="busca-t" data-buscar>' + LUPA + '<span>Buscar por nota, categoría o cuenta</span></button></div><div class="pills tipos">' + filtroTipos('data-txf', 'todos', f) + '</div>';
   if (f !== 'todos') txs = txs.filter(t => t.type === f);
   if (ui.accFilter) { const a = accById(ui.accFilter); txs = txs.filter(t => t.accountId === ui.accFilter || t.toAccountId === ui.accFilter);
     out += '<div class="filter">Solo ' + esc(a ? a.name : 'cuenta') + '<button data-clearf aria-label="Quitar filtro">✕</button></div>'; }
@@ -2083,17 +2094,17 @@ function vInicio(p){
 /* ---------- movimientos en tabla (computador) ---------- */
 function txCells(t){
   const a = accById(t.accountId), nm = id => { const z = accById(id); return z ? accShort(z.id) : '?'; };
-  if (t.type === 'transferencia') return { ico:'⇄', desc:t.note || 'Transferencia', cat:'Transferencia', acc:nm(t.accountId) + ' → ' + nm(t.toAccountId), amt:money(t.amount), cls:'mov' };
-  if (t.type === 'ajuste') return { ico:'±', desc:t.src === 'cuadre' ? 'Cuadre de cuenta' : t.note === 'Saldo inicial' ? 'Saldo inicial' : 'Ajuste de saldo', cat:'Ajuste', acc:a ? accShort(a.id) : '', amt:money(t.amount, true), cls:'muted' };
+  if (t.type === 'transferencia') return { ico:'⇄', desc:t.note || 'Transferencia', cat:'Transferencia', acc:nm(t.accountId) + ' → ' + nm(t.toAccountId), amt:money(t.amount) };
+  if (t.type === 'ajuste') return { ico:'±', desc:t.src === 'cuadre' ? 'Cuadre de cuenta' : t.note === 'Saldo inicial' ? 'Saldo inicial' : 'Ajuste de saldo', cat:'Ajuste', acc:a ? accShort(a.id) : '', amt:money(t.amount, true) };
   const c = cat(t.categoryId), pc = parentOf(c);
   return { ico:(c && c.emoji) || (pc && pc.emoji) || '•', desc:t.note || (c ? c.name : 'Sin categoría'), cat:c ? (c.parentId && pc ? pc.name + ' › ' + c.name : c.name) : 'Sin categoría',
-    acc:(a ? accShort(a.id) : '') + (t.fund ? ' · con ' + accShort(t.fund) : ''), amt:t.type === 'ingreso' ? money(t.amount, true) : money(-t.amount), cls:t.type === 'ingreso' ? 'pos' : 'gas' };
+    acc:(a ? accShort(a.id) : '') + (t.fund ? ' · con ' + accShort(t.fund) : ''), amt:t.type === 'ingreso' ? money(t.amount, true) : money(-t.amount) };
 }
 function txTRow(t, day){
   const x = txCells(t);
-  return '<button class="trow' + (day ? ' newday' : '') + '" data-tx="' + esc(t.id) + '"><span class="tday">' + esc(day || '') + '</span><span class="td1"><span class="ico sm">' + esc(x.ico) + '</span><span class="tdesc">' + esc(x.desc) +
+  return '<button class="trow' + (day ? ' newday' : '') + '" data-tx="' + esc(t.id) + '"><span class="tday">' + esc(day || '') + '</span><span class="td1"><span class="ico sm t-' + t.type + '">' + esc(x.ico) + '</span><span class="tdesc">' + esc(x.desc) +
     (t.pending ? '<em class="tagp">' + (t.type === 'transferencia' ? (movOmitido(t) ? 'omitido' : 'por mover') : 'por confirmar') + '</em>' : '') + (t.grp ? '<em class="tagd">÷ dividido</em>' : '') + '</span></span>' +
-    '<span class="tc">' + esc(x.cat) + '</span><span class="tc">' + esc(x.acc) + '</span><span class="tv num ' + x.cls + '">' + x.amt + '</span></button>';
+    '<span class="tc">' + esc(x.cat) + '</span><span class="tc">' + esc(x.acc) + '</span><span class="tv num ' + tipoCls(t.type) + '">' + x.amt + '</span></button>';
 }
 function txMatch(t, q){
   if (!q) return true; const x = txCells(t), d = q.replace(/[.$\s]/g, '');
@@ -2118,7 +2129,7 @@ function movsDesk(p, txs){
     filt = '<div class="filter">Solo ' + esc(a ? a.name : 'cuenta') + '<button data-clearf aria-label="Quitar filtro">✕</button></div>'; }
   MV = { p, txs };
   return '<section class="card mcard" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
-    '<div class="mtools"><div class="pills">' + [['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<button class="pill" data-txf="' + k + '" aria-pressed="' + (f === k) + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="mtools"><div class="pills">' + filtroTipos('data-txf', 'todos', f) + '</div>' +
     '<label class="msearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="txq" placeholder="Buscar nota, categoría, cuenta o valor" autocomplete="off" value="' + esc(ui.txq || '') + '"></label></div>' + filt +
     '<div class="mt-h"><span>Fecha</span><span>Descripción</span><span>Categoría</span><span>Cuenta</span><span style="text-align:right">Valor</span></div><div id="mtbody">' + movsBody(p, txs) + '</div></section>';
 }
@@ -3354,7 +3365,7 @@ function upcomingCard(){
   const today = parseISO(iso(new Date()));
   return '<section class="card"><div class="card-h"><h2>Próximos pagos</h2><button class="pill" data-go="ajustes" data-sec="recibos">Gestionar</button></div><div>' + rs.map(r => {
     const dd = Math.round((parseISO(r.next) - today) / 864e5), c = cat(r.categoryId);
-    return '<div class="row" style="cursor:default"><div class="ico">' + esc((c && c.emoji) || '•') + REPITE + '</div><div class="rmain"><b>' + esc(r.name) + '</b><span>' + (dd <= 0 ? 'Hoy' : dd === 1 ? 'Mañana' : 'En ' + dd + ' días') + ' · día ' + r.day + '</span></div><div class="ramt num"><span class="' + (r.type === 'ingreso' ? 'pos' : '') + '">' + money(r.type === 'ingreso' ? r.amount : -r.amount, r.type === 'ingreso') + '</span></div></div>';
+    return '<div class="row" style="cursor:default"><div class="ico t-' + r.type + '">' + esc((c && c.emoji) || '•') + REPITE + '</div><div class="rmain"><b>' + esc(r.name) + '</b><span>' + (dd <= 0 ? 'Hoy' : dd === 1 ? 'Mañana' : 'En ' + dd + ' días') + ' · día ' + r.day + '</span></div><div class="ramt num"><span class="' + tipoCls(r.type) + '">' + money(r.type === 'ingreso' ? r.amount : -r.amount, r.type === 'ingreso') + '</span></div></div>';
   }).join('') + '</div></section>';
 }
 function recCard(){
@@ -3526,8 +3537,8 @@ function regHTML(m, k){
   const n = txs.length;
   return '<div class="msg ai reg"><b class="reg-t">✓ ' + (n === 1 ? 'Registré 1 movimiento' : 'Registré ' + n + ' movimientos') + '</b>' +
     txs.map(t => { const c = cat(t.categoryId), ti = TIPOS[t.type];
-      return '<button class="reg-f" data-tx="' + esc(t.id) + '"><span class="ico sm">' + (c ? esc(c.emoji) : tipoIcono(t.type, 16)) + '</span><span class="reg-d"><b>' + esc(t.note || (c ? c.name : ti.nombre)) + '</b><small>' + esc((c ? c.name : ti.nombre) + ' · ' + accShort(t.accountId) + (t.date !== iso(new Date()) ? ' · ' + diaMes(parseISO(t.date)) : '')) + '</small></span>' +
-        '<b class="num' + (t.type === 'ingreso' ? ' pos' : '') + '">' + ti.signo + money(t.amount) + '</b></button>'; }).join('') +
+      return '<button class="reg-f" data-tx="' + esc(t.id) + '"><span class="ico sm t-' + t.type + '">' + (c ? esc(c.emoji) : tipoIcono(t.type, 16)) + '</span><span class="reg-d"><b>' + esc(t.note || (c ? c.name : ti.nombre)) + '</b><small>' + esc((c ? c.name : ti.nombre) + ' · ' + accShort(t.accountId) + (t.date !== iso(new Date()) ? ' · ' + diaMes(parseISO(t.date)) : '')) + '</small></span>' +
+        '<b class="num ' + ti.cls + '">' + ti.signo + money(t.amount) + '</b></button>'; }).join('') +
     (m.aviso ? '<p class="reg-a">' + esc(m.aviso) + '</p>' : '') +
     '<div class="reg-x"><span>Toca uno para corregirlo</span><button class="pill" data-askundo="' + k + '">Deshacer</button></div></div>';
 }
@@ -5381,7 +5392,7 @@ function xMonthly(tope){
     return '<td class="num xc" data-xcell="' + esc(key) + '|' + i + '" style="' + (v ? 'background:color-mix(in srgb,var(' + (type === 'gasto' ? '--coral' : '--green') + ') ' + Math.round(6 + 40 * k) + '%,transparent)' : '') + '">' + (v ? short(v) : '·') + '</td>'; };
   const sorted = Object.entries(rows).sort((a, b) => b[1].v.reduce((x, y) => x + y, 0) - a[1].v.reduce((x, y) => x + y, 0));
   const resto = tope && sorted.length > tope + 1 ? sorted.splice(tope) : [];
-  let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + [['gasto','Gastos'],['ingreso','Ingresos']].map(([k, l]) => '<button class="pill" data-xmtype="' + k + '" aria-pressed="' + (type === k) + '">' + l + '</button>').join('') + (tope ? verDetalle('.larga') : '') + '</div></div>' +
+  let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + filtroTipos('data-xmtype', '', type, ['gasto', 'ingreso']) + (tope ? verDetalle('.larga') : '') + '</div></div>' +
     '<p class="insight">Tu antiguo "Control de gastos": cada fila es una categoría y cada columna un periodo. El color es más intenso en el mes en que más gastaste en esa categoría. Toca una fila para ver sus subcategorías y una celda para ver sus movimientos.</p>' +
     '<div class="xscroll"><table class="xt"><thead><tr><th class="xl">Categoría</th>' + ps.map(q => '<th class="num">' + MES[q.end.getMonth()] + '<br><span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + '<th class="num">Promedio</th><th>Tendencia</th></tr></thead><tbody>';
   for (const [pk, r] of sorted) {
@@ -5443,13 +5454,13 @@ function xTable(){
   const f = ui.xf, list = xFiltered();
   const g = list.filter(t => t.type === 'gasto').reduce((a, t) => a + t.amount, 0), i = list.filter(t => t.type === 'ingreso').reduce((a, t) => a + t.amount, 0);
   const th = (k, l, cls) => '<th class="' + (cls || '') + '"><button data-xsort="' + k + '">' + l + (f.sort === k ? (f.dir > 0 ? ' ↑' : ' ↓') : '') + '</button></th>';
-  let h = '<div class="xsum"><span><b>' + nf.format(list.length) + '</b> movimientos</span><span>Gastos <b class="num">' + money(g) + '</b></span><span>Ingresos <b class="num">' + money(i) + '</b></span>' + (g && list.length ? '<span>Gasto promedio <b class="num">' + money(g / Math.max(1, list.filter(t => t.type === 'gasto').length)) + '</b></span>' : '') + '</div>';
+  let h = '<div class="xsum"><span><b>' + nf.format(list.length) + '</b> movimientos</span><span>Gastos <b class="num gas">' + money(g) + '</b></span><span>Ingresos <b class="num">' + money(i) + '</b></span>' + (g && list.length ? '<span>Gasto promedio <b class="num">' + money(g / Math.max(1, list.filter(t => t.type === 'gasto').length)) + '</b></span>' : '') + '</div>';
   h += '<div class="xscroll xlistwrap"><table class="xt xlist"><thead><tr>' + th('date', 'Fecha') + th('note', 'Descripción', 'xl') + th('cat', 'Categoría') + th('acc', 'Cuenta') + th('amount', 'Valor', 'num') + '</tr></thead><tbody>';
   for (const t of list.slice(0, f.limit)) {
     const c = cat(t.categoryId), pc = parentOf(c), d = parseISO(t.date);
     const catTxt = t.type === 'transferencia' ? 'Transferencia → ' + accShort(t.toAccountId) : pc ? (pc.name + (c.parentId ? ' › ' + c.name : '')) : 'Sin categoría';
     h += '<tr class="xclick" data-tx="' + esc(t.id) + '"><td class="num">' + d.getDate() + ' ' + MES[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2) + '</td><td class="xl">' + esc(t.note || '') + '</td><td>' + esc(catTxt) + '</td><td>' + esc(accShort(t.accountId)) + '</td>' +
-      '<td class="num ' + (t.type === 'ingreso' ? 'pos' : t.type === 'transferencia' ? 'muted' : '') + '">' + (t.type === 'gasto' ? '−' : t.type === 'ingreso' ? '+' : '') + money(t.amount) + '</td></tr>';
+      '<td class="num ' + tipoCls(t.type) + '">' + (t.type === 'gasto' ? '−' : t.type === 'ingreso' ? '+' : '') + money(t.amount) + '</td></tr>';
   }
   h += '</tbody></table></div>';
   if (list.length > f.limit) h += '<button class="btn ghost block" data-xmore>Ver ' + Math.min(50, list.length - f.limit) + ' más (de ' + nf.format(list.length - f.limit) + ' restantes)</button>';
@@ -7003,7 +7014,7 @@ function mesArco(used){
 }
 /* accesos rápidos de la tarjeta principal: un toque para registrar cada tipo de movimiento */
 const accesos = () => { const n = (S.bills || []).length ? billsDue() : -1;
-  return '<div class="qa' + (n >= 0 ? ' q4' : '') + '">' + ['gasto', 'ingreso', 'transferencia'].map(k => '<button type="button" data-add="' + k + '"><span class="qa-i">' + tipoIcono(k, 20) + '</span>' + TIPOS[k].corto + '</button>').join('') +
+  return '<div class="qa' + (n >= 0 ? ' q4' : '') + '">' + ['gasto', 'ingreso', 'transferencia'].map(k => '<button type="button" data-add="' + k + '"><span class="qa-i t-' + k + '">' + tipoIcono(k, 20) + '</span>' + TIPOS[k].corto + '</button>').join('') +
     (n >= 0 ? '<button type="button" data-billall><span class="qa-i">🧾' + (n ? '<i class="qa-n">' + n + '</i>' : '') + '</span>Servicios</button>' : '') + '</div>'; };
 function mesCard(p){
   const d = mesDatos(p), ahorro = Math.min(mesAhorro(p), Math.max(0, d.queda)), today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, N = daysIn(p), ti = todayIdx(p), budget = expenseBudgetTotal(p);
@@ -8993,7 +9004,7 @@ function bqDibujar(){
   const cats = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).map(c => op(c.id, c.name, BQ.cat) +
     S.categories.filter(s => s.parentId === c.id && (!s.hidden || s.id === BQ.cat)).map(s => op(s.id, '   ' + c.name + ' · ' + s.name, BQ.cat)).join('')).join('');
   box.innerHTML = '<input class="inp" id="bq-q" type="search" autocomplete="off" placeholder="Nota, categoría, cuenta o valor" aria-label="Buscar" value="' + esc(BQ.q) + '">' +
-    '<div class="pills tipos">' + [['', 'Todo'], ['gasto', 'Gastos'], ['ingreso', 'Ingresos'], ['transferencia', 'Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="pills tipos">' + filtroTipos('data-bqtipo', '', '') + '</div>' +
     '<div class="bqs">' + sel('per', 'Periodo', op('', 'Todos', BQ.per) + pers + op('fechas', 'Elegir fechas…', BQ.per)) +
     sel('cat', 'Categoría', op('', 'Todas', BQ.cat) + '<optgroup label="Gastos">' + cats('gasto') + '</optgroup><optgroup label="Ingresos">' + cats('ingreso') + '</optgroup>') +
     sel('cuenta', 'Cuenta', op('', 'Todas', BQ.cuenta) + cuentasOrden().concat(S.accounts.filter(a => a.hidden && !esDeuda(a))).map(a => op(a.id, accShort(a.id) + (a.hidden ? ' (oculta)' : ''), BQ.cuenta)).join('')) +
@@ -9002,8 +9013,8 @@ function bqDibujar(){
   bqPintar();
 }
 /* lo que suma una lista: gastos, ingresos y transferencias, solo lo que haya */
-const bqSuma = l => [['gasto', 'gas', 'Gastos', '−'], ['ingreso', 'pos', 'Ingresos', '+'], ['transferencia', '', 'Transferencias', '']]
-  .map(([k, c, n, g]) => ({ c, n, g, v:l.reduce((a, t) => a + (t.type === k ? t.amount : 0), 0) })).filter(x => x.v);
+const bqSuma = l => [['gasto', 'Gastos'], ['ingreso', 'Ingresos'], ['transferencia', 'Transferencias']]
+  .map(([k, n]) => ({ c:TIPOS[k].cls, n, g:TIPOS[k].signo, v:l.reduce((a, t) => a + (t.type === k ? t.amount : 0), 0) })).filter(x => x.v);
 function bqGrupos(l){
   const g = new Map(), pers = BQ.ver === 'periodo' ? periodosLista() : [], sinCat = t => t.type === 'transferencia' ? ['_t', 'Transferencias'] : t.type === 'ajuste' ? ['_a', 'Ajustes'] : ['_', 'Sin categoría'];
   const clave = { periodo:t => { const x = pers.find(x => inP(t, x.p)); return x ? [x.p.s, (x.o === 0 ? 'Este periodo · ' : '') + pLabel(x.p)] : ['9', 'Más adelante']; },

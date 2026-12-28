@@ -48,7 +48,7 @@ function bqDibujar(){
   const cats = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).map(c => op(c.id, c.name, BQ.cat) +
     S.categories.filter(s => s.parentId === c.id && (!s.hidden || s.id === BQ.cat)).map(s => op(s.id, '   ' + c.name + ' · ' + s.name, BQ.cat)).join('')).join('');
   box.innerHTML = '<input class="inp" id="bq-q" type="search" autocomplete="off" placeholder="Nota, categoría, cuenta o valor" aria-label="Buscar" value="' + esc(BQ.q) + '">' +
-    '<div class="pills tipos">' + [['', 'Todo'], ['gasto', 'Gastos'], ['ingreso', 'Ingresos'], ['transferencia', 'Transferencias']].map(([k, l]) => '<button type="button" class="pill" data-bqtipo="' + k + '">' + l + '</button>').join('') + '</div>' +
+    '<div class="pills tipos">' + filtroTipos('data-bqtipo', '', '') + '</div>' +
     '<div class="bqs">' + sel('per', 'Periodo', op('', 'Todos', BQ.per) + pers + op('fechas', 'Elegir fechas…', BQ.per)) +
     sel('cat', 'Categoría', op('', 'Todas', BQ.cat) + '<optgroup label="Gastos">' + cats('gasto') + '</optgroup><optgroup label="Ingresos">' + cats('ingreso') + '</optgroup>') +
     sel('cuenta', 'Cuenta', op('', 'Todas', BQ.cuenta) + cuentasOrden().concat(S.accounts.filter(a => a.hidden && !esDeuda(a))).map(a => op(a.id, accShort(a.id) + (a.hidden ? ' (oculta)' : ''), BQ.cuenta)).join('')) +
@@ -57,8 +57,8 @@ function bqDibujar(){
   bqPintar();
 }
 /* lo que suma una lista: gastos, ingresos y transferencias, solo lo que haya */
-const bqSuma = l => [['gasto', 'gas', 'Gastos', '−'], ['ingreso', 'pos', 'Ingresos', '+'], ['transferencia', '', 'Transferencias', '']]
-  .map(([k, c, n, g]) => ({ c, n, g, v:l.reduce((a, t) => a + (t.type === k ? t.amount : 0), 0) })).filter(x => x.v);
+const bqSuma = l => [['gasto', 'Gastos'], ['ingreso', 'Ingresos'], ['transferencia', 'Transferencias']]
+  .map(([k, n]) => ({ c:TIPOS[k].cls, n, g:TIPOS[k].signo, v:l.reduce((a, t) => a + (t.type === k ? t.amount : 0), 0) })).filter(x => x.v);
 function bqGrupos(l){
   const g = new Map(), pers = BQ.ver === 'periodo' ? periodosLista() : [], sinCat = t => t.type === 'transferencia' ? ['_t', 'Transferencias'] : t.type === 'ajuste' ? ['_a', 'Ajustes'] : ['_', 'Sin categoría'];
   const clave = { periodo:t => { const x = pers.find(x => inP(t, x.p)); return x ? [x.p.s, (x.o === 0 ? 'Este periodo · ' : '') + pLabel(x.p)] : ['9', 'Más adelante']; },

@@ -24,7 +24,7 @@ function xMonthly(tope){
     return '<td class="num xc" data-xcell="' + esc(key) + '|' + i + '" style="' + (v ? 'background:color-mix(in srgb,var(' + (type === 'gasto' ? '--coral' : '--green') + ') ' + Math.round(6 + 40 * k) + '%,transparent)' : '') + '">' + (v ? short(v) : '·') + '</td>'; };
   const sorted = Object.entries(rows).sort((a, b) => b[1].v.reduce((x, y) => x + y, 0) - a[1].v.reduce((x, y) => x + y, 0));
   const resto = tope && sorted.length > tope + 1 ? sorted.splice(tope) : [];
-  let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + [['gasto','Gastos'],['ingreso','Ingresos']].map(([k, l]) => '<button class="pill" data-xmtype="' + k + '" aria-pressed="' + (type === k) + '">' + l + '</button>').join('') + (tope ? verDetalle('.larga') : '') + '</div></div>' +
+  let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + filtroTipos('data-xmtype', '', type, ['gasto', 'ingreso']) + (tope ? verDetalle('.larga') : '') + '</div></div>' +
     '<p class="insight">Tu antiguo "Control de gastos": cada fila es una categoría y cada columna un periodo. El color es más intenso en el mes en que más gastaste en esa categoría. Toca una fila para ver sus subcategorías y una celda para ver sus movimientos.</p>' +
     '<div class="xscroll"><table class="xt"><thead><tr><th class="xl">Categoría</th>' + ps.map(q => '<th class="num">' + MES[q.end.getMonth()] + '<br><span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + '<th class="num">Promedio</th><th>Tendencia</th></tr></thead><tbody>';
   for (const [pk, r] of sorted) {
@@ -86,13 +86,13 @@ function xTable(){
   const f = ui.xf, list = xFiltered();
   const g = list.filter(t => t.type === 'gasto').reduce((a, t) => a + t.amount, 0), i = list.filter(t => t.type === 'ingreso').reduce((a, t) => a + t.amount, 0);
   const th = (k, l, cls) => '<th class="' + (cls || '') + '"><button data-xsort="' + k + '">' + l + (f.sort === k ? (f.dir > 0 ? ' ↑' : ' ↓') : '') + '</button></th>';
-  let h = '<div class="xsum"><span><b>' + nf.format(list.length) + '</b> movimientos</span><span>Gastos <b class="num">' + money(g) + '</b></span><span>Ingresos <b class="num">' + money(i) + '</b></span>' + (g && list.length ? '<span>Gasto promedio <b class="num">' + money(g / Math.max(1, list.filter(t => t.type === 'gasto').length)) + '</b></span>' : '') + '</div>';
+  let h = '<div class="xsum"><span><b>' + nf.format(list.length) + '</b> movimientos</span><span>Gastos <b class="num gas">' + money(g) + '</b></span><span>Ingresos <b class="num">' + money(i) + '</b></span>' + (g && list.length ? '<span>Gasto promedio <b class="num">' + money(g / Math.max(1, list.filter(t => t.type === 'gasto').length)) + '</b></span>' : '') + '</div>';
   h += '<div class="xscroll xlistwrap"><table class="xt xlist"><thead><tr>' + th('date', 'Fecha') + th('note', 'Descripción', 'xl') + th('cat', 'Categoría') + th('acc', 'Cuenta') + th('amount', 'Valor', 'num') + '</tr></thead><tbody>';
   for (const t of list.slice(0, f.limit)) {
     const c = cat(t.categoryId), pc = parentOf(c), d = parseISO(t.date);
     const catTxt = t.type === 'transferencia' ? 'Transferencia → ' + accShort(t.toAccountId) : pc ? (pc.name + (c.parentId ? ' › ' + c.name : '')) : 'Sin categoría';
     h += '<tr class="xclick" data-tx="' + esc(t.id) + '"><td class="num">' + d.getDate() + ' ' + MES[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2) + '</td><td class="xl">' + esc(t.note || '') + '</td><td>' + esc(catTxt) + '</td><td>' + esc(accShort(t.accountId)) + '</td>' +
-      '<td class="num ' + (t.type === 'ingreso' ? 'pos' : t.type === 'transferencia' ? 'muted' : '') + '">' + (t.type === 'gasto' ? '−' : t.type === 'ingreso' ? '+' : '') + money(t.amount) + '</td></tr>';
+      '<td class="num ' + tipoCls(t.type) + '">' + (t.type === 'gasto' ? '−' : t.type === 'ingreso' ? '+' : '') + money(t.amount) + '</td></tr>';
   }
   h += '</tbody></table></div>';
   if (list.length > f.limit) h += '<button class="btn ghost block" data-xmore>Ver ' + Math.min(50, list.length - f.limit) + ' más (de ' + nf.format(list.length - f.limit) + ' restantes)</button>';
