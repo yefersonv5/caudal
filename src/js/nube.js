@@ -56,15 +56,25 @@ async function fetchAll(table){
    - está en un solo lado y no estaba en la base: es nueva, se conserva;
    - está en un solo lado y sí estaba en la base: el otro lado la borró. Se borra solo si no cambió desde la base;
      si cambió, se conserva (es preferible que reaparezca algo a perder un movimiento).
-   Sin base se suma todo. */
+   Sin base se suma todo.
+   Con dos pestañas abiertas en el mismo navegador, las dos comparten lo guardado en él. Por eso la base y el "hay cambios sin
+   subir" de cada pestaña viven en su memoria (baseMem, pendMem) y lo del navegador solo se lee al abrir: con la base de otra
+   pestaña, lo borrado volvía a aparecer y lo nuevo se podía borrar (28 dic 2026). Los datos y su base se guardan siempre juntos. */
 const TABLAS = ['settings','accounts','categories','transactions','budgets','bills','recurring','inbox','plans'], BASE = 'caudal.base';
 let pulling = false, offlineHubo = false;
-const leerPend = () => { try { return localStorage.getItem(PEND) === '1'; } catch (_) { return false; } };
+const lsLee = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+let pendMem = lsLee(PEND) === '1', baseMem = null;
+try { baseMem = JSON.parse(lsLee(BASE) || 'null'); } catch (_) {}
+const leerPend = () => pendMem;
+function ponerPend(v){ pendMem = v; try { if (v) localStorage.setItem(PEND, '1'); else localStorage.removeItem(PEND); } catch (_) {} }
+/* deja en el navegador los datos de esta pestaña con su propia base */
+function baseEscribir(){ try { if (baseMem) localStorage.setItem(BASE, JSON.stringify(baseMem)); } catch (_) {} }
+function guardarAqui(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} baseEscribir(); }
 /* huella corta del contenido de una fila (para no guardar filas completas en la base) */
 const huella = v => { let h = 5381; for (let i = 0; i < v.length; i++) h = (h * 33 ^ v.charCodeAt(i)) >>> 0; return h.toString(36); };
-function baseLeer(uid){ try { const b = JSON.parse(localStorage.getItem(BASE) || 'null'); return b && b.u === uid ? b.t : null; } catch (_) { return null; } }
+const baseLeer = uid => baseMem && baseMem.u === uid ? baseMem.t : null;
 function baseGuardar(snap){ if (!session) return; const t = {}; for (const k of Object.keys(snap)) { t[k] = {}; for (const [id, v] of snap[k]) t[k][id] = huella(v); }
-  try { localStorage.setItem(BASE, JSON.stringify({ u:session.user.id, t })); } catch (_) {} }
+  baseMem = { u:session.user.id, t }; guardarAqui(); }
 const llaveFila = (t, x) => t === 'inbox' ? (x.rowId || x.id) : x.id;
 function copiarFilas(dst, src, t, keys){
   const ks = new Set(keys);
@@ -109,20 +119,20 @@ async function pull(){
     const pending = leerPend();
     let rescatados = 0;
     /* llegan tus datos y reemplazan los de ejemplo: se guardan de una vez en el celular para que la próxima apertura no espere a la nube */
-    if (remote && S.demo) { S = remote; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
+    if (remote && S.demo) { S = remote; guardarAqui(); }
     else if (remote) {
       const antes = JSON.stringify(S), m = mezclar(S, remote, baseLeer(session.user.id), pending);
       rescatados = m.n;
       if (JSON.stringify(m.st) !== antes) copiaPrevia(); /* lo de antes queda en Ajustes › Datos › Copias en este celular */
-      S = m.st; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {}
+      S = m.st; guardarAqui();
     }
     lastSnap = rsnap;
     delete S.cargando; /* cuenta nueva sin nada en la nube: ya se pueden mostrar los de ejemplo */
     completarEstado(S);
     runRecurring();
     if (S.demo && !remote) setSync('vacio');
-    else if (!remote || !snapIgual(snapshot(S), rsnap)) { try { localStorage.setItem(PEND, '1'); } catch (_) {} if (rescatados) offlineHubo = true; await pushNow(true); }
-    else { try { localStorage.removeItem(PEND); } catch (_) {} baseGuardar(rsnap); syncedAt = Date.now(); setSync('ok'); }
+    else if (!remote || !snapIgual(snapshot(S), rsnap)) { ponerPend(true); if (rescatados) offlineHubo = true; await pushNow(true); }
+    else { ponerPend(false); baseGuardar(rsnap); syncedAt = Date.now(); setSync('ok'); }
     if (billsAutoMatch()) save();
     render();
     setTimeout(autoInbox, 350);
@@ -164,7 +174,7 @@ async function pushNow(desdePull){
     }
     lastSnap = hecho; pushedAt = Date.now(); baseGuardar(hecho);
     if (fallas.length) throw fallas[0];
-    if (snapIgual(snapshot(S), snap)) { try { localStorage.removeItem(PEND); } catch (_) {} } else scheduleSync(300); /* se registró algo mientras subía */
+    if (snapIgual(snapshot(S), snap)) { ponerPend(false); } else scheduleSync(300); /* se registró algo mientras subía */
     syncedAt = Date.now(); setSync('ok');
     if (offlineHubo) { offlineHubo = false; toast('Listo: lo que anotaste sin internet ya quedó en tu nube', 3500); }
   } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); scheduleSync(30000); }
@@ -214,7 +224,7 @@ function scheduleSync(ms){ clearTimeout(syncT); syncT = setTimeout(pushNow, ms |
 /* todo lo que se guarda queda marcado como pendiente, haya o no sesión: así nunca se pisa al sincronizar */
 function afterSave(){
   if (!sb || S.demo) return;
-  try { localStorage.setItem(PEND, '1'); } catch (_) {}
+  ponerPend(true); baseEscribir();
   if (!session || navigator.onLine === false) { offlineHubo = true; setSync(session || cuentaGuardada() ? 'offline' : 'local'); if (!session) reintentarSesion(); return; }
   setSync('pendiente'); scheduleSync(250);
 }
