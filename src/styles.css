@@ -232,8 +232,8 @@ body.lock>.fab{visibility:hidden}
 .fico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bola);color:var(--ink);font-size:16px;font-weight:600;font-style:normal}
 .tile .fico{background:var(--main);color:var(--on-c)}
 .tile.c-gray .fico{background:var(--ink);color:var(--bg)}
-.tile[data-mesver="gasto"] .fico{background:var(--main);color:var(--on-c)}
-.tile[data-mesver="gasto"] b{color:var(--out)}
+.tile.c-gray[data-mesver="gasto"] .fico{background:var(--main);color:var(--on-c)}
+.tile.c-gray[data-mesver="gasto"] b{color:var(--out)}
 /* emoji guardado, dibujado como ícono de línea (iconos.js) */
 .ei{width:1.3em;height:1.3em;vertical-align:-.28em;flex:none}
 .tile b{max-width:100%;margin-top:auto;padding-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(17px,5.4vw,23px);font-weight:600;line-height:1.25}
