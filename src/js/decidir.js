@@ -85,6 +85,7 @@ function dcRefresh(){
   $('#dc-bar').innerHTML = dcBarra(d);
   const sin = document.querySelector('[data-dcver="' + CSS.escape(pl.id) + '"] .dc-sin'); if (sin) sin.hidden = !dcTocados(d).length;
   $('#dc-lado').innerHTML = dcRealista(d) + dcPeriodos(d, gas) + dcAnual(aho, usa(ah), act === pl);
+  tbAjustar();
 }
 /* a qué rubro llevar o de cuál sacar la diferencia: el que más holgura tiene sobre lo que sueles gastar */
 const dcSugerido = (dif, d) => ajSugerido(dif, DH.h.length ? { ...d, R:{ r:Object.fromEntries(d.pl.items.map(i => [i.id, dcProm(DH.h, i.id)])) } } : d);

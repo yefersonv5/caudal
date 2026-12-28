@@ -53,7 +53,7 @@ function xCellSheet(key, i){
 }
 
 /* ----- 2. explorador de movimientos ----- */
-function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:150 }; }
+function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:50 }; }
 function xExplorer(){
   const f = ui.xf = ui.xf || xDefaults();
   const cats = '<option value="">Todas las categorías</option>' + ['gasto','ingreso'].map(ty => S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(p0 =>
@@ -92,7 +92,7 @@ function xTable(){
       '<td class="num ' + (t.type === 'ingreso' ? 'pos' : t.type === 'transferencia' ? 'muted' : '') + '">' + (t.type === 'gasto' ? '−' : t.type === 'ingreso' ? '+' : '') + money(t.amount) + '</td></tr>';
   }
   h += '</tbody></table></div>';
-  if (list.length > f.limit) h += '<button class="btn ghost block" data-xmore>Ver ' + Math.min(150, list.length - f.limit) + ' más (de ' + nf.format(list.length - f.limit) + ' restantes)</button>';
+  if (list.length > f.limit) h += '<button class="btn ghost block" data-xmore>Ver ' + Math.min(50, list.length - f.limit) + ' más (de ' + nf.format(list.length - f.limit) + ' restantes)</button>';
   if (!list.length) h += '<div class="empty">Ningún movimiento coincide con estos filtros.</div>';
   return h;
 }
@@ -157,12 +157,12 @@ document.addEventListener('click', e => {
   if (d.xopen) { ui.xopen.has(d.xopen) ? ui.xopen.delete(d.xopen) : ui.xopen.add(d.xopen); return render(); }
   if (d.xcell) { const [k, i] = d.xcell.split('|'); return xCellSheet(k, i); }
   if (d.xsort) { if (ui.xf.sort === d.xsort) ui.xf.dir *= -1; else { ui.xf.sort = d.xsort; ui.xf.dir = d.xsort === 'note' || d.xsort === 'cat' || d.xsort === 'acc' ? 1 : -1; } return xRedraw(); }
-  if (d.xmore !== undefined) { ui.xf.limit += 150; return xRedraw(); }
+  if (d.xmore !== undefined) { ui.xf.limit += 50; return xRedraw(); }
   if (d.xreset !== undefined) { ui.xf = xDefaults(); return render(); }
   if (d.xcsv !== undefined) return xCsv();
 });
 function xRedraw(){ const el = $('#xtable'); if (el) el.innerHTML = xTable(); }
 let xT = null;
-const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 150; };
+const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 50; };
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); clearTimeout(xT); xT = setTimeout(xRedraw, 220); });
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); xRedraw(); });

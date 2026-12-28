@@ -1,6 +1,6 @@
 /* ---------- Tablero: las pestañas en computador ----------
    Todas comparten la misma cuadrícula: el título con sus acciones (tbCab), cuatro cifras en carpetas (tbCifras) y filas de
-   tarjetas de igual alto (tbFila). Lo que no cabe en una tarjeta se desliza por dentro: ninguna crece más que sus vecinas.
+   tarjetas de igual alto (tbFila). Lo que no cabe en una tarjeta queda tras "Ver más" (tbAjustar): ninguna crece más que sus vecinas ni se desliza por dentro.
    Aquí solo se organiza; los cálculos y las gráficas son los del celular. Las usa render() en inicio.js.
    Decidir (decidir.js) y Ajustes (ajustes.js) ya traen sus dos paneles y usan los mismos estilos (sección 9 de styles.css) */
 const tbCab = (titulo, acciones, sub) => '<div class="hello con"><div><h1>' + titulo + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acciones ? '<div class="tb-acc">' + acciones + '</div>' : '') + '</div>';
@@ -39,18 +39,19 @@ function tbInicio(p){
     tbCifras([tbCifra('gray', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbCifra('gray', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
       tbCifra(m.queda < 0 ? 'main' : 'hero', m.queda < 0 ? 'Gastaste de más' : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"'), k4]) +
     tbFila([mesCard(p), bud, atender]) +
-    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), cuentasMini(p, 8)], 'dos-uno');
+    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), cuentasMini(p, 8)], 'dos-uno movs');
 }
 
 function tbPlan(p){
   const pl = planFor(p); if (!pl) return vPlan(p);
   const R = planReal(pl, p), today = iso(new Date()), cur = today >= p.s && today <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl), prox = planesOrden().find(v => v.start > p.e);
-  const clase = (k, its) => its.length ? '<section class="card"><div class="card-h"><h2>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div>' + its.map(i => tbRubro(pl, i, p, R)).join('') + '</div></section>' : '';
+  const clase = (k, its) => its.length ? '<section class="card"><div class="card-h"><h2>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div class="tb-rs" style="--n:' + Math.min(its.length, 3) + '">' + its.map(i => tbRubro(pl, i, p, R)).join('') + '</div></section>' : '';
   return tbCab('Plan', '<button class="pill" data-pvers>' + esc(pl.name || 'Plan') + ' · Mis planes</button><button class="pill" data-pedit>Editar</button><button class="pill" data-padd>+ Rubro</button>' + (cur ? '<button class="pill solid" data-go="decidir">Acomodar en Decidir</button>' : ''),
       cur && prox ? 'Desde el ' + fechaLarga(prox.start) + ': ' + esc(prox.name || 'Plan') : '') +
     tbCifras([tbCifra(left < 0 ? 'main' : 'hero', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbCifra('gray', 'Ingreso del plan', money(pl.income), 'cada mes'),
       tbCifra('gray', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''), tbCifra(libre < 0 ? 'main' : 'gray2', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
-    tbFila([...CLS.map(([k]) => clase(k, pl.items.filter(i => i.cls === k))), clase('Otros', pl.items.filter(i => !CLS.some(c => c[0] === i.cls)))]) +
+    /* cada clasificación a lo ancho, como los grupos de Cuentas: se ven todos sus rubros sin una columna más larga que otra */
+    CLS.map(([k]) => clase(k, pl.items.filter(i => i.cls === k))).join('') + clase('Otros', pl.items.filter(i => !CLS.some(c => c[0] === i.cls))) +
     tbFila([repartirCard(pl, p, R, cur) || tbJunta('Repartir el sueldo', '', [], 'Todo repartido: cada cuenta recibió lo de su plan.'),
       tbJunta('Fuera del plan', '<span class="aside num">' + money(R.out) + '</span>', [fueraPlanCard(R), excCard(pl, p, R)], 'Todo tu gasto cae dentro de algún rubro.'), metasCard()], 'baja');
 }
@@ -94,11 +95,44 @@ function tbAsistente(){
   const lado = '<aside class="tb-lado">' + paraHoyCard() + aiCard() + '</aside>', con = aiOn() && !S.demo;
   return tbCab('Asistente') + '<div class="tb-as">' + (con ? chatCard() : '<section class="card"><div class="card-h"><h2>Conversa</h2></div><div class="empty">La conversación funciona cuando inicias sesión con tu cuenta. Tus datos de ejemplo no se le envían.</div></section>') + lado + '</div>';
 }
-/* al repintar la misma pestaña, cada tarjeta queda deslizada donde estaba. Devuelve la función que lo restaura */
-const TB_DESLIZA = '.tb-f .card, .tb-f .card > div, .setmenu, .dc-lado > .card';
-function tbPosicion(){
-  const antes = isDesk() && document.querySelector('.view.v-' + ui.view) ? [...document.querySelectorAll(TB_DESLIZA)].map(e => e.scrollTop) : [];
-  if (!antes.some(Boolean)) return () => {};
-  return () => { const l = document.querySelectorAll(TB_DESLIZA); if (l.length === antes.length) antes.forEach((y, i) => { if (y) l[i].scrollTop = y; }); };
+/* solo se mueve la página, nunca una tarjeta por dentro (Yeferson lo pidió: en el portátil el panel táctil se quedaba en los
+   recuadros). Cada tarjeta muestra las filas completas que le caben; "Ver más" abre toda su fila, y todas siguen parejas */
+const TB_FILAS = '.tb-f:not(.libre):not(.larga),.dc-lado', tbClave = i => ui.view + (ui.view === 'analisis' ? ui.anv || '' : '') + i;
+ui.tbv = ui.tbv || {}; /* fila abierta → la tarjeta donde se tocó, que lleva el "Ver menos" */
+/* esconde desde el final lo que pasa del límite; una lista o una sección se recorta por dentro. Las gráficas nunca se quitan. Devuelve cuántas filas quitó */
+function tbCorta(el, lim){
+  const l = [...el.children].map(e => ({ e, r:e.getBoundingClientRect() })).filter(x => x.r.height && !x.e.matches('.chart,.legend,.cifras,.card-h')), fuera = l.filter(x => x.r.bottom > lim);
+  let n = 0;
+  for (const { e, r } of fuera) {
+    if (r.top < lim - 40 && e.matches('div:not([class]),section,.minis,.tb-js,#mtbody')) { const k = tbCorta(e, lim); n += k; if (k && [...e.children].some(x => !x.matches('.tb-no,.card-h'))) continue; n -= k; }
+    e.classList.add('tb-no'); n++;
+  }
+  return n;
 }
+function tbAjustar(){
+  if (!isDesk()) return;
+  document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-corta').forEach(c => { c.classList.remove('tb-corta'); c.style.minHeight = ''; }); document.querySelectorAll('.tb-mas').forEach(e => e.remove());
+  document.querySelectorAll(TB_FILAS).forEach((f, i) => {
+    const k = tbClave(i), abierta = k in ui.tbv, cs = [...f.children].filter(c => c.matches('.card')).slice(0, f.matches('.dc-lado') ? 1 : 9);
+    f.classList.toggle('abierta', abierta);
+    const boton = (c, t, d) => c.insertAdjacentHTML('beforeend', '<button type="button" class="tb-mas" ' + d + '>' + t + '</button>');
+    if (abierta) { const c = cs[ui.tbv[k]] || cs[0]; if (c) boton(c, 'Ver menos', 'data-tbmenos="' + k + '"'); return; }
+    cs.forEach((c, j) => {
+      if (c.matches('.mes-c')) return; /* es una gráfica con sus cifras */
+      const caja = c.getBoundingClientRect(), lim = caja.bottom - parseFloat(getComputedStyle(c).paddingBottom);
+      if (![...c.children].some(e => { const r = e.getBoundingClientRect(); return r.height && r.bottom > lim + 2; })) return;
+      const n = tbCorta(c, lim - 36), movs = c.id === 'movs' && !ui.txq; if (!n) return;
+      c.classList.add('tb-corta'); c.style.minHeight = caja.height + 'px'; /* conserva el alto que tenía sin recortar */
+      boton(c, movs ? 'Ver los ' + MV.txs.length + ' en Análisis' : c.matches('.tb-j') ? 'Ver todo' : 'Ver ' + n + ' más', movs ? 'data-tbmovs' : 'data-tbmas="' + k + '" data-j="' + j + '"');
+    });
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tb-mas'); if (!b) return; const d = b.dataset, f = b.closest(TB_FILAS);
+  if (d.tbmovs !== undefined) { ui.xf = { ...xDefaults(), from:MV.p.s, to:MV.p.e, type:ui.txf && ui.txf !== 'todos' ? ui.txf : '', acc:ui.accFilter || '' }; ui.anv = 'movs'; return go('analisis'); }
+  if (d.tbmas) ui.tbv[d.tbmas] = +d.j; else delete ui.tbv[d.tbmenos];
+  tbAjustar(); if (f.getBoundingClientRect().top < 0) f.scrollIntoView({ block:'start' });
+});
+{ let t = 0; window.addEventListener('resize', () => { cancelAnimationFrame(t); t = requestAnimationFrame(tbAjustar); }); }
+if (document.fonts) document.fonts.ready.then(() => tbAjustar());
 const TABLERO = { inicio:tbInicio, analisis:tbAnalisis, plan:tbPlan, asistente:tbAsistente, cuentas:tbCuentas };

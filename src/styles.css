@@ -1018,8 +1018,6 @@ html.pinon,html.pinon body{overflow:hidden}
 .xt.xlist th:nth-child(2),.xt.xlist th:nth-child(3),.xt.xlist th:nth-child(4){text-align:left}
 .xt tr.xclick{cursor:pointer}
 .xt tr.xclick:hover td{background:var(--surface-2)}
-.xlistwrap{max-height:560px;overflow-y:auto}
-.xlistwrap thead th{position:sticky;top:0;z-index:1;background:var(--surface)}
 .xfil{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .xfil label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px;color:var(--muted)}
 .xfil .inp{height:40px;font-size:13px}
@@ -1137,20 +1135,30 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-k .tile b{margin:0;padding:0;font-size:22px}
   .tb-k .tile .fn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tb-k .tgo{top:50%}
-  .tb-f{display:grid;gap:16px;height:var(--h);--h:max(384px,min(460px,calc((100vh - 270px)/2)))}
+  .tb-f{display:grid;gap:16px;height:var(--h);--h:460px}
   .tb-f.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tb-f.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tb-f.n2.dos-uno{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
   .tb-f.alta{--h:max(420px,min(480px,calc((100vh - 270px)/2)))}
-  .tb-f.baja{--h:300px}
+  .tb-f.baja{--h:460px}
+  .tb-f.movs{--h:560px}
   .tb-f.libre{height:auto}
   .tb-f.larga{height:auto}
   .tb-f>*{margin:0!important;min-height:0;min-width:0}
-  .tb-f .card{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
-  /* el título queda fijo mientras el contenido se desliza */
-  .tb-f .card>.card-h{position:sticky;top:-20px;z-index:3;flex:none;min-height:32px;margin:-20px -17px 0;padding:20px 17px 8px;background:var(--surface)}
-  .tb-f .card.glow>.card-h{background:var(--surface-2)}
+  .tb-f .card{height:100%}
+  .tb-f .card>.card-h{flex:none;min-height:32px}
+  .tb-f .card>div:not([class]),.tb-f .card>:is(.tb-js,.minis,.mtools,.mt-h,.rows){flex:none}
+  .tb-f.baja{height:auto}
+  .tb-f.baja>.card{max-height:var(--h)}
+  /* lo que no cabe queda tras "Ver más" (tbAjustar); al abrirla, la fila crece y sus tarjetas siguen parejas */
+  .tb-no{display:none!important}
+  .tb-mas{position:absolute;left:17px;right:17px;bottom:14px;height:34px;border-radius:var(--r-ctl);background:var(--surface-2);font-size:12.5px;font-weight:500}
+  .tb-mas:hover{background:var(--surface-3)}
+  .abierta .tb-mas{position:static;flex:none;width:100%;margin-top:auto}
+  .tb-f.abierta{height:auto!important;min-height:var(--h);grid-template-rows:none!important;grid-auto-rows:auto!important}
+  .tb-f.abierta>*{max-height:none!important}
+  .abierta>.mes-c{justify-content:flex-start;gap:24px}
   .tb-f .card>.card-h{flex-wrap:nowrap}
   .tb-f .card-h h2{white-space:nowrap}
   .tb-f .card-h>.aside{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1181,6 +1189,10 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-r .btrack>span{display:block}
   .tb-r .bpct{width:38px;padding:0;background:none;text-align:right;font-size:12px;font-weight:600;color:var(--ink)}
   .tb-r .bpct.neg,.tb-r .bpct.warn{color:var(--tint)}
+  .tb-rs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+  .tb-rs .tb-r{padding:12px 14px;border:0;background:var(--surface-2)}
+  .tb-rs .tb-r:hover{background:var(--surface-3)}
+  .tb-rs .ico{background:var(--surface)}
   /* varias tarjetas pequeñas como secciones de una sola */
   .tb-js{display:flex;flex-direction:column}
   .tb-js>*{height:auto!important;overflow:visible!important;margin:0!important;padding:12px 0!important;gap:8px!important;border:0!important;border-radius:0!important;background:none!important}
@@ -1202,19 +1214,18 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb .mini>.sub:last-child{grid-area:grp}
   .tb-f .mcard{overflow:hidden}
   .tb-f .mcard>*{flex:none}
-  .tb-f #mtbody{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
   /* En qué se va: el mapa a la izquierda y la lista a la derecha */
-  .mapa .card:first-child:has(>[data-kind="tree"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:8px 24px;overflow:hidden}
+  .mapa .card:first-child:has(>[data-kind="tree"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:8px 24px}
+  .mapa .card:first-child>.tb-mas{left:calc(50% + 12px)}
+  .mapa.abierta .card:first-child>.tb-mas{grid-column:2}
+  .mapa.abierta .card:first-child>.chart{align-self:start;height:calc(var(--h) - 100px)}
   .mapa .card:first-child>.card-h{grid-column:1/-1}
   .mapa .card:first-child>.chart{min-height:0;align-items:center}
-  .mapa .card:first-child>.chart~div{min-height:0;overflow-y:auto;scrollbar-width:thin}
-  /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las listas largas se deslizan */
-  .larga>.card{max-height:max(480px,calc(100vh - 200px))}
+  .mapa .card:first-child>.chart~div{align-self:start}
+  /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las tablas van completas en la página */
   .larga .insight{display:none}
-  .larga .xscroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
-  .larga .xscroll thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
-  .larga>.card{overflow:hidden}
-  .partida>.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 24px;height:460px}
+  .larga .xscroll{overflow-y:hidden;scrollbar-width:thin}
+  .partida>.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 24px;min-height:400px}
   .partida>.card>.card-h{grid-column:1/-1}
   .partida>.card>.legend{grid-column:1}
   .partida>.card>.chart{grid-column:1;align-items:center}
@@ -1223,8 +1234,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .partida .xt :is(th,td){padding-inline:4px}
   .partida .xt th{font-size:12px}
   .partida .xt :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}
-  .lista>.card{height:max(480px,calc(100vh - 110px));max-height:none}
-  .lista #xtable{display:flex;flex-direction:column;flex:1;min-height:0}
   /* Cuentas: las carpetas de cada grupo en cuadrícula; la abierta ocupa su fila */
   .tb .ctas-l{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
   .tb .cta{margin:0;padding:30px 14px 16px}
@@ -1270,9 +1279,11 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .dc-sin[hidden]{display:none}
   .dc-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
   .dc-lado{display:flex;flex-direction:column;gap:16px;min-width:0;height:0;min-height:max(100%,640px)}
-  .dc-lado>.card:first-child{flex:1 1 0;min-height:150px;overflow-y:auto;scrollbar-width:thin}
+  .dc-lado>.card:first-child{flex:1 1 0;min-height:180px}
   .dc-lado>.card{flex:none;padding-block:16px;gap:10px}
   .dc-lado svg{display:block;width:100%}
+  .dc-lado.abierta{height:auto!important}
+  .dc-lado.abierta>.card:first-child{flex:1 0 auto!important;max-height:none!important}
   .dc-rub{gap:2px;overflow:visible}
   .dc-rub .pgroup{margin-top:10px}
   .dc-comp{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:12.5px;white-space:nowrap;color:var(--muted)}
@@ -1330,13 +1341,11 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .dc-an i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--surface-2)}
   .dc-an u{display:block;height:100%;border-radius:4px}
   /* Ajustes: lista a la izquierda y la sección abierta a la derecha */
-  .setdesk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;height:max(520px,calc(100vh - 160px))}
-  .setdesk aside{display:flex;flex-direction:column;gap:12px;min-height:0}
-  .setdesk #setres{flex:1;min-height:0}
-  .setdesk .setmenu{height:100%;overflow-y:auto;scrollbar-width:thin}
+  .setdesk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:start;min-height:max(520px,calc(100vh - 160px))}
+  .setdesk aside{position:sticky;top:80px;display:flex;flex-direction:column;gap:12px}
   .setdesk .setrow{width:calc(100% + 16px);margin-inline:-8px;padding:10px 8px;border-top-color:transparent;border-radius:var(--r-ctl)}
   .setdesk .setrow:hover,.setdesk .setrow[aria-current]{background:var(--surface-2)}
-  .setmain{display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;overflow-y:auto;border:1px solid var(--filo);border-radius:var(--r-card);scrollbar-width:thin}
+  .setmain{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:100%;padding:20px;border:1px solid var(--filo);border-radius:var(--r-card)}
   .setmain>.card{flex:none}
 }
 @media (min-width:860px),(min-width:640px) and (hover:hover) and (pointer:fine){
@@ -1387,6 +1396,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.n2.dos-uno,.partida>.card{grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
   .partida>.card{grid-template-rows:auto auto auto auto;max-height:none}
   .partida>.card>.xscroll{grid-column:1;grid-row:auto}
+  .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb .ctas-l{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-as{grid-template-columns:minmax(0,1fr);min-height:0}
   .tb-as>.card,.tb-as>.chatv,.tb-lado{min-height:0}

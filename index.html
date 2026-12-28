@@ -1041,8 +1041,6 @@ html.pinon,html.pinon body{overflow:hidden}
 .xt.xlist th:nth-child(2),.xt.xlist th:nth-child(3),.xt.xlist th:nth-child(4){text-align:left}
 .xt tr.xclick{cursor:pointer}
 .xt tr.xclick:hover td{background:var(--surface-2)}
-.xlistwrap{max-height:560px;overflow-y:auto}
-.xlistwrap thead th{position:sticky;top:0;z-index:1;background:var(--surface)}
 .xfil{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .xfil label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px;color:var(--muted)}
 .xfil .inp{height:40px;font-size:13px}
@@ -1160,20 +1158,30 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-k .tile b{margin:0;padding:0;font-size:22px}
   .tb-k .tile .fn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tb-k .tgo{top:50%}
-  .tb-f{display:grid;gap:16px;height:var(--h);--h:max(384px,min(460px,calc((100vh - 270px)/2)))}
+  .tb-f{display:grid;gap:16px;height:var(--h);--h:460px}
   .tb-f.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tb-f.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tb-f.n2.dos-uno{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
   .tb-f.alta{--h:max(420px,min(480px,calc((100vh - 270px)/2)))}
-  .tb-f.baja{--h:300px}
+  .tb-f.baja{--h:460px}
+  .tb-f.movs{--h:560px}
   .tb-f.libre{height:auto}
   .tb-f.larga{height:auto}
   .tb-f>*{margin:0!important;min-height:0;min-width:0}
-  .tb-f .card{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
-  /* el título queda fijo mientras el contenido se desliza */
-  .tb-f .card>.card-h{position:sticky;top:-20px;z-index:3;flex:none;min-height:32px;margin:-20px -17px 0;padding:20px 17px 8px;background:var(--surface)}
-  .tb-f .card.glow>.card-h{background:var(--surface-2)}
+  .tb-f .card{height:100%}
+  .tb-f .card>.card-h{flex:none;min-height:32px}
+  .tb-f .card>div:not([class]),.tb-f .card>:is(.tb-js,.minis,.mtools,.mt-h,.rows){flex:none}
+  .tb-f.baja{height:auto}
+  .tb-f.baja>.card{max-height:var(--h)}
+  /* lo que no cabe queda tras "Ver más" (tbAjustar); al abrirla, la fila crece y sus tarjetas siguen parejas */
+  .tb-no{display:none!important}
+  .tb-mas{position:absolute;left:17px;right:17px;bottom:14px;height:34px;border-radius:var(--r-ctl);background:var(--surface-2);font-size:12.5px;font-weight:500}
+  .tb-mas:hover{background:var(--surface-3)}
+  .abierta .tb-mas{position:static;flex:none;width:100%;margin-top:auto}
+  .tb-f.abierta{height:auto!important;min-height:var(--h);grid-template-rows:none!important;grid-auto-rows:auto!important}
+  .tb-f.abierta>*{max-height:none!important}
+  .abierta>.mes-c{justify-content:flex-start;gap:24px}
   .tb-f .card>.card-h{flex-wrap:nowrap}
   .tb-f .card-h h2{white-space:nowrap}
   .tb-f .card-h>.aside{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1204,6 +1212,10 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-r .btrack>span{display:block}
   .tb-r .bpct{width:38px;padding:0;background:none;text-align:right;font-size:12px;font-weight:600;color:var(--ink)}
   .tb-r .bpct.neg,.tb-r .bpct.warn{color:var(--tint)}
+  .tb-rs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+  .tb-rs .tb-r{padding:12px 14px;border:0;background:var(--surface-2)}
+  .tb-rs .tb-r:hover{background:var(--surface-3)}
+  .tb-rs .ico{background:var(--surface)}
   /* varias tarjetas pequeñas como secciones de una sola */
   .tb-js{display:flex;flex-direction:column}
   .tb-js>*{height:auto!important;overflow:visible!important;margin:0!important;padding:12px 0!important;gap:8px!important;border:0!important;border-radius:0!important;background:none!important}
@@ -1225,19 +1237,18 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb .mini>.sub:last-child{grid-area:grp}
   .tb-f .mcard{overflow:hidden}
   .tb-f .mcard>*{flex:none}
-  .tb-f #mtbody{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--track) transparent}
   /* En qué se va: el mapa a la izquierda y la lista a la derecha */
-  .mapa .card:first-child:has(>[data-kind="tree"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:8px 24px;overflow:hidden}
+  .mapa .card:first-child:has(>[data-kind="tree"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:8px 24px}
+  .mapa .card:first-child>.tb-mas{left:calc(50% + 12px)}
+  .mapa.abierta .card:first-child>.tb-mas{grid-column:2}
+  .mapa.abierta .card:first-child>.chart{align-self:start;height:calc(var(--h) - 100px)}
   .mapa .card:first-child>.card-h{grid-column:1/-1}
   .mapa .card:first-child>.chart{min-height:0;align-items:center}
-  .mapa .card:first-child>.chart~div{min-height:0;overflow-y:auto;scrollbar-width:thin}
-  /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las listas largas se deslizan */
-  .larga>.card{max-height:max(480px,calc(100vh - 200px))}
+  .mapa .card:first-child>.chart~div{align-self:start}
+  /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las tablas van completas en la página */
   .larga .insight{display:none}
-  .larga .xscroll{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
-  .larga .xscroll thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
-  .larga>.card{overflow:hidden}
-  .partida>.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 24px;height:460px}
+  .larga .xscroll{overflow-y:hidden;scrollbar-width:thin}
+  .partida>.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 24px;min-height:400px}
   .partida>.card>.card-h{grid-column:1/-1}
   .partida>.card>.legend{grid-column:1}
   .partida>.card>.chart{grid-column:1;align-items:center}
@@ -1246,8 +1257,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .partida .xt :is(th,td){padding-inline:4px}
   .partida .xt th{font-size:12px}
   .partida .xt :is(th,td):is(:nth-child(2),:nth-child(3)){display:none}
-  .lista>.card{height:max(480px,calc(100vh - 110px));max-height:none}
-  .lista #xtable{display:flex;flex-direction:column;flex:1;min-height:0}
   /* Cuentas: las carpetas de cada grupo en cuadrícula; la abierta ocupa su fila */
   .tb .ctas-l{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
   .tb .cta{margin:0;padding:30px 14px 16px}
@@ -1293,9 +1302,11 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .dc-sin[hidden]{display:none}
   .dc-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
   .dc-lado{display:flex;flex-direction:column;gap:16px;min-width:0;height:0;min-height:max(100%,640px)}
-  .dc-lado>.card:first-child{flex:1 1 0;min-height:150px;overflow-y:auto;scrollbar-width:thin}
+  .dc-lado>.card:first-child{flex:1 1 0;min-height:180px}
   .dc-lado>.card{flex:none;padding-block:16px;gap:10px}
   .dc-lado svg{display:block;width:100%}
+  .dc-lado.abierta{height:auto!important}
+  .dc-lado.abierta>.card:first-child{flex:1 0 auto!important;max-height:none!important}
   .dc-rub{gap:2px;overflow:visible}
   .dc-rub .pgroup{margin-top:10px}
   .dc-comp{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:12.5px;white-space:nowrap;color:var(--muted)}
@@ -1353,13 +1364,11 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .dc-an i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--surface-2)}
   .dc-an u{display:block;height:100%;border-radius:4px}
   /* Ajustes: lista a la izquierda y la sección abierta a la derecha */
-  .setdesk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;height:max(520px,calc(100vh - 160px))}
-  .setdesk aside{display:flex;flex-direction:column;gap:12px;min-height:0}
-  .setdesk #setres{flex:1;min-height:0}
-  .setdesk .setmenu{height:100%;overflow-y:auto;scrollbar-width:thin}
+  .setdesk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:start;min-height:max(520px,calc(100vh - 160px))}
+  .setdesk aside{position:sticky;top:80px;display:flex;flex-direction:column;gap:12px}
   .setdesk .setrow{width:calc(100% + 16px);margin-inline:-8px;padding:10px 8px;border-top-color:transparent;border-radius:var(--r-ctl)}
   .setdesk .setrow:hover,.setdesk .setrow[aria-current]{background:var(--surface-2)}
-  .setmain{display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;overflow-y:auto;border:1px solid var(--filo);border-radius:var(--r-card);scrollbar-width:thin}
+  .setmain{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:100%;padding:20px;border:1px solid var(--filo);border-radius:var(--r-card)}
   .setmain>.card{flex:none}
 }
 @media (min-width:860px),(min-width:640px) and (hover:hover) and (pointer:fine){
@@ -1410,6 +1419,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.n2.dos-uno,.partida>.card{grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
   .partida>.card{grid-template-rows:auto auto auto auto;max-height:none}
   .partida>.card>.xscroll{grid-column:1;grid-row:auto}
+  .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb .ctas-l{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
   .tb-as{grid-template-columns:minmax(0,1fr);min-height:0}
   .tb-as>.card,.tb-as>.chatv,.tb-lado{min-height:0}
@@ -1467,7 +1477,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228021617';
+const BUILD = '20261228024000';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1973,10 +1983,9 @@ function render(){
   const VISTAS = { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, decidir:vDecidir, cuentas:vCuentas, ajustes:vAjustes, ...(isDesk() ? TABLERO : {}) };
   if (!VISTAS[ui.view]) ui.view = 'inicio';
   tipHide();
-  const vuelve = tbPosicion();
   $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + VISTAS[ui.view](p) + '</div>';
   if (ui.view === 'decidir') dcRefresh();
-  vuelve();
+  tbAjustar();
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
@@ -2109,7 +2118,7 @@ function movsDesk(p, txs){
     '<div class="mt-h"><span>Fecha</span><span>Descripción</span><span>Categoría</span><span>Cuenta</span><span style="text-align:right">Valor</span></div><div id="mtbody">' + movsBody(p, txs) + '</div></section>';
 }
 let MV = null;
-document.addEventListener('input', e => { if (e.target.id !== 'txq' || !MV) return; ui.txq = e.target.value; const b = document.getElementById('mtbody'); if (b) b.innerHTML = movsBody(MV.p, MV.txs); });
+document.addEventListener('input', e => { if (e.target.id !== 'txq' || !MV) return; ui.txq = e.target.value; const b = document.getElementById('mtbody'); if (b) { b.innerHTML = movsBody(MV.p, MV.txs); tbAjustar(); } });
 DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', () => render()) : DESK_MQ.addListener(() => render());
 window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', window.scrollY > 40), { passive:true });
 
@@ -5030,6 +5039,7 @@ function dcRefresh(){
   $('#dc-bar').innerHTML = dcBarra(d);
   const sin = document.querySelector('[data-dcver="' + CSS.escape(pl.id) + '"] .dc-sin'); if (sin) sin.hidden = !dcTocados(d).length;
   $('#dc-lado').innerHTML = dcRealista(d) + dcPeriodos(d, gas) + dcAnual(aho, usa(ah), act === pl);
+  tbAjustar();
 }
 /* a qué rubro llevar o de cuál sacar la diferencia: el que más holgura tiene sobre lo que sueles gastar */
 const dcSugerido = (dif, d) => ajSugerido(dif, DH.h.length ? { ...d, R:{ r:Object.fromEntries(d.pl.items.map(i => [i.id, dcProm(DH.h, i.id)])) } } : d);
@@ -5099,7 +5109,7 @@ function dcEscribir(d, msg){ d.pl.items.forEach(i => i.amount = d.amt[i.id]); dc
 
 /* ---------- Tablero: las pestañas en computador ----------
    Todas comparten la misma cuadrícula: el título con sus acciones (tbCab), cuatro cifras en carpetas (tbCifras) y filas de
-   tarjetas de igual alto (tbFila). Lo que no cabe en una tarjeta se desliza por dentro: ninguna crece más que sus vecinas.
+   tarjetas de igual alto (tbFila). Lo que no cabe en una tarjeta queda tras "Ver más" (tbAjustar): ninguna crece más que sus vecinas ni se desliza por dentro.
    Aquí solo se organiza; los cálculos y las gráficas son los del celular. Las usa render() en inicio.js.
    Decidir (decidir.js) y Ajustes (ajustes.js) ya traen sus dos paneles y usan los mismos estilos (sección 9 de styles.css) */
 const tbCab = (titulo, acciones, sub) => '<div class="hello con"><div><h1>' + titulo + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (acciones ? '<div class="tb-acc">' + acciones + '</div>' : '') + '</div>';
@@ -5138,18 +5148,19 @@ function tbInicio(p){
     tbCifras([tbCifra('gray', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbCifra('gray', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
       tbCifra(m.queda < 0 ? 'main' : 'hero', m.queda < 0 ? 'Gastaste de más' : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"'), k4]) +
     tbFila([mesCard(p), bud, atender]) +
-    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), cuentasMini(p, 8)], 'dos-uno');
+    tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), cuentasMini(p, 8)], 'dos-uno movs');
 }
 
 function tbPlan(p){
   const pl = planFor(p); if (!pl) return vPlan(p);
   const R = planReal(pl, p), today = iso(new Date()), cur = today >= p.s && today <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl), prox = planesOrden().find(v => v.start > p.e);
-  const clase = (k, its) => its.length ? '<section class="card"><div class="card-h"><h2>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div>' + its.map(i => tbRubro(pl, i, p, R)).join('') + '</div></section>' : '';
+  const clase = (k, its) => its.length ? '<section class="card"><div class="card-h"><h2>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div class="tb-rs" style="--n:' + Math.min(its.length, 3) + '">' + its.map(i => tbRubro(pl, i, p, R)).join('') + '</div></section>' : '';
   return tbCab('Plan', '<button class="pill" data-pvers>' + esc(pl.name || 'Plan') + ' · Mis planes</button><button class="pill" data-pedit>Editar</button><button class="pill" data-padd>+ Rubro</button>' + (cur ? '<button class="pill solid" data-go="decidir">Acomodar en Decidir</button>' : ''),
       cur && prox ? 'Desde el ' + fechaLarga(prox.start) + ': ' + esc(prox.name || 'Plan') : '') +
     tbCifras([tbCifra(left < 0 ? 'main' : 'hero', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbCifra('gray', 'Ingreso del plan', money(pl.income), 'cada mes'),
       tbCifra('gray', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''), tbCifra(libre < 0 ? 'main' : 'gray2', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
-    tbFila([...CLS.map(([k]) => clase(k, pl.items.filter(i => i.cls === k))), clase('Otros', pl.items.filter(i => !CLS.some(c => c[0] === i.cls)))]) +
+    /* cada clasificación a lo ancho, como los grupos de Cuentas: se ven todos sus rubros sin una columna más larga que otra */
+    CLS.map(([k]) => clase(k, pl.items.filter(i => i.cls === k))).join('') + clase('Otros', pl.items.filter(i => !CLS.some(c => c[0] === i.cls))) +
     tbFila([repartirCard(pl, p, R, cur) || tbJunta('Repartir el sueldo', '', [], 'Todo repartido: cada cuenta recibió lo de su plan.'),
       tbJunta('Fuera del plan', '<span class="aside num">' + money(R.out) + '</span>', [fueraPlanCard(R), excCard(pl, p, R)], 'Todo tu gasto cae dentro de algún rubro.'), metasCard()], 'baja');
 }
@@ -5193,13 +5204,46 @@ function tbAsistente(){
   const lado = '<aside class="tb-lado">' + paraHoyCard() + aiCard() + '</aside>', con = aiOn() && !S.demo;
   return tbCab('Asistente') + '<div class="tb-as">' + (con ? chatCard() : '<section class="card"><div class="card-h"><h2>Conversa</h2></div><div class="empty">La conversación funciona cuando inicias sesión con tu cuenta. Tus datos de ejemplo no se le envían.</div></section>') + lado + '</div>';
 }
-/* al repintar la misma pestaña, cada tarjeta queda deslizada donde estaba. Devuelve la función que lo restaura */
-const TB_DESLIZA = '.tb-f .card, .tb-f .card > div, .setmenu, .dc-lado > .card';
-function tbPosicion(){
-  const antes = isDesk() && document.querySelector('.view.v-' + ui.view) ? [...document.querySelectorAll(TB_DESLIZA)].map(e => e.scrollTop) : [];
-  if (!antes.some(Boolean)) return () => {};
-  return () => { const l = document.querySelectorAll(TB_DESLIZA); if (l.length === antes.length) antes.forEach((y, i) => { if (y) l[i].scrollTop = y; }); };
+/* solo se mueve la página, nunca una tarjeta por dentro (Yeferson lo pidió: en el portátil el panel táctil se quedaba en los
+   recuadros). Cada tarjeta muestra las filas completas que le caben; "Ver más" abre toda su fila, y todas siguen parejas */
+const TB_FILAS = '.tb-f:not(.libre):not(.larga),.dc-lado', tbClave = i => ui.view + (ui.view === 'analisis' ? ui.anv || '' : '') + i;
+ui.tbv = ui.tbv || {}; /* fila abierta → la tarjeta donde se tocó, que lleva el "Ver menos" */
+/* esconde desde el final lo que pasa del límite; una lista o una sección se recorta por dentro. Las gráficas nunca se quitan. Devuelve cuántas filas quitó */
+function tbCorta(el, lim){
+  const l = [...el.children].map(e => ({ e, r:e.getBoundingClientRect() })).filter(x => x.r.height && !x.e.matches('.chart,.legend,.cifras,.card-h')), fuera = l.filter(x => x.r.bottom > lim);
+  let n = 0;
+  for (const { e, r } of fuera) {
+    if (r.top < lim - 40 && e.matches('div:not([class]),section,.minis,.tb-js,#mtbody')) { const k = tbCorta(e, lim); n += k; if (k && [...e.children].some(x => !x.matches('.tb-no,.card-h'))) continue; n -= k; }
+    e.classList.add('tb-no'); n++;
+  }
+  return n;
 }
+function tbAjustar(){
+  if (!isDesk()) return;
+  document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-corta').forEach(c => { c.classList.remove('tb-corta'); c.style.minHeight = ''; }); document.querySelectorAll('.tb-mas').forEach(e => e.remove());
+  document.querySelectorAll(TB_FILAS).forEach((f, i) => {
+    const k = tbClave(i), abierta = k in ui.tbv, cs = [...f.children].filter(c => c.matches('.card')).slice(0, f.matches('.dc-lado') ? 1 : 9);
+    f.classList.toggle('abierta', abierta);
+    const boton = (c, t, d) => c.insertAdjacentHTML('beforeend', '<button type="button" class="tb-mas" ' + d + '>' + t + '</button>');
+    if (abierta) { const c = cs[ui.tbv[k]] || cs[0]; if (c) boton(c, 'Ver menos', 'data-tbmenos="' + k + '"'); return; }
+    cs.forEach((c, j) => {
+      if (c.matches('.mes-c')) return; /* es una gráfica con sus cifras */
+      const caja = c.getBoundingClientRect(), lim = caja.bottom - parseFloat(getComputedStyle(c).paddingBottom);
+      if (![...c.children].some(e => { const r = e.getBoundingClientRect(); return r.height && r.bottom > lim + 2; })) return;
+      const n = tbCorta(c, lim - 36), movs = c.id === 'movs' && !ui.txq; if (!n) return;
+      c.classList.add('tb-corta'); c.style.minHeight = caja.height + 'px'; /* conserva el alto que tenía sin recortar */
+      boton(c, movs ? 'Ver los ' + MV.txs.length + ' en Análisis' : c.matches('.tb-j') ? 'Ver todo' : 'Ver ' + n + ' más', movs ? 'data-tbmovs' : 'data-tbmas="' + k + '" data-j="' + j + '"');
+    });
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.tb-mas'); if (!b) return; const d = b.dataset, f = b.closest(TB_FILAS);
+  if (d.tbmovs !== undefined) { ui.xf = { ...xDefaults(), from:MV.p.s, to:MV.p.e, type:ui.txf && ui.txf !== 'todos' ? ui.txf : '', acc:ui.accFilter || '' }; ui.anv = 'movs'; return go('analisis'); }
+  if (d.tbmas) ui.tbv[d.tbmas] = +d.j; else delete ui.tbv[d.tbmenos];
+  tbAjustar(); if (f.getBoundingClientRect().top < 0) f.scrollIntoView({ block:'start' });
+});
+{ let t = 0; window.addEventListener('resize', () => { cancelAnimationFrame(t); t = requestAnimationFrame(tbAjustar); }); }
+if (document.fonts) document.fonts.ready.then(() => tbAjustar());
 const TABLERO = { inicio:tbInicio, analisis:tbAnalisis, plan:tbPlan, asistente:tbAsistente, cuentas:tbCuentas };
 
 /* ---------- Preguntar: Caudal hace las cuentas, la IA interpreta ---------- */
@@ -5339,7 +5383,7 @@ function xCellSheet(key, i){
 }
 
 /* ----- 2. explorador de movimientos ----- */
-function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:150 }; }
+function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:50 }; }
 function xExplorer(){
   const f = ui.xf = ui.xf || xDefaults();
   const cats = '<option value="">Todas las categorías</option>' + ['gasto','ingreso'].map(ty => S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(p0 =>
@@ -5378,7 +5422,7 @@ function xTable(){
       '<td class="num ' + (t.type === 'ingreso' ? 'pos' : t.type === 'transferencia' ? 'muted' : '') + '">' + (t.type === 'gasto' ? '−' : t.type === 'ingreso' ? '+' : '') + money(t.amount) + '</td></tr>';
   }
   h += '</tbody></table></div>';
-  if (list.length > f.limit) h += '<button class="btn ghost block" data-xmore>Ver ' + Math.min(150, list.length - f.limit) + ' más (de ' + nf.format(list.length - f.limit) + ' restantes)</button>';
+  if (list.length > f.limit) h += '<button class="btn ghost block" data-xmore>Ver ' + Math.min(50, list.length - f.limit) + ' más (de ' + nf.format(list.length - f.limit) + ' restantes)</button>';
   if (!list.length) h += '<div class="empty">Ningún movimiento coincide con estos filtros.</div>';
   return h;
 }
@@ -5443,13 +5487,13 @@ document.addEventListener('click', e => {
   if (d.xopen) { ui.xopen.has(d.xopen) ? ui.xopen.delete(d.xopen) : ui.xopen.add(d.xopen); return render(); }
   if (d.xcell) { const [k, i] = d.xcell.split('|'); return xCellSheet(k, i); }
   if (d.xsort) { if (ui.xf.sort === d.xsort) ui.xf.dir *= -1; else { ui.xf.sort = d.xsort; ui.xf.dir = d.xsort === 'note' || d.xsort === 'cat' || d.xsort === 'acc' ? 1 : -1; } return xRedraw(); }
-  if (d.xmore !== undefined) { ui.xf.limit += 150; return xRedraw(); }
+  if (d.xmore !== undefined) { ui.xf.limit += 50; return xRedraw(); }
   if (d.xreset !== undefined) { ui.xf = xDefaults(); return render(); }
   if (d.xcsv !== undefined) return xCsv();
 });
 function xRedraw(){ const el = $('#xtable'); if (el) el.innerHTML = xTable(); }
 let xT = null;
-const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 150; };
+const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 50; };
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); clearTimeout(xT); xT = setTimeout(xRedraw, 220); });
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); xRedraw(); });
 
