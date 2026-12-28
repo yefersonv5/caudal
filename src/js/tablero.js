@@ -57,8 +57,7 @@ function tbPlan(p){
 }
 
 /* Análisis: cada vista mira un solo lapso (el periodo, el último año o los movimientos uno a uno) y adentro cada apartado
-   (tbApar) junta las gráficas que responden una misma pregunta. Una gráfica nueva entra en el apartado que le toca, nunca suelta */
-const tbApar = (nombre, pregunta, filas) => filas ? '<div class="tb-ap"><h2>' + nombre + '</h2><p>' + pregunta + '</p></div>' + filas : '';
+   (apartado, en analisis.js) junta las gráficas que responden una misma pregunta. Una gráfica nueva entra en el apartado que le toca, nunca suelta */
 const TB_ANALISIS = { periodo:['Periodo', tbPeriodo], historia:['Último año', tbHistoria], movs:['Movimientos', () => tbFila([xExplorer()], 'larga lista')] };
 function tbAnalisis(p){
   const v = TB_ANALISIS[ui.anv] ? ui.anv : 'periodo';
@@ -71,9 +70,10 @@ function tbPeriodo(p){
   return tbCifras([tbCifra('main', 'Gastaste', money(m.exp), tbVs(m.exp, m.antes.exp) || de(m.exp), 'data-mesver="gasto"'), tbCifra('hero', 'Ahorraste', money(ahorro), de(ahorro), 'data-mesver="queda"'),
       tbCifra('gray2', m.queda < 0 ? 'Faltó' : 'Se mantiene', money(Math.abs(m.queda - ahorro)), de(Math.abs(m.queda - ahorro)), 'data-mesver="queda"'),
       tbCifra('gray', 'En lo que más gastas', c ? esc(c.name) : 'Sin gastos', top ? money(top[1].total) + ' · ' + pctDe(top[1].total, m.exp) + '%' : '')]) +
-    tbApar('Ritmo', p.e < iso(new Date()) ? '¿Fuiste bien?' : '¿Vas bien para el día en que estás?', tbFila([chartRitmo(p), mismoDiaCard(p)], 'alta')) +
-    tbApar('Reparto', '¿En qué se va y qué días?', tbFila([chartCategorias(p), chartCalendario(p)], 'dos-uno mapa')) +
-    (planFor(p) ? '' : tbApar('Presupuestos', '¿Cuánto le queda a cada uno?', tbFila([chartPresupuestos(p)], 'libre')));
+    apartado(...AP.vas(p), tbFila([mismoDiaCard(p), chartRitmo(p)], 'alta')) +
+    apartado(...AP.va(), tbFila([chartCategorias(p), cuidaCard(p)], 'dos-uno mapa')) +
+    apartado(...AP.dias(), tbFila([chartCalendario(p), diasCaros(p, 6)], 'dias')) +
+    (planFor(p) ? '' : apartado('Presupuestos', '¿Cuánto le queda a cada uno?', tbFila([chartPresupuestos(p)], 'libre')));
 }
 
 function tbHistoria(){
@@ -82,8 +82,8 @@ function tbHistoria(){
   const prom = f => ts.length ? ts.reduce((a, t) => a + f(t), 0) / ts.length : 0, b = balances(), pat = S.accounts.filter(a => !a.hidden).reduce((s, a) => s + (b[a.id] || 0), 0), sub = ts.length ? 'promedio de ' + plural(ts.length, 'periodo', 'periodos') : 'sin periodos cerrados';
   const e = prom(t => t.inc), g = prom(t => t.exp);
   return tbCifras([tbCifra('hero', 'Patrimonio hoy', signo(pat), 'ya descontadas tus deudas'), tbCifra('gray', 'Entra al mes', money(e), sub), tbCifra('gray', 'Sale al mes', money(g), sub), tbCifra(e < g ? 'main' : 'gray2', e < g ? 'Falta al mes' : 'Queda al mes', money(Math.abs(e - g)), e ? pctDe(Math.abs(e - g), e) + '% de lo que entra' : sub)]) +
-    tbApar('Lo que te queda', '¿Cuánto sobra cada mes?', tbFila([quedaCard()], 'ancha')) + tbApar('Categorías', '¿Qué sube y qué baja?', tbFila([xMonthly()], 'larga')) +
-    tbApar('Patrimonio', '¿Está creciendo y en qué cuentas?', tbFila([patrimonioCard()], 'ancha') + tbFila([xWorth()], 'larga partida'));
+    apartado('Categorías', '¿Cómo cambia lo que gastas en cada una?', tbFila([xMonthly()], 'larga')) + apartado('Lo que te queda', '¿Cuánto sobra cada mes?', tbFila([quedaCard()], 'ancha')) +
+    apartado('Patrimonio', '¿Está creciendo y en qué cuentas?', tbFila([patrimonioCard()], 'ancha') + tbFila([xWorth()], 'larga partida'));
 }
 
 function tbCuentas(){

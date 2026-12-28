@@ -613,6 +613,39 @@ button.cta:active{filter:brightness(.94)}
 .subbar span{position:relative}
 .subbar .num{font-weight:600}
 .subbar.on{box-shadow:inset 0 0 0 1.5px var(--main)}
+/* apartado de Análisis: su nombre y la pregunta que responde */
+.apar{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;margin:14px 6px -2px}
+.apar h2{margin:0;font-size:18px;font-weight:600}
+.apar p{margin:0;font-size:12.5px;color:var(--muted)}
+/* barra con lo gastado y una raya en lo usual */
+.ub,.cui-b{position:relative;display:block;height:7px;border-radius:99px;background:var(--surface-3)}
+.ub i,.cui-b i{position:absolute;left:0;top:0;bottom:0;min-width:4px;border-radius:99px}
+.ub u,.cui-b u{position:absolute;top:-4px;bottom:-4px;width:2.5px;margin-left:-1px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1.5px var(--surface)}
+.sube{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:10px 14px;border-radius:var(--r-tile);background:var(--surface-2);text-align:left;font-size:13.5px}
+.sube>span{color:var(--muted)}
+.sube>b{font-weight:600}
+.sube>b:last-child{margin-left:auto}
+/* dónde cuidarte: cada rubro con lo que lleva (fuerte), dónde cerraría (claro) y su tope (raya) */
+.cui{display:flex;flex-direction:column;gap:8px;width:100%;padding:13px 0;text-align:left}
+.cui+.cui{border-top:1px solid var(--line)}
+.cui-n{display:flex;align-items:center;gap:9px;font-size:13.5px}
+.cui-n b{flex:1;min-width:0;font-weight:500}
+.cui-n>span:last-child{font-weight:600;white-space:nowrap}
+.cui-m{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted)}
+.cui-b .p{background:color-mix(in srgb,var(--main) 32%,var(--surface-3))}
+.cui-b .s{background:var(--main)}
+.cal .c small{display:block;font-size:9px;font-weight:500;line-height:1.1;opacity:.85}
+.cal .c:has(small){flex-direction:column;align-items:flex-end;justify-content:space-between}
+/* lo normal de cada día de la semana, debajo de su columna del calendario */
+.cal-s>span{display:block;margin-bottom:6px;font-size:11.5px;color:var(--muted)}
+.cal-s>div{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-s>div>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:52px}
+.cal-s i{flex:none;width:60%;height:calc(4px + 28px * var(--v));border-radius:5px;background:var(--k2)}
+.cal-s small{font-size:10.5px;color:var(--muted)}
+.cal-s .on i{background:var(--main)}
+.cal-s .on small{font-weight:600;color:var(--ink)}
+.scale .mm{margin-left:auto}
+body.priv :is(.cal small,.cal-s small){color:transparent!important}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .wd{padding-bottom:2px;text-align:center;font-size:11px;font-weight:500;color:var(--faint)}
 .cal .c{aspect-ratio:1;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 7px;border-radius:12px;background:var(--surface-2);font-size:11px;color:var(--muted)}
@@ -1161,10 +1194,9 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.baja{--h:460px}
   .tb-f.movs{--h:560px}
   /* gráfica ancha: cifras a la izquierda, dibujo a la derecha */
-  /* apartado de Análisis: su nombre y la pregunta que responde */
-  .tb-ap{display:flex;align-items:baseline;gap:10px;margin:18px 4px -4px}
-  .tb-ap h2{margin:0;font-size:19px;font-weight:600}
-  .tb-ap p{margin:0;font-size:13.5px;color:var(--muted)}
+  .apar{margin:18px 4px -4px}
+  .apar h2{font-size:19px}
+  .apar p{font-size:13.5px}
   .tb-f.ancha{--h:330px}
   .ancha>.card{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 24px}
   .ancha>.card>.card-h{grid-column:1/-1}
@@ -1196,7 +1228,13 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f .card>.chart{display:flex;flex:1 1 0;min-height:120px;justify-content:center}
   .tb-f .chart>svg{width:auto;max-width:100%;height:100%}
   .tb-f .chart.cal{display:grid;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:4px}
-  .tb-f .cal .c{aspect-ratio:auto;align-items:center;justify-content:center;padding:0;border-radius:9px}
+  .tb-f .cal .c{aspect-ratio:auto;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0;border-radius:9px}
+  .tb-f .cal-s{flex:none}
+  .tb-f.dias{--h:580px}
+  .dias .catline .delta{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .dias .catline .nm{flex:1 0 auto}
+  .mapa .card:first-child:has(>.sube){grid-template-rows:auto auto minmax(0,1fr)!important}
+  .mapa .sube{grid-column:1/-1}
   .tb-f .card>.chart~.note,.tb-f .card>.chart~.insight,.v-inicio .tb-f .mes-c .note,.v-inicio .mes-c .qa{display:none}
   .alta .cifras{gap:6px}
   .alta .cifras div{padding:7px 10px}
@@ -1442,6 +1480,10 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 }
 /* ventana angosta: el tablero conserva sus columnas con piezas más pequeñas */
 @media (min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
+  /* en Análisis cada gráfica va a lo ancho: dos por fila no se alcanzan a leer */
+  .tb-f.n2:is(.alta,.dias){grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
+  .mapa .card:first-child:has(>[data-kind="tree"]){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  .mapa .card:first-child>.tb-mas{left:calc(40% + 12px)}
   .dc-r{grid-template-columns:minmax(104px,1fr) minmax(80px,1fr) 74px 76px 108px;gap:4px 10px;font-size:12px}
 }
 /* con menos de 1000 px las filas de tres pasan a dos y la última ocupa todo el ancho */

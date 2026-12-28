@@ -105,7 +105,7 @@ function daySheet(ds){
   tipHide(); openSheet(h);
 }
 document.addEventListener('click', e => {
-  const c = e.target.closest('.cal .c[data-day]'); if (c) { e.stopPropagation(); return daySheet(c.dataset.day); }
+  const c = e.target.closest('.cal .c[data-day],[data-dia]'); if (c) { e.stopPropagation(); return daySheet(c.dataset.day || c.dataset.dia); }
   const b = e.target.closest('[data-dayadd]'); if (b) { e.stopPropagation(); const ds = b.dataset.dayadd; txForm(null); F.date = ds; drawForm(); }
 }, true);
 document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.cal .c[data-day]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); daySheet(c.dataset.day); } });
