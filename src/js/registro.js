@@ -73,7 +73,7 @@ function drawForm(){
     const g = F.type === 'gasto', m = F.splitMode; /* gastos e ingresos se pueden dividir en varias categorías */
     const tog = !excMonto() ? '<button type="button" class="xtog" data-xmode aria-pressed="' + !!m + '">' + (m ? '✕ No dividir' : '÷ Dividir') + '</button>' : '';
     h += '<div class="field"><div class="lrow"><span class="label">Categoría</span>' + tog + '</div>' + catPicker();
-    h += formBud();
+    h += formBud() + semForm();
     /* las partes van justo debajo de la categoría principal */
     if (m) h += '</div>' + splitField() + '<div>';
     const deu = g && esDeuda(accById(F.accountId));
