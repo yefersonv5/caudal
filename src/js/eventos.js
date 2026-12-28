@@ -6,12 +6,12 @@ const EYE_ON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stro
 const EYE_OFF = EYE_ON.replace('</svg>', '<path d="M4.5 19.5l15-15"/></svg>');
 /* privacidad al estilo Nu: el ojo arriba oculta todos los montos con •••• */
 const privOn = () => document.body.classList.contains('priv');
-const MASK_RX = [/(−|-)?\$\s?\d[\d.]*(,\d+)?/g, /\b\d{1,3}(\.\d{3})+(,\d+)?\b/g];
+const MASK_RX = [/(−|-)?\$\s?\d[\d.]*(,\d+)?/g, /\b\d{1,3}(\.\d{3})+(,\d+)?\b/g, /\d+(,\d+)?\s(mil|M)(?![\p{L}])/gu]; /* la última, las cifras cortas: 190 mil, 2,4 M */
 function maskNode(root){
   if (!privOn() || !root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode:n => n.parentElement && n.parentElement.closest('#plabel,script,style,textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const list = []; while (w.nextNode()) list.push(w.currentNode);
-  for (const n of list) { let v = n.nodeValue, o = v; v = v.replace(MASK_RX[0], '$ ••••').replace(MASK_RX[1], '••••'); if (v !== o) n.nodeValue = v; }
+  for (const n of list) { let v = n.nodeValue, o = v; v = v.replace(MASK_RX[0], '$ ••••').replace(MASK_RX[1], '••••').replace(MASK_RX[2], '••••'); if (v !== o) n.nodeValue = v; }
 }
 function eyeSync(){ const b = document.getElementById('eyebtn'); if (b) { b.innerHTML = privOn() ? EYE_OFF : EYE_ON; b.setAttribute('aria-label', privOn() ? 'Mostrar valores' : 'Ocultar valores'); } }
 try { if (localStorage.getItem('caudal.priv') === '1') document.body.classList.add('priv'); } catch (_) {}

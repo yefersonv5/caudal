@@ -1,12 +1,12 @@
-/* ---------- análisis detallado, solo en computador: las vistas Mes a mes y Movimientos de Análisis (tbAnalisis en tablero.js) y las dos tarjetas del último año en Inicio (la tabla y el patrimonio) ---------- */
+/* ---------- análisis detallado, solo en computador: las vistas Último año y Movimientos de Análisis (tbAnalisis en tablero.js) ---------- */
 ui.xopen = ui.xopen || new Set();
 
 /* cuántos periodos mostrar: hasta 12, sin los que son de antes de tu primer movimiento (mínimo 6) */
 const xCuantos = () => { const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, '9999'); let n = 6; while (n < 12 && period(ui.offset - n).e >= ini) n++; return n; };
-/* ----- 1. mes a mes por categoría. Con tope (Inicio) salen solo las que más pesan y el resto se suma en una fila ----- */
+/* ----- 1. mes a mes por categoría ----- */
 /* la cifra en sus dos tamaños: "846 mil" y, cuando la tabla va angosta, "846" (cuál se ve lo decide styles.css según el ancho) */
 const xCifra = v => !v ? '·' : '<span class="xg">' + short(v) + '</span><span class="xp">' + (Math.abs(v) < 1e6 ? nf.format(Math.round(v / 1e3)) : short(v).replace(' ', '')) + '</span>';
-function xMonthly(tope){
+function xMonthly(){
   const type = ui.xmType || 'gasto', N = xCuantos();
   const ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
   const idx = t => { for (let i = 0; i < ps.length; i++) if (inP(t, ps[i])) return i; return -1; };
@@ -25,8 +25,7 @@ function xMonthly(tope){
   const cell = (v, mx, key, i) => { const k = mx ? v / mx : 0;
     return '<td class="num xc" data-xcell="' + esc(key) + '|' + i + '" style="' + (v ? 'background:color-mix(in srgb,var(' + (type === 'gasto' ? '--coral' : '--green') + ') ' + Math.round(6 + 40 * k) + '%,transparent)' : '') + '">' + xCifra(v) + '</td>'; };
   const sorted = Object.entries(rows).sort((a, b) => b[1].v.reduce((x, y) => x + y, 0) - a[1].v.reduce((x, y) => x + y, 0));
-  const resto = tope && sorted.length > tope + 1 ? sorted.splice(tope) : [];
-  let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + filtroTipos('data-xmtype', '', type, ['gasto', 'ingreso']) + (tope ? verDetalle('.larga') : '') + '</div></div>' +
+  let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes</h2><div class="pills">' + filtroTipos('data-xmtype', '', type, ['gasto', 'ingreso']) + '</div></div>' +
     '<p class="insight">Tu antiguo "Control de gastos": cada fila es una categoría y cada columna un periodo. El color es más intenso en el mes en que más gastaste en esa categoría. Toca una fila para ver sus subcategorías y una celda para ver sus movimientos.</p>' +
     '<div class="xscroll"><table class="xt xmes"><thead><tr><th class="xl">Categoría</th>' + ps.map(q => '<th class="num">' + MES[q.end.getMonth()] + '<br><span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + '<th class="num">Promedio</th><th>Tendencia</th></tr></thead><tbody>';
   for (const [pk, r] of sorted) {
@@ -38,10 +37,8 @@ function xMonthly(tope){
       h += '<tr class="xsub"><td class="xl">' + esc(sc ? sc.name : 'Sin subcategoría') + '</td>' + sv.map((v, i) => cell(v, smx, pk + ':' + sk, i)).join('') + '<td class="num xavg">' + xCifra(avg(sv)) + '</td><td>' + spark(sv) + '</td></tr>';
     }
   }
-  if (resto.length) { const v = ps.map((_, i) => resto.reduce((a, [, r]) => a + r.v[i], 0));
-    h += '<tr class="xfila"><td class="xl"><button class="xname" data-anv="historia" data-ir=".larga"><span class="xchev">▸</span>Otras ' + resto.length + ' categorías</button></td>' + v.map(x => '<td class="num">' + xCifra(x) + '</td>').join('') + '<td class="num xavg">' + xCifra(avg(v)) + '</td><td>' + spark(v) + '</td></tr>'; }
   h += '<tr class="xtot"><td class="xl">Total</td>' + tot.map(v => '<td class="num">' + xCifra(v) + '</td>').join('') + '<td class="num">' + xCifra(avg(tot)) + '</td><td>' + spark(tot) + '</td></tr></tbody></table></div>' +
-    '<p class="note" style="padding:0">' + (tope ? 'Toca una categoría para ver sus subcategorías y una cifra para ver sus movimientos. ' : '') + 'El promedio usa solo periodos cerrados con datos. Valores en miles (mil) y millones (M).</p></section>';
+    '<p class="note" style="padding:0">' + 'Toca una categoría para ver sus subcategorías y una cifra para ver sus movimientos. El promedio usa solo periodos cerrados con datos. Valores en miles (mil) y millones (M).</p></section>';
   XM = { ps, type };
   return h;
 }
@@ -126,7 +123,7 @@ function xWorth(){
   const top = order.slice(0, 6), rest = order.slice(6);
   const series = top.map((a, i) => ({ name:accShort(a.id), col:serieColor(i), v:bal.map(b => Math.max(0, b[a.id] || 0)) }));
   if (rest.length) series.push({ name:'Otras', col:PAL.gris, v:bal.map(b => rest.reduce((s, a) => s + Math.max(0, b[a.id] || 0), 0)) });
-  const W = 760, H = 260, L = 56, R = 16, T = 16, B = 28, pw = W - L - R, ph = H - T - B, mx = Math.max(1, ...totals) * 1.1, mn = Math.max(...debe) * 1.1, cw = pw / N, bw = cw * .6;
+  const W = 520, H = 290, L = 48, R = 8, T = 16, B = 28, pw = W - L - R, ph = H - T - B, mx = Math.max(1, ...totals) * 1.1, mn = Math.max(...debe) * 1.1, cw = pw / N, bw = cw * .6;
   const Y = v => T + ph - (v + mn) / (mx + mn) * ph;
   let g = ''; const step = niceStep(mx / 4);
   for (let v = 0; v <= mx; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + PAL.velo(.06) + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" text-anchor="end">' + (v ? short(v) : '0') + '</text>';
@@ -138,7 +135,7 @@ function xWorth(){
     g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + MES[q.end.getMonth()] + '</text>'; });
   const d12 = neto[N - 1] - neto[first], d1 = neto[N - 1] - neto[N - 2];
   const months = N - 1 - first;
-  let h = '<section class="card xwide"><div class="card-h"><h2>Evolución de tu patrimonio</h2><span class="aside">saldo de tus cuentas al cierre de cada periodo</span></div>' +
+  let h = '<section class="card xwide"><div class="card-h"><h2>Por cuenta</h2><span class="aside">saldo al cierre de cada periodo</span></div>' +
     '<p class="insight">Hoy tienes <b>' + signo(neto[N - 1]) + '</b> en total. ' + (months > 0 ? 'En ' + months + (months === 1 ? ' periodo' : ' periodos') + ' ' + (d12 >= 0 ? 'creció' : 'bajó') + ' <b class="' + (d12 >= 0 ? 'pos' : 'neg') + '">' + money(Math.abs(d12)) + '</b>' + (months > 1 ? ', unos ' + money(Math.abs(d12) / months) + ' por periodo en promedio' : '') + '. ' : '') +
     'Frente al periodo anterior: <b class="' + (d1 >= 0 ? 'pos' : 'neg') + '">' + (d1 >= 0 ? '+' : '−') + money(Math.abs(d1)) + '</b>.</p>' +
     '<div class="legend">' + series.map(s => '<span><i class="box" style="background:' + s.col + '"></i>' + esc(s.name) + '</span>').join('') + (mn ? '<span><i class="box" style="background:none;border:1px dashed ' + PAL.gris + '"></i>Deudas (restan)</span>' : '') + '</div>' +
@@ -151,10 +148,9 @@ function xWorth(){
   return h;
 }
 
-/* ----- 4. el patrimonio en Inicio: a la izquierda sus cifras y a la derecha la línea, periodo por periodo ----- */
+/* ----- 4. lo que queda cada mes y el patrimonio total: a la izquierda sus cifras y a la derecha la gráfica ----- */
 const signoCorto = v => (v < 0 ? '−' : '') + short(Math.abs(v));
-const verDetalle = ir => '<button type="button" class="pill" data-anv="historia" data-ir="' + ir + '">Ver detalle</button>';
-/* la línea se dibuja a la medida de su recuadro; patrimonioAjustar la repite cuando cambia el ancho de la ventana */
+/* las gráficas anchas se dibujan a la medida de su recuadro; anchasAjustar las repite cuando cambia el ancho de la ventana */
 const PATRI = { W:760, H:230, ps:[], v:[] };
 function patrimonioSvg(){
   const { W, H, ps, v } = PATRI, n = v.length, L = 44, R = 8, T = 16, B = 24, cw = (W - L - R) / n;
@@ -169,16 +165,29 @@ function patrimonioSvg(){
     '<rect data-i="' + i + '" x="' + (L + cw * i).toFixed(1) + '" y="0" width="' + cw.toFixed(1) + '" height="' + H + '" fill="transparent"/>'; });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tu patrimonio al cierre de cada periodo">' + g + '</svg>';
 }
-function patrimonioAjustar(){
-  const c = document.querySelector('.anio .chart'); if (!c) return;
-  const W = Math.max(300, Math.round(c.clientWidth)), H = Math.max(120, Math.round(c.clientHeight));
-  if (W !== PATRI.W || H !== PATRI.H) { Object.assign(PATRI, { W, H }); c.innerHTML = patrimonioSvg(); }
+const QUEDA = { W:760, H:230, n:12 }, quedaSvg = () => chartPeriodos(QUEDA.n, QUEDA.W, QUEDA.H, true);
+function anchasAjustar(){
+  for (const [k, d, f] of [['patri', PATRI, patrimonioSvg], ['cols', QUEDA, quedaSvg]]) {
+    const c = document.querySelector('.ancha .chart[data-kind="' + k + '"]'); if (!c) continue;
+    const W = Math.max(300, Math.round(c.clientWidth)), H = Math.max(120, Math.round(c.clientHeight));
+    if (W !== d.W || H !== d.H) { Object.assign(d, { W, H }); c.innerHTML = f(); }
+  }
+}
+/* cuánto queda cada periodo: el mejor, el más ajustado y cuántos cerraron gastando más de lo que entró */
+function quedaCard(){
+  const N = QUEDA.n = xCuantos(), hoy = iso(new Date()), l = [];
+  for (let k = N - 1; k >= 0; k--) { const q = period(ui.offset - k), t = totals(q); if (q.e < hoy && t.inc) l.push({ q, v:t.inc - t.exp, pct:Math.round((t.inc - t.exp) / t.inc * 100) }); }
+  const mejor = l.reduce((a, x) => !a || x.v > a.v ? x : a, null), peor = l.reduce((a, x) => !a || x.v < a.v ? x : a, null), rojo = l.filter(x => x.v < 0);
+  const c = (t, x) => '<div><span>' + t + '</span><b class="num' + (x.v < 0 ? ' neg' : '') + '">' + money(x.v, true) + '</b><small class="num">' + MESL[x.q.end.getMonth()] + ', ' + x.pct + '% de lo que entró</small></div>';
+  return '<section class="card"><div class="card-h"><h2>Lo que entró menos lo que gastaste</h2><span class="aside">' + plural(N, 'periodo', 'periodos') + '</span></div><div class="cifras">' +
+    (l.length ? c('El mejor mes', mejor) + c('El más ajustado', peor) + '<div><span>Gastaste de más en</span><b class="num">' + rojo.length + ' de ' + plural(l.length, 'mes', 'meses') + '</b><small>' + (rojo.length ? rojo.map(x => MES[x.q.end.getMonth()]).join(', ') : 'ninguno') + '</small></div>' : '<div><span>Aún sin periodos cerrados</span></div>') +
+    '</div><div class="chart" data-kind="cols">' + quedaSvg() + '</div></section>';
 }
 function patrimonioCard(){
   const d = patrimonioDatos(); if (d.first < 0 || d.N - d.first < 2) return '';
   const ps = PATRI.ps = d.ps.slice(d.first), v = PATRI.v = d.neto.slice(d.first), n = v.length;
   const cambio = (t, x, sub) => '<div><span>' + t + '</span><b class="num">' + money(x, true) + '</b><small class="num">' + sub + '</small></div>';
-  return '<section class="card">' + '<div class="card-h"><h2>Tu patrimonio</h2>' + verDetalle('.partida') + '</div>' + '<div class="cifras"><div><span>' + (ui.offset ? 'Al cierre' : 'Hoy') + '</span><b class="num">' + signo(v[n - 1]) + '</b><small>deudas restadas</small></div>' +
+  return '<section class="card">' + '<div class="card-h"><h2>En total</h2><span class="aside">al cierre de cada periodo</span></div>' + '<div class="cifras"><div><span>' + (ui.offset ? 'Al cierre' : 'Hoy') + '</span><b class="num">' + signo(v[n - 1]) + '</b><small>deudas restadas</small></div>' +
     cambio('En ' + plural(n - 1, 'periodo', 'periodos'), v[n - 1] - v[0], 'desde ' + MESL[ps[0].end.getMonth()]) + cambio('Frente al anterior', v[n - 1] - v[n - 2], 'era ' + signo(v[n - 2])) + '</div>' + '<div class="chart" data-kind="patri">' + patrimonioSvg() + '</div></section>';
 }
 
