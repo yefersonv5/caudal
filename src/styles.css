@@ -145,14 +145,14 @@ input,select,textarea{font:inherit;color:inherit}
 .mark{flex:none;width:40px;height:35px}
 .ptitle,.sidesync,.kbd-hint{display:none}
 .tright{display:flex;align-items:center;gap:6px}
-/* el logo dice cómo están los datos: quieto, todo guardado; las olas corren mientras sube; gris, sin internet.
-   Lo que pide atención sale en una seña sobre su punto. Cada ola mide dos periodos (pathLength 2) y se ve uno:
+/* el logo dice cómo están los datos: quieto, todo guardado; la corriente corre mientras sube; gris, sin internet.
+   Lo que pide atención sale en una seña en la esquina. La corriente mide dos periodos (pathLength 2) y se ve uno:
    al correr, el trazo avanza y la parte visible retrocede lo mismo, así no se sale de la carpeta */
 .logost{position:relative;flex:none;display:grid;place-items:center;padding:6px 4px;margin:0 -4px;color:inherit}
 .logost .mark{transition:filter .3s}
 .olas path{stroke-dasharray:1 2;stroke-dashoffset:-1}
-.logost[data-st="subiendo"] .olas path,.logost[data-st="pendiente"] .olas path{animation:olas 1.3s linear infinite}
-@keyframes olas{from{stroke-dashoffset:-1;transform:translateX(0)}to{stroke-dashoffset:0;transform:translateX(33px)}}
+.logost[data-st="subiendo"] .olas path,.logost[data-st="pendiente"] .olas path{animation:olas 2.2s linear infinite}
+@keyframes olas{from{stroke-dashoffset:-1;transform:translateX(0)}to{stroke-dashoffset:0;transform:translateX(80px)}}
 .logost[data-st="offline"] .mark{filter:grayscale(1)}
 .logost-s{position:absolute;right:-1px;bottom:1px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);transform:scale(0);transition:transform .2s}
 .logost-s svg{width:11px;height:11px}

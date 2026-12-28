@@ -168,14 +168,14 @@ input,select,textarea{font:inherit;color:inherit}
 .mark{flex:none;width:40px;height:35px}
 .ptitle,.sidesync,.kbd-hint{display:none}
 .tright{display:flex;align-items:center;gap:6px}
-/* el logo dice cómo están los datos: quieto, todo guardado; las olas corren mientras sube; gris, sin internet.
-   Lo que pide atención sale en una seña sobre su punto. Cada ola mide dos periodos (pathLength 2) y se ve uno:
+/* el logo dice cómo están los datos: quieto, todo guardado; la corriente corre mientras sube; gris, sin internet.
+   Lo que pide atención sale en una seña en la esquina. La corriente mide dos periodos (pathLength 2) y se ve uno:
    al correr, el trazo avanza y la parte visible retrocede lo mismo, así no se sale de la carpeta */
 .logost{position:relative;flex:none;display:grid;place-items:center;padding:6px 4px;margin:0 -4px;color:inherit}
 .logost .mark{transition:filter .3s}
 .olas path{stroke-dasharray:1 2;stroke-dashoffset:-1}
-.logost[data-st="subiendo"] .olas path,.logost[data-st="pendiente"] .olas path{animation:olas 1.3s linear infinite}
-@keyframes olas{from{stroke-dashoffset:-1;transform:translateX(0)}to{stroke-dashoffset:0;transform:translateX(33px)}}
+.logost[data-st="subiendo"] .olas path,.logost[data-st="pendiente"] .olas path{animation:olas 2.2s linear infinite}
+@keyframes olas{from{stroke-dashoffset:-1;transform:translateX(0)}to{stroke-dashoffset:0;transform:translateX(80px)}}
 .logost[data-st="offline"] .mark{filter:grayscale(1)}
 .logost-s{position:absolute;right:-1px;bottom:1px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);transform:scale(0);transition:transform .2s}
 .logost-s svg{width:11px;height:11px}
@@ -1551,7 +1551,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 
 <div class="app" id="app">
   <header class="top">
-    <div class="brand"><button class="logost" id="cloudst" type="button" aria-label="Estado de tus datos"><svg class="mark" viewBox="18 22 64 56" aria-hidden="true"><path d="M18.5 35.5a13 13 0 0 1 13-13H41c5 0 7.5 2.2 10 5.5s5 5.5 10 5.5h7.5a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-37a13 13 0 0 1-13-13z" fill="#FC5602"/><g class="olas" fill="none" stroke="#141311" stroke-width="6" stroke-linecap="round"><path pathLength="2" d="M-4 47c5.5-6 11-6 16.5 0s11 6 16.5 0 11-6 16.5 0 11 6 16.5 0"/><path pathLength="2" d="M-4 62c5.5-6 11-6 16.5 0s11 6 16.5 0 11-6 16.5 0 11 6 16.5 0"/></g><circle cx="71.5" cy="62" r="3.8" fill="#141311"/></svg><span class="logost-s" aria-hidden="true"></span></button><span class="bname">Caudal</span></div>
+    <div class="brand"><button class="logost" id="cloudst" type="button" aria-label="Estado de tus datos"><svg class="mark" viewBox="18 22 64 56" aria-hidden="true"><path d="M18.5 35.5a13 13 0 0 1 13-13H41c5 0 7.5 2.2 10 5.5s5 5.5 10 5.5h7.5a13 13 0 0 1 13 13v18a13 13 0 0 1-13 13h-37a13 13 0 0 1-13-13z" fill="#FC5602"/><svg class="olas" x="18.5" y="30" width="63" height="50" viewBox="18.5 30 63 50"><path pathLength="2" fill="none" stroke="#141311" stroke-width="6.5" stroke-linecap="round" d="M-70 55.5C-56 43-46 43-30 55.5S-4 68 10 55.5S34 43 50 55.5S76 68 90 55.5"/></svg></svg><span class="logost-s" aria-hidden="true"></span></button><span class="bname">Caudal</span></div>
     <span class="ptitle" id="ptitle"></span>
     <div class="tright">
     <div class="pnav" id="pnav">
@@ -1588,7 +1588,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228193030';
+const BUILD = '20261228193826';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
