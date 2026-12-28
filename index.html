@@ -1115,7 +1115,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .nav-in>button[data-v] span{font-size:13.5px;opacity:1}
   .bname{display:inline;margin:0 8px}
   .desk-only{display:flex!important}
-  .top{max-width:1320px;height:64px;margin:0 auto 4px;padding:0;z-index:11;top:0}
+  .top{max-width:1640px;height:64px;margin:0 auto 4px;padding:0;z-index:11;top:0}
   .top::before{inset:0 -32px;background:var(--velo);border-bottom:1px solid var(--line);opacity:0;transition:opacity .2s}
   body.scrolled .top::before{opacity:1}
   .ptitle{display:block;font-family:var(--font-d);font-size:14px;font-weight:600;opacity:0;transition:opacity .2s}
@@ -1150,7 +1150,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .toast.on{transform:none}
   #auth .auth-in{max-width:420px}
   /* la cuadrícula de todas las pestañas (tablero.js): título con acciones, cuatro cifras y filas de tarjetas de igual alto */
-  .view.tb{display:flex;flex-direction:column;gap:16px;max-width:1320px;margin:0 auto}
+  .view.tb{display:flex;flex-direction:column;gap:16px;max-width:1640px;margin:0 auto}
   .tb>*{margin:0!important;min-width:0}
   .tb>.hello{min-height:44px;padding:0}
   .tb>.hello h1{font-size:28px;line-height:1.2}
@@ -1174,6 +1174,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.anio{--h:330px}
   .anio>.card{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 24px}
   .anio>.card>.card-h{grid-column:1/-1}
+  .anio .chart{min-width:0;overflow:hidden}
   .anio>.card>.cifras{grid-template-columns:minmax(0,1fr)}
   .anio>.card>.cifras div{justify-content:center}
   .tb-f.libre{height:auto}
@@ -1258,7 +1259,38 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las tablas van completas en la página */
   .larga .insight{display:none}
   .larga .xscroll{overflow-y:hidden;scrollbar-width:thin}
-  .larga:not(.lista,.partida) .xt :is(th,td){padding-inline:5px} /* las 12 columnas, el promedio y la tendencia caben en un portátil */
+  /* la tabla mes a mes siempre cabe en la ventana, sin deslizarse de lado: letra y columnas según el ancho que tenga */
+  .larga .xscroll{container-type:inline-size}
+  .xmes{table-layout:fixed;font-size:clamp(10px,1.2cqw,14px)}
+  .xmes th{font-size:1.04em}
+  .xmes :is(th,td){padding-inline:clamp(2px,.5cqw,8px)}
+  .xmes th.xl{width:15.5%}
+  .xmes td.xl{white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+  .xmes .xname{min-width:0;max-width:100%}
+  .xmes tr.xsub td{font-size:.96em}
+  .xmes tr.xsub td.xl{padding-left:clamp(12px,2.4cqw,30px)}
+  .xmes th:nth-last-child(2){width:8%}
+  .xmes th:last-child{width:7.5%}
+  .xmes td:last-child svg{display:block;width:100%}
+  .xmes .xp{display:none}
+  @container (max-width:940px){
+    .xmes .xg{display:none}
+    .xmes .xp{display:inline}
+    .xmes .xchev{width:8px}
+    .xmes .xname{gap:4px}
+  }
+  @container (max-width:760px){
+    .xmes tr>:last-child{display:none}
+    .xmes th:nth-last-child(2){width:10.5%}
+    .xmes th.xl{width:19%}
+  }
+  @container (max-width:520px){.xmes th:nth-last-child(2){width:12.5%}}
+  @container (max-width:600px){.partida .xt :is(th,td):nth-child(4){display:none}}
+  @container (max-width:480px){.partida .xt,.partida .xt th{font-size:10.5px}}
+  /* con el ojo cerrado tampoco se leen las cifras cortas de estas tablas y gráficas */
+  body.priv .xmes :is(.xg,.xp){font-size:0}
+  body.priv .xmes :is(.xg,.xp)::after{content:"••••";font-size:10px}
+  body.priv :is(.anio,.partida) .chart text[text-anchor="end"],body.priv .partida .chart text[style]{visibility:hidden}
   .partida>.card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 24px;min-height:400px}
   .partida>.card>.card-h{grid-column:1/-1}
   .partida>.card>.legend{grid-column:1}
@@ -1487,7 +1519,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228173818';
+const BUILD = '20261228174709';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -5258,6 +5290,7 @@ function tbCorta(el, lim){
 }
 function tbAjustar(){
   if (!isDesk()) return;
+  patrimonioAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-corta').forEach(c => { c.classList.remove('tb-corta'); c.style.minHeight = ''; }); document.querySelectorAll('.tb-mas').forEach(e => e.remove());
   document.querySelectorAll(TB_FILAS).forEach((f, i) => {
     const k = tbClave(i), abierta = k in ui.tbv, cs = [...f.children].filter(c => c.matches('.card')).slice(0, f.matches('.dc-lado') ? 1 : 9);
@@ -5372,6 +5405,8 @@ ui.xopen = ui.xopen || new Set();
 /* cuántos periodos mostrar: hasta 12, sin los que son de antes de tu primer movimiento (mínimo 6) */
 const xCuantos = () => { const ini = S.transactions.reduce((m, t) => t.date < m ? t.date : m, '9999'); let n = 6; while (n < 12 && period(ui.offset - n).e >= ini) n++; return n; };
 /* ----- 1. mes a mes por categoría. Con tope (Inicio) salen solo las que más pesan y el resto se suma en una fila ----- */
+/* la cifra en sus dos tamaños: "846 mil" y, cuando la tabla va angosta, "846" (cuál se ve lo decide styles.css según el ancho) */
+const xCifra = v => !v ? '·' : '<span class="xg">' + short(v) + '</span><span class="xp">' + (Math.abs(v) < 1e6 ? nf.format(Math.round(v / 1e3)) : short(v).replace(' ', '')) + '</span>';
 function xMonthly(tope){
   const type = ui.xmType || 'gasto', N = xCuantos();
   const ps = []; for (let k = N - 1; k >= 0; k--) ps.push(period(ui.offset - k));
@@ -5387,26 +5422,26 @@ function xMonthly(tope){
   const closed = ps.map((q, i) => live[i] && q.e < today);
   const avg = v => { const n = closed.filter(Boolean).length; return n ? v.reduce((a, x, i) => a + (closed[i] ? x : 0), 0) / n : 0; };
   const spark = v => { const mx = Math.max(1, ...v), w = 64, h = 20; const pts = v.map((x, i) => (i * w / (v.length - 1)).toFixed(1) + ',' + (h - x / mx * h).toFixed(1)).join(' ');
-    return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + (type === 'gasto' ? PAL.coral : PAL.verde) + '" stroke-width="1.5"/></svg>'; };
+    return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + (type === 'gasto' ? PAL.coral : PAL.verde) + '" stroke-width="1.5"/></svg>'; };
   const cell = (v, mx, key, i) => { const k = mx ? v / mx : 0;
-    return '<td class="num xc" data-xcell="' + esc(key) + '|' + i + '" style="' + (v ? 'background:color-mix(in srgb,var(' + (type === 'gasto' ? '--coral' : '--green') + ') ' + Math.round(6 + 40 * k) + '%,transparent)' : '') + '">' + (v ? short(v) : '·') + '</td>'; };
+    return '<td class="num xc" data-xcell="' + esc(key) + '|' + i + '" style="' + (v ? 'background:color-mix(in srgb,var(' + (type === 'gasto' ? '--coral' : '--green') + ') ' + Math.round(6 + 40 * k) + '%,transparent)' : '') + '">' + xCifra(v) + '</td>'; };
   const sorted = Object.entries(rows).sort((a, b) => b[1].v.reduce((x, y) => x + y, 0) - a[1].v.reduce((x, y) => x + y, 0));
   const resto = tope && sorted.length > tope + 1 ? sorted.splice(tope) : [];
   let h = '<section class="card xwide"><div class="card-h"><h2>Mes a mes por categoría</h2><div class="pills">' + filtroTipos('data-xmtype', '', type, ['gasto', 'ingreso']) + (tope ? verDetalle('.larga') : '') + '</div></div>' +
     '<p class="insight">Tu antiguo "Control de gastos": cada fila es una categoría y cada columna un periodo. El color es más intenso en el mes en que más gastaste en esa categoría. Toca una fila para ver sus subcategorías y una celda para ver sus movimientos.</p>' +
-    '<div class="xscroll"><table class="xt"><thead><tr><th class="xl">Categoría</th>' + ps.map(q => '<th class="num">' + MES[q.end.getMonth()] + '<br><span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + '<th class="num">Promedio</th><th>Tendencia</th></tr></thead><tbody>';
+    '<div class="xscroll"><table class="xt xmes"><thead><tr><th class="xl">Categoría</th>' + ps.map(q => '<th class="num">' + MES[q.end.getMonth()] + '<br><span>' + String(q.end.getFullYear()).slice(2) + '</span></th>').join('') + '<th class="num">Promedio</th><th>Tendencia</th></tr></thead><tbody>';
   for (const [pk, r] of sorted) {
     const c = cat(pk), mx = Math.max(...r.v), open = ui.xopen.has(pk), hasSubs = Object.keys(r.subs).some(k => k !== '_self');
     h += '<tr class="xfila' + (open ? ' on' : '') + '"><td class="xl"><button class="xname" data-xopen="' + esc(pk) + '">' + (hasSubs ? '<span class="xchev">' + (open ? '▾' : '▸') + '</span>' : '<span class="xchev"></span>') + esc((c ? c.emoji + ' ' + c.name : 'Sin categoría')) + '</button></td>' +
-      r.v.map((v, i) => cell(v, mx, pk, i)).join('') + '<td class="num xavg">' + short(avg(r.v)) + '</td><td>' + spark(r.v) + '</td></tr>';
+      r.v.map((v, i) => cell(v, mx, pk, i)).join('') + '<td class="num xavg">' + xCifra(avg(r.v)) + '</td><td>' + spark(r.v) + '</td></tr>';
     if (open) for (const [sk, sv] of Object.entries(r.subs).sort((a, b) => b[1].reduce((x, y) => x + y, 0) - a[1].reduce((x, y) => x + y, 0))) {
       const sc = sk === '_self' ? null : cat(sk), smx = Math.max(...sv);
-      h += '<tr class="xsub"><td class="xl">' + esc(sc ? sc.name : 'Sin subcategoría') + '</td>' + sv.map((v, i) => cell(v, smx, pk + ':' + sk, i)).join('') + '<td class="num xavg">' + short(avg(sv)) + '</td><td>' + spark(sv) + '</td></tr>';
+      h += '<tr class="xsub"><td class="xl">' + esc(sc ? sc.name : 'Sin subcategoría') + '</td>' + sv.map((v, i) => cell(v, smx, pk + ':' + sk, i)).join('') + '<td class="num xavg">' + xCifra(avg(sv)) + '</td><td>' + spark(sv) + '</td></tr>';
     }
   }
   if (resto.length) { const v = ps.map((_, i) => resto.reduce((a, [, r]) => a + r.v[i], 0));
-    h += '<tr class="xfila"><td class="xl"><button class="xname" data-anv="historia" data-ir=".larga"><span class="xchev">▸</span>Otras ' + resto.length + ' categorías</button></td>' + v.map(x => '<td class="num">' + (x ? short(x) : '·') + '</td>').join('') + '<td class="num xavg">' + short(avg(v)) + '</td><td>' + spark(v) + '</td></tr>'; }
-  h += '<tr class="xtot"><td class="xl">Total</td>' + tot.map(v => '<td class="num">' + (v ? short(v) : '·') + '</td>').join('') + '<td class="num">' + short(avg(tot)) + '</td><td>' + spark(tot) + '</td></tr></tbody></table></div>' +
+    h += '<tr class="xfila"><td class="xl"><button class="xname" data-anv="historia" data-ir=".larga"><span class="xchev">▸</span>Otras ' + resto.length + ' categorías</button></td>' + v.map(x => '<td class="num">' + xCifra(x) + '</td>').join('') + '<td class="num xavg">' + xCifra(avg(v)) + '</td><td>' + spark(v) + '</td></tr>'; }
+  h += '<tr class="xtot"><td class="xl">Total</td>' + tot.map(v => '<td class="num">' + xCifra(v) + '</td>').join('') + '<td class="num">' + xCifra(avg(tot)) + '</td><td>' + spark(tot) + '</td></tr></tbody></table></div>' +
     '<p class="note" style="padding:0">' + (tope ? 'Toca una categoría para ver sus subcategorías y una cifra para ver sus movimientos. ' : '') + 'El promedio usa solo periodos cerrados con datos. Valores en miles (mil) y millones (M).</p></section>';
   XM = { ps, type };
   return h;
@@ -5520,9 +5555,10 @@ function xWorth(){
 /* ----- 4. el patrimonio en Inicio: a la izquierda sus cifras y a la derecha la línea, periodo por periodo ----- */
 const signoCorto = v => (v < 0 ? '−' : '') + short(Math.abs(v));
 const verDetalle = ir => '<button type="button" class="pill" data-anv="historia" data-ir="' + ir + '">Ver detalle</button>';
-function patrimonioCard(){
-  const d = patrimonioDatos(); if (d.first < 0 || d.N - d.first < 2) return '';
-  const ps = d.ps.slice(d.first), v = d.neto.slice(d.first), n = v.length, W = 760, H = 230, L = 44, R = 8, T = 16, B = 24, cw = (W - L - R) / n;
+/* la línea se dibuja a la medida de su recuadro; patrimonioAjustar la repite cuando cambia el ancho de la ventana */
+const PATRI = { W:760, H:230, ps:[], v:[] };
+function patrimonioSvg(){
+  const { W, H, ps, v } = PATRI, n = v.length, L = 44, R = 8, T = 16, B = 24, cw = (W - L - R) / n;
   const hi = Math.max(1, ...v) * 1.08, lo = Math.min(0, ...v) * 1.08, Y = x => T + (hi - x) / (hi - lo) * (H - T - B), X = i => L + cw * (i + .5);
   const pts = v.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' '), y0 = Y(0).toFixed(1);
   CH.patri = ps.map((q, i) => ({ title:pLabel(q), rows:[[PAL.verde, 'Patrimonio', signo(v[i])]].concat(i ? [[PAL.gris, 'Cambio', money(v[i] - v[i - 1], true)]] : []) }));
@@ -5530,11 +5566,21 @@ function patrimonioCard(){
   for (let x = Math.ceil(lo / step) * step; x <= hi; x += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(x).toFixed(1) + '" y2="' + Y(x).toFixed(1) + '" stroke="' + PAL.velo(x ? .06 : .18) + '"/><text x="' + (L - 6) + '" y="' + (Y(x) + 3.5).toFixed(1) + '" text-anchor="end">' + (x ? signoCorto(x) : '0') + '</text>';
   g += '<polygon points="' + X(0).toFixed(1) + ',' + y0 + ' ' + pts + ' ' + X(n - 1).toFixed(1) + ',' + y0 + '" fill="' + PAL.velo(.08) + '"/><polyline points="' + pts + '" fill="none" stroke="' + PAL.verde + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
   /* cada periodo: su punto, su mes y el recuadro invisible que abre el globo con las cifras */
-  v.forEach((x, i) => { const act = i === n - 1; g += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x).toFixed(1) + '" r="' + (act ? 5 : 3) + '" fill="' + (act ? PAL.coral : PAL.verde) + '"/><text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" style="font-size:11px' + (act ? ';fill:var(--ink);font-weight:600' : '') + '">' + MES[ps[i].end.getMonth()] + '</text>' +
+  v.forEach((x, i) => { const act = i === n - 1; g += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x).toFixed(1) + '" r="' + (act ? 5 : 3) + '" fill="' + (act ? PAL.coral : PAL.verde) + '"/><text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" style="font-size:11px' + (act ? ';fill:var(--ink);font-weight:600' : '') + '">' + (cw < 30 && (n - 1 - i) % 2 ? '' : MES[ps[i].end.getMonth()]) + '</text>' +
     '<rect data-i="' + i + '" x="' + (L + cw * i).toFixed(1) + '" y="0" width="' + cw.toFixed(1) + '" height="' + H + '" fill="transparent"/>'; });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tu patrimonio al cierre de cada periodo">' + g + '</svg>';
+}
+function patrimonioAjustar(){
+  const c = document.querySelector('.anio .chart'); if (!c) return;
+  const W = Math.max(300, Math.round(c.clientWidth)), H = Math.max(120, Math.round(c.clientHeight));
+  if (W !== PATRI.W || H !== PATRI.H) { Object.assign(PATRI, { W, H }); c.innerHTML = patrimonioSvg(); }
+}
+function patrimonioCard(){
+  const d = patrimonioDatos(); if (d.first < 0 || d.N - d.first < 2) return '';
+  const ps = PATRI.ps = d.ps.slice(d.first), v = PATRI.v = d.neto.slice(d.first), n = v.length;
   const cambio = (t, x, sub) => '<div><span>' + t + '</span><b class="num">' + money(x, true) + '</b><small class="num">' + sub + '</small></div>';
   return '<section class="card">' + '<div class="card-h"><h2>Tu patrimonio</h2>' + verDetalle('.partida') + '</div>' + '<div class="cifras"><div><span>' + (ui.offset ? 'Al cierre' : 'Hoy') + '</span><b class="num">' + signo(v[n - 1]) + '</b><small>deudas restadas</small></div>' +
-    cambio('En ' + plural(n - 1, 'periodo', 'periodos'), v[n - 1] - v[0], 'desde ' + MESL[ps[0].end.getMonth()]) + cambio('Frente al anterior', v[n - 1] - v[n - 2], 'era ' + signo(v[n - 2])) + '</div>' + '<div class="chart" data-kind="patri"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Tu patrimonio al cierre de cada periodo">' + g + '</svg></div></section>';
+    cambio('En ' + plural(n - 1, 'periodo', 'periodos'), v[n - 1] - v[0], 'desde ' + MESL[ps[0].end.getMonth()]) + cambio('Frente al anterior', v[n - 1] - v[n - 2], 'era ' + signo(v[n - 2])) + '</div>' + '<div class="chart" data-kind="patri">' + patrimonioSvg() + '</div></section>';
 }
 
 /* ----- eventos ----- */

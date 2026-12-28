@@ -113,6 +113,7 @@ function tbCorta(el, lim){
 }
 function tbAjustar(){
   if (!isDesk()) return;
+  patrimonioAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-corta').forEach(c => { c.classList.remove('tb-corta'); c.style.minHeight = ''; }); document.querySelectorAll('.tb-mas').forEach(e => e.remove());
   document.querySelectorAll(TB_FILAS).forEach((f, i) => {
     const k = tbClave(i), abierta = k in ui.tbv, cs = [...f.children].filter(c => c.matches('.card')).slice(0, f.matches('.dc-lado') ? 1 : 9);
