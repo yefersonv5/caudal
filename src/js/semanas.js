@@ -56,7 +56,7 @@ function semanasCard(){
     return '<section class="card sem"><div class="card-h"><h2>' + esc(D.c.nombre) + '</h2><button class="pill" type="button" data-semver>Ver semanas</button></div>' +
       '<div class="sem-n"><b class="' + (n ? 'warn' : 'pos') + '">' + (n ? semPend(n) : 'Al día ✓') + '</b>' + (n && D.monto ? '<span class="num">≈ ' + money(n * D.monto) + '</span>' : '') + '</div>' +
       '<div class="sem-l">' + D.W.slice(-6).map(x => '<button type="button" data-sem="' + x.k + '" aria-label="Semana ' + semTxt(x.k) + ': ' + semEstado(x, D.hoy) + '">' + semMarca(x) + '<small>' + diaMes(parseISO(x.k)) + '</small></button>').join('') + '</div>' +
-      (w ? '<div class="sem-p"><span>Semana ' + semTxt(w.k) + (w.e === 'actual' ? ' · toca hoy' : '') + '</span><div><button class="pill solid" type="button" data-sem="' + w.k + '">Ya la di</button><button class="pill" type="button" data-semno="' + w.k + '">No hizo falta</button></div></div>' : '') + '</section>';
+      (w ? '<div class="sem-p"><span>' + (w.e === 'actual' ? 'Hoy toca la semana ' + semTxt(w.k) : '¿Qué pasó con la semana ' + semTxt(w.k) + '?') + '</span><div><button class="pill solid" type="button" data-sem="' + w.k + '">Ya la di</button><button class="pill" type="button" data-semno="' + w.k + '">No hizo falta</button></div></div>' : '') + '</section>';
   } catch (e) { console.warn('semanas', e); return ''; } /* si algo falla aquí, Inicio abre igual */
 }
 const semCab = t => '<div class="sheet-h"><b id="sheet-title">' + esc(t) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div>';
@@ -123,7 +123,7 @@ function semAvisos(add, at){
   const D = semDatos(); if (!D) return; const n = D.pend.length, u = D.W[D.W.length - 1], antes = n ? 'Además llevas ' + semPend(n) + '.' : 'Vas al día.';
   if (n && semMas(D.pend[n - 1].k, 1) === D.hoy) add('semana', at(new Date()), D.c.nombre + ': ' + semPend(n), 'La última es la semana ' + semTxt(D.pend[n - 1].k) + '. Dala o márcala como no necesaria.');
   for (const k of [u && u.e === 'actual' ? u.k : null, u ? semMas(u.k, 7) : null].filter(Boolean)) {
-    add('semana', at(parseISO(k)), 'Hoy toca ' + D.c.nombre, 'Semana ' + semTxt(k) + '. ' + antes);
+    add('semana', at(parseISO(k)), 'Hoy toca ' + D.c.nombre, 'Semana ' + semTxt(k) + '.' + (k === u.k ? ' ' + antes : ''));
     if (u.e === 'actual' && k === u.k) add('semana', at(parseISO(semMas(k, 1))), D.c.nombre + ': ' + semPend(n + 1), 'Se pasó la semana ' + semTxt(k) + '. Dala o márcala como no necesaria.');
   }
 }

@@ -255,8 +255,8 @@ body.lock>.fab{visibility:hidden}
 .fico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bola);color:var(--ink);font-size:16px;font-weight:600;font-style:normal}
 .tile .fico{background:var(--main);color:var(--on-c)}
 .tile.c-gray .fico{background:var(--ink);color:var(--bg)}
-.tile[data-mesver="gasto"] .fico{background:var(--main);color:var(--on-c)}
-.tile[data-mesver="gasto"] b{color:var(--out)}
+.tile.c-gray[data-mesver="gasto"] .fico{background:var(--main);color:var(--on-c)}
+.tile.c-gray[data-mesver="gasto"] b{color:var(--out)}
 /* emoji guardado, dibujado como ícono de línea (iconos.js) */
 .ei{width:1.3em;height:1.3em;vertical-align:-.28em;flex:none}
 .tile b{max-width:100%;margin-top:auto;padding-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(17px,5.4vw,23px);font-weight:600;line-height:1.25}
@@ -1493,7 +1493,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261228174137';
+const BUILD = '20261228174340';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -3759,7 +3759,7 @@ function semanasCard(){
     return '<section class="card sem"><div class="card-h"><h2>' + esc(D.c.nombre) + '</h2><button class="pill" type="button" data-semver>Ver semanas</button></div>' +
       '<div class="sem-n"><b class="' + (n ? 'warn' : 'pos') + '">' + (n ? semPend(n) : 'Al día ✓') + '</b>' + (n && D.monto ? '<span class="num">≈ ' + money(n * D.monto) + '</span>' : '') + '</div>' +
       '<div class="sem-l">' + D.W.slice(-6).map(x => '<button type="button" data-sem="' + x.k + '" aria-label="Semana ' + semTxt(x.k) + ': ' + semEstado(x, D.hoy) + '">' + semMarca(x) + '<small>' + diaMes(parseISO(x.k)) + '</small></button>').join('') + '</div>' +
-      (w ? '<div class="sem-p"><span>Semana ' + semTxt(w.k) + (w.e === 'actual' ? ' · toca hoy' : '') + '</span><div><button class="pill solid" type="button" data-sem="' + w.k + '">Ya la di</button><button class="pill" type="button" data-semno="' + w.k + '">No hizo falta</button></div></div>' : '') + '</section>';
+      (w ? '<div class="sem-p"><span>' + (w.e === 'actual' ? 'Hoy toca la semana ' + semTxt(w.k) : '¿Qué pasó con la semana ' + semTxt(w.k) + '?') + '</span><div><button class="pill solid" type="button" data-sem="' + w.k + '">Ya la di</button><button class="pill" type="button" data-semno="' + w.k + '">No hizo falta</button></div></div>' : '') + '</section>';
   } catch (e) { console.warn('semanas', e); return ''; } /* si algo falla aquí, Inicio abre igual */
 }
 const semCab = t => '<div class="sheet-h"><b id="sheet-title">' + esc(t) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div>';
@@ -3826,7 +3826,7 @@ function semAvisos(add, at){
   const D = semDatos(); if (!D) return; const n = D.pend.length, u = D.W[D.W.length - 1], antes = n ? 'Además llevas ' + semPend(n) + '.' : 'Vas al día.';
   if (n && semMas(D.pend[n - 1].k, 1) === D.hoy) add('semana', at(new Date()), D.c.nombre + ': ' + semPend(n), 'La última es la semana ' + semTxt(D.pend[n - 1].k) + '. Dala o márcala como no necesaria.');
   for (const k of [u && u.e === 'actual' ? u.k : null, u ? semMas(u.k, 7) : null].filter(Boolean)) {
-    add('semana', at(parseISO(k)), 'Hoy toca ' + D.c.nombre, 'Semana ' + semTxt(k) + '. ' + antes);
+    add('semana', at(parseISO(k)), 'Hoy toca ' + D.c.nombre, 'Semana ' + semTxt(k) + '.' + (k === u.k ? ' ' + antes : ''));
     if (u.e === 'actual' && k === u.k) add('semana', at(parseISO(semMas(k, 1))), D.c.nombre + ': ' + semPend(n + 1), 'Se pasó la semana ' + semTxt(k) + '. Dala o márcala como no necesaria.');
   }
 }
