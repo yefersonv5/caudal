@@ -39,7 +39,7 @@ function tbInicio(p){
     tbCifras([tbCifra('gray', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbCifra('gray', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
       tbCifra(m.queda < 0 ? 'main' : 'hero', m.queda < 0 ? 'Gastaste de más' : m.actual ? 'Te queda' : 'Te quedó', money(Math.abs(m.queda)), m.actual ? 'día ' + (m.ti + 1) + ' de ' + m.N : 'periodo cerrado', 'data-mesver="queda"'), k4]) +
     tbFila([mesCard(p), bud, atender]) +
-    tbFila([patrimonioCard(), anioCard()], 'anio') +
+    tbFila([patrimonioCard()], 'anio') + tbFila([xMonthly(8)], 'larga') +
     tbFila([movsDesk(p, S.transactions.filter(t => inP(t, p) && !hiddenTx(t))), cuentasMini(p, 8)], 'dos-uno movs');
 }
 

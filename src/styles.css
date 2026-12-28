@@ -1143,7 +1143,12 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.alta{--h:max(420px,min(480px,calc((100vh - 270px)/2)))}
   .tb-f.baja{--h:460px}
   .tb-f.movs{--h:560px}
-  .tb-f.anio{--h:400px}
+  /* el patrimonio en Inicio: cifras a la izquierda, línea a la derecha */
+  .tb-f.anio{--h:330px}
+  .anio>.card{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 24px}
+  .anio>.card>.card-h{grid-column:1/-1}
+  .anio>.card>.cifras{grid-template-columns:minmax(0,1fr)}
+  .anio>.card>.cifras div{justify-content:center}
   .tb-f.libre{height:auto}
   .tb-f.larga{height:auto}
   .tb-f>*{margin:0!important;min-height:0;min-width:0}
@@ -1393,7 +1398,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.n3:not(.alta){grid-template-rows:var(--h) auto}
   .tb-f.n3.libre{grid-template-rows:auto}
   .tb-f.n3:not(.alta)>:last-child{height:auto;max-height:var(--h)}
-  .tb-f.n2:is(.dos-uno,.anio),.partida>.card{grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
+  .tb-f.n2.dos-uno,.partida>.card{grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
   .partida>.card{grid-template-rows:auto auto auto auto;max-height:none}
   .partida>.card>.xscroll{grid-column:1;grid-row:auto}
   .tb-rs{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}
