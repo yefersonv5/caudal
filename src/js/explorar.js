@@ -167,6 +167,7 @@ function patrimonioSvg(){
 }
 const QUEDA = { W:760, H:230, n:12 }, quedaSvg = () => chartPeriodos(QUEDA.n, QUEDA.W, QUEDA.H, true);
 function anchasAjustar(){
+  document.querySelectorAll('.larga .xscroll').forEach(x => { const w = x.clientWidth; x.style.setProperty('--cq', w / 100 + 'px'); x.dataset.a = [940, 760, 600, 520, 480].filter(a => w <= a).join(' '); });
   for (const [k, d, f] of [['patri', PATRI, patrimonioSvg], ['cols', QUEDA, quedaSvg]]) {
     const c = document.querySelector('.ancha .chart[data-kind="' + k + '"]'); if (!c) continue;
     const W = Math.max(300, Math.round(c.clientWidth)), H = Math.max(120, Math.round(c.clientHeight));
@@ -178,7 +179,7 @@ function quedaCard(){
   const N = QUEDA.n = xCuantos(), hoy = iso(new Date()), l = [];
   for (let k = N - 1; k >= 0; k--) { const q = period(ui.offset - k), t = totals(q); if (q.e < hoy && t.inc) l.push({ q, v:t.inc - t.exp, pct:Math.round((t.inc - t.exp) / t.inc * 100) }); }
   const mejor = l.reduce((a, x) => !a || x.v > a.v ? x : a, null), peor = l.reduce((a, x) => !a || x.v < a.v ? x : a, null), rojo = l.filter(x => x.v < 0);
-  const c = (t, x) => '<div><span>' + t + '</span><b class="num' + (x.v < 0 ? ' neg' : '') + '">' + money(x.v, true) + '</b><small class="num">' + MESL[x.q.end.getMonth()] + ', ' + x.pct + '% de lo que entró</small></div>';
+  const c = (t, x) => '<div><span>' + t + '</span><b class="num' + (x.v < 0 ? ' neg' : '') + '">' + money(x.v, true) + '</b><small class="num">' + MESL[x.q.end.getMonth()] + ', ' + (x.pct < -100 ? 'casi no entró plata' : x.pct + '% de lo que entró') + '</small></div>';
   return '<section class="card"><div class="card-h"><h2>Lo que entró menos lo que gastaste</h2><span class="aside">' + plural(N, 'periodo', 'periodos') + '</span></div><div class="cifras">' +
     (l.length ? c('El mejor mes', mejor) + c('El más ajustado', peor) + '<div><span>Gastaste de más en</span><b class="num">' + rojo.length + ' de ' + plural(l.length, 'mes', 'meses') + '</b><small>' + (rojo.length ? rojo.map(x => MES[x.q.end.getMonth()]).join(', ') : 'ninguno') + '</small></div>' : '<div><span>Aún sin periodos cerrados</span></div>') +
     '</div><div class="chart" data-kind="cols">' + quedaSvg() + '</div></section>';

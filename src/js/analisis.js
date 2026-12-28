@@ -95,7 +95,7 @@ function chartRitmo(p){
   const ayuda = (mode === 'dia' ? 'Cada barra es un día. ' + (B > 0 ? 'Las de color fuerte pasan de lo que te alcanza al día, la línea punteada. ' : '')
     : B > 0 ? 'Si la línea naranja se sale de la zona gris, gastas más rápido de lo que alcanza. ' + (isCur ? 'La línea de puntos es dónde cerrarías: a lo que llevas le suma lo que sueles gastar en cada rubro según tus últimos periodos, así una compra grande no la dispara. El abanico es lo que suele fallar ese cálculo. ' : '')
     : 'Cuando registres ingresos o armes tu Plan, aquí verás si el gasto va más rápido de lo que alcanza. ') +
-    (bud ? 'Cuenta los rubros variables de tu plan. ' : B > 0 ? 'Como no tienes Plan, se compara con lo que entró. ' : '') + 'Toca la gráfica para ver cada día.';
+    (bud ? 'Cuenta los rubros variables de tu plan. ' : B > 0 ? 'Como no tienes Plan, se compara con lo que entró. ' : '') + (bud && P && pasa && N > 34 ? 'Este periodo dura ' + N + ' días y tu plan está pensado para un mes: por eso el cierre sale más alto que el presupuesto aunque gastes como siempre. ' : '') + 'Toca la gráfica para ver cada día.';
   return '<section class="card">' + conAyuda('Ritmo del gasto', '', ayuda) + verdict +
     '<div class="chart" data-kind="ritmo"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + (legend.length ? '<div class="legend">' + legend.join('') + '</div>' : '') +
     '<div class="cifras">' + cifras + '</div>' + botones + '</section>';
@@ -219,15 +219,15 @@ function chartCalendario(p){
     if (i > ti) { cells += '<div class="c fut">' + d.getDate() + '</div>'; continue; }
     const pc = v ? Math.round(15 + 85 * Math.sqrt(v / max)) : 0; /* raíz: un solo día muy caro no deja pálidos a los demás */
     CH.cal.push({ title:longDate(d), rows:[[PAL.coral, 'Gastaste', money(v)], [PAL.gris, 'Movimientos', String(daily.counts[i])]] });
-    cells += '<div class="c' + (pc > 50 ? ' hi' : pc ? ' con' : '') + (iso(d) === todayS ? ' today' : '') + '" data-i="' + (CH.cal.length - 1) + '" data-day="' + iso(d) + '" role="button" tabindex="0" style="' + (v ? 'background:color-mix(in srgb,var(--coral) ' + pc + '%,var(--surface-2))' : '') + '">' + d.getDate() + (v ? '<small class="num">' + short(v).replace(' mil', '').replace(' ', '') + '</small>' : '') + '</div>';
+    cells += '<div class="c' + (pc > 50 ? ' hi' : pc ? ' con' : '') + (iso(d) === todayS ? ' today' : '') + '" data-i="' + (CH.cal.length - 1) + '" data-day="' + iso(d) + '" role="button" tabindex="0" style="' + (v ? 'background:color-mix(in srgb,var(--coral) ' + pc + '%,var(--surface-2))' : '') + '">' + d.getDate() + '</div>';
   }
   /* lo normal de cada día de la semana en este periodo y los seis anteriores; un día muy caro cuenta hasta el tope de tus días altos, para no inventar un patrón */
   const dias = []; for (const q of [p, ...previosConDatos(6)]) { const qi = todayIdx(q), dq = dailyExp(q); for (let i = 0; i <= qi; i++) { const d = new Date(q.start); d.setDate(d.getDate() + i); dias.push([d.getDay(), dq[i]]); } }
   const altos = dias.map(x => x[1]).filter(Boolean).sort((a, b) => a - b), topeD = altos.length ? altos[Math.floor((altos.length - 1) * .9)] : 0;
   const sem = [1, 2, 3, 4, 5, 6, 0].map(w => { const l = dias.filter(x => x[0] === w); return l.length ? l.reduce((a, x) => a + Math.min(x[1], topeD), 0) / l.length : 0; }), mxS = Math.max(...sem);
   return '<section class="card"><div class="card-h"><h2>Cuándo gastas</h2><span class="aside">toca un día para ver el detalle</span></div>' + '<div class="chart cal" data-kind="cal">' + cells + '</div>' +
-    (mxS > 0 ? '<div class="cal-s"><span>Lo que sueles gastar cada día de la semana</span><div>' + sem.map(v => '<div' + (v === mxS ? ' class="on"' : '') + '><i style="--v:' + (v / mxS).toFixed(2) + '"></i><small class="num">' + (v ? short(v).replace(' mil', '').replace(' ', '') : '·') + '</small></div>').join('') + '</div></div>' : '') +
-    '<div class="scale"><span>Menos</span>' + [0, 30, 55, 80, 100].map(x => '<i style="background:' + (x ? 'color-mix(in srgb,var(--coral) ' + x + '%,var(--surface-2))' : PAL.velo(.04)) + '"></i>').join('') + '<span>Más</span><span class="mm">cifras en miles</span></div></section>';
+    (mxS > 0 ? '<div class="cal-s"><span>Sueles gastar más los ' + ['lunes','martes','miércoles','jueves','viernes','sábados','domingos'][sem.indexOf(mxS)] + '</span><div>' + sem.map(v => '<div' + (v === mxS ? ' class="on"' : '') + '><i style="--v:' + (v / mxS).toFixed(2) + '"></i></div>').join('') + '</div></div>' : '') +
+    '<div class="scale"><span>Menos</span>' + [0, 30, 55, 80, 100].map(x => '<i style="background:' + (x ? 'color-mix(in srgb,var(--coral) ' + x + '%,var(--surface-2))' : PAL.velo(.04)) + '"></i>').join('') + '<span>Más</span></div></section>';
 }
 
 /* los días más caros del periodo y en qué se fue la plata; al tocar uno se abre su detalle */
@@ -252,7 +252,7 @@ function chartPeriodos(n = 6, W = 340, H = 214, dibujo){
   CH.cols = [];
   data.forEach((d, i) => {
     const cx = L + cw * (i + .5), pos = d.net >= 0, top = Math.min(Y(d.net), y0), h = Math.max(2, Math.abs(Y(d.net) - y0));
-    const col = pos ? PAL.verde : PAL.coral, rate = d.inc ? Math.round(d.net / d.inc * 100) : null;
+    const col = pos ? PAL.verde : PAL.coral, rate = d.inc && d.net >= -d.inc ? Math.round(d.net / d.inc * 100) : null /* si casi no entró plata, el porcentaje no dice nada */;
     g += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="8" fill="' + col + '" fill-opacity="' + (d.cur && isLive ? .45 : .85) + '"' + (d.cur && isLive ? ' stroke="' + col + '" stroke-dasharray="3 3"' : '') + '/>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (pos ? top - 7 : top + h + 13).toFixed(1) + '" text-anchor="middle" style="fill:' + col + ';font-size:10.5px;font-weight:600">' + (pos ? '+' : '−') + short(Math.abs(d.net)) + '</text>';
     g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 21) + '" text-anchor="middle" style="' + (d.cur ? 'fill:var(--ink);font-weight:600;' : '') + 'font-size:11px">' + d.l + (d.cur && isLive ? '*' : '') + '</text>';

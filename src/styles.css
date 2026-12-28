@@ -634,18 +634,12 @@ button.cta:active{filter:brightness(.94)}
 .cui-m{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted)}
 .cui-b .p{background:color-mix(in srgb,var(--main) 32%,var(--surface-3))}
 .cui-b .s{background:var(--main)}
-.cal .c small{display:block;font-size:9px;font-weight:500;line-height:1.1;opacity:.85}
-.cal .c:has(small){flex-direction:column;align-items:flex-end;justify-content:space-between}
 /* lo normal de cada día de la semana, debajo de su columna del calendario */
 .cal-s>span{display:block;margin-bottom:6px;font-size:11.5px;color:var(--muted)}
 .cal-s>div{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.cal-s>div>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:52px}
+.cal-s>div>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:32px}
 .cal-s i{flex:none;width:60%;height:calc(4px + 28px * var(--v));border-radius:5px;background:var(--k2)}
-.cal-s small{font-size:10.5px;color:var(--muted)}
 .cal-s .on i{background:var(--main)}
-.cal-s .on small{font-weight:600;color:var(--ink)}
-.scale .mm{margin-left:auto}
-body.priv :is(.cal small,.cal-s small){color:transparent!important}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .cal .wd{padding-bottom:2px;text-align:center;font-size:11px;font-weight:500;color:var(--faint)}
 .cal .c{aspect-ratio:1;display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 7px;border-radius:12px;background:var(--surface-2);font-size:11px;color:var(--muted)}
@@ -1232,7 +1226,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f .card>.chart{display:flex;flex:1 1 0;min-height:120px;justify-content:center}
   .tb-f .chart>svg{width:auto;max-width:100%;height:100%}
   .tb-f .chart.cal{display:grid;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:4px}
-  .tb-f .cal .c{aspect-ratio:auto;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0;border-radius:9px}
+  .tb-f .cal .c{aspect-ratio:auto;align-items:center;justify-content:center;padding:0;border-radius:9px}
   .tb-f .cal-s{flex:none}
   .tb-f.dias{--h:580px}
   .dias .catline .delta{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -1295,34 +1289,31 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las tablas van completas en la página */
   .larga .insight{display:none}
   .larga .xscroll{overflow-y:hidden;scrollbar-width:thin}
-  /* la tabla mes a mes siempre cabe en la ventana, sin deslizarse de lado: letra y columnas según el ancho que tenga */
-  .larga .xscroll{container-type:inline-size}
-  .xmes{table-layout:fixed;font-size:clamp(10px,1.2cqw,14px)}
+  /* las tablas anchas siempre caben en la ventana, sin deslizarse de lado: letra y columnas según el ancho que tengan. Lo mide
+     anchasAjustar (explorar.js): --cq es el 1% y data-a, los tramos. No usar container queries aquí: esconder columnas con
+     @container dentro de la cuadrícula cerraba la pestaña en Chrome 159 (STATUS_BREAKPOINT, 28 dic 2026) */
+  .xmes{table-layout:fixed;font-size:clamp(10px,calc(1.2 * var(--cq,10px)),14px)}
   .xmes th{font-size:1.04em}
-  .xmes :is(th,td){padding-inline:clamp(2px,.5cqw,8px)}
+  .xmes :is(th,td){padding-inline:clamp(2px,calc(.5 * var(--cq,10px)),8px)}
   .xmes th.xl{width:15.5%}
   .xmes td.xl{white-space:normal;overflow-wrap:anywhere;hyphens:auto}
   .xmes .xname{min-width:0;max-width:100%}
   .xmes tr.xsub td{font-size:.96em}
-  .xmes tr.xsub td.xl{padding-left:clamp(12px,2.4cqw,30px)}
+  .xmes tr.xsub td.xl{padding-left:clamp(12px,calc(2.4 * var(--cq,10px)),30px)}
   .xmes th:nth-last-child(2){width:8%}
   .xmes th:last-child{width:7.5%}
   .xmes td:last-child svg{display:block;width:100%}
   .xmes .xp{display:none}
-  @container (max-width:940px){
-    .xmes .xg{display:none}
-    .xmes .xp{display:inline}
-    .xmes .xchev{width:8px}
-    .xmes .xname{gap:4px}
-  }
-  @container (max-width:760px){
-    .xmes tr>:last-child{display:none}
-    .xmes th:nth-last-child(2){width:10.5%}
-    .xmes th.xl{width:19%}
-  }
-  @container (max-width:520px){.xmes th:nth-last-child(2){width:12.5%}}
-  @container (max-width:600px){.partida .xt :is(th,td):nth-child(4){display:none}}
-  @container (max-width:480px){.partida .xt,.partida .xt th{font-size:10.5px}}
+  [data-a~="940"] .xmes .xg{display:none}
+  [data-a~="940"] .xmes .xp{display:inline}
+  [data-a~="940"] .xmes .xchev{width:8px}
+  [data-a~="940"] .xmes .xname{gap:4px}
+  [data-a~="760"] .xmes tr>:last-child{display:none}
+  [data-a~="760"] .xmes th:nth-last-child(2){width:10.5%}
+  [data-a~="760"] .xmes th.xl{width:19%}
+  [data-a~="520"] .xmes th:nth-last-child(2){width:12.5%}
+  .partida [data-a~="600"] .xt :is(th,td):nth-child(4){display:none}
+  .partida [data-a~="480"] :is(.xt,.xt th){font-size:10.5px}
   /* con el ojo cerrado tampoco se leen las cifras cortas de estas tablas y gráficas */
   body.priv .xmes :is(.xg,.xp){font-size:0}
   body.priv .xmes :is(.xg,.xp)::after{content:"••••";font-size:10px}
