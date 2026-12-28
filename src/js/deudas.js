@@ -2,9 +2,12 @@
    Por pagar: lo que te prestaron o alguien pagó por ti. Su saldo es negativo y resta de tu disponible.
    Por cobrar: lo que prestaste. Está apartada: no suma a tu disponible hasta que te paguen.
    Cada deuda es un movimiento (un gasto en Por pagar o una transferencia a Por cobrar) y sus pagos son
-   transferencias con src 'deuda' y auto = id de la deuda, para saber cuánto falta de cada una. */
+   transferencias con src 'deuda' y auto = id de la deuda, para saber cuánto falta de cada una.
+   Lo que te debían y al final decides pagar tú es un gasto en Por cobrar con src 'asumida' y el mismo auto. */
 const DEUDA = { pagar:{ name:'Por pagar', orden:900 }, cobrar:{ name:'Por cobrar', orden:901 } };
 const esDeuda = a => !!(a && a.debt);
+/* lo que salda una deuda: un pago o lo que asumiste tú */
+const saldaDeuda = x => !!x.auto && ((x.type === 'transferencia' && x.src === 'deuda') || (x.type === 'gasto' && x.src === 'asumida'));
 const deudaAcc = k => S.accounts.find(a => a.debt === k) || null;
 function deudaCrear(k){
   let a = deudaAcc(k); if (a) return a;
@@ -21,26 +24,26 @@ const debesTotal = b => { const P = deudaAcc('pagar'); return P ? Math.max(0, -(
 function deudasTodas(){
   const P = deudaAcc('pagar'), C = deudaAcc('cobrar'); if (!P && !C) return [];
   const abonos = {};
-  for (const x of S.transactions) if (x.type === 'transferencia' && x.src === 'deuda' && x.auto) (abonos[x.auto] = abonos[x.auto] || []).push(x);
+  for (const x of S.transactions) if (saldaDeuda(x)) (abonos[x.auto] = abonos[x.auto] || []).push(x);
   const out = [];
   for (const t of S.transactions) {
     const k = P && t.type === 'gasto' && t.accountId === P.id ? 'pagar' : C && t.type === 'transferencia' && t.toAccountId === C.id && t.src !== 'deuda' ? 'cobrar' : null;
     if (!k) continue;
-    const ab = (abonos[t.id] || []).sort((a, b) => a.date.localeCompare(b.date) || a.ts - b.ts), pagado = ab.reduce((a, x) => a + x.amount, 0);
-    out.push({ t, k, abonos:ab, pagado, falta:Math.max(0, t.amount - pagado) });
+    const ab = (abonos[t.id] || []).sort((a, b) => a.date.localeCompare(b.date) || a.ts - b.ts), pagado = ab.reduce((a, x) => a + x.amount, 0), asumido = ab.reduce((a, x) => a + (x.src === 'asumida' ? x.amount : 0), 0);
+    out.push({ t, k, abonos:ab, pagado, asumido, falta:Math.max(0, t.amount - pagado) });
   }
   return out.sort((a, b) => a.t.date.localeCompare(b.t.date));
 }
 /* pagos que no corresponden a ninguna deuda (la borraron) o que pasan de lo que se debía: no se esconden, se revisan en Deudas */
 function deudaSobrantes(){
   const l = deudasTodas(), ids = new Set(l.map(x => x.t.id)), out = [];
-  for (const x of S.transactions) if (x.type === 'transferencia' && x.src === 'deuda' && x.auto && !ids.has(x.auto)) out.push({ x, v:x.amount, suelto:true });
+  for (const x of S.transactions) if (saldaDeuda(x) && !ids.has(x.auto)) out.push({ x, v:x.amount, suelto:true });
   for (const d of l) if (d.pagado > d.t.amount) out.push({ x:d.abonos[d.abonos.length - 1], v:d.pagado - d.t.amount });
   return out;
 }
 /* al editar en el formulario una deuda que ya tiene abonos: no puede dejar de ser deuda ni valer menos de lo abonado */
 function deudaCambioErr(monto){
-  if (F.ajena && F.ajena.ps.some(p => p.abonos && (!F.ajena.on || p.monto < p.abonos))) return 'Ya te abonaron una parte de este gasto compartido: no puede quedar por debajo de lo que te pagaron.';
+  if (F.ajena && F.ajena.ps.some(p => p.abonos && (!F.ajena.on || p.monto < p.abonos))) return 'Una parte de este gasto compartido ya tiene abonos o la asumiste tú: no puede quedar por debajo de eso.';
   const d = F.id && deudasTodas().find(x => x.t.id === F.id); if (!d || !d.abonos.length) return '';
   const sigue = d.k === 'pagar' ? F.type === 'gasto' && F.accountId === d.t.accountId : F.type === 'transferencia' && F.toAccountId === d.t.toAccountId;
   if (!sigue) return 'Esta deuda ya tiene abonos por ' + money(d.pagado) + '. Elimínalos primero en Cuentas › Deudas.';
@@ -56,12 +59,18 @@ const deudaNombre = t => t.note || (t.type === 'gasto' ? catPath(t.categoryId) :
 const esPrestamo = t => t.type === 'transferencia' && t.src !== 'deuda' && esDeuda(accById(t.toAccountId)) && accById(t.toAccountId).debt === 'cobrar';
 function prestamoEnPeriodo(t, p){
   if (!t.categoryId || !esPrestamo(t) || !inP(t, p)) return 0;
-  const devuelto = S.transactions.filter(x => x.type === 'transferencia' && x.src === 'deuda' && x.auto === t.id && inP(x, p)).reduce((a, x) => a + x.amount, 0);
+  const devuelto = S.transactions.filter(x => saldaDeuda(x) && x.auto === t.id && inP(x, p)).reduce((a, x) => a + x.amount, 0);
   return Math.max(0, t.amount - devuelto);
+}
+/* un préstamo que asumiste en un periodo posterior: su rubro ya lo descontó cuando prestaste, no se descuenta dos veces */
+const deudaOrigen = t => t.src === 'asumida' ? S.transactions.find(y => y.id === t.auto) : null;
+function yaDescontado(t){
+  const d = deudaOrigen(t); if (!d || !d.categoryId) return false;
+  const q = periodFor(d.date); return !inP(t, q) && !!itemOfCat(planFor(q), d.categoryId);
 }
 /* cuánto cuenta un movimiento en el rubro que le corresponde: gastos (salvo los pagados con Excedentes o desde un ahorro) y préstamos */
 function enRubro(t, pl, p){
-  if (t.type === 'gasto') return pagaExc(t, pl, p) || pagaAhorro(t, pl, itemOfCat(pl, t.categoryId)) ? 0 : t.amount;
+  if (t.type === 'gasto') return yaDescontado(t) || pagaExc(t, pl, p) || pagaAhorro(t, pl, itemOfCat(pl, t.categoryId)) ? 0 : t.amount;
   return prestamoEnPeriodo(t, p);
 }
 
@@ -97,7 +106,7 @@ function deudaTcNota(){
 
 /* filas de deudas abiertas con su botón de pago (Cuentas e Inicio) */
 const deudaFilas = ab => '<div>' + ab.map(({ t, k, falta, pagado }) =>
-  '<div class="set deuda"><button class="t" data-dver="' + esc(t.id) + '"><b>' + esc(deudaNombre(t)) + '</b><span>' + (k === 'pagar' ? 'Debes' : 'Te deben') + ' · ' + fmtShort(parseISO(t.date)) + (pagado ? ' · abonado ' + money(pagado) + ' de ' + money(t.amount) : '') + '</span></button>' +
+  '<div class="set deuda"><button class="t" data-dver="' + esc(t.id) + '"><b>' + esc(deudaNombre(t)) + '</b><span>' + (k === 'pagar' ? 'Debes' : 'Te deben') + ' · ' + fmtShort(parseISO(t.date)) + (pagado ? ' · van ' + money(pagado) + ' de ' + money(t.amount) : '') + '</span></button>' +
   '<span class="num">' + money(falta) + '</span><button class="pill solid" data-dpay="' + esc(t.id) + '">' + (k === 'pagar' ? 'Pagar' : 'Me pagó') + '</button></div>').join('') + '</div>';
 
 /* ----- tarjeta en Inicio, encima del saldo: revisar deudas antes del cierre del periodo.
@@ -123,6 +132,7 @@ function deudasCard(){
     (n ? '<span class="dmini num"><span>Debes <b' + (debes ? ' class="neg"' : '') + '>' + money(debes) + '</b></span><span>Te deben <b>' + money(teDeben) + '</b></span></span>' : '') +
     '<span class="chev" aria-hidden="true">›</span></button>';
 }
+const cobroTxt = (v, asumido) => (asumido < v ? 'Te pagaron ' + money(v - asumido) : '') + (asumido ? (asumido < v ? ' y asumiste ' : 'Lo asumiste tú: ') + money(asumido) : '');
 function deudasHoja(){
   const C = deudaAcc('cobrar'), B = balances(), ab = deudasAbiertas(), debes = debesTotal(B), teDeben = C ? Math.max(0, B[C.id] || 0) : 0;
   let h = '<div class="sheet-h"><b id="sheet-title">Deudas</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
@@ -134,10 +144,10 @@ function deudasHoja(){
     sob.map(({ x, v, suelto }) => '<div class="set deuda"><button class="t" data-tx="' + esc(x.id) + '"><b>' + esc(x.note || 'Pago') + '</b><span>' + fmtShort(parseISO(x.date)) + ' · ' + (suelto ? 'sin deuda' : 'pasa por ' + money(v)) + '</span></button><span class="num">' + money(x.amount) + '</span></div>').join('') + '</div>';
   const sal = deudasTodas().filter(x => !x.falta).reverse();
   if (sal.length) { const ver = ui.dsal ? sal : sal.slice(0, 3);
-    h += '<div><div class="pgroup">Saldadas<span class="num">' + sal.length + '</span></div>' + ver.map(({ t, k, abonos }) =>
-      '<div class="set deuda"><button class="t" data-dver="' + esc(t.id) + '"><b>' + esc(deudaNombre(t)) + '</b><span>' + (k === 'pagar' ? 'Pagaste' : 'Te pagaron') + ' ' + money(t.amount) + (abonos.length ? ' · saldada el ' + fmtShort(parseISO(abonos[abonos.length - 1].date)) + (abonos.length > 1 ? ' en ' + abonos.length + ' abonos' : '') : '') + '</span></button><span class="pos">✓</span></div>').join('') + '</div>' +
+    h += '<div><div class="pgroup">Saldadas<span class="num">' + sal.length + '</span></div>' + ver.map(({ t, k, abonos, asumido }) =>
+      '<div class="set deuda"><button class="t" data-dver="' + esc(t.id) + '"><b>' + esc(deudaNombre(t)) + '</b><span>' + (k === 'pagar' ? 'Pagaste ' + money(t.amount) : cobroTxt(t.amount, asumido)) + (abonos.length ? ' · saldada el ' + fmtShort(parseISO(abonos[abonos.length - 1].date)) + (abonos.length > 1 ? ' en ' + abonos.length + ' abonos' : '') : '') + '</span></button><span class="pos">✓</span></div>').join('') + '</div>' +
       (sal.length > 3 ? '<button class="btn ghost block" data-dsal>' + (ui.dsal ? 'Ver menos' : 'Ver las ' + sal.length + ' saldadas') + '</button>' : ''); }
-  pintarHoja(h + '<p class="note" style="padding:0">Lo que debes ya está descontado de tu disponible; lo que te deben no suma hasta que te paguen. Para una deuda nueva, registra un gasto con "¿Lo pagó otra persona?" o una transferencia con "¿Es un préstamo?".</p></div>');
+  pintarHoja(h + '<button class="btn block" type="button" data-dnueva>+ Presté o pagué por alguien</button><p class="note" style="padding:0">Lo que debes ya está descontado de tu disponible; lo que te deben no suma hasta que te paguen. Si otra persona pagó por ti, regístralo como gasto con "¿Lo pagó otra persona?".</p></div>');
 }
 
 /* ----- hoja de Por pagar o Por cobrar: cada concepto por separado, con su propio pago ----- */
@@ -148,19 +158,19 @@ function deudaCuentaSheet(k){
     '<span class="tile-s">' + (ab.length ? ab.length + (ab.length === 1 ? ' concepto abierto' : ' conceptos abiertos') + '. Cada uno se ' + (pagar ? 'paga' : 'cobra') + ' por separado, completo o por abonos.' : 'No hay conceptos abiertos.') + '</span></section>' +
     (ab.length ? deudaFilas(ab) : '') +
     (sal.length ? '<div class="pgroup">Saldadas<span class="num">' + sal.length + '</span></div><div>' + sal.slice(0, 10).map(({ t }) => '<div class="set deuda"><button class="t" data-dver="' + esc(t.id) + '"><b>' + esc(deudaNombre(t)) + '</b><span>' + money(t.amount) + ' · ' + fmtShort(parseISO(t.date)) + '</span></button><span class="pos">✓</span></div>').join('') + '</div>' : '') +
-    '<p class="note" style="padding:0">Para sumar un concepto nuevo, regístralo ' + (pagar ? 'como gasto con "¿Lo pagó otra persona?"' : 'como transferencia con "¿Es un préstamo?"') + ' y ponle el concepto en la nota.</p></div>';
+    '<p class="note" style="padding:0">Para sumar un concepto nuevo, regístralo ' + (pagar ? 'como gasto con "¿Lo pagó otra persona?"' : 'desde Deudas, con "Presté o pagué por alguien",') + ' y ponle el concepto en la nota.</p></div>';
   pintarHoja(h);
 }
 
 /* ----- detalle de una deuda: concepto, abonos con fecha y cuenta, y lo que falta ----- */
 function deudaVerSheet(id){
   const it = deudasTodas().find(x => x.t.id === id); if (!it) return;
-  const { t, k, abonos, pagado, falta } = it, pagar = k === 'pagar';
+  const { t, k, abonos, pagado, asumido, falta } = it, pagar = k === 'pagar';
   const h = '<div class="sheet-h"><b id="sheet-title">' + esc(deudaNombre(t)) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<section class="card glow" style="padding:16px"><span class="label">' + (falta ? (pagar ? 'Te falta pagar' : 'Te falta recibir') : 'Saldada ✓') + '</span><div class="tile-v num">' + money(falta || t.amount) + '</div>' +
-    '<span class="tile-s">' + (pagar ? 'Deuda' : 'Préstamo') + ' de ' + money(t.amount) + ' del ' + fmtShort(parseISO(t.date)) + (pagado ? ' · abonado ' + money(pagado) : '') + '</span></section>' +
-    '<div><span class="label">Abonos</span>' + (abonos.length ? abonos.map(x => '<div class="set"><div class="t"><b class="num">' + money(x.amount) + '</b><span>' + fmtShort(parseISO(x.date)) + ' · ' + (pagar ? 'desde ' : 'a ') + esc(accShort(pagar ? x.accountId : x.toAccountId)) + '</span></div><button class="pill" data-tx="' + esc(x.id) + '">Editar</button></div>').join('') : '<p class="note" style="padding:0">Aún no hay abonos.</p>') + '</div>' +
-    (falta ? '<button class="btn accent block" data-dpay="' + esc(t.id) + '">' + (pagar ? 'Registrar un pago' : 'Registrar lo que te pagaron') + '</button>' : '') +
+    '<span class="tile-s">' + (pagar ? 'Deuda' : 'Préstamo') + ' de ' + money(t.amount) + ' del ' + fmtShort(parseISO(t.date)) + (pagado > asumido ? ' · abonado ' + money(pagado - asumido) : '') + (asumido ? ' · asumiste ' + money(asumido) : '') + '</span></section>' +
+    '<div><span class="label">Abonos</span>' + (abonos.length ? abonos.map(x => x.src === 'asumida' ? '<div class="set"><div class="t"><b class="num">' + money(x.amount) + '</b><span>' + fmtShort(parseISO(x.date)) + ' · lo asumiste tú, en ' + esc(catPath(x.categoryId)) + '</span></div><button class="pill" type="button" data-daquita="' + esc(x.id) + '">Deshacer</button></div>' : '<div class="set"><div class="t"><b class="num">' + money(x.amount) + '</b><span>' + fmtShort(parseISO(x.date)) + ' · ' + (pagar ? 'desde ' : 'a ') + esc(accShort(pagar ? x.accountId : x.toAccountId)) + '</span></div><button class="pill" data-tx="' + esc(x.id) + '">Editar</button></div>').join('') : '<p class="note" style="padding:0">Aún no hay abonos.</p>') + '</div>' +
+    (falta ? '<button class="btn accent block" data-dpay="' + esc(t.id) + '">' + (pagar ? 'Registrar un pago' : 'Registrar lo que te pagaron') + '</button>' + (pagar ? '' : '<button class="btn ghost block" type="button" data-dasum="' + esc(t.id) + '">Al final lo pago yo</button>') : '') +
     '<button class="btn ghost block" type="button" data-tx="' + esc(t.id) + '">Editar ' + (t.src === 'ajena' ? 'el gasto' : pagar ? 'la deuda' : 'el préstamo') + '</button>' +
     '<p class="note" style="padding:0">Puedes pagar el total o abonar por partes; cada abono queda aquí con su fecha.' + (abonos.length && t.src !== 'ajena' ? ' Para eliminarla, elimina primero sus abonos.' : '') + '</p></div>';
   pintarHoja(h);
@@ -202,7 +212,7 @@ function deudaPagarDraw(){
         '<button type="button" class="x" data-dpquita="' + i + '" aria-label="Quitar la cuenta ' + (i + 1) + '">✕</button></div></div>').join('') +
       '<button type="button" class="xtog" data-dpmas>+ Otra cuenta</button><p class="note" id="dp-sum" style="padding:0;margin:0">' + dpNota() + '</p></div>';
   }
-  pintarHoja(h + '<div class="err" id="dp-err"></div><button class="btn accent block" type="button" data-dpgo>Registrar</button></div>');
+  pintarHoja(h + '<div class="err" id="dp-err"></div><button class="btn accent block" type="button" data-dpgo>Registrar</button>' + (pagar ? '' : '<button class="btn ghost block" type="button" data-dasum="' + esc(it.t.id) + '">No me va a pagar: lo pago yo</button>') + '</div>');
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
@@ -210,6 +220,14 @@ document.addEventListener('click', e => {
   if (d.dver) { e.stopPropagation(); return deudaVerSheet(d.dver); }
   if (d.dsal !== undefined) { e.stopPropagation(); ui.dsal = !ui.dsal; return deudasHoja(); }
   if (d.dhoja !== undefined) { e.stopPropagation(); return deudasHoja(); }
+  if (d.dasum) { e.stopPropagation(); return asumirSheet(d.dasum); }
+  if (d.daquita) { e.stopPropagation(); const x = S.transactions.find(y => y.id === d.daquita); if (!x) return;
+    S.transactions = S.transactions.filter(y => y !== x); save(); render(); deudaVerSheet(x.auto); return toast('Deshecho: te lo vuelven a deber'); }
+  if (d.dnueva !== undefined) { e.stopPropagation(); closeSheet(); txForm(null, 'transferencia'); F.toAccountId = deudaCrear('cobrar').id; F.parent = ultimoRubroPrestamo(); return drawForm(); }
+  if (DA && el.closest('.dasum')) {
+    if (d.k === 'da') { e.stopPropagation(); asumirLeer(); gridTap(DA, d); return asumirDraw(); }
+    if (d.dago !== undefined) { e.stopPropagation(); return asumirGuardar(); }
+  }
   if (!DP || !el.closest('.dpay')) return;
   const F0 = DP.filas;
   if (d.dpacc) { e.stopPropagation(); dpSync(); F0[0].acc = d.dpacc; return deudaPagarDraw(); }
@@ -242,6 +260,47 @@ document.addEventListener('input', e => {
   const n = $('#dp-sum'); if (n) n.innerHTML = dpNota(); $('#dp-err').textContent = '';
 });
 
+/* ----- "Al final lo pago yo": lo que te debían (todo o una parte) pasa a ser gasto tuyo -----
+   Queda como gasto con fecha de hoy que sale de Por cobrar: no mueve plata de tus cuentas, porque ya la habías puesto.
+   DA = { it, monto, parent, sub, open, expand } */
+let DA = null;
+function asumirSheet(id){
+  const it = deudasAbiertas().find(x => x.t.id === id && x.k === 'cobrar'); if (!it) return toast('Esa deuda ya está saldada');
+  /* propone la categoría del préstamo o la del gasto compartido */
+  const g = it.t.src === 'ajena' && S.transactions.find(y => y.grp === it.t.grp && y.type === 'gasto'), c = cat(it.t.categoryId || (g && g.categoryId));
+  DA = { it, monto:it.falta, parent:c ? c.parentId || c.id : null, sub:c && c.parentId ? c.id : null, open:!c, expand:null };
+  asumirDraw();
+}
+const asumirLeer = () => { const i = $('#da-amt'); if (i) DA.monto = leerPesos(i.value); };
+const asumirTx = () => ({ id:uid(), type:'gasto', amount:DA.monto, date:iso(new Date()), ts:Date.now(), accountId:deudaAcc('cobrar').id, categoryId:DA.sub || DA.parent,
+  note:deudaNombre(DA.it.t).replace(/^Parte de otra persona( \d+ de \d+)?: /, ''), src:'asumida', auto:DA.it.t.id });
+/* qué le pasa a tu presupuesto al asumirlo */
+function asumirNota(){
+  const base = 'No sale más plata de tus cuentas: ya la habías puesto. '; if (!DA.parent) return base;
+  const t = asumirTx(), p = periodFor(t.date), pl = planFor(p), it = itemOfCat(pl, t.categoryId), o = DA.it.t; if (!pl) return base;
+  if (yaDescontado(t)) return base + 'Tu presupuesto lo descontó cuando lo prestaste, así que no se descuenta otra vez.';
+  if (!it) return base + 'Esa categoría no está en tu plan: sale como gasto fuera del plan.';
+  if (pagaAhorro(t, pl, it)) return base + 'Salió de ' + esc(accShort(o.accountId)) + ': no se descuenta de ' + esc(it.name) + '.';
+  return base + (inP(o, p) && itemOfCat(pl, o.categoryId) === it ? 'Ya estaba descontado de ' + esc(it.name) + ' y así se queda.' : 'Se descuenta de ' + esc(it.name) + '.');
+}
+function asumirDraw(){
+  const { it, monto } = DA;
+  pintarHoja('<div class="sheet-h"><b id="sheet-title">Al final lo pago yo</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form dasum">' +
+    '<section class="card glow" style="padding:16px"><span class="label">' + esc(deudaNombre(it.t)) + '</span><div class="tile-v num">' + money(it.falta) + '</div><span class="tile-s">Te falta recibir</span></section>' +
+    '<div class="field"><label class="label" for="da-amt">Cuánto asumes</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="da-amt" inputmode="numeric" class="num" value="' + (monto ? nf.format(monto) : '') + '" style="font-size:28px"></div></div>' +
+    '<div class="field"><span class="label">Categoría del gasto</span>' + gridPicker('gasto', DA.parent, DA.sub, DA.open || !DA.parent, DA.expand, 'da') + '</div>' +
+    '<p class="note" style="padding:0;margin:0">' + asumirNota() + '</p><div class="err" id="da-err"></div><button class="btn accent block" type="button" data-dago>Pasarlo a gasto mío</button></div>');
+}
+function asumirGuardar(){
+  asumirLeer(); const { it, monto } = DA, err = m => { $('#da-err').textContent = m; };
+  if (!monto) return err('Escribe el valor.');
+  if (monto > it.falta) return err('Es más de lo que falta (' + money(it.falta) + ').');
+  if (!DA.parent) return err('Elige una categoría.');
+  S.transactions.push(asumirTx()); sortTx(S); save(); DA = null; closeSheet(); render(); dpVolver();
+  toast(monto === it.falta ? 'Listo: ya no te lo deben, quedó como gasto tuyo' : 'Asumiste ' + money(monto) + ' · te deben ' + money(it.falta - monto), 3000);
+}
+document.addEventListener('input', e => { if (e.target.id === 'da-amt' && DA) { pesosCampo(e.target); DA.monto = leerPesos(e.target.value); $('#da-err').textContent = ''; } });
+
 /* en el formulario de préstamo: de qué presupuesto sale (se guarda como la categoría del rubro) */
 function deudaRubro(){
   const pl = planFor(periodFor(F.date || iso(new Date()))); if (!pl) return '';
@@ -261,6 +320,8 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ----- en el formulario: "Lo pagó otra persona" (gasto) y "Es un préstamo" (transferencia) ----- */
+/* a la vista debajo de la cuenta, no en Más opciones: Yeferson la busca al momento de registrar */
+const porOtroBtn = () => F.grp || F.splitMode || (F.ajena && F.ajena.on) || esDeuda(accById(F.accountId)) ? '' : '<button type="button" class="pill pendt" data-fpor>🤝 ¿Lo pagaste por otra persona? Te lo debe</button>';
 function deudaToggle(){
   if (F.type === 'gasto') { const on = esDeuda(accById(F.accountId));
     return '<button type="button" class="pill pendt" data-fdeuda aria-pressed="' + on + '">' + (on ? '🤝 Lo pagó otra persona: queda en Por pagar' : '🤝 ¿Lo pagó otra persona? Regístralo como deuda') + '</button>'; }
@@ -270,7 +331,7 @@ function deudaToggle(){
 }
 const deudaNota = () => '<p class="note" style="padding:0;margin:0">' + (F.type === 'gasto'
   ? 'Cuenta en tu presupuesto desde hoy y resta de tu disponible. Cuando le pases la plata, págala en Cuentas › Deudas.'
-  : 'Sale de tu cuenta y no cuenta en tu disponible. Cuando te devuelvan, márcalo en Cuentas › Deudas.') + '</p>';
+  : 'Sale de tu cuenta y queda en Deudas para que no se te olvide. Ahí marcas cuando te paguen, o que al final lo pagas tú.') + '</p>';
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-fdeuda]'); if (!el || !F) return; e.stopPropagation(); syncForm();
   if (F.type === 'gasto') {
@@ -281,6 +342,16 @@ document.addEventListener('click', e => {
     F.toAccountId = on ? deudaCrear('cobrar').id : null; F.parent = on ? ultimoRubroPrestamo() : null; F.sub = null; F.rubNo = false;
   }
   drawForm();
+}, true);
+
+/* pagaste algo que era todo de otra persona: el gasto se vuelve préstamo sin perder lo escrito; si su categoría está en
+   un presupuesto que se puede elegir, sale de ahí */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-fpor]'); if (!el || !F) return; e.stopPropagation(); syncForm();
+  const pl = planFor(periodFor(F.date)), it = itemOfCat(pl, F.sub || F.parent);
+  F.type = 'transferencia'; F.toAccountId = deudaCrear('cobrar').id; F.parts = []; F.splitMode = null; F.ajena = null; F.fund = null; F.excPct = 0; F.pending = false;
+  if (!it || isFijo(it)) F.parent = ultimoRubroPrestamo();
+  F.sub = null; F.rubNo = false; drawForm();
 }, true);
 
 /* ----- gasto compartido: pagaste el total, pero una parte era de una o varias personas -----
@@ -318,7 +389,7 @@ function ajenaGuardar(t, a, keep, grpViejo){
     else if (p.pagoId) S.transactions = S.transactions.filter(y => y.id !== p.pagoId);
   });
   const fuera = new Set(antes.filter(id => !quedan.has(id)));
-  if (fuera.size) S.transactions = S.transactions.filter(y => !fuera.has(y.id) && !(y.src === 'deuda' && fuera.has(y.auto)));
+  if (fuera.size) S.transactions = S.transactions.filter(y => !fuera.has(y.id) && !(saldaDeuda(y) && fuera.has(y.auto)));
   limpiarMovHuerfanos();
 }
 /* al abrir un gasto guardado: suma las partes ajenas al total y recupera quién ya te pagó */
@@ -326,7 +397,7 @@ function ajenaCargar(t){
   const xs = t.grp ? S.transactions.filter(y => y.grp === t.grp && y.src === 'ajena') : []; if (!xs.length) return;
   xs.sort((a, b) => (a.note || '').localeCompare(b.note || '', 'es', { numeric:true }));
   const ps = xs.map(x => {
-    const pagos = S.transactions.filter(y => y.type === 'transferencia' && y.src === 'deuda' && y.auto === x.id), uno = pagos.length === 1 && pagos[0].amount === x.amount ? pagos[0] : null;
+    const pagos = S.transactions.filter(y => saldaDeuda(y) && y.auto === x.id), uno = pagos.length === 1 && pagos[0].src === 'deuda' && pagos[0].amount === x.amount ? pagos[0] : null;
     return { id:x.id, monto:x.amount, devuelto:!!uno, acc:uno ? uno.toAccountId : null, pagoId:uno ? uno.id : null, abonos:uno ? 0 : pagos.reduce((s, y) => s + y.amount, 0) };
   });
   /* sigue en partes iguales si todos llevan lo mismo (tu parte puede tener el sobrante del redondeo) */
@@ -337,7 +408,7 @@ function ajenaCargar(t){
 function ajenaNota(total){
   const a = F.ajena, aj = ajenaMonto(), mio = total - aj, k = a.ps.length;
   if (a.ps.some(p => !p.monto)) return k === 1 ? 'Escribe cuánto era de la otra persona.' : 'Escribe cuánto le toca a cada persona.';
-  if (mio <= 0) return '<b class="neg">Las partes de los demás no pueden ser todo el gasto.</b> Si todo era de otra persona, regístralo como transferencia con "¿Es un préstamo?".';
+  if (mio <= 0) return '<b class="neg">Las partes de los demás no pueden ser todo el gasto.</b> Si todo era de otra persona, quita esto y usa "¿Lo pagaste por otra persona?".';
   const dev = a.ps.filter(p => p.devuelto && !p.abonos).length;
   return 'Tu parte: <b>' + money(mio) + '</b>. Los ' + money(aj) + (k > 1 ? ' de las otras ' + k + ' personas' : '') +
     (dev === k ? ' quedan cobrados de una vez.' : dev ? ': lo que ya te pagaron queda cobrado y el resto en Por cobrar.' : ' quedan en Por cobrar hasta que te paguen.') +
@@ -354,7 +425,7 @@ function ajenaField(){
     const quien = a.ps.length > 1 ? 'Otra persona ' + (i + 1) : 'La otra persona';
     h += '<div class="ajp"><div class="lrow"><label class="label" for="f-aj' + i + '">' + quien + '</label>' +
       '<input id="f-aj' + i + '" data-ajm="' + i + '" class="inp num" inputmode="numeric" autocomplete="off" placeholder="$ 0" value="' + (p.monto ? nf.format(p.monto) : '') + '"></div>' +
-      (p.abonos ? '<p class="note" style="padding:0;margin:0">Ya te abonó ' + money(p.abonos) + '; lo que falta se cobra en Cuentas › Deudas.</p>'
+      (p.abonos ? '<p class="note" style="padding:0;margin:0">' + (p.abonos < p.monto ? 'Ya van ' + money(p.abonos) + '; lo que falta se cobra' : 'Ya está saldada; el detalle está') + ' en Cuentas › Deudas.</p>'
         : '<div class="lrow"><button type="button" class="pill pendt" data-faj="dev" data-i="' + i + '" aria-pressed="' + !!p.devuelto + '">' + (p.devuelto ? '✓ Ya te pagó en' : '¿Ya te pagó?') + '</button>' +
           (p.devuelto ? '<select class="inp" data-aja="' + i + '" aria-label="Cuenta donde te pagó ' + quien.toLowerCase() + '">' + (p.acc ? '' : '<option value="">Elige…</option>') + opts.map(x => '<option value="' + esc(x.id) + '"' + (p.acc === x.id ? ' selected' : '') + '>' + esc(accShort(x.id)) + '</option>').join('') + '</select>' : '') + '</div>') + '</div>';
   });

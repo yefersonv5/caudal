@@ -34,6 +34,8 @@ function txForm(t, tipo){
   ui.delArm = false;
   /* la parte ajena se edita desde su gasto */
   if (t && t.src === 'ajena' && t.grp) t = S.transactions.find(x => x.grp === t.grp && x.type === 'gasto') || t;
+  /* lo que asumiste de una deuda se ve y se deshace en el detalle de esa deuda */
+  if (t && t.src === 'asumida' && S.transactions.some(x => x.id === t.auto)) return deudaVerSheet(t.auto);
   if (t) { const c = cat(t.categoryId);
     F = { id:t.id, type:t.type, amount:t.amount, date:t.date, note:t.note || '', accountId:t.accountId, toAccountId:t.toAccountId || null,
       parent: c ? (c.parentId || c.id) : null, sub: c && c.parentId ? c.id : null, pending:!!t.pending, fund:t.fund || null };
@@ -77,7 +79,7 @@ function drawForm(){
     const deu = g && esDeuda(accById(F.accountId));
     /* dividido: cada fila trae su cuenta, así que aquí solo se resume de dónde sale la plata */
     h += m ? '</div><div class="field"><span class="label">' + (g ? 'Sale de' : 'Llega a') + '</span><div class="xres" id="f-xres">' + splitCuentas() + '</div></div>' + (g ? fundField() : '')
-      : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + '</div>' + (deu ? '' : fundField() + excField());
+      : '</div><div class="field"><span class="label">Cuenta</span>' + (deu ? deudaNota() : accChips('accountId')) + (g ? porOtroBtn() : '') + '</div>' + (deu ? '' : fundField() + excField());
     if (g) mas = (m ? '' : deudaToggle()) + (deu ? '' : ajenaField());
     masOn = deu || !!F.pending || (g && !!(F.ajena && F.ajena.on));
     mas += '<button type="button" class="pill pendt" id="f-pend" aria-pressed="' + !!F.pending + '">' + (F.pending ? '◐ Valor aproximado: por confirmar' : '◐ ¿No recuerdas el valor exacto? Márcalo por confirmar') + '</button>';
@@ -88,7 +90,7 @@ function drawForm(){
     h += '<div class="field"><span class="label">Cuenta</span>' + accChips('accountId') + '</div><div class="seg" role="group" aria-label="Sentido del ajuste"><button type="button" data-sign="1" aria-pressed="' + (F.amount >= 0) + '">Sumar al saldo</button><button type="button" data-sign="-1" aria-pressed="' + (F.amount < 0) + '">Restar al saldo</button></div>';
   }
   /* la nota va a lo ancho y crece con el texto, para leerla completa al abrir el movimiento */
-  h += '<div class="field"><label class="label" for="f-note">Nota</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" placeholder="Opcional">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
+  h += '<div class="field"><label class="label" for="f-note">Nota</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" placeholder="' + (esDeuda(accById(F.toAccountId)) ? 'Qué fue, para acordarte' : 'Opcional') + '">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
     '<div class="field"><label class="label" for="f-date">Fecha</label><input class="inp" type="date" id="f-date" value="' + F.date + '"></div>';
   if (mas) h += '<details class="howto masop"' + (masOn || F.masOpen ? ' open' : '') + '><summary>Más opciones</summary><div class="masop-in">' + mas + '</div></details>';
   h += '<p class="saldo-av" id="f-saldo" role="alert" hidden></p><button class="btn accent block" type="submit" id="f-go">' + (F.id ? (F.pending ? 'Guardar' : 'Guardar cambios') : 'Registrar') + '</button>';
