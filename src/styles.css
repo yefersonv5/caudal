@@ -536,7 +536,7 @@ button.cta:active{filter:brightness(.94)}
 .bpct.warn{background:var(--ambar);color:var(--on-c)}
 .bpct.neg{background:var(--coral);color:var(--on-c)}
 .catrow .fico{background:var(--bola)}
-/* Cómo va el mes (mesCard): medio círculo, porcentajes y lo que deja gastar el plan */
+/* Cómo va el mes (mesCard): medio círculo y lo que deja gastar el plan */
 .mes-g{position:relative;width:min(100%,280px);margin:0 auto;padding-top:4px}
 .mes-g svg{display:block;width:100%;height:auto;overflow:visible}
 .mes-g .gv{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:1px}

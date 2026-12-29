@@ -559,7 +559,7 @@ button.cta:active{filter:brightness(.94)}
 .bpct.warn{background:var(--ambar);color:var(--on-c)}
 .bpct.neg{background:var(--coral);color:var(--on-c)}
 .catrow .fico{background:var(--bola)}
-/* Cómo va el mes (mesCard): medio círculo, porcentajes y lo que deja gastar el plan */
+/* Cómo va el mes (mesCard): medio círculo y lo que deja gastar el plan */
 .mes-g{position:relative;width:min(100%,280px);margin:0 auto;padding-top:4px}
 .mes-g svg{display:block;width:100%;height:auto;overflow:visible}
 .mes-g .gv{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -1582,7 +1582,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229000142';
+const BUILD = '20261229000949';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2528,7 +2528,7 @@ function mismoDiaCard(p){
 }
 
 /* cómo vas este periodo: la barra completa es lo que entró, partida en lo gastado, lo que pasaste a tus ahorros y lo que se
-   mantiene en tus cuentas, con las mismas cifras de Cómo va el mes (Inicio). Si gastaste de más, la barra completa es el gasto y lo rayado es lo que no alcanzó a cubrir lo que entró */
+   mantiene en tus cuentas, con las mismas cifras de la carpeta Te queda (Inicio). Si gastaste de más, la barra completa es el gasto y lo rayado es lo que no alcanzó a cubrir lo que entró */
 function flowCard(p){
   const { inc, exp } = totals(p), isCur = iso(new Date()) <= p.e, mas = exp > inc;
   if (!inc && !exp) return '<section class="card"><div class="card-h"><h2>Cómo vas</h2></div><div class="empty">Aún no hay movimientos en este periodo.</div></section>';
@@ -7492,10 +7492,13 @@ function mesCard(p){
   /* qué mide el arco: el avance de los presupuestos; sin presupuesto, la parte de lo que entró que ya salió */
   const modo = budget > 0 ? 'presupuesto' : d.inc > 0 ? 'ingresos' : null;
   const usado = modo === 'presupuesto' ? (budget - left) / budget : modo === 'ingresos' ? d.exp / d.inc : 0, pct = Math.round(usado * 100);
-  const est = !modo ? ['', ''] : pct <= 60 ? ['bien', 'Equilibrado'] : pct <= 85 ? ['ojo', 'Alto'] : pct <= 100 ? ['mal', 'Muy alto'] : ['mal', 'Te pasaste'];
+  /* con presupuestos el estado compara con el día, como cada rubro (rubroEstado): lo variable contra lo que tocaría hoy; los pagos fijos
+     no cuentan en el ritmo porque se pagan de una vez. Cerrado, solo importa si se cumplió */
+  const vari = pl ? varBudget(pl, p) : budget, sv = pl ? pl.items.filter(i => isGastoItem(i) && !isFijo(i)).reduce((a, i) => a + (R.r[i.id] || 0), 0) : budget - left;
+  const est = !modo ? ['', ''] : modo === 'presupuesto' ? (left < 0 ? ['mal', 'Te pasaste'] : !isCurrent ? ['bien', 'Cumpliste'] : sv > vari * (ti + 1) / N * 1.1 ? ['ojo', 'Vas rápido'] : ['bien', 'Equilibrado']) : pct <= 60 ? ['bien', 'Equilibrado'] : pct <= 85 ? ['ojo', 'Alto'] : pct <= 100 ? ['mal', 'Muy alto'] : ['mal', 'Te pasaste'];
   let h = '<section class="card mes-c"><div class="card-h"><h2>Cómo va el mes</h2><span class="pill">' + (isCurrent ? 'Día ' + (ti + 1) + ' de ' + N : 'Cerrado') + '</span></div>';
-  if (modo) { const sobra = pct > 100, big = sobra ? pct - 100 : 100 - pct, de = modo === 'ingresos' ? 'lo que entró' : 'tus presupuestos';
-    h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? 'por encima de ' + de : 'de ' + de + ' te queda') + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
+  if (modo) { const sobra = usado > 1, big = sobra ? Math.max(1, pct - 100) : 100 - pct, [de, sob] = modo === 'ingresos' ? ['de lo que entró', 'más de lo que entró'] : ['del presupuesto', 'sobre el presupuesto']; /* cortos: deben caber dentro del arco a 320 px */
+    h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? sob : de + (isCurrent ? ' te queda' : ' te quedó')) + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
   else h += '<p class="insight" style="margin:0">Cuando tengas un plan o registres ingresos, aquí verás cuánto te queda.</p>';
   /* lo que queda para gastar según tu plan, con lo que falta por pagar de fijos */
   if (budget > 0 && isCurrent) {
