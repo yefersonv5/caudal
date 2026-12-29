@@ -37,7 +37,7 @@ function catSheet(id, sub){
   list.sort((a, b) => b.amount - a.amount);
   h += '<div class="field"><div class="card-h"><span class="label">' + list.length + (list.length === 1 ? ' movimiento' : ' movimientos') + (CS.sub ? ' · filtrado' : '') + ', de mayor a menor</span>' + (CS.sub ? '<button class="pill" data-csub="">Ver todos</button>' : '') + '</div>' +
     (list.length ? '<div>' + list.map(txRow).join('') + '</div>' : '<div class="empty">Sin movimientos.</div>') + '</div>';
-  h += '<p class="note" style="padding:0">Toca un movimiento para editarlo o cambiarle la categoría.</p></div>';
+  h += '<p class="note" style="padding:0">Toca un movimiento para ver su detalle o editarlo.</p></div>';
   tipHide(); openSheet(h);
 }
 document.addEventListener('click', e => {
@@ -103,7 +103,7 @@ function daySheet(ds){
   if (cats.length > 1) h += '<div class="flowbar" style="margin-top:12px" aria-hidden="true">' + cats.map(([k, v], i) => '<i style="width:' + (v / tot * 100).toFixed(1) + '%;background:' + serieColor(i) + '"></i>').join('') + '</div>' +
     '<div class="legend" style="margin-top:8px">' + cats.map(([k, v], i) => '<span><i class="box" style="background:' + serieColor(i) + '"></i>' + esc(k === '_' ? 'Sin categoría' : cat(k).name) + ' ' + money(v) + '</span>').join('') + '</div>';
   h += '</section>';
-  h += list.length ? '<div>' + list.map(txRow).join('') + '</div><p class="note" style="padding:0">Toca un movimiento para editarlo.</p>' : '<div class="empty">No registraste movimientos ese día.</div>';
+  h += list.length ? '<div>' + list.map(txRow).join('') + '</div><p class="note" style="padding:0">Toca un movimiento para ver su detalle.</p>' : '<div class="empty">No registraste movimientos ese día.</div>';
   h += '<button class="btn ghost block" type="button" data-dayadd="' + ds + '">Registrar un gasto en este día</button></div>';
   tipHide(); openSheet(h);
 }

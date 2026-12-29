@@ -88,7 +88,7 @@ document.addEventListener('click', e => {
   if (el.id === 'prev') { ui.offset--; return render(); }
   if (el.id === 'next') { ui.offset++; return render(); }
   if (d.go) return go(d.go, d.sec);
-  if (d.tx) { const t = S.transactions.find(x => x.id === d.tx); if (t) txForm(t); return; }
+  if (d.tx) { const t = S.transactions.find(x => x.id === d.tx); if (t) movVer(t); return; }
   if (d.clearf !== undefined) { ui.accFilter = null; return render(); }
   if (d.st) { ui.statsType = d.st; ui.open.clear(); return render(); }
   if (d.open) { ui.open.has(d.open) ? ui.open.delete(d.open) : ui.open.add(d.open); return render(); }

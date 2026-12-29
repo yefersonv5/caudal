@@ -75,7 +75,7 @@ function regHTML(m, k){
       return '<button class="reg-f" data-tx="' + esc(t.id) + '"><span class="ico sm t-' + t.type + '">' + (c ? esc(c.emoji) : tipoIcono(t.type, 16)) + '</span><span class="reg-d"><b>' + esc(t.note || (c ? c.name : ti.nombre)) + '</b><small>' + esc((c ? c.name : ti.nombre) + ' · ' + accShort(t.accountId) + (t.date !== iso(new Date()) ? ' · ' + diaMes(parseISO(t.date)) : '')) + '</small></span>' +
         '<b class="num ' + ti.cls + '">' + ti.signo + money(t.amount) + '</b></button>'; }).join('') +
     (m.aviso ? '<p class="reg-a">' + esc(m.aviso) + '</p>' : '') +
-    '<div class="reg-x"><span>Toca uno para corregirlo</span><button class="pill" data-askundo="' + k + '">Deshacer</button></div></div>';
+    '<div class="reg-x"><span>Toca uno para verlo o corregirlo</span><button class="pill" data-askundo="' + k + '">Deshacer</button></div></div>';
 }
 function msgHTML(m, k){
   if (m.role === 'reg') return regHTML(m, k);

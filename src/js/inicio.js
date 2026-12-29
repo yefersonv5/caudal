@@ -197,4 +197,5 @@ function movsDesk(p, txs){
 let MV = null;
 document.addEventListener('input', e => { if (e.target.id !== 'txq' || !MV) return; ui.txq = e.target.value; const b = document.getElementById('mtbody'); if (b) { b.innerHTML = movsBody(MV.p, MV.txs); tbAjustar(); } });
 DESK_MQ.addEventListener ? DESK_MQ.addEventListener('change', () => render()) : DESK_MQ.addListener(() => render());
-window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', window.scrollY > 40), { passive:true });
+/* con una hoja abierta la página está quieta y scrollY da 0: la cabecera conserva su fondo */
+window.addEventListener('scroll', () => { const c = document.body.classList; if (!c.contains('lock')) c.toggle('scrolled', window.scrollY > 40); }, { passive:true });
