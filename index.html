@@ -572,7 +572,6 @@ button.cta:active{filter:brightness(.94)}
 .rueda svg{display:block;width:100%;height:auto}
 .rueda-c{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none}
 .rueda-c b{font-size:min(40px,10.2vw);font-weight:600;letter-spacing:-.02em;line-height:1.02}
-.rueda-c small{font-size:min(12px,3.3vw);color:var(--muted)}
 .rueda-c .est{margin-top:5px}
 .rueda-n{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:-2px;text-align:center}
 .rueda-n b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600}
@@ -581,11 +580,6 @@ button.cta:active{filter:brightness(.94)}
 .rueda-p i{width:6px;height:6px;border-radius:999px;background:var(--track);transition:width .22s,background .22s}
 .rueda-p i.on{width:18px;background:var(--ink)}
 .rueda-v{display:flex;justify-content:center;align-items:center;height:20px;font-size:12px;color:var(--muted)}
-.rueda-f{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
-.rueda-f .rueda-n{flex:1;min-width:0}
-.rueda-b{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface-3);color:var(--ink)}
-.rueda-b:active{filter:brightness(.94)}
-.rueda-b:disabled{opacity:.3}
 .rueda-v button{position:relative;padding:8px 14px;margin:-8px 0;font-size:12.5px;font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .mes-queda{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:12px 14px;border-radius:var(--r-tile);background:var(--surface-3)}
 .mes-queda span{font-size:12.5px;color:var(--muted)}
@@ -1078,7 +1072,7 @@ html.pinon,html.pinon body{overflow:hidden}
 .pin-kb button:active{background:var(--main);color:var(--on-c)}
 @media (max-height:700px){.pin-in h1{margin-top:12px;font-size:22px}.pin-dots{margin:16px 0 4px}.c-pin{margin-top:4px;padding:30px 26px 16px}.pin-kb{grid-template-columns:repeat(3,62px);gap:9px 0}.pin-kb button{width:62px;height:62px;font-size:24px}}
 .pin-kb button:disabled{opacity:.35}
-.pin-kb .pin-hap,.rueda-b .pin-hap,.rueda-v .pin-hap{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.pin-kb .pin-hap,.rueda-v .pin-hap{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
 .pin-kb .txt{background:none;font-size:12.5px;line-height:1.3;color:var(--muted)}
 .pin-olv{width:100%;margin-top:22px}
 .pin-kb .txt:active{background:none;color:var(--ink)}
@@ -1279,10 +1273,8 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f .mdia{flex:1;--alto:max(132px,calc(var(--h) - 214px))}
   .mes-c{justify-content:space-between}
   /* en una ventana angosta la tarjeta es más chica que el texto del centro */
-  .rueda-b{width:32px;height:32px}
   .rueda-n span{font-size:12px;white-space:nowrap}
   .rueda-c b{font-size:clamp(21px,3.4vw,40px)}
-  .rueda-c small{font-size:clamp(9.5px,1.15vw,12px)}
   .rueda-c .est{margin-top:3px;padding:2px clamp(7px,.95vw,12px);font-size:clamp(9px,1.1vw,11.5px)}
   /* un rubro por fila */
   .tb-r{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:3px 10px;align-items:center;width:100%;padding:8px 6px;border-radius:var(--r-ctl);text-align:left;font-size:13px}
@@ -1609,7 +1601,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229014507';
+const BUILD = '20261229015353';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -5334,20 +5326,20 @@ document.addEventListener('change', e => {
    - No es infinita: en el total y en el último se queda quieta (cede un poco y regresa).
    - Solo cuenta un gesto claramente de lado; si el dedo va hacia abajo, o la página venía moviéndose, es de la página.
    - Sin íconos ni nada más en el dibujo.
-   - Vibra al cambiar de presupuesto: en iPhone, solo con las flechas y Volver al total (ver ruedaFlecha).
+   - Lo menos posible: en el centro el porcentaje y el estado, debajo el nombre y una sola línea de plata. Sin botones ni frases de más.
    Solo lee: los cálculos son los de rubroEstado. */
 const RUEDA = { id:null, pos:0, meta:0, raf:0, v:0, salto:0, dedo:null, scroll:0 };
 /* primero lo que se gasta de a poco y después lo que se paga de una vez; en cada grupo, de mayor a menor (orden que él pidió) */
 const ruedaRubros = (pl, p, R) => pl.items.filter(isGastoItem).map(i => ({ i, e:rubroEstado(pl, i, p, R, false) })).filter(x => x.e.b > 0 || x.e.s > 0).sort((x, y) => x.e.fx - y.e.fx || y.e.b - x.e.b);
-/* cada cara: n nombre, s y b lo gastado y el tope, u la parte usada, h dónde debería ir hoy, g la cifra grande, c lo que la explica, est el estado */
+/* cada cara: n nombre, s y b lo gastado y el tope, u la parte usada, h dónde debería ir hoy, g la cifra grande, c la línea de plata, est el estado */
 function ruedaCaras(pl, p, R, budget, left, est){
-  const l = ruedaRubros(pl, p, R), cur = iso(new Date()) <= p.e, queda = cur ? 'te queda ' : 'te quedó ', el = (todayIdx(p) + 1) / daysIn(p), pct = (s, b) => s > b ? '0%' : Math.round((1 - s / b) * 100) + '%';
+  const l = ruedaRubros(pl, p, R), cur = iso(new Date()) <= p.e, queda = cur ? 'Te queda ' : 'Te quedó ', el = (todayIdx(p) + 1) / daysIn(p), pct = (s, b) => s > b ? '0%' : Math.round((1 - s / b) * 100) + '%';
   /* el total debería ir en lo variable a este día más los pagos fijos ya hechos: la misma regla de su estado */
   const hoy = l.reduce((a, { e }) => a + (e.fx ? Math.min(e.s, e.b) : e.b * el), 0);
-  return [{ n:'Todos tus presupuestos', s:budget - left, b:budget, u:(budget - left) / budget, h:cur ? hoy / budget : null, g:pct(budget - left, budget), c:left < 0 ? 'te pasaste ' + money(-left) : queda + money(left), est }]
+  return [{ n:'Todos tus presupuestos', s:budget - left, b:budget, u:(budget - left) / budget, h:cur ? hoy / budget : null, g:pct(budget - left, budget), c:left < 0 ? 'Te pasaste ' + money(-left) : queda + money(left) + ' de ' + money(budget), est }]
     .concat(l.map(({ i, e }) => { const { s, b, fx, cls } = e, pago = fx && fijoPaid(s, b), mas = s > b && !pago;
       return { id:i.id, n:partirEmoji(i.name).name, s, b, u:pago ? 1 : b ? s / b : 1, h:cur && !fx ? el : null, g:pago ? 'Listo' : pct(s, b),
-        c:pago ? 'pagado' : mas ? 'te pasaste ' + money(s - b) : fx ? (cur ? 'por pagar' : 'sin pago') : queda + money(b - s),
+        c:pago ? 'Pagaste ' + money(s) : mas ? 'Te pasaste ' + money(s - b) : fx ? (cur ? 'Por pagar ' + money(b - s) : 'Sin pago') : queda + money(b - s) + ' de ' + money(b),
         est:fx ? null : cls === 'neg' ? ['mal', 'Te pasaste'] : mas ? null : cls === 'warn' ? ['ojo', 'Vas rápido'] : ['bien', cur ? 'Equilibrado' : 'Cumpliste'] }; }));
 }
 const ruedaPunto = (f, r) => { const a = Math.PI * (1 - f); return (150 + r * Math.cos(a)).toFixed(1) + ' ' + (140 - r * Math.sin(a)).toFixed(1); };
@@ -5358,23 +5350,18 @@ function ruedaHtml(caras){
   return '<div class="rueda" data-k="' + k + '" tabindex="0" role="group" aria-label="Avance de tus presupuestos. Usa las flechas para pasar de uno a otro"><svg viewBox="-4 8 308 143" aria-hidden="true">' +
     caras.map((x, i) => '<g data-cara="' + i + '"' + (i === k ? '' : ' visibility="hidden"') + '>' + arco(1, '--lila') + (x.s > 0 ? arco(x.u, '--coral') : '') +
       (x.h ? '<path d="M' + ruedaPunto(Math.min(1, x.h), 107) + 'L' + ruedaPunto(Math.min(1, x.h), 133) + '" stroke-width="3" stroke-linecap="round" style="stroke:var(--ink)"/>' : '') + '</g>').join('') +
-    '</svg><div class="rueda-c">' + ruedaCentro(caras[k]) + '</div></div><div class="rueda-f">' + ruedaFlecha(-1, k) + '<div class="rueda-n" aria-live="polite">' + ruedaNombre(caras[k]) + '</div>' + ruedaFlecha(1, k) + '</div>' +
+    '</svg><div class="rueda-c">' + ruedaCentro(caras[k]) + '</div></div><div class="rueda-n" aria-live="polite">' + ruedaNombre(caras[k]) + '</div>' +
     '<div class="rueda-p" aria-hidden="true">' + caras.map((x, i) => '<i' + (i === k ? ' class="on"' : '') + '></i>').join('') + '</div>' +
     '<div class="rueda-v">' + ruedaPie(k) + '</div>';
 }
-const ruedaCentro = x => '<b class="num">' + x.g + '</b><small class="num">' + x.c + '</small>' + (x.est ? '<em class="est ' + x.est[0] + '">' + x.est[1] + '</em>' : '');
-const ruedaNombre = x => '<b>' + esc(x.n) + '</b><span class="num">' + money(x.s) + ' de ' + money(x.b) + '</span>';
-const ruedaPie = k => k ? '<button type="button" data-ruedatotal>Volver al total' + pinHap() + '</button>' : RUEDA.caras[0].h ? '<span>La raya marca dónde deberías ir hoy</span>' : '<span>Desliza para ver cada presupuesto</span>';
+const ruedaCentro = x => '<b class="num">' + x.g + '</b>' + (x.est ? '<em class="est ' + x.est[0] + '">' + x.est[1] + '</em>' : '');
+const ruedaNombre = x => '<b>' + esc(x.n) + '</b><span class="num">' + x.c + '</span>';
+const ruedaPie = k => k ? '<button type="button" data-ruedatotal>Volver al total' + pinHap() + '</button>' : '';
 /* al salir de Inicio o tocar su sección, vuelve al total: es lo primero que se ve */
 const ruedaCero = () => { cancelAnimationFrame(RUEDA.raf); Object.assign(RUEDA, { id:null, pos:0, meta:0, raf:0, salto:0, dedo:null }); };
-/* Flechas a los lados del nombre. Android vibra por código (pinVibrar, al pasar cada cara); en iPhone solo vibra un interruptor nativo
-   que el dedo TOQUE (pinHap, en clave.js). Se probó uno invisible sobre la rueda para que vibrara al deslizar y en su iPhone no vibró
-   (28 dic 2026): un arrastre no cuenta como toque. No volver a ponerlo, además podía trabar la bajada de la página */
-const ruedaTope = (d, k) => d < 0 ? k === 0 : k === RUEDA.caras.length - 1;
-const ruedaFlecha = (d, k) => { const no = ruedaTope(d, k); return '<button type="button" class="rueda-b" data-ruedaya="' + d + '" aria-label="' + (d < 0 ? 'Presupuesto anterior' : 'Presupuesto siguiente') + '"' + (no ? ' disabled' : '') + '>' +
-  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d < 0 ? 'M15 6l-6 6l6 6' : 'M9 6l6 6l-6 6') + '"/></svg>' + pinHap(no) + '</button>'; };
-/* en el total no hay anterior y en el último no hay siguiente: la flecha se apaga y su interruptor también, para que no vibre en vano */
-const ruedaFlechas = () => document.querySelectorAll('[data-ruedaya]').forEach(b => { const no = ruedaTope(+b.dataset.ruedaya, RUEDA.meta), x = b.querySelector('.pin-hap'); b.disabled = no; if (x) x.disabled = no; });
+/* La vibración: Android vibra por código (pinVibrar, al pasar cada cara). En iPhone solo vibra lo que el dedo toca (pinHap, en Volver
+   al total), nunca al deslizar. Se probaron un interruptor invisible sobre la rueda (no vibró) y flechas a los lados (vibraban, pero
+   las vio de más y prefirió solo deslizar, 28 dic 2026): no volver a ponerlos */
 const ruedaCaja = () => document.querySelector('.rueda');
 /* al volver al total desde lejos, la cara de al lado es la que se estaba viendo: gira una sola vez */
 const ruedaCual = i => RUEDA.salto && i === 1 ? RUEDA.salto : i;
@@ -5391,7 +5378,7 @@ function ruedaPoner(){
 }
 /* un resorte con la velocidad que traía el dedo: responde de una vez y frena sin golpe ni rebote */
 function ruedaIr(k, v){
-  cancelAnimationFrame(RUEDA.raf); RUEDA.meta = k; RUEDA.id = k ? RUEDA.caras[k].id : null; RUEDA.v = v || 0; ruedaFlechas();
+  cancelAnimationFrame(RUEDA.raf); RUEDA.meta = k; RUEDA.id = k ? RUEDA.caras[k].id : null; RUEDA.v = v || 0;
   const listo = () => { RUEDA.raf = 0; RUEDA.pos = k; RUEDA.salto = 0; ruedaPoner(); }; if (SIN_MOV.matches) return listo();
   let antes = performance.now(); const K = 330, C = 2 * Math.sqrt(K);
   const paso = t => { let dt = Math.min(.04, Math.max(0, (t - antes) / 1000)); antes = t;
@@ -5424,7 +5411,6 @@ function ruedaIr(k, v){
     ruedaIr(Math.max(0, Math.min(ultima(), D.k + lado)), Math.max(-7, Math.min(7, v)));
   };
   ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, fin));
-  document.addEventListener('click', e => { const b = e.target.closest('[data-ruedaya]'); if (!b) return; e.stopPropagation(); if (!RUEDA.salto) ruedaIr(Math.max(0, Math.min(ultima(), RUEDA.meta + +b.dataset.ruedaya)), RUEDA.v); }, true);
   document.addEventListener('click', e => { if (!e.target.closest('[data-ruedatotal]')) return; e.stopPropagation(); if (!RUEDA.meta || RUEDA.raf) return; RUEDA.salto = RUEDA.meta; RUEDA.pos = 1; ruedaIr(0); }, true);
   document.addEventListener('keydown', e => { const k = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (!k || !e.target.closest || !e.target.closest('.rueda')) return; e.preventDefault(); if (!RUEDA.salto) ruedaIr(Math.max(0, Math.min(ultima(), RUEDA.meta + k))); });
 })();
