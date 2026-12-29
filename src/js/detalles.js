@@ -49,23 +49,25 @@ document.addEventListener('click', e => {
 /* ---------- arrastrar la hoja hacia abajo para cerrarla (celular) ----------
    Funciona desde cualquier punto de la hoja: si está desplazada, primero sube el contenido y,
    cuando llega arriba, el mismo gesto empieza a bajar la hoja. Solo se excluyen los campos de texto,
-   la barra de reparto y las filas que se deslizan de lado. */
+   la barra de reparto y las filas que se deslizan de lado.
+   Los gestos que pueden frenar el movimiento de la página (touchmove sin passive) se escuchan solo en la hoja y en la sombra,
+   nunca en document: ahí el celular espera al código antes de empezar a mover cualquier pantalla y se siente trabado. */
 (() => {
   let y0 = null, x0 = 0, dy = 0, drag = false, track = [];
   const sh = () => $('#sheet'), sc = () => $('#scrim');
   const mobile = () => !isDesk();
-  document.addEventListener('touchstart', e => {
-    const s = sh(); if (!s || s.hidden || !mobile() || e.touches.length > 1) return;
-    if (!s.contains(e.target)) return;
+  const hoja = sh();
+  hoja.addEventListener('touchstart', e => {
+    if (hoja.hidden || !mobile() || e.touches.length > 1) return;
     if (e.target.closest('input,textarea,select,.chart,.pills') && !e.target.closest('.grab,.sheet-h')) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; track = [[Date.now(), y0]];
   }, { passive:true });
-  document.addEventListener('touchmove', e => {
+  hoja.addEventListener('touchmove', e => {
     if (y0 === null) return; const s = sh(), y = e.touches[0].clientY, x = e.touches[0].clientX;
     if (!drag) {
       if (Math.abs(x - x0) > 14 && Math.abs(x - x0) > Math.abs(y - y0)) { y0 = null; return; } /* gesto lateral */
       if (s.scrollTop > 0 && !e.target.closest('.grab,.sheet-h')) { y0 = y; return; } /* aún sube el contenido */
-      if (y - y0 > 6) { drag = true; s.style.transition = 'none'; } else return;
+      if (y - y0 > 6) { drag = true; s.style.transition = sc().style.transition = 'none'; } /* la sombra también sigue al dedo, sin retraso */ else return;
     }
     e.preventDefault();
     dy = Math.max(0, y - y0); s.style.transform = 'translateY(' + dy + 'px)';
@@ -76,14 +78,15 @@ document.addEventListener('click', e => {
     if (y0 === null) return; const s = sh(), c = sc(); y0 = null;
     if (!drag) return; drag = false;
     const a = track[0], z = track[track.length - 1], v = z && a && z[0] > a[0] ? (z[1] - a[1]) / (z[0] - a[0]) : 0; /* px por ms */
-    s.style.transition = ''; if (c) c.style.opacity = '';
+    s.style.transition = c.style.transition = '';
     if (dy > 80 || (v > 0.4 && dy > 24)) closeSheet(); /* baja desde donde la soltó el dedo */
     else s.style.transform = '';
+    c.style.opacity = ''; /* después de cerrar: así la sombra sigue aclarándose desde donde iba, sin oscurecerse antes */
   };
-  document.addEventListener('touchend', end, { passive:true });
-  document.addEventListener('touchcancel', end, { passive:true });
+  hoja.addEventListener('touchend', end, { passive:true });
+  hoja.addEventListener('touchcancel', end, { passive:true });
   /* el fondo no se mueve: los toques sobre la sombra no desplazan la página */
-  document.addEventListener('touchmove', e => { const s = sh(); if (s && !s.hidden && !s.contains(e.target)) e.preventDefault(); }, { passive:false });
+  sc().addEventListener('touchmove', e => { if (!hoja.hidden) e.preventDefault(); }, { passive:false });
 })();
 
 /* ---------- detalle de un día ---------- */

@@ -117,6 +117,8 @@ async function pull(){
     const empty = !R.settings.length && !R.accounts.length && !R.transactions.length;
     const remote = empty ? null : fromRows(R), rsnap = remote ? snapshot(remote) : emptySnap();
     const pending = leerPend();
+    /* lo que está en pantalla, para no repintarla si la nube trae lo mismo (null: hay que pintar de todos modos) */
+    const visto = lastSnap && !S.demo && !S.cargando ? snapshot(S) : null, respaldo = S.settings.backupAt;
     let rescatados = 0;
     /* llegan tus datos y reemplazan los de ejemplo: se guardan de una vez en el celular para que la próxima apertura no espere a la nube */
     if (remote && S.demo) { S = remote; guardarAqui(); }
@@ -134,7 +136,9 @@ async function pull(){
     else if (!remote || !snapIgual(snapshot(S), rsnap)) { ponerPend(true); if (rescatados) offlineHubo = true; await pushNow(true); }
     else { ponerPend(false); baseGuardar(rsnap); syncedAt = Date.now(); setSync('ok'); }
     if (billsAutoMatch()) save();
-    render();
+    if (!visto || diaPintado !== iso(new Date()) || S.settings.backupAt !== respaldo || !snapIgual(snapshot(S), visto)) {
+      const y = scrollY; render(); if (scrollY !== y) scrollTo(0, y); /* la página se queda donde va en este momento, no donde iba al empezar a bajar */
+    }
     setTimeout(autoInbox, 350);
   } finally { pulling = false; }
 }
@@ -209,7 +213,7 @@ function rtHit(ev){ try { if (esEco(ev)) return; } catch (_) {} rtLuego(250); }
 async function rtPull(){
   if (!session) return;
   if (syncing || pulling || leerPend() || ocupado()) return rtLuego(navigator.onLine === false ? 3000 : 500);
-  const y = window.scrollY; try { await pull(); window.scrollTo(0, y); ctaLadoAlDia(); } catch (_) {}
+  try { await pull(); ctaLadoAlDia(); } catch (_) {}
 }
 /* ¿la nube tiene algo que aquí no se ha visto? Una consulta pequeña; si cambió, se trae todo */
 async function revisarNube(){

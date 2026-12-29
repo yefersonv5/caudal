@@ -19,6 +19,5 @@ document.addEventListener('keydown', e => {
   else if (e.key === '/') { e.preventDefault(); smartOpen('texto'); }
 });
 
-/* sin zoom accidental: pellizco y doble toque */
+/* sin zoom accidental: pellizco y doble toque (junto con touch-action en html, styles.css) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
-document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });

@@ -47,7 +47,7 @@ function txForm(t, tipo){
     ajenaCargar(t);
   } else F = { id:null, type:TIPOS[tipo] && tipo !== 'ajuste' ? tipo : 'gasto', amount:0, date:iso(new Date()), note:'', accountId:lastAccount(), toAccountId:null, parent:null, sub:null };
   F.catOpen = !F.parent; F.expand = null;
-  drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i && !t) i.focus(); }, 280);
+  drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i && !t) i.focus(); }, 320); /* cuando la hoja ya terminó de subir */
 }
 /* Más opciones sigue abierto mientras se llena el formulario */
 document.addEventListener('toggle', e => { if (F && e.target.classList && e.target.classList.contains('masop')) F.masOpen = e.target.open; }, true);
@@ -184,13 +184,13 @@ function cambiarTipo(tipo){
   let x0 = null, y0 = 0, dx = 0, on = false, t0 = 0;
   const pg = () => $('#txf .fpage'), ind = () => $('#txf .seg-ind');
   const idx = () => PAG.indexOf(F.type);
-  document.addEventListener('touchstart', e => {
-    x0 = null; const s = $('#sheet');
-    if (!F || !pg() || idx() < 0 || e.touches.length > 1 || !s.contains(e.target)) return;
+  const hoja = $('#sheet');
+  hoja.addEventListener('touchstart', e => {
+    x0 = null; if (!F || !pg() || idx() < 0 || e.touches.length > 1) return;
     if (e.target.closest('input,textarea,select,.cgrid,.csubs')) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false; t0 = Date.now();
   }, { passive:true });
-  document.addEventListener('touchmove', e => {
+  hoja.addEventListener('touchmove', e => {
     if (x0 === null) return; const t = e.touches[0]; dx = t.clientX - x0; const dy = t.clientY - y0;
     if (!on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { x0 = null; return; } if (Math.abs(dx) > 12) { on = true; pg().style.transition = ind().style.transition = 'none'; } else return; }
     e.preventDefault();
@@ -214,8 +214,8 @@ function cambiarTipo(tipo){
       requestAnimationFrame(() => requestAnimationFrame(() => { q.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s'; q.style.transform = ''; q.style.opacity = ''; }));
     }, 150);
   };
-  document.addEventListener('touchend', end, { passive:true });
-  document.addEventListener('touchcancel', end, { passive:true });
+  hoja.addEventListener('touchend', end, { passive:true });
+  hoja.addEventListener('touchcancel', end, { passive:true });
 })();
 function readAmt(){ return leerPesos($('#f-amt').value); }
 function syncForm(){ const a = $('#f-amt'); if (!a) return; const v = readAmt(); F.amount = F.type === 'ajuste' && F.amount < 0 ? -v : v; F.date = $('#f-date').value || F.date; F.note = $('#f-note').value;

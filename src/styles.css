@@ -119,7 +119,7 @@
 /* ---------- 2. Base ---------- */
 *{box-sizing:border-box}
 /* overscroll-behavior-y: sin el "arrastrar para recargar" de Chrome en Android: la app se sincroniza y se actualiza sola */
-html{background:var(--bg);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
+html{background:var(--bg);touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
 body{margin:0;min-height:100vh;overflow-x:clip;overscroll-behavior-y:none;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 body.lock{position:fixed;left:0;right:0;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -175,6 +175,7 @@ input,select,textarea{font:inherit;color:inherit}
 .view.navfwd{animation:navfwd .22s ease-out}
 .view.navback{animation:navback .22s ease-out}
 @keyframes navfwd{from{transform:translateX(24px);opacity:.4}}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}}
 @keyframes navback{from{transform:translateX(-24px);opacity:.4}}
 .hello{padding:4px 0 0}
 .hello h1{margin:0;font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
@@ -191,13 +192,13 @@ input,select,textarea{font:inherit;color:inherit}
 .fab{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--main);color:var(--on-c);font-weight:600}
 .fab::after{content:"Registrar";font-size:14px}
 /* celular: flota en píldora a la derecha, sobre la barra; al bajar se encoge a un círculo y al subir muestra su nombre */
-body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .25s,transform .15s}
+body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .25s,transform .15s,opacity .2s,visibility .2s}
 body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .25s,opacity .2s}
 body.fab-min>.fab{padding:0 15px;gap:0}
 body.fab-min>.fab::after{max-width:0;opacity:0}
-body.lock>.fab{visibility:hidden}
+body.lock>.fab{visibility:hidden;opacity:0}
 /* en el Asistente la acción es escribir: el botón se quita para no tapar la caja */
-@media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden}}
+@media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden;opacity:0}}
 .fab svg{width:26px;height:26px}
 .fab:active{transform:scale(.94)}
 /* botones de la cabecera (ojo, Cuentas y Ajustes): un solo estilo; en negro cuando estás en esa sección */
@@ -1197,6 +1198,13 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb>.hello{min-height:44px;padding:0}
   .tb>.hello h1{font-size:28px;line-height:1.2}
   .tb>.hello p{font-size:12.5px}
+  /* lo que está bajo la cabecera entra con suavidad al cambiar de pestaña o de vista (vistaEntra, inicio.js) */
+  .entra>:not(.hello){animation:entra .34s cubic-bezier(.2,.8,.2,1) backwards}
+  .entra>:nth-child(3){animation-delay:.03s}
+  .entra>:nth-child(n+4){animation-delay:.06s}
+  /* en las filas no: al bajar pasan muchas bajo el mouse y cada desvanecido frenaba la página (medido el 29 dic 2026) */
+  :is(.setrow,.tb-mas,.pill,.dc-tabs button){transition:background-color .16s,color .16s}
+  .tb-f,.tb>section{scroll-margin-top:80px}
   .tb-acc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
   .tb-acc .busca,.tb-acc .ask{width:min(400px,40vw);margin:0}
   .tb-k{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -1314,6 +1322,11 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las tablas van completas en la página */
   .larga .insight{display:none}
   .larga .xscroll{overflow-y:hidden;scrollbar-width:thin}
+  /* los títulos de estas dos tablas largas quedan a la vista bajo la cabecera. Van sin deslizarse de lado (caben siempre): un
+     recuadro con overflow se volvería el marco del sticky */
+  .larga:not(.partida) :is(.card,.xscroll,.xt){overflow:visible}
+  .larga:not(.partida) .xt{border-collapse:separate;border-spacing:0}
+  .larga:not(.partida) .xt th{position:sticky;top:64px;z-index:2;background:var(--surface)}
   /* las tablas anchas siempre caben en la ventana, sin deslizarse de lado: letra y columnas según el ancho que tengan. Lo mide
      anchasAjustar (explorar.js): --cq es el 1% y data-a, los tramos. No usar container queries aquí: esconder columnas con
      @container dentro de la cuadrícula cerraba la pestaña en Chrome 159 (STATUS_BREAKPOINT, 28 dic 2026) */
@@ -1387,7 +1400,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tv{text-align:right;white-space:nowrap;font-family:var(--font-d);font-size:13px;font-weight:600}
   /* Decidir: pestañas de planes, cuatro cifras, los rubros con su barra y al lado lo que cambia */
   .dc-lado>*{margin:0!important}
-  .dc-tabs{display:flex;flex-wrap:wrap;gap:8px}
+  .dc-tabs{position:sticky;top:64px;z-index:9;display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-block:-8px!important;background:var(--bg)}
   .dc-tab{position:relative;display:flex}
   .dc-tabs button{display:flex;align-items:center;gap:4px;height:42px;padding:0 14px;border:1px solid var(--filo);border-radius:var(--r-ctl);background:var(--surface);font-size:13.5px}
   .dc-tabs b{font-weight:500}
@@ -1513,6 +1526,19 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .kbd-hint{display:none}
   .toast{right:24px;bottom:24px}
 }
+/* sin espacio para subir los títulos de todas las pestañas, sube al bajar solo el de Análisis, que lleva el menú de sus vistas */
+@media (min-width:860px) and (max-width:1199px){
+  .v-analisis>.hello{position:sticky;top:10px;z-index:12;padding-right:270px;pointer-events:none}
+  .v-analisis>.hello>*{pointer-events:auto}
+  body.scrolled:has(.v-analisis) .ptitle{opacity:0}
+}
+@media (min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
+  .v-analisis>.hello{position:sticky;top:64px;z-index:10;background:var(--bg)}
+  body.scrolled:has(.v-analisis) .ptitle{opacity:0}
+  .larga:not(.partida) .xt th{top:108px}
+  .lista .xscroll{overflow:auto hidden!important}
+  .lista .xt th{position:static!important}
+}
 /* ventana angosta: el tablero conserva sus columnas con piezas más pequeñas */
 @media (min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
   /* en Análisis cada gráfica va a lo ancho: dos por fila no se alcanzan a leer */
@@ -1543,7 +1569,10 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 }
 /* con espacio, el título sube a la altura de la cabecera */
 @media (min-width:1200px){
-  .tb>.hello{position:relative;z-index:10;margin-top:-64px!important;padding-right:300px}
+  /* y se queda ahí al bajar, con sus menús y botones. Deja pasar los toques a los controles de la cabecera, que están detrás */
+  .tb>.hello{position:sticky;top:10px;z-index:12;margin-top:-64px!important;padding-right:300px;pointer-events:none}
+  .tb>.hello>*{pointer-events:auto}
+  body.scrolled .ptitle{opacity:0}
   .v-cuentas>.hello,.v-decidir>.hello,.v-asistente>.hello,.v-ajustes>.hello{padding-right:56px}
   .top{pointer-events:none}
   .top>*{pointer-events:auto}
