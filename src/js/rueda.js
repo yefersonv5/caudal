@@ -1,10 +1,10 @@
 /* La rueda de Cómo va el mes (Inicio; 28 dic 2026, idea de Yeferson): el medio círculo es la mitad visible de una rueda y
    cada media vuelta es un presupuesto. Empieza en el total del mes; al girarla sale uno y entra el siguiente.
    Reglas que él pidió, para que no interrumpa a quien solo está mirando la app:
-   - Un toque no mueve nada, salvo en el porcentaje: uno abre sus gastos y dos vuelven al total; el nombre también los abre. Cada deslizada pasa uno solo, por fuerte que sea.
+   - Un toque no mueve nada, salvo en el porcentaje: uno abre el detalle (los gastos de ese presupuesto o, en el total, cómo va cada uno) y dos vuelven al total; el nombre también lo abre. Cada deslizada pasa uno solo, por fuerte que sea.
    - No es infinita: en el total y en el último se queda quieta (cede un poco y regresa).
    - Solo cuenta un gesto claramente de lado; si el dedo va hacia abajo, o la página venía moviéndose, es de la página.
-   - Sin íconos ni nada más en el dibujo.
+   - Sin íconos ni nada más en el dibujo, ni puntos debajo que digan en cuál va (los quitó).
    - Lo menos posible: en el centro el porcentaje y el estado, debajo el nombre y una sola línea de plata. Sin botones ni frases de más.
    Solo lee: los cálculos son los de rubroEstado. */
 const RUEDA = { id:null, pos:0, meta:0, raf:0, v:0, salto:0, dedo:null, scroll:0 };
@@ -29,16 +29,27 @@ function ruedaHtml(caras){
   return '<div class="rueda" data-k="' + k + '" tabindex="0" role="group" aria-label="Avance de tus presupuestos. Usa las flechas para pasar de uno a otro"><svg viewBox="-4 8 308 143" aria-hidden="true">' +
     caras.map((x, i) => '<g data-cara="' + i + '"' + (i === k ? '' : ' visibility="hidden"') + '>' + arco(1, '--lila') + (x.s > 0 ? arco(x.u, '--coral') : '') +
       (x.h ? '<path d="M' + ruedaPunto(Math.min(1, x.h), 107) + 'L' + ruedaPunto(Math.min(1, x.h), 133) + '" stroke-width="3" stroke-linecap="round" style="stroke:var(--ink)"/>' : '') + '</g>').join('') +
-    '</svg><div class="rueda-c"><button type="button" class="rueda-t" data-ruedatotal' + ruedaToque(k) + '>' + ruedaCentro(caras[k]) + '</button></div></div><div class="rueda-n" aria-live="polite">' + ruedaNombre(caras[k]) + '</div>' +
-    '<div class="rueda-p" aria-hidden="true">' + caras.map((x, i) => '<i' + (i === k ? ' class="on"' : '') + '></i>').join('') + '</div>';
+    '</svg><div class="rueda-c"><button type="button" class="rueda-t" data-ruedatotal aria-label="' + esc(ruedaToque(k)) + '">' + ruedaCentro(caras[k]) + '</button></div></div><div class="rueda-n" aria-live="polite">' + ruedaNombre(caras[k]) + '</div>';
 }
 const ruedaCentro = x => '<b class="num">' + x.g + '</b>' + (x.est ? '<em class="est ' + x.est[0] + '">' + x.est[1] + '</em>' : '');
-/* tocar el nombre de un presupuesto abre en qué se fue (budSheet, la misma hoja de Ver gastos); el total no abre nada */
-const ruedaNombre = x => { const h = '<b>' + esc(x.n) + '</b><span class="num">' + x.c + '</span>'; return x.id ? '<button type="button" class="rueda-g" data-pbud="' + esc(x.id) + '">' + h + '</button>' : h; };
-/* tocar el porcentaje abre los gastos de ese presupuesto y dos toques vuelven al total (gestos que él pidió, sin botones a la vista); en
-   el total no hace nada.
+/* tocar el nombre abre el detalle de lo que se está viendo (ruedaAbrir) */
+const ruedaNombre = x => '<button type="button" class="rueda-g" data-ruedaver><b>' + esc(x.n) + '</b><span class="num">' + x.c + '</span></button>';
+/* tocar el porcentaje abre ese mismo detalle y dos toques vuelven al total (gestos que él pidió, sin botones a la vista).
    El botón es siempre el mismo y solo cambia lo de adentro: si se quitara a mitad de un arrastre, el gesto se perdería */
-const ruedaToque = k => k ? ' aria-label="' + esc(RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Ver gastos; dos toques, volver al total') + '"' : ' aria-disabled="true"';
+const ruedaToque = k => RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + (k ? '. Ver gastos; dos toques, volver al total' : '. Ver cómo va cada uno');
+/* un presupuesto abre sus gastos (budSheet, la misma hoja de Ver gastos); el total, cómo va cada presupuesto y todos sus gastos */
+const ruedaAbrir = id => id ? budSheet(id) : ruedaTodos();
+function ruedaTodos(){
+  const p = period(ui.offset), pl = planFor(p); if (!pl || !RUEDA.caras) return;
+  const [t, ...l] = RUEDA.caras, R = planReal(pl, p), pasado = t.s > t.b;
+  const movs = l.flatMap(x => budMovs(pl, pl.items.find(i => i.id === x.id), p)).sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+  openSheet('<div class="sheet-h"><b id="sheet-title">' + t.n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+    '<section class="card glow" style="padding:16px"><span class="label">' + (pasado ? 'Te pasaste' : iso(new Date()) <= p.e ? 'Te queda' : 'Te quedó') + '</span><div class="tile-v num ' + (pasado ? 'neg' : '') + '">' + money(Math.abs(t.b - t.s)) + '</div><span class="tile-s">Llevas ' + money(t.s) + ' de ' + money(t.b) + ' en ' + plural(movs.length, 'gasto', 'gastos') + '</span></section>' +
+    '<div>' + l.map(x => { const e = rubroEstado(pl, pl.items.find(i => i.id === x.id), p, R, false);
+      return '<button type="button" class="catrow gasto" data-pbud="' + esc(x.id) + '"><span class="fico">' + esc(e.ico) + '</span><span class="nm"><span class="l1"><b>' + esc(x.n) + '</b><b class="num">' + money(x.s) + '</b></span>' +
+        '<i class="cbar"><i style="width:' + Math.min(100, x.u * 100).toFixed(1) + '%"></i></i><small>' + x.c + '</small></span></button>'; }).join('') + '</div>' +
+    (movs.length ? '<details class="fold"><summary>Todos los gastos<span>' + movs.length + '</span></summary><div>' + movs.map(txRow).join('') + '</div></details>' : '') + '</div>');
+}
 /* al salir de Inicio o tocar su sección, vuelve al total: es lo primero que se ve */
 const ruedaCero = () => { cancelAnimationFrame(RUEDA.raf); clearTimeout(RUEDA.espera); RUEDA.espera = 0; Object.assign(RUEDA, { id:null, pos:0, meta:0, raf:0, salto:0, dedo:null }); };
 /* La vibración: solo Android, por código (pinVibrar, al pasar cada cara). En iPhone vibra lo que el dedo toca (pinHap, en clave.js), nunca
@@ -54,8 +65,7 @@ function ruedaPoner(){
   g.querySelectorAll('[data-cara]').forEach((c, i) => { const k = ve.get(i), a = k === undefined ? 180 : (k - RUEDA.pos) * 180; if (Math.abs(a) >= 179.5) return c.setAttribute('visibility', 'hidden'); c.removeAttribute('visibility'); c.setAttribute('transform', 'rotate(' + a.toFixed(2) + ' 150 140)'); });
   const cerca = Math.max(0, Math.min(RUEDA.caras.length - 1, Math.round(RUEDA.pos))), f = RUEDA.pos - cerca, k = ruedaCual(cerca), c = g.querySelector('.rueda-c');
   c.style.opacity = Math.max(0, 1 - Math.abs(f) * 2.4).toFixed(3); c.style.transform = 'translateX(' + (-f * 46).toFixed(1) + 'px)';
-  if (+(g.dataset.k || -1) !== k) { g.dataset.k = k; pinVibrar(8); const t = g.parentNode, b = c.firstChild; b.innerHTML = ruedaCentro(RUEDA.caras[k]); if (k) { b.removeAttribute('aria-disabled'); b.setAttribute('aria-label', RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Ver gastos; dos toques, volver al total'); } else { b.setAttribute('aria-disabled', 'true'); b.removeAttribute('aria-label'); } t.querySelector('.rueda-n').innerHTML = ruedaNombre(RUEDA.caras[k]);
-    t.querySelectorAll('.rueda-p i').forEach((x, i) => x.classList.toggle('on', i === k)); }
+  if (+(g.dataset.k || -1) !== k) { g.dataset.k = k; pinVibrar(8); const t = g.parentNode, b = c.firstChild; b.innerHTML = ruedaCentro(RUEDA.caras[k]); b.setAttribute('aria-label', ruedaToque(k)); t.querySelector('.rueda-n').innerHTML = ruedaNombre(RUEDA.caras[k]); }
   return true;
 }
 /* un resorte con la velocidad que traía el dedo: responde de una vez y frena sin golpe ni rebote */
@@ -93,15 +103,16 @@ function ruedaIr(k, v){
     ruedaIr(Math.max(0, Math.min(ultima(), D.k + lado)), Math.max(-7, Math.min(7, v)));
   };
   ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, fin));
-  /* el porcentaje: un toque abre los gastos de ese presupuesto y dos regresan al total. El primero espera un momento por si viene
+  /* el porcentaje: un toque abre el detalle y dos regresan al total. El primero espera un momento por si viene
      el segundo; lo cuenta el dedo al bajar (pointerdown), para que un segundo toque lento no alcance a abrir la hoja */
   document.addEventListener('pointerdown', e => { RUEDA.doble = !!RUEDA.espera && !!(e.target.closest && e.target.closest('[data-ruedatotal]')); clearTimeout(RUEDA.espera); RUEDA.espera = 0; }, true);
-  document.addEventListener('click', e => { if (!e.target.closest('[data-ruedatotal]')) return; e.stopPropagation(); const doble = RUEDA.doble, id = RUEDA.id; RUEDA.doble = false;
+  document.addEventListener('click', e => { if (e.target.closest('[data-ruedaver]')) { e.stopPropagation(); return ruedaAbrir(RUEDA.id); } if (!e.target.closest('[data-ruedatotal]')) return; e.stopPropagation(); const doble = RUEDA.doble, id = RUEDA.id; RUEDA.doble = false;
     /* soltar un arrastre encima del porcentaje no es tocarlo */
-    if (!RUEDA.meta || RUEDA.salto || (RUEDA.arrastro && e.detail) || Math.abs(RUEDA.pos - RUEDA.meta) > .15) return;
+    if (RUEDA.salto || (RUEDA.arrastro && e.detail) || Math.abs(RUEDA.pos - RUEDA.meta) > .15) return;
+    if (doble && !RUEDA.meta) return; /* ya está en el total */
     if (doble) { RUEDA.salto = RUEDA.meta; RUEDA.pos = 1; return ruedaIr(0); }
-    if (!e.detail) return budSheet(id); /* con el teclado no hay segundo toque que esperar */
-    RUEDA.espera = setTimeout(() => { RUEDA.espera = 0; if (ruedaCaja() && RUEDA.id === id) { RUEDA.abrio = performance.now(); budSheet(id); } }, 280); }, true);
+    if (!e.detail) return ruedaAbrir(id); /* con el teclado no hay segundo toque que esperar */
+    RUEDA.espera = setTimeout(() => { RUEDA.espera = 0; if (ruedaCaja() && RUEDA.id === id) { RUEDA.abrio = performance.now(); ruedaAbrir(id); } }, 280); }, true);
   /* un segundo toque tardío cae sobre la hoja recién abierta: no debe cerrarla ni tocar un gasto */
   addEventListener('click', e => { if (RUEDA.abrio && e.detail && performance.now() - RUEDA.abrio < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('keydown', e => { const k = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (!k || !e.target.closest || !e.target.closest('.rueda')) return; e.preventDefault(); if (!RUEDA.salto) ruedaIr(Math.max(0, Math.min(ultima(), RUEDA.meta + k))); });

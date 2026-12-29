@@ -551,7 +551,6 @@ button.cta:active{filter:brightness(.94)}
 .rueda-c{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none}
 /* zona del toque: algo más grande que el número, sin cambiar cómo se ve */
 .rueda-t{display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 18px 0;pointer-events:auto;touch-action:pan-y;color:inherit;cursor:pointer}
-.rueda-t[aria-disabled]{cursor:default}
 .rueda-t:focus,.rueda-t:focus-visible{outline:none}
 .rueda-t>*{pointer-events:none}
 .rueda-c b{font-size:min(40px,10.2vw);font-weight:600;letter-spacing:-.02em;line-height:1.02}
@@ -562,9 +561,6 @@ button.cta:active{filter:brightness(.94)}
 .rueda-g:active{opacity:.6}
 .rueda-n b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600}
 .rueda-n span{font-size:12.5px;color:var(--muted)}
-.rueda-p{display:flex;justify-content:center;align-items:center;gap:6px;height:6px}
-.rueda-p i{width:6px;height:6px;border-radius:999px;background:var(--track);transition:width .22s,background .22s}
-.rueda-p i.on{width:18px;background:var(--ink)}
 .mes-queda{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:12px 14px;border-radius:var(--r-tile);background:var(--surface-3)}
 .mes-queda span{font-size:12.5px;color:var(--muted)}
 .mes-queda b{font-size:17px;font-weight:600}
