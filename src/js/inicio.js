@@ -62,7 +62,7 @@ function render(){
   tipHide();
   $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + (enRecibos() ? vRecibos() : VISTAS[ui.view](p)) + '</div>';
   if (ui.view === 'decidir') dcRefresh();
-  tbAjustar(); vistaEntra();
+  tbAjustar(); vistaEntra(); atenderAlDia();
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
@@ -118,13 +118,11 @@ function cuentasMini(p, n){
 }
 function vInicio(p){
   const today = iso(new Date());
-  const head = '<div class="hello"><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  const head = '<div class="hello con"><div><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' + atenderBoton() + '</div>';
   let out = '';
   const demo = offlineBanner() + (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>');
-  out += inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
-  const notices = out; out = '';
   const hero = mesCard(p) + alcanzaFila() + deudasInicio(p); /* las deudas van justo después del saldo */
-  const bud = budCard(p), ases = '', bills = semanasCard() + billsCard() + upcomingCard();
+  const bud = budCard(p); /* recibos, traslados, semanas y avisos van en la bandeja Por atender (atender.js), no aquí */
 
   const accs = cuentasMini(p, 4);
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
@@ -149,7 +147,7 @@ function vInicio(p){
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
   else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head + smartPill() + demo + mesTiles(p) + hero + notices + bills + bud + ases + accs + out + '</section>';
+  return head + smartPill() + demo + mesTiles(p) + hero + bud + accs + out + '</section>';
 }
 
 /* ---------- movimientos en tabla (computador) ---------- */

@@ -334,6 +334,9 @@ button.tile:active{filter:brightness(.94)}
 /* Inicio: saludo con el registro por voz a la derecha */
 .hello.con{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hello.con>div{min-width:0}
+.campana{position:relative;width:44px;height:44px}
+.aten{display:flex;flex-direction:column;gap:12px}
+.aten>.lnk2{align-self:center}
 .hello.con .btn{flex:none;height:40px}
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
 .busca{display:flex;align-items:center;height:46px;border-radius:999px;background:var(--surface-3)}

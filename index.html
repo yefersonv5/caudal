@@ -357,6 +357,9 @@ button.tile:active{filter:brightness(.94)}
 /* Inicio: saludo con el registro por voz a la derecha */
 .hello.con{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hello.con>div{min-width:0}
+.campana{position:relative;width:44px;height:44px}
+.aten{display:flex;flex-direction:column;gap:12px}
+.aten>.lnk2{align-self:center}
 .hello.con .btn{flex:none;height:40px}
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
 .busca{display:flex;align-items:center;height:46px;border-radius:999px;background:var(--surface-3)}
@@ -1657,7 +1660,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229204631';
+const BUILD = '20261229210231';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2182,7 +2185,7 @@ function render(){
   tipHide();
   $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + (enRecibos() ? vRecibos() : VISTAS[ui.view](p)) + '</div>';
   if (ui.view === 'decidir') dcRefresh();
-  tbAjustar(); vistaEntra();
+  tbAjustar(); vistaEntra(); atenderAlDia();
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
@@ -2238,13 +2241,11 @@ function cuentasMini(p, n){
 }
 function vInicio(p){
   const today = iso(new Date());
-  const head = '<div class="hello"><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  const head = '<div class="hello con"><div><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' + atenderBoton() + '</div>';
   let out = '';
   const demo = offlineBanner() + (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>');
-  out += inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges());
-  const notices = out; out = '';
   const hero = mesCard(p) + alcanzaFila() + deudasInicio(p); /* las deudas van justo después del saldo */
-  const bud = budCard(p), ases = '', bills = semanasCard() + billsCard() + upcomingCard();
+  const bud = budCard(p); /* recibos, traslados, semanas y avisos van en la bandeja Por atender (atender.js), no aquí */
 
   const accs = cuentasMini(p, 4);
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
@@ -2269,7 +2270,7 @@ function vInicio(p){
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
   else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head + smartPill() + demo + mesTiles(p) + hero + notices + bills + bud + ases + accs + out + '</section>';
+  return head + smartPill() + demo + mesTiles(p) + hero + bud + accs + out + '</section>';
 }
 
 /* ---------- movimientos en tabla (computador) ---------- */
@@ -4072,7 +4073,7 @@ document.addEventListener('click', e => {
   if (d.sem) return semanaHoja(d.sem);
   if (d.semcfg !== undefined) return semAjustes();
   if (d.semguarda !== undefined) return semGuardarAjustes();
-  if (d.semnunca !== undefined) { avGuardar(a => { a.semanaNo = true; }); return toast('Listo. Si cambias de idea, está en Servicios', 3000); }
+  if (d.semnunca !== undefined) { avGuardar(a => { a.semanaNo = true; }); return toast('Listo. Si cambias de idea, está en Plan › Recibos y pagos fijos', 3000); }
   if (d.semfin !== undefined) { if (!d.ok) { d.ok = '1'; b.textContent = 'Toca otra vez para confirmar'; return; }
     closeSheet(); avGuardar(a => { delete a.semana; a.semanaNo = true; }); return toast('Ya no llevo esa cuenta. Tus gastos siguen igual', 3000); }
   if (d.sempaga) return semPagar(d.sempaga);
@@ -6644,6 +6645,14 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, los cierres (y resúmenes semanales viejos)
    y lo que marcaste como "no aplica" en Para hoy (se comparte entre dispositivos) ----- */
 let IAN = { guardados:[], hoyOff:{}, loaded:false };
+/* lo que descartaste en Para hoy y Por atender: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
+   internet. sin: todavía no subió, así que se suma a lo que traiga la nube */
+const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
+IAN.hoyOff = hoyOffAqui().off || {};
+async function hoyOffPoner(off){
+  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
+  if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
+}
 /* análisis que se guardan para volver a leerlos sin gastar: el cierre y los resúmenes semanales que ya existían */
 const IA_GUARDA = { semanal:'Resumen de la semana', cierre:'Cierre del periodo' };
 /* solo se conservan los del periodo anterior y el actual; lo más viejo se borra para no llenar la app.
@@ -6654,7 +6663,9 @@ async function iaNotesLoad(){
   const { data } = await sb.from('ia_notas').select('id,kind,date,sig,data,status').in('kind', ['aprendido', 'hoy', ...Object.keys(IA_GUARDA)]).order('date', { ascending:false }).order('id', { ascending:false }).limit(60);
   if (!data) return;
   const g = data.filter(r => IA_GUARDA[r.kind]), viejos = g.filter(iaViejo);
-  IAN = { guardados:g.filter(r => !iaViejo(r)), hoyOff:((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, loaded:true };
+  const nube = ((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, aqui = hoyOffAqui();
+  IAN = { guardados:g.filter(r => !iaViejo(r)), hoyOff:nube, loaded:true };
+  if (aqui.sin) hoyOffPoner({ ...nube, ...aqui.off }); else lsSet('hoyoff', JSON.stringify({ off:nube }));
   const fa = data.find(r => r.kind === 'aprendido'); aprSet(fa); aprInicial(!!fa);
   if (viejos.length && S.transactions.length) sb.from('ia_notas').delete().in('id', viejos.map(r => r.id)).then(() => {}, () => {});
   render();
@@ -6664,7 +6675,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 async function iaNoteSet(rows){
   if (!sb || !session || !rows.length) return;
   const now = new Date().toISOString();
-  try { await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now }))); } catch (_) {}
+  try { return !(await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now })))).error; } catch (_) { return false; }
 }
 function iaGuardar(id, kind, data, sig){
   const row = { id, kind, date:iso(new Date()), sig:sig || null, data, status:'nueva' };
@@ -6698,11 +6709,11 @@ function hoyPuntos(){
   if (pl) {
     const R = planReal(pl, p), pr = proyectar(p).por;
     for (const i of pl.items.filter(i => isGastoItem(i) && !isFijo(i))) { const b = itemBudget(pl, i, p), g = R.r[i.id] || 0; if (!b) continue;
-      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', go:'plan' });
-      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', go:'plan' }); }
+      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, go:'plan' });
+      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, go:'plan' }); }
   }
   for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
-    P.push({ k:'bill:' + b.id + ':' + c.key, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + ', vence el ' + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
+    P.push({ k:'bill:' + b.id + ':' + c.key, bill:b.id, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
@@ -6737,8 +6748,7 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-hoytog]')
 document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation();
   const vivas = new Set(hoyPuntos().map(x => x.k)), off = {};
   for (const k in IAN.hoyOff || {}) if (vivas.has(k)) off[k] = 1;
-  off[b.dataset.hoyoff] = 1; IAN.hoyOff = off;
-  iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]); render(); toast('Listo: no te lo muestro de nuevo'); }, true);
+  off[b.dataset.hoyoff] = 1; hoyOffPoner(off); render(); toast('Listo: no te lo muestro de nuevo'); }, true);
 
 /* ----- resumen semanal guardado (de cuando llegaba los domingos) -----
    El resumen llega como texto con viñetas: cada viñeta se muestra como tarjeta pequeña.
@@ -6836,6 +6846,49 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   if (el.dataset.iasaldo !== undefined) { e.stopPropagation(); const v = parseFloat(String($('#iasaldo').value || '').replace(',', '.')); if (!(v >= 0)) return toast('Escribe el saldo en dólares, por ejemplo 4,50');
     S.settings.iaSaldo = { usd:v, date:new Date().toISOString() }; save(); IAU = IAU && { ...IAU, noCred:false }; toast('Anotado'); return iaUsageLoad(); }
+}, true);
+
+/* ---------- Por atender en el celular: la campana de Inicio y su bandeja ----------
+   En Inicio solo ocupa una campana junto al saludo, con cuántas cosas esperan algo de ti; lo demás vive en su hoja.
+   Reúne lo que antes salía como tarjetas sueltas (recibos, traslados, valores por confirmar, semanas, día de pago) y los
+   puntos de Para hoy (hoyPuntos: presupuestos que se pasan, recibos, tarjeta, metas). Sin IA. Lo descartado se comparte con
+   Para hoy y con los demás dispositivos (IAN.hoyOff). En computador sigue la tarjeta Por atender de tablero.js. */
+function atenderDatos(){
+  try {
+    const todos = hoyPuntos().filter(x => x.k !== 'moves' && x.k !== 'pend'), P = todos.filter(x => !IAN.hoyOff[x.k]); /* traslados y valores van con su propia tarjeta */
+    const banner = iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges();
+    const D = semDatos(), u = D && D.W[D.W.length - 1], semanas = !D || D.pend.length || (u && u.k === D.hoy && u.e === 'actual') ? semanasCard() : '';
+    const tarjetas = [semanas, movesCard(), pendingCard()].filter(Boolean), arriba = [banner, inboxCard()].filter(Boolean);
+    return { P:P.sort((a, b) => (b.t === 'alerta') - (a.t === 'alerta')), arriba, tarjetas, n:P.length + arriba.length + tarjetas.length, off:todos.length - P.length };
+  } catch (e) { console.warn('por atender', e); return { P:[], arriba:[], tarjetas:[], n:0, off:0 }; } /* si algo falla aquí, Inicio abre igual */
+}
+const CAMPANA = SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>');
+function atenderBoton(){
+  const { n } = atenderDatos();
+  return '<button type="button" class="hbtn campana" data-atender aria-label="Por atender: ' + (n ? plural(n, 'pendiente', 'pendientes') : 'nada pendiente') + '">' + CAMPANA + (n ? '<i class="qa-n">' + (n > 9 ? '9+' : n) + '</i>' : '') + '</button>';
+}
+function atenderFila(x){
+  const acc = x.bill ? (x.url ? '<button class="pill solid" data-billgo="' + esc(x.bill) + '">Pagar ↗</button>' : '') + '<button class="pill' + (x.url ? '' : ' solid') + '" data-bill="' + esc(x.bill) + '">Ya lo pagué</button>'
+    : x.rub ? '<button class="pill" data-pbud="' + esc(x.rub) + '">Ver gastos</button>'
+    : x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : x.go ? '<button class="pill" data-go="' + x.go + '">Ver plan</button>' : '';
+  return '<div class="ase-p"><span class="ase-i" style="color:var(--' + (x.t === 'alerta' ? 'neg' : 'warn') + ')">!</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' + acc +
+    '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">Descartar</button></div></div></div>';
+}
+function atenderHoja(){
+  const { P, arriba, tarjetas, n, off } = atenderDatos();
+  return '<div class="sheet-h" id="atender"><b id="sheet-title">Por atender</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="aten">' + arriba.join('') +
+    (P.length ? '<section class="card"><div>' + P.map(atenderFila).join('') + '</div></section>' : '') + tarjetas.join('') +
+    (n ? '' : '<div class="empty"><span>Todo al día: no hay nada pendiente.</span></div>') + upcomingCard() +
+    (off ? '<button type="button" class="lnk2" data-atvolver>' + plural(off, 'descartado', 'descartados') + ' · Volver a mostrar</button>' : '') + '</div>';
+}
+/* con la bandeja abierta, lo que resuelves o descartas sale de ella sin cerrarla (la llama render) */
+const atenderAlDia = () => { if ($('#atender')) pintarHoja(atenderHoja(), $('#sheet').scrollTop); };
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-atender],[data-atvolver],#sheet .aten [data-go]'); if (!b) return;
+  if (b.dataset.go) return closeSheet(); /* va a otra sección: eventos.js hace el cambio */
+  e.stopPropagation();
+  if (b.dataset.atvolver !== undefined) { hoyOffPoner({}); return render(); }
+  openSheet(atenderHoja());
 }, true);
 
 /* ---------- Tarjeta de crédito: las compras quedan en la tarjeta y se pagan desde un bolsillo ---------- */

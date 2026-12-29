@@ -234,6 +234,14 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, los cierres (y resúmenes semanales viejos)
    y lo que marcaste como "no aplica" en Para hoy (se comparte entre dispositivos) ----- */
 let IAN = { guardados:[], hoyOff:{}, loaded:false };
+/* lo que descartaste en Para hoy y Por atender: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
+   internet. sin: todavía no subió, así que se suma a lo que traiga la nube */
+const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
+IAN.hoyOff = hoyOffAqui().off || {};
+async function hoyOffPoner(off){
+  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
+  if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
+}
 /* análisis que se guardan para volver a leerlos sin gastar: el cierre y los resúmenes semanales que ya existían */
 const IA_GUARDA = { semanal:'Resumen de la semana', cierre:'Cierre del periodo' };
 /* solo se conservan los del periodo anterior y el actual; lo más viejo se borra para no llenar la app.
@@ -244,7 +252,9 @@ async function iaNotesLoad(){
   const { data } = await sb.from('ia_notas').select('id,kind,date,sig,data,status').in('kind', ['aprendido', 'hoy', ...Object.keys(IA_GUARDA)]).order('date', { ascending:false }).order('id', { ascending:false }).limit(60);
   if (!data) return;
   const g = data.filter(r => IA_GUARDA[r.kind]), viejos = g.filter(iaViejo);
-  IAN = { guardados:g.filter(r => !iaViejo(r)), hoyOff:((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, loaded:true };
+  const nube = ((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, aqui = hoyOffAqui();
+  IAN = { guardados:g.filter(r => !iaViejo(r)), hoyOff:nube, loaded:true };
+  if (aqui.sin) hoyOffPoner({ ...nube, ...aqui.off }); else lsSet('hoyoff', JSON.stringify({ off:nube }));
   const fa = data.find(r => r.kind === 'aprendido'); aprSet(fa); aprInicial(!!fa);
   if (viejos.length && S.transactions.length) sb.from('ia_notas').delete().in('id', viejos.map(r => r.id)).then(() => {}, () => {});
   render();
@@ -254,7 +264,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 async function iaNoteSet(rows){
   if (!sb || !session || !rows.length) return;
   const now = new Date().toISOString();
-  try { await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now }))); } catch (_) {}
+  try { return !(await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now })))).error; } catch (_) { return false; }
 }
 function iaGuardar(id, kind, data, sig){
   const row = { id, kind, date:iso(new Date()), sig:sig || null, data, status:'nueva' };
@@ -288,11 +298,11 @@ function hoyPuntos(){
   if (pl) {
     const R = planReal(pl, p), pr = proyectar(p).por;
     for (const i of pl.items.filter(i => isGastoItem(i) && !isFijo(i))) { const b = itemBudget(pl, i, p), g = R.r[i.id] || 0; if (!b) continue;
-      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', go:'plan' });
-      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', go:'plan' }); }
+      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, go:'plan' });
+      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, go:'plan' }); }
   }
   for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
-    P.push({ k:'bill:' + b.id + ':' + c.key, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + ', vence el ' + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
+    P.push({ k:'bill:' + b.id + ':' + c.key, bill:b.id, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
@@ -327,8 +337,7 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-hoytog]')
 document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation();
   const vivas = new Set(hoyPuntos().map(x => x.k)), off = {};
   for (const k in IAN.hoyOff || {}) if (vivas.has(k)) off[k] = 1;
-  off[b.dataset.hoyoff] = 1; IAN.hoyOff = off;
-  iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]); render(); toast('Listo: no te lo muestro de nuevo'); }, true);
+  off[b.dataset.hoyoff] = 1; hoyOffPoner(off); render(); toast('Listo: no te lo muestro de nuevo'); }, true);
 
 /* ----- resumen semanal guardado (de cuando llegaba los domingos) -----
    El resumen llega como texto con viñetas: cada viñeta se muestra como tarjeta pequeña.
