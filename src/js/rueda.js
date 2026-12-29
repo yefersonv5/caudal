@@ -1,7 +1,7 @@
 /* La rueda de Cómo va el mes (Inicio; 28 dic 2026, idea de Yeferson): el medio círculo es la mitad visible de una rueda y
    cada media vuelta es un presupuesto. Empieza en el total del mes; al girarla sale uno y entra el siguiente.
    Reglas que él pidió, para que no interrumpa a quien solo está mirando la app:
-   - Un toque no mueve nada, salvo en el porcentaje, que vuelve al total; en el nombre abre sus gastos. Cada deslizada pasa uno solo, por fuerte que sea.
+   - Un toque no mueve nada, salvo en el porcentaje: uno abre sus gastos y dos vuelven al total; el nombre también los abre. Cada deslizada pasa uno solo, por fuerte que sea.
    - No es infinita: en el total y en el último se queda quieta (cede un poco y regresa).
    - Solo cuenta un gesto claramente de lado; si el dedo va hacia abajo, o la página venía moviéndose, es de la página.
    - Sin íconos ni nada más en el dibujo.
@@ -35,11 +35,12 @@ function ruedaHtml(caras){
 const ruedaCentro = x => '<b class="num">' + x.g + '</b>' + (x.est ? '<em class="est ' + x.est[0] + '">' + x.est[1] + '</em>' : '');
 /* tocar el nombre de un presupuesto abre en qué se fue (budSheet, la misma hoja de Ver gastos); el total no abre nada */
 const ruedaNombre = x => { const h = '<b>' + esc(x.n) + '</b><span class="num">' + x.c + '</span>'; return x.id ? '<button type="button" class="rueda-g" data-pbud="' + esc(x.id) + '">' + h + '</button>' : h; };
-/* tocar el porcentaje vuelve al total (gesto que él pidió, en lugar de un botón a la vista); en el total no hace nada.
+/* tocar el porcentaje abre los gastos de ese presupuesto y dos toques vuelven al total (gestos que él pidió, sin botones a la vista); en
+   el total no hace nada.
    El botón es siempre el mismo y solo cambia lo de adentro: si se quitara a mitad de un arrastre, el gesto se perdería */
-const ruedaToque = k => k ? ' aria-label="' + esc(RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Volver al total') + '"' : ' aria-disabled="true"';
+const ruedaToque = k => k ? ' aria-label="' + esc(RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Ver gastos; dos toques, volver al total') + '"' : ' aria-disabled="true"';
 /* al salir de Inicio o tocar su sección, vuelve al total: es lo primero que se ve */
-const ruedaCero = () => { cancelAnimationFrame(RUEDA.raf); Object.assign(RUEDA, { id:null, pos:0, meta:0, raf:0, salto:0, dedo:null }); };
+const ruedaCero = () => { cancelAnimationFrame(RUEDA.raf); clearTimeout(RUEDA.espera); RUEDA.espera = 0; Object.assign(RUEDA, { id:null, pos:0, meta:0, raf:0, salto:0, dedo:null }); };
 /* La vibración: solo Android, por código (pinVibrar, al pasar cada cara). En iPhone vibra lo que el dedo toca (pinHap, en clave.js), nunca
    al deslizar. Se probaron un interruptor invisible sobre la rueda (no vibró) y flechas a los lados (las vio de más): no volver a
    ponerlos. En el porcentaje tampoco va: un interruptor ahí puede trabar el deslizar y la bajada de la página */
@@ -53,7 +54,7 @@ function ruedaPoner(){
   g.querySelectorAll('[data-cara]').forEach((c, i) => { const k = ve.get(i), a = k === undefined ? 180 : (k - RUEDA.pos) * 180; if (Math.abs(a) >= 179.5) return c.setAttribute('visibility', 'hidden'); c.removeAttribute('visibility'); c.setAttribute('transform', 'rotate(' + a.toFixed(2) + ' 150 140)'); });
   const cerca = Math.max(0, Math.min(RUEDA.caras.length - 1, Math.round(RUEDA.pos))), f = RUEDA.pos - cerca, k = ruedaCual(cerca), c = g.querySelector('.rueda-c');
   c.style.opacity = Math.max(0, 1 - Math.abs(f) * 2.4).toFixed(3); c.style.transform = 'translateX(' + (-f * 46).toFixed(1) + 'px)';
-  if (+(g.dataset.k || -1) !== k) { g.dataset.k = k; pinVibrar(8); const t = g.parentNode, b = c.firstChild; b.innerHTML = ruedaCentro(RUEDA.caras[k]); if (k) { b.removeAttribute('aria-disabled'); b.setAttribute('aria-label', RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Volver al total'); } else { b.setAttribute('aria-disabled', 'true'); b.removeAttribute('aria-label'); } t.querySelector('.rueda-n').innerHTML = ruedaNombre(RUEDA.caras[k]);
+  if (+(g.dataset.k || -1) !== k) { g.dataset.k = k; pinVibrar(8); const t = g.parentNode, b = c.firstChild; b.innerHTML = ruedaCentro(RUEDA.caras[k]); if (k) { b.removeAttribute('aria-disabled'); b.setAttribute('aria-label', RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Ver gastos; dos toques, volver al total'); } else { b.setAttribute('aria-disabled', 'true'); b.removeAttribute('aria-label'); } t.querySelector('.rueda-n').innerHTML = ruedaNombre(RUEDA.caras[k]);
     t.querySelectorAll('.rueda-p i').forEach((x, i) => x.classList.toggle('on', i === k)); }
   return true;
 }
@@ -92,7 +93,16 @@ function ruedaIr(k, v){
     ruedaIr(Math.max(0, Math.min(ultima(), D.k + lado)), Math.max(-7, Math.min(7, v)));
   };
   ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, fin));
-  document.addEventListener('click', e => { if (!e.target.closest('[data-ruedatotal]')) return; e.stopPropagation(); /* soltar un arrastre encima del porcentaje no es tocarlo */
-    if (!RUEDA.meta || RUEDA.salto || (RUEDA.arrastro && e.detail) || Math.abs(RUEDA.pos - RUEDA.meta) > .15) return; RUEDA.salto = RUEDA.meta; RUEDA.pos = 1; ruedaIr(0); }, true);
+  /* el porcentaje: un toque abre los gastos de ese presupuesto y dos regresan al total. El primero espera un momento por si viene
+     el segundo; lo cuenta el dedo al bajar (pointerdown), para que un segundo toque lento no alcance a abrir la hoja */
+  document.addEventListener('pointerdown', e => { RUEDA.doble = !!RUEDA.espera && !!(e.target.closest && e.target.closest('[data-ruedatotal]')); clearTimeout(RUEDA.espera); RUEDA.espera = 0; }, true);
+  document.addEventListener('click', e => { if (!e.target.closest('[data-ruedatotal]')) return; e.stopPropagation(); const doble = RUEDA.doble, id = RUEDA.id; RUEDA.doble = false;
+    /* soltar un arrastre encima del porcentaje no es tocarlo */
+    if (!RUEDA.meta || RUEDA.salto || (RUEDA.arrastro && e.detail) || Math.abs(RUEDA.pos - RUEDA.meta) > .15) return;
+    if (doble) { RUEDA.salto = RUEDA.meta; RUEDA.pos = 1; return ruedaIr(0); }
+    if (!e.detail) return budSheet(id); /* con el teclado no hay segundo toque que esperar */
+    RUEDA.espera = setTimeout(() => { RUEDA.espera = 0; if (ruedaCaja() && RUEDA.id === id) { RUEDA.abrio = performance.now(); budSheet(id); } }, 280); }, true);
+  /* un segundo toque tardío cae sobre la hoja recién abierta: no debe cerrarla ni tocar un gasto */
+  addEventListener('click', e => { if (RUEDA.abrio && e.detail && performance.now() - RUEDA.abrio < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('keydown', e => { const k = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (!k || !e.target.closest || !e.target.closest('.rueda')) return; e.preventDefault(); if (!RUEDA.salto) ruedaIr(Math.max(0, Math.min(ultima(), RUEDA.meta + k))); });
 })();
