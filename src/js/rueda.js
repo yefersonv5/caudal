@@ -1,7 +1,7 @@
 /* La rueda de Cómo va el mes (Inicio; 28 dic 2026, idea de Yeferson): el medio círculo es la mitad visible de una rueda y
    cada media vuelta es un presupuesto. Empieza en el total del mes; al girarla sale uno y entra el siguiente.
    Reglas que él pidió, para que no interrumpa a quien solo está mirando la app:
-   - Un toque no mueve nada. Cada deslizada pasa uno solo, por fuerte que sea.
+   - Un toque no mueve nada, salvo en el porcentaje, que vuelve al total. Cada deslizada pasa uno solo, por fuerte que sea.
    - No es infinita: en el total y en el último se queda quieta (cede un poco y regresa).
    - Solo cuenta un gesto claramente de lado; si el dedo va hacia abajo, o la página venía moviéndose, es de la página.
    - Sin íconos ni nada más en el dibujo.
@@ -29,18 +29,19 @@ function ruedaHtml(caras){
   return '<div class="rueda" data-k="' + k + '" tabindex="0" role="group" aria-label="Avance de tus presupuestos. Usa las flechas para pasar de uno a otro"><svg viewBox="-4 8 308 143" aria-hidden="true">' +
     caras.map((x, i) => '<g data-cara="' + i + '"' + (i === k ? '' : ' visibility="hidden"') + '>' + arco(1, '--lila') + (x.s > 0 ? arco(x.u, '--coral') : '') +
       (x.h ? '<path d="M' + ruedaPunto(Math.min(1, x.h), 107) + 'L' + ruedaPunto(Math.min(1, x.h), 133) + '" stroke-width="3" stroke-linecap="round" style="stroke:var(--ink)"/>' : '') + '</g>').join('') +
-    '</svg><div class="rueda-c">' + ruedaCentro(caras[k]) + '</div></div><div class="rueda-n" aria-live="polite">' + ruedaNombre(caras[k]) + '</div>' +
-    '<div class="rueda-p" aria-hidden="true">' + caras.map((x, i) => '<i' + (i === k ? ' class="on"' : '') + '></i>').join('') + '</div>' +
-    '<div class="rueda-v">' + ruedaPie(k) + '</div>';
+    '</svg><div class="rueda-c"><button type="button" class="rueda-t" data-ruedatotal' + ruedaToque(k) + '>' + ruedaCentro(caras[k]) + '</button></div></div><div class="rueda-n" aria-live="polite">' + ruedaNombre(caras[k]) + '</div>' +
+    '<div class="rueda-p" aria-hidden="true">' + caras.map((x, i) => '<i' + (i === k ? ' class="on"' : '') + '></i>').join('') + '</div>';
 }
 const ruedaCentro = x => '<b class="num">' + x.g + '</b>' + (x.est ? '<em class="est ' + x.est[0] + '">' + x.est[1] + '</em>' : '');
 const ruedaNombre = x => '<b>' + esc(x.n) + '</b><span class="num">' + x.c + '</span>';
-const ruedaPie = k => k ? '<button type="button" data-ruedatotal>Volver al total' + pinHap() + '</button>' : '';
+/* tocar el porcentaje vuelve al total (gesto que él pidió, en lugar de un botón a la vista); en el total no hace nada.
+   El botón es siempre el mismo y solo cambia lo de adentro: si se quitara a mitad de un arrastre, el gesto se perdería */
+const ruedaToque = k => k ? ' aria-label="' + esc(RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Volver al total') + '"' : ' aria-disabled="true"';
 /* al salir de Inicio o tocar su sección, vuelve al total: es lo primero que se ve */
 const ruedaCero = () => { cancelAnimationFrame(RUEDA.raf); Object.assign(RUEDA, { id:null, pos:0, meta:0, raf:0, salto:0, dedo:null }); };
-/* La vibración: Android vibra por código (pinVibrar, al pasar cada cara). En iPhone solo vibra lo que el dedo toca (pinHap, en Volver
-   al total), nunca al deslizar. Se probaron un interruptor invisible sobre la rueda (no vibró) y flechas a los lados (vibraban, pero
-   las vio de más y prefirió solo deslizar, 28 dic 2026): no volver a ponerlos */
+/* La vibración: solo Android, por código (pinVibrar, al pasar cada cara). En iPhone vibra lo que el dedo toca (pinHap, en clave.js), nunca
+   al deslizar. Se probaron un interruptor invisible sobre la rueda (no vibró) y flechas a los lados (las vio de más): no volver a
+   ponerlos. En el porcentaje tampoco va: un interruptor ahí puede trabar el deslizar y la bajada de la página */
 const ruedaCaja = () => document.querySelector('.rueda');
 /* al volver al total desde lejos, la cara de al lado es la que se estaba viendo: gira una sola vez */
 const ruedaCual = i => RUEDA.salto && i === 1 ? RUEDA.salto : i;
@@ -51,8 +52,8 @@ function ruedaPoner(){
   g.querySelectorAll('[data-cara]').forEach((c, i) => { const k = ve.get(i), a = k === undefined ? 180 : (k - RUEDA.pos) * 180; if (Math.abs(a) >= 179.5) return c.setAttribute('visibility', 'hidden'); c.removeAttribute('visibility'); c.setAttribute('transform', 'rotate(' + a.toFixed(2) + ' 150 140)'); });
   const cerca = Math.max(0, Math.min(RUEDA.caras.length - 1, Math.round(RUEDA.pos))), f = RUEDA.pos - cerca, k = ruedaCual(cerca), c = g.querySelector('.rueda-c');
   c.style.opacity = Math.max(0, 1 - Math.abs(f) * 2.4).toFixed(3); c.style.transform = 'translateX(' + (-f * 46).toFixed(1) + 'px)';
-  if (+(g.dataset.k || -1) !== k) { g.dataset.k = k; pinVibrar(8); const t = g.parentNode; c.innerHTML = ruedaCentro(RUEDA.caras[k]); t.querySelector('.rueda-n').innerHTML = ruedaNombre(RUEDA.caras[k]);
-    t.querySelectorAll('.rueda-p i').forEach((x, i) => x.classList.toggle('on', i === k)); t.querySelector('.rueda-v').innerHTML = ruedaPie(k); }
+  if (+(g.dataset.k || -1) !== k) { g.dataset.k = k; pinVibrar(8); const t = g.parentNode, b = c.firstChild; b.innerHTML = ruedaCentro(RUEDA.caras[k]); if (k) { b.removeAttribute('aria-disabled'); b.setAttribute('aria-label', RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Volver al total'); } else { b.setAttribute('aria-disabled', 'true'); b.removeAttribute('aria-label'); } t.querySelector('.rueda-n').innerHTML = ruedaNombre(RUEDA.caras[k]);
+    t.querySelectorAll('.rueda-p i').forEach((x, i) => x.classList.toggle('on', i === k)); }
   return true;
 }
 /* un resorte con la velocidad que traía el dedo: responde de una vez y frena sin golpe ni rebote */
@@ -69,7 +70,7 @@ function ruedaIr(k, v){
   const ultima = () => RUEDA.caras.length - 1, ancho = () => ruedaCaja().clientWidth * .8;
   addEventListener('scroll', () => { RUEDA.scroll = performance.now(); if (RUEDA.dedo && !RUEDA.dedo.gira) RUEDA.dedo = null; }, { passive:true });
   document.addEventListener('pointerdown', e => {
-    RUEDA.dedo = null; if (!e.isPrimary || e.button || RUEDA.salto || !e.target.closest || !e.target.closest('.rueda')) return;
+    RUEDA.dedo = null; RUEDA.arrastro = false; if (!e.isPrimary || e.button || RUEDA.salto || !e.target.closest || !e.target.closest('.rueda')) return;
     /* la página venía moviéndose (el toque es para frenarla) o es el gesto de volver desde el borde del iPhone */
     if (e.pointerType !== 'mouse' && (performance.now() - RUEDA.scroll < 180 || e.clientX < 22 || e.clientX > innerWidth - 22)) return;
     RUEDA.dedo = { x:e.clientX, y:e.clientY, k:RUEDA.meta, l:[], gira:false }; if (e.pointerType === 'mouse') { e.preventDefault(); ruedaCaja().focus({ preventScroll:true }); }
@@ -77,7 +78,7 @@ function ruedaIr(k, v){
   document.addEventListener('pointermove', e => {
     const D = RUEDA.dedo; if (!D || !e.isPrimary || !ruedaCaja()) return; const dx = e.clientX - D.x, dy = Math.abs(e.clientY - D.y);
     if (!D.gira) { if (dy > 9 && dy > Math.abs(dx) * .6) { RUEDA.dedo = null; return; } if (Math.abs(dx) < 14 || Math.abs(dx) < dy * 2) return;
-      D.gira = true; D.x = e.clientX; D.de = RUEDA.pos; cancelAnimationFrame(RUEDA.raf); RUEDA.raf = 0; }
+      D.gira = RUEDA.arrastro = true; D.x = e.clientX; D.de = RUEDA.pos; cancelAnimationFrame(RUEDA.raf); RUEDA.raf = 0; }
     D.l.push([e.timeStamp, e.clientX]); while (D.l.length > 2 && e.timeStamp - D.l[0][0] > 80) D.l.shift();
     let q = D.de - (e.clientX - D.x) / ancho(); q = Math.max(D.k - 1, Math.min(D.k + 1, q)); /* de a uno */
     if (q < 0) q *= .14; if (q > ultima()) q = ultima() + (q - ultima()) * .14; RUEDA.pos = q; ruedaPoner();
@@ -90,6 +91,7 @@ function ruedaIr(k, v){
     ruedaIr(Math.max(0, Math.min(ultima(), D.k + lado)), Math.max(-7, Math.min(7, v)));
   };
   ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, fin));
-  document.addEventListener('click', e => { if (!e.target.closest('[data-ruedatotal]')) return; e.stopPropagation(); if (!RUEDA.meta || RUEDA.raf) return; RUEDA.salto = RUEDA.meta; RUEDA.pos = 1; ruedaIr(0); }, true);
+  document.addEventListener('click', e => { if (!e.target.closest('[data-ruedatotal]')) return; e.stopPropagation(); /* soltar un arrastre encima del porcentaje no es tocarlo */
+    if (!RUEDA.meta || RUEDA.salto || (RUEDA.arrastro && e.detail) || Math.abs(RUEDA.pos - RUEDA.meta) > .15) return; RUEDA.salto = RUEDA.meta; RUEDA.pos = 1; ruedaIr(0); }, true);
   document.addEventListener('keydown', e => { const k = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (!k || !e.target.closest || !e.target.closest('.rueda')) return; e.preventDefault(); if (!RUEDA.salto) ruedaIr(Math.max(0, Math.min(ultima(), RUEDA.meta + k))); });
 })();
