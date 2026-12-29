@@ -113,7 +113,8 @@ function chatCard(){
   return '<section class="chatv"><div class="card-h chat-h"><h2>Conversa</h2><span class="hbtns">' + auto + (ASK.msgs.length ? '<button class="pill" data-asknew>Nueva</button>' : '') + '</span></div>' +
     (T.length ? (T.length > 1 ? '<span class="chat-ant">' + (T.length === 2 ? 'Pregunta anterior' : (T.length - 1) + ' preguntas anteriores') + '</span>' : '') +
         '<div class="chat-log" id="ask-out">' + T.map((t, i) => turnoHTML(t, i === T.length - 1)).join('') + '</div>'
-      : '<p class="insight" style="margin:0">Pregúntale por tu plata o cuéntale un gasto y lo registro de una. Si le cuentas cómo manejas algo, lo aprende.</p><div class="pills chat-sug">' + ASK_EX.map((x, i) => '<button class="pill" data-askex="' + i + '">' + esc(x) + '</button>').join('') + '</div>') +
+      : '<p class="insight" style="margin:0">Pregúntale por tu plata o cuéntale un gasto y lo registro de una. Si le cuentas cómo manejas algo, lo aprende.</p>' + (isDesk() ? '' : /* las preguntas de ejemplo solo salen en el celular */
+          '<div class="pills chat-sug">' + ASK_EX.map((x, i) => '<button class="pill" data-askex="' + i + '">' + esc(x) + '</button>').join('') + '</div>')) +
     '<form class="ask askfix" id="askf"><button type="button" class="ask-mic' + (ASK_REC ? ' rec' : '') + '" data-askmic aria-label="' + (ASK_REC ? 'Detener dictado' : 'Dictar') + '">' + MIC + '</button>' +
     '<input class="ask-in" id="ask-q" placeholder="' + (ASK_REC ? 'Escuchando…' : 'Pregunta o registra') + '" autocomplete="off" aria-label="Tu mensaje">' +
     '<button class="ask-ic" type="submit" aria-label="Enviar"' + (ASK.busy ? ' disabled' : '') + '><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></section>';
