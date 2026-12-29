@@ -36,6 +36,13 @@ function animarCaja(c, v){
   const m = c.on ? el.animate([{ height:v.h + 'px' }, { height:c.h + 'px' }], o) : el.animate([{ paddingBottom:pb + Math.max(0, v.h - c.h) + 'px' }, { paddingBottom:pb + 'px' }], o);
   m.onfinish = m.oncancel = () => { f.remove(); el.classList.remove('moviendo'); };
 }
+/* en computador, lo que hay bajo la cabecera entra con suavidad al cambiar de pestaña, vista, sección de Ajustes o periodo;
+   nunca al repintar lo mismo (guardar, filtrar, sincronizar) */
+let vistaPintada = '';
+function vistaEntra(){
+  const k = [ui.view, ui.view === 'analisis' ? ui.anv || 'periodo' : '', ui.view === 'ajustes' ? ui.setSec || 'general' : '', ui.offset].join('|'), nueva = vistaPintada && k !== vistaPintada; vistaPintada = k;
+  if (nueva && isDesk()) $('#main .view').classList.add('entra');
+}
 let diaPintado = ''; /* el día de lo que está en pantalla: si cambia, pull() repinta aunque no haya datos nuevos */
 function render(){
   diaPintado = iso(new Date()); gestoVolver(ui.view === 'ajustes');
@@ -55,7 +62,7 @@ function render(){
   tipHide();
   $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + VISTAS[ui.view](p) + '</div>';
   if (ui.view === 'decidir') dcRefresh();
-  tbAjustar();
+  tbAjustar(); vistaEntra();
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
