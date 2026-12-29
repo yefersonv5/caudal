@@ -1,7 +1,7 @@
 /* La rueda de Cómo va el mes (Inicio; 28 dic 2026, idea de Yeferson): el medio círculo es la mitad visible de una rueda y
    cada media vuelta es un presupuesto. Empieza en el total del mes; al girarla sale uno y entra el siguiente.
    Reglas que él pidió, para que no interrumpa a quien solo está mirando la app:
-   - Un toque no mueve nada, salvo en el porcentaje, que vuelve al total. Cada deslizada pasa uno solo, por fuerte que sea.
+   - Un toque no mueve nada, salvo en el porcentaje, que vuelve al total; en el nombre abre sus gastos. Cada deslizada pasa uno solo, por fuerte que sea.
    - No es infinita: en el total y en el último se queda quieta (cede un poco y regresa).
    - Solo cuenta un gesto claramente de lado; si el dedo va hacia abajo, o la página venía moviéndose, es de la página.
    - Sin íconos ni nada más en el dibujo.
@@ -33,7 +33,8 @@ function ruedaHtml(caras){
     '<div class="rueda-p" aria-hidden="true">' + caras.map((x, i) => '<i' + (i === k ? ' class="on"' : '') + '></i>').join('') + '</div>';
 }
 const ruedaCentro = x => '<b class="num">' + x.g + '</b>' + (x.est ? '<em class="est ' + x.est[0] + '">' + x.est[1] + '</em>' : '');
-const ruedaNombre = x => '<b>' + esc(x.n) + '</b><span class="num">' + x.c + '</span>';
+/* tocar el nombre de un presupuesto abre en qué se fue (budSheet, la misma hoja de Ver gastos); el total no abre nada */
+const ruedaNombre = x => { const h = '<b>' + esc(x.n) + '</b><span class="num">' + x.c + '</span>'; return x.id ? '<button type="button" class="rueda-g" data-pbud="' + esc(x.id) + '">' + h + '</button>' : h; };
 /* tocar el porcentaje vuelve al total (gesto que él pidió, en lugar de un botón a la vista); en el total no hace nada.
    El botón es siempre el mismo y solo cambia lo de adentro: si se quitara a mitad de un arrastre, el gesto se perdería */
 const ruedaToque = k => k ? ' aria-label="' + esc(RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Volver al total') + '"' : ' aria-disabled="true"';
