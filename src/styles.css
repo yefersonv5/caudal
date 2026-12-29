@@ -1217,7 +1217,8 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tb-f.n2.dos-uno{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
-  .tb-f.alta{--h:max(420px,min(480px,calc((100vh - 270px)/2)))}
+  .tb-f.alta{--h:max(450px,min(580px,calc(100vh - 290px)))}
+  .tb-f.n2.uno-dos{grid-template-columns:minmax(340px,1fr) minmax(0,2fr)}
   .tb-f.baja{--h:460px}
   .tb-f.movs{--h:560px}
   /* gráfica ancha: cifras a la izquierda, dibujo a la derecha */
@@ -1263,6 +1264,17 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .mapa .card:first-child:has(>.sube){grid-template-rows:auto auto minmax(0,1fr)!important}
   .mapa .sube{grid-column:1/-1}
   .tb-f .card>.chart~.note,.tb-f .card>.chart~.insight,.v-inicio .tb-f .mes-c .note,.v-inicio .mes-c .qa{display:none}
+  .uno-dos .mdia .delta{padding-inline:6px;font-size:10.5px;white-space:nowrap}
+  /* Ritmo: veredicto y botones en una línea, para dejarle el alto al dibujo (ritmoAjustar le da su medida) */
+  .alta .card.ritmo{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:0 12px}
+  .alta .ritmo>*{grid-column:1/-1}
+  .alta .ritmo>*+*{margin-top:10px}
+  .alta .ritmo>.rit-v{grid-area:3/1}
+  .alta .ritmo>.pills{grid-area:3/2;align-self:center}
+  .alta .ritmo>.chart{grid-row:4;min-height:0}
+  .alta .ritmo>.chart>svg{width:100%}
+  .alta .ritmo>.legend{grid-row:5}
+  .alta .ritmo>.cifras{grid-row:6}
   .alta .cifras{gap:6px}
   .alta .cifras div{padding:7px 10px}
   .alta .cifras span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1542,7 +1554,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 /* ventana angosta: el tablero conserva sus columnas con piezas más pequeñas */
 @media (min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
   /* en Análisis cada gráfica va a lo ancho: dos por fila no se alcanzan a leer */
-  .tb-f.n2:is(.alta,.dias){grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
+  .tb-f.n2.dias{grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
   .mapa .card:first-child:has(>[data-kind="tree"]){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
   .mapa .card:first-child>.tb-mas{left:calc(40% + 12px)}
   .dc-r{grid-template-columns:minmax(104px,1fr) 26px minmax(70px,1fr) 74px 76px 108px;gap:4px 10px;font-size:12px}
@@ -1551,6 +1563,8 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 @media (min-width:860px) and (max-width:999px),(min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
   .tb-f.n3,.tb-f.n4{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:var(--h)}
   .tb-f.n3.libre{grid-auto-rows:auto}
+  .tb-f.n2.uno-dos{grid-template-columns:minmax(0,1fr);height:auto;grid-template-rows:auto var(--h)}
+  .uno-dos .mdia{--alto:110px}
   .tb-f.n3>:last-child{grid-column:1/-1}
   .tb-f.n3:not(.alta){grid-template-rows:var(--h) auto}
   .tb-f.n3.libre{grid-template-rows:auto}

@@ -1240,7 +1240,8 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tb-f.n2.dos-uno{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
-  .tb-f.alta{--h:max(420px,min(480px,calc((100vh - 270px)/2)))}
+  .tb-f.alta{--h:max(450px,min(580px,calc(100vh - 290px)))}
+  .tb-f.n2.uno-dos{grid-template-columns:minmax(340px,1fr) minmax(0,2fr)}
   .tb-f.baja{--h:460px}
   .tb-f.movs{--h:560px}
   /* gráfica ancha: cifras a la izquierda, dibujo a la derecha */
@@ -1286,6 +1287,17 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .mapa .card:first-child:has(>.sube){grid-template-rows:auto auto minmax(0,1fr)!important}
   .mapa .sube{grid-column:1/-1}
   .tb-f .card>.chart~.note,.tb-f .card>.chart~.insight,.v-inicio .tb-f .mes-c .note,.v-inicio .mes-c .qa{display:none}
+  .uno-dos .mdia .delta{padding-inline:6px;font-size:10.5px;white-space:nowrap}
+  /* Ritmo: veredicto y botones en una línea, para dejarle el alto al dibujo (ritmoAjustar le da su medida) */
+  .alta .card.ritmo{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:0 12px}
+  .alta .ritmo>*{grid-column:1/-1}
+  .alta .ritmo>*+*{margin-top:10px}
+  .alta .ritmo>.rit-v{grid-area:3/1}
+  .alta .ritmo>.pills{grid-area:3/2;align-self:center}
+  .alta .ritmo>.chart{grid-row:4;min-height:0}
+  .alta .ritmo>.chart>svg{width:100%}
+  .alta .ritmo>.legend{grid-row:5}
+  .alta .ritmo>.cifras{grid-row:6}
   .alta .cifras{gap:6px}
   .alta .cifras div{padding:7px 10px}
   .alta .cifras span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1565,7 +1577,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 /* ventana angosta: el tablero conserva sus columnas con piezas más pequeñas */
 @media (min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
   /* en Análisis cada gráfica va a lo ancho: dos por fila no se alcanzan a leer */
-  .tb-f.n2:is(.alta,.dias){grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
+  .tb-f.n2.dias{grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
   .mapa .card:first-child:has(>[data-kind="tree"]){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
   .mapa .card:first-child>.tb-mas{left:calc(40% + 12px)}
   .dc-r{grid-template-columns:minmax(104px,1fr) 26px minmax(70px,1fr) 74px 76px 108px;gap:4px 10px;font-size:12px}
@@ -1574,6 +1586,8 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 @media (min-width:860px) and (max-width:999px),(min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
   .tb-f.n3,.tb-f.n4{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:var(--h)}
   .tb-f.n3.libre{grid-auto-rows:auto}
+  .tb-f.n2.uno-dos{grid-template-columns:minmax(0,1fr);height:auto;grid-template-rows:auto var(--h)}
+  .uno-dos .mdia{--alto:110px}
   .tb-f.n3>:last-child{grid-column:1/-1}
   .tb-f.n3:not(.alta){grid-template-rows:var(--h) auto}
   .tb-f.n3.libre{grid-template-rows:auto}
@@ -1642,7 +1656,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229184129';
+const BUILD = '20261229190559';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2313,7 +2327,7 @@ window.addEventListener('scroll', () => { const c = document.body.classList; if 
 /* título de una gráfica con su "?": la explicación queda guardada hasta que se pide */
 const conAyuda = (t, lado, txt) => '<div class="card-h"><h2>' + t + '</h2><span class="aside">' + lado + '<button type="button" class="ay" data-ay aria-expanded="false" aria-label="Qué muestra esta gráfica">?</button></span></div><p class="insight ay-t" hidden>' + txt + '</p>';
 document.addEventListener('click', e => { const b = e.target.closest('[data-ay]'); if (!b) return;
-  const t = b.closest('section').querySelector('.ay-t'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); });
+  const t = b.closest('section').querySelector('.ay-t'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); ritmoAjustar(); });
 /* recuadro con una cifra: qué es, cuánto y con qué se compara */
 const cifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num ' + (cls || '') + '">' + money(v) + '</b>' + (sub ? '<small class="num">' + sub + '</small>' : '') + '</div>';
 function ritmoTope(p){
@@ -2323,6 +2337,16 @@ function ritmoTope(p){
   return { B:0, bud:false, nombre:'', de:'' };
 }
 const lgLinea = (color, tipo, txt) => '<span><svg width="22" height="8" aria-hidden="true"><line x1="1" x2="21" y1="4" y2="4" stroke="' + color + '" stroke-width="' + (tipo === 'grueso' ? 3 : 1.8) + '" stroke-linecap="round"' + (tipo === 'dash' ? ' stroke-dasharray="3 4"' : tipo === 'dot' ? ' stroke-dasharray="1.5 3.5"' : '') + '/></svg>' + txt + '</span>';
+/* en computador el dibujo toma la medida de su tarjeta (ancho y alto, con la letra un poco más grande); en el celular es fija.
+   ritmoAjustar la mide después de pintar y vuelve a dibujar solo si cambió */
+let ritMedida = null;
+function ritmoAjustar(){
+  const c = isDesk() && document.querySelector('.tb .chart[data-kind="ritmo"]'); if (!c || !c.clientWidth) return;
+  ritMedida = [Math.round(c.clientWidth / 1.15), Math.round(c.clientHeight / 1.15)];
+  if (c.firstChild.getAttribute('viewBox') === '0 0 ' + ritMedida.join(' ')) return;
+  const t = document.createElement('template'); t.innerHTML = chartRitmo(CH.ritmo.p);
+  c.replaceChildren(t.content.querySelector('.chart').firstChild);
+}
 function chartRitmo(p){
   const N = daysIn(p), ti = todayIdx(p), mode = ui.ritmo || 'acum', showPrev = !!ui.ritPrev;
   const botones = '<div class="pills">' + [['acum','Acumulado'],['dia','Día a día']].map(([k, l]) => '<button class="pill" data-rit="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') +
@@ -2340,7 +2364,7 @@ function chartRitmo(p){
   const verdict = B > 0 ? '<div class="rit-v"><span class="em" aria-hidden="true">' + (malo || proj > B * 1.05 ? '⚠️' : '✅') + '</span><b' + (malo || proj > B * 1.05 ? ' class="neg"' : '') + '>' +
     /* junta los dos datos: cómo vas hoy y dónde cerrarías */
     (isCur ? malo ? pasa ? 'Vas rápido y te pasarías' : 'Vas rápido, pero te alcanza' : proj > B * 1.05 ? 'Vas bien, ojo al cierre' : pasa || !bien ? 'Vas justo' : 'Vas bien' : malo ? 'Te pasaste' : bien ? 'Te sobró' : 'Cerraste justo') + '</b></div>' : '';
-  const W = 340, H = 190, L = 6, R = 8, T = 22, Bm = 22, pw = W - L - R, ph = H - T - Bm;
+  const [W, H] = isDesk() && ritMedida || [340, 190], L = 6, R = 8, T = 22, Bm = 22, pw = W - L - R, ph = H - T - Bm;
   const X = i => L + (N <= 1 ? 0 : i * pw / (N - 1)), xb = i => L + (i + .5) * pw / N;
   let g = '<defs><linearGradient id="gLleva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + PAL.coral + '" stop-opacity=".22"/><stop offset="1" stop-color="' + PAL.coral + '" stop-opacity="0"/></linearGradient><linearGradient id="gLinea" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + (W - R) + '" y2="0"><stop offset="0" stop-color="' + PAL.rojo + '"/><stop offset=".55" stop-color="' + PAL.coral + '"/><stop offset="1" stop-color="' + PAL.ambar + '"/></linearGradient></defs>', maxY, Y;
   const ticks = N > 20 ? [0, 7, 14, 21].filter(i => N - 1 - i > 4).concat(N - 1) : [0, Math.floor((N - 1) / 2), N - 1];
@@ -2354,7 +2378,7 @@ function chartRitmo(p){
     maxY = Math.max(1, ...cur, B, pMax, ...(prev.length ? [prev[prev.length - 1]] : [])) * 1.08;
     Y = v => T + ph - v / maxY * ph;
     g += axis(X);
-    const tapa = B > 0 && X(ti) < 175 && (spent > B || Math.abs(Y(spent) - 23 - (Y(B) - 10)) < 24);
+    const tapa = B > 0 && X(ti) < W / 2 + 5 && (spent > B || Math.abs(Y(spent) - 23 - (Y(B) - 10)) < 24);
     if (B > 0) {
       /* zona ideal: de cero al tope, a paso parejo; el nombre va adentro, donde nunca pasa la línea si vas bien */
       g += '<path d="M' + X(0) + ',' + Y(0) + ' L' + X(N - 1) + ',' + Y(B).toFixed(1) + ' V' + Y(0) + ' Z" fill="' + PAL.velo(.1) + '"/>' +
@@ -2403,7 +2427,7 @@ function chartRitmo(p){
     : B > 0 ? 'Si la línea naranja se sale de la zona gris, gastas más rápido de lo que alcanza. ' + (isCur ? 'La línea de puntos es dónde cerrarías: a lo que llevas le suma lo que sueles gastar en cada rubro según tus últimos periodos, así una compra grande no la dispara. El abanico es lo que suele fallar ese cálculo. ' : '')
     : 'Cuando registres ingresos o armes tu Plan, aquí verás si el gasto va más rápido de lo que alcanza. ') +
     (bud ? 'Cuenta los rubros variables de tu plan. ' : B > 0 ? 'Como no tienes Plan, se compara con lo que entró. ' : '') + (bud && P && pasa && N > 34 ? 'Este periodo dura ' + N + ' días y tu plan está pensado para un mes: por eso el cierre sale más alto que el presupuesto aunque gastes como siempre. ' : '') + 'Toca la gráfica para ver cada día.';
-  return '<section class="card">' + conAyuda('Ritmo del gasto', '', ayuda) + verdict +
+  return '<section class="card ritmo">' + conAyuda('Ritmo del gasto', '', ayuda) + verdict +
     '<div class="chart" data-kind="ritmo"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + (legend.length ? '<div class="legend">' + legend.join('') + '</div>' : '') +
     '<div class="cifras">' + cifras + '</div>' + botones + '</section>';
 }
@@ -5852,7 +5876,7 @@ function tbPeriodo(p){
   return tbCifras([tbCifra('main', 'Gastaste', money(m.exp), tbVs(m.exp, m.antes.exp) || de(m.exp), 'data-mesver="gasto"'), tbCifra('hero', 'Ahorraste', money(ahorro), de(ahorro), 'data-mesver="queda"'),
       tbCifra('gray2', m.queda < 0 ? 'Faltó' : 'Se mantiene', money(Math.abs(m.queda - ahorro)), de(Math.abs(m.queda - ahorro)), 'data-mesver="queda"'),
       tbCifra('gray', 'En lo que más gastas', c ? esc(c.name) : 'Sin gastos', top ? money(top[1].total) + ' · ' + pctDe(top[1].total, m.exp) + '%' : '')]) +
-    apartado(...AP.vas(p), tbFila([mismoDiaCard(p), chartRitmo(p)], 'alta')) +
+    apartado(...AP.vas(p), tbFila([mismoDiaCard(p), chartRitmo(p)], 'alta uno-dos')) +
     apartado(...AP.va(), tbFila([chartCategorias(p), cuidaCard(p)], 'dos-uno mapa')) +
     apartado(...AP.dias(), tbFila([chartCalendario(p), diasCaros(p, 6)], 'dias')) +
     (planFor(p) ? '' : apartado('Presupuestos', '¿Cuánto le queda a cada uno?', tbFila([chartPresupuestos(p)], 'libre')));
@@ -5897,6 +5921,7 @@ function tbCorta(el, lim){
   return n;
 }
 function tbAjustar(){
+  ritmoAjustar();
   if (!isDesk()) return;
   anchasAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-corta').forEach(c => { c.classList.remove('tb-corta'); c.style.minHeight = ''; }); document.querySelectorAll('.tb-mas').forEach(e => e.remove());
