@@ -305,6 +305,9 @@ button.tile:active{filter:brightness(.94)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{height:36px;padding-inline:15px}
 .seg.sm button{height:30px;padding-inline:12px;font-size:12px}
+.plvis{flex-wrap:nowrap}
+.plvis button{padding-inline:clamp(8px,3.4vw,15px);font-size:clamp(11.5px,3.45vw,12.5px)}
+.plvis i{display:grid;place-items:center;min-width:18px;height:18px;padding-inline:5px;border-radius:999px;background:var(--main);color:var(--on-c);font-size:11px;font-style:normal;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{height:36px;padding-inline:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .chip.sub{height:32px;font-size:12px}

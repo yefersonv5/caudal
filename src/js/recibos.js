@@ -279,6 +279,17 @@ function billSuggestions(){
     return { name:c.name, categoryId:c.id, accountId:tx[0] ? tx[0].accountId : lastAccount(), estimate:a.length ? a[Math.floor(a.length / 2)] : 0 }; });
 }
 let BSUG = [];
+/* ----- Plan › Recibos y pagos fijos (antes en Ajustes): su propia vista, para que no se pierda entre los rubros ----- */
+const enRecibos = () => ui.view === 'plan' && ui.plv === 'recibos';
+function planVistas(){
+  const v = enRecibos(), n = billsDue(), b = (k, t, on) => '<button type="button" data-go="plan" data-sec="' + k + '" aria-pressed="' + on + '">' + t + '</button>';
+  return '<div class="seg plvis" role="group" aria-label="Qué ver en Plan">' + b('', 'Presupuestos', !v) + b('recibos', 'Recibos y pagos fijos' + (n ? '<i class="num" aria-label="' + n + ' por pagar">' + n + '</i>' : ''), v) + '</div>';
+}
+function vRecibos(){
+  const sub = 'Lo que pagas cada mes y cuándo vence';
+  return isDesk() ? tbCab('Plan', '', sub) + planVistas() + tbFila([billsAdminCard(), recCard()], 'libre')
+    : '<div class="hello"><h1>Tu plan</h1><p>' + sub + '</p></div>' + planVistas() + billsAdminCard() + recCard();
+}
 function billsAdminCard(){
   const bs = S.bills || []; BSUG = billSuggestions();
   let h = '<section class="card" id="set-recibos"><div class="card-h"><h2>Recibos y vencimientos</h2>' + (bs.length ? '<span class="aside">' + bs.length + (bs.length === 1 ? ' recibo' : ' recibos') + '</span>' : '') + '</div>';
