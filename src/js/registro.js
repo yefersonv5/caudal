@@ -260,7 +260,7 @@ function submitForm(){
     for (const p of parts) { const x = { id:p.id || uid(), type:t.type, amount:p.amount, date:t.date, ts:t.ts, accountId:p.acc, categoryId:p.cat, note:t.note, grp };
       if (t.type === 'gasto' && p.fund && cardOf(p.acc)) x.fund = p.fund;
       if (t.pending) x.pending = true; keep.add(x.id);
-      const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); syncFund(x); }
+      ponTx(x); syncFund(x); }
     excGuardar(t, grp, keep);
     ajenaGuardar(t, aj ? F.ajena : null, keep, F.grp);
     const gone = new Set(S.transactions.filter(y => F.grp && y.grp === F.grp && !keep.has(y.id)).map(y => y.id));

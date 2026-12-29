@@ -135,7 +135,7 @@ function chartCategorias(p){
   const items = rows.slice(0, 7).map(([id, x]) => { const c = cat(id); return { id, v:x.total, name:c ? c.name : 'Sin categoría', emoji:c ? c.emoji : '' }; });
   const rest = rows.slice(7).reduce((a, r) => a + r[1].total, 0);
   if (rest > 0) items.push({ id:'_rest', v:rest, name:'Otras ' + (rows.length - 7), emoji:'' });
-  const W = 340, H = 210, max = Math.max(...items.map(i => i.v));
+  const W = 340, H = 210;
   const cells = squarify(items, { x:0, y:0, w:W, h:H });
   /* de mayor a menor gasto: la primera en naranja y el resto en grises; el mismo tono en el mapa y en el aro de la lista */
   const puesto = Object.fromEntries(rows.map(([id], i) => [id, i])), tonoCat = id => serieColor(Math.min(puesto[id] ?? 7, 7)), tono = c => tonoCat(c.id);

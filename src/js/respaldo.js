@@ -5,13 +5,13 @@ function lastBackup(){ let l = 0; try { l = +localStorage.getItem('caudal.lastBa
 function backupAge(){ const l = lastBackup(); if (!l) return 'Archivo con todos tus datos. Aún no has guardado ninguno en este teléfono.'; const d = Math.floor((Date.now() - l) / 864e5); return 'Último: ' + (d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días') + '. Se guarda en Archivos del iPhone.'; }
 function autoBackupRow(){
   const a = S.settings && S.settings.backupAt ? Date.parse(S.settings.backupAt) : 0, d = a ? Math.floor((Date.now() - a) / 864e5) : null;
-  const url = CTOKEN ? CLOUD.url + '/functions/v1/respaldo?k=' + CTOKEN : '';
+  const url = CLOUD.url + '/functions/v1/respaldo';
   return '<div class="set"><div class="t"><b>Respaldo automático en iCloud</b><span>' + (a ? 'Último: ' + (d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días') + '. Lo hace un atajo del iPhone.' : 'Aún no está activo. Se configura una vez con un atajo del iPhone.') + '</span></div>' +
-    (url ? '<button class="btn sm ghost" data-copy="' + esc(url) + '">Copiar dirección</button>' : '') + '</div>' +
+    (CTOKEN ? '<button class="btn sm ghost" data-copy="' + esc(url) + '">Copiar dirección</button><button class="btn sm ghost" data-copy="' + esc(CTOKEN) + '">Copiar llave</button>' : '') + '</div>' +
     '<details class="howto"><summary>Cómo activarlo (2 minutos)</summary><div>' +
     '1. En Archivos crea la carpeta <b>iCloud Drive › Caudal</b> (o la que quieras).<br>' +
     '2. En Atajos: <b>+</b> → nombre <b>Respaldo Caudal</b>.<br>' +
-    '3. Acción <b>Obtener contenido de URL</b> y pega la dirección (botón Copiar dirección). Método GET.<br>' +
+    '3. Acción <b>Obtener contenido de URL</b> y pega la dirección (botón Copiar dirección). Método <b>POST</b>, cuerpo <b>JSON</b> y un campo de texto <b>token</b> con tu llave (botón Copiar llave).<br>' +
     '4. Acción <b>Establecer nombre</b>: <b>caudal-respaldo.json</b> (siempre el mismo, así se sobrescribe).<br>' +
     '5. Acción <b>Guardar archivo</b>: apaga "Preguntar dónde guardar", elige tu carpeta y prende <b>Sobrescribir si existe</b>.<br>' +
     '6. Pestaña Automatización → <b>+</b> → <b>Hora del día</b>: elige la hora y la frecuencia (diaria, semanal o mensual) → <b>Ejecutar inmediatamente</b> → el atajo Respaldo Caudal.<br>' +

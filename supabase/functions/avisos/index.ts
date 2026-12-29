@@ -1,5 +1,6 @@
 // Caudal · función "avisos": envía las notificaciones push que la app dejó programadas en push_queue.
-// La llama una tarea programada (pg_cron) cada 10 minutos. No recibe datos: solo despacha lo vencido.
+// La llama una tarea programada (pg_cron) cada 10 minutos con { key } = app_secrets.cron_key;
+// sin esa llave no hace nada. Solo despacha lo vencido.
 // Las llaves VAPID viven en la tabla app_secrets (solo la lee el administrador).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -11,10 +12,13 @@ const adminKey = (): string => {
 };
 const bogota = () => new Date(Date.now() - 5 * 3600_000).toISOString().slice(0, 10);
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, adminKey());
   const { data: sec } = await admin.from("app_secrets").select("name,value");
   const S = Object.fromEntries((sec ?? []).map((r: { name: string; value: string }) => [r.name, r.value]));
+  let key = "";
+  try { key = String((await req.json()).key ?? ""); } catch { /* sin cuerpo */ }
+  if (!S.cron_key || key !== S.cron_key) return new Response("no autorizado", { status: 401 });
   if (!S.vapid_public || !S.vapid_private) return new Response("sin llaves", { status: 500 });
   webpush.setVapidDetails("mailto:avisos@caudal.app", S.vapid_public, S.vapid_private);
 

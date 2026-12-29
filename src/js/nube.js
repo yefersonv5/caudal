@@ -149,7 +149,7 @@ async function pushNow(desdePull){
   if (!session) { reintentarSesion(); return; }
   if (navigator.onLine === false) { setSync('offline'); return; }
   /* si la primera descarga falló (abrió sin internet), primero se trae y se mezcla; pull sube lo que falte */
-  if (!lastSnap) { if (!desdePull) { try { await pull(); } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); scheduleSync(30000); } } return; }
+  if (!lastSnap) { if (!desdePull) { try { await pull(); } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error'); scheduleSync(30000); } } return; }
   if (syncing) { scheduleSync(400); return; }
   syncing = true; setSync('subiendo');
   try { const { data } = await sb.auth.getSession(); if (data && data.session) session = data.session; } catch (_) {}
@@ -181,7 +181,7 @@ async function pushNow(desdePull){
     if (snapIgual(snapshot(S), snap)) { ponerPend(false); } else scheduleSync(300); /* se registró algo mientras subía */
     syncedAt = Date.now(); setSync('ok');
     if (offlineHubo) { offlineHubo = false; toast('Listo: lo que anotaste sin internet ya quedó en tu nube', 3500); }
-  } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); scheduleSync(30000); }
+  } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error'); scheduleSync(30000); }
   finally { syncing = false; }
 }
 /* tiempo real: cuando otro dispositivo cambia algo, Supabase avisa y se traen los datos.
@@ -245,11 +245,10 @@ function entrar(s){
   const had = !!session; session = s;
   try { localStorage.setItem('caudal.cuenta', s.user.email || '1'); } catch (_) {}
   const a = document.getElementById('auth'); if (a) a.remove();
-  if (!had) pull().then(() => { rtStart(); iaNotesLoad(); }).catch(e => { setSync(navigator.onLine === false ? 'offline' : 'error', e && e.message); scheduleSync(30000); render(); });
+  if (!had) pull().then(() => { rtStart(); iaNotesLoad(); }).catch(() => { setSync(navigator.onLine === false ? 'offline' : 'error'); scheduleSync(30000); render(); });
 }
-let syncMsg = '';
-function setSync(st, msg){
-  syncState = st; syncMsg = msg || '';
+function setSync(st){
+  syncState = st;
   cloudIcon();
   const el = document.getElementById('syncline'); if (el) el.textContent = syncText();
   const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = st; }
@@ -291,7 +290,7 @@ document.addEventListener('visibilitychange', async () => {
   rtStart();
 });
 
-/* IA en el servidor (Gemini) */
+/* IA en el servidor (función ia de Supabase) */
 async function blobToB64(b){ const buf = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return { mime:b.type || 'image/jpeg', data:btoa(s) }; }
 async function iaCall(prompt, json, images, task, extra){
   const imgs = images && images.length ? await Promise.all(images.map(blobToB64)) : [];
@@ -307,7 +306,8 @@ async function iaCall(prompt, json, images, task, extra){
   try { return JSON.parse(data.text); } catch (_) { const m = String(data.text || '').match(/\{[\s\S]*\}|\[[\s\S]*\]/); if (m) return JSON.parse(m[0]); throw { code:'invalid_json', text:data.text }; }
 }
 
-/* llave de atajos */
+/* llave de atajos: viaja siempre en el cuerpo de la petición, nunca en la dirección, porque las direcciones quedan
+   escritas en los registros del servidor y con esta llave también se descarga el respaldo completo */
 async function loadToken(){
   if (!sb || !session || CTOKEN) return;
   let { data } = await sb.from('shortcut_tokens').select('token').maybeSingle();
@@ -327,18 +327,16 @@ function authScreen(msg){
     (navigator.onLine === false ? '<p class="insight" style="text-align:center;margin:4px 0 0">No hay internet. Puedes seguir usando Caudal: lo que anotes queda en este celular y se sube cuando entres.</p>' : '') +
     '<button class="tool" type="button" id="au-skip" style="align-self:center;border:0">' + (navigator.onLine === false ? 'Seguir sin internet' : 'Usar sin cuenta en este dispositivo') + '</button></form></div>';
 }
-async function authDo(kind){
+async function authDo(){
   const mail = $('#au-mail').value.trim(), pass = $('#au-pass').value, err = $('#au-err');
   if (!mail || pass.length < 8) { err.textContent = 'Escribe tu correo y una contraseña de al menos 8 caracteres.'; return; }
-  err.textContent = kind === 'up' ? 'Creando tu cuenta…' : 'Entrando…';
-  const r = kind === 'up' ? await sb.auth.signUp({ email:mail, password:pass }) : await sb.auth.signInWithPassword({ email:mail, password:pass });
-  if (r.error) { err.textContent = /invalid/i.test(r.error.message) ? 'Correo o contraseña incorrectos.' : /signups? not allowed|disabled/i.test(r.error.message) ? 'La creación de cuentas está cerrada. Entra con tu cuenta.' : r.error.message; return; }
-  if (!r.data.session) { err.textContent = 'Revisa tu correo para confirmar la cuenta y luego entra.'; return; }
+  err.textContent = 'Entrando…';
+  const { error } = await sb.auth.signInWithPassword({ email:mail, password:pass }); /* si entra, lo recibe onAuthStateChange */
+  if (error) err.textContent = /invalid/i.test(error.message) ? 'Correo o contraseña incorrectos.' : error.message;
 }
-document.addEventListener('submit', e => { if (e.target.id === 'authf') { e.preventDefault(); authDo('in'); } }, true);
+document.addEventListener('submit', e => { if (e.target.id === 'authf') { e.preventDefault(); authDo(); } }, true);
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
-  if (el.id === 'au-up') return authDo('up');
   if (el.id === 'au-skip') { const a = document.getElementById('auth'); if (a) a.remove(); setSync('local'); if (S.cargando) { delete S.cargando; render(); } return; }
   if (el.id === 'cl-sync') return pushNow();
   if (el.id === 'cl-out') {
@@ -363,9 +361,7 @@ function shortcutsCard(){
   return '<section class="card"><div class="card-h"><h2>Registro automático</h2>' + SPARK + '</div>' +
     '<p class="insight">Tus atajos mandan cada movimiento a <b>Por revisar</b> sin abrir la app. En todos usas la acción <b>Obtener contenido de URL</b> con método <b>POST</b> y cuerpo <b>JSON</b>.</p>' +
     '<div class="set" style="border-top:0"><div class="t"><b>Dirección</b><span style="word-break:break-all">' + esc(ep) + '</span></div><button class="btn sm ghost" data-copy="' + esc(ep) + '">Copiar</button></div>' +
-    (CTOKEN ? '<div class="set"><div class="t"><b>Dirección con tu llave</b><span>La más fácil: pégala tal cual en el atajo y solo agregas un campo.</span></div><button class="btn sm" data-copy="' + esc(ep + '?k=' + CTOKEN) + '">Copiar</button></div>' +
-      '<div class="set"><div class="t"><b>Dirección del respaldo</b><span>Para el atajo semanal que guarda tu copia en iCloud Drive.</span></div><button class="btn sm ghost" data-copy="' + esc(CLOUD.url + '/functions/v1/respaldo?k=' + CTOKEN) + '">Copiar</button></div>' : '') +
-    '<div class="set"><div class="t"><b>Tu llave personal</b><span>' + (CTOKEN ? 'No la compartas: con ella se puede anotar en tu cuenta.' : 'Cargando…') + '</span></div>' + (CTOKEN ? '<button class="btn sm ghost" data-copy="' + esc(CTOKEN) + '">Copiar</button>' : '') + '</div>' +
+    '<div class="set"><div class="t"><b>Tu llave personal</b><span>' + (CTOKEN ? 'Va en el campo token de cada atajo, nunca en la dirección. No la compartas: abre tus datos.' : 'Cargando…') + '</span></div>' + (CTOKEN ? '<button class="btn sm ghost" data-copy="' + esc(CTOKEN) + '">Copiar</button>' : '') + '</div>' +
     step('Al pagar con Apple Pay', 'Atajos → Automatización → Nueva → <b>Transacción</b> → tus tarjetas → <b>Ejecutar de inmediato</b>. Acción <b>Obtener contenido de URL</b> con estos campos:' + body('"monto": Importe, "comercio": Comercio, "tarjeta": Tarjeta')) +
     step('Con el SMS del banco', 'Automatización → <b>Mensaje</b> → "El mensaje contiene" Bancolombia, Lulo o Nequi → Ejecutar de inmediato. Acción <b>Obtener contenido de URL</b>:' + body('"n": Contenido del mensaje')) +
     step('Con el correo del banco', 'Automatización → <b>Correo</b> → remitente de tu banco. Igual que el SMS, con el cuerpo del correo en "n".') +

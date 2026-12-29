@@ -38,15 +38,14 @@ function ajSugerido(dif, d = AJ){
 
 /* bloque de rubros para la hoja del plan; el nombre abre el rubro completo, − / + y el campo cambian el valor */
 function ajBloque(){
-  const grupos = CLS.concat([['_otros', PAL.gris]]).map(([k, col]) => [k, col, AJ.pl.items.filter(i => k === '_otros' ? !CLS.some(c => c[0] === i.cls) : i.cls === k)]).filter(g => g[2].length);
   let h = '<div class="aj" id="aj-rubros"><div class="card-h" style="margin-bottom:4px"><span class="label">Rubros</span><button class="pill" type="button" data-padd>Agregar</button></div>';
   if (!AJ.pl.items.length) return h + '<p class="note" style="padding:0">Aún no tienes rubros.</p></div>';
   h += '<div class="aj-bar" id="aj-bar"></div>' +
     '<div class="aj-opc"><label class="label" for="aj-comp">Compensar con</label><select class="inp" id="aj-comp"><option value="">Lo cuadro yo</option>' +
       AJ.pl.items.map(i => '<option value="' + esc(i.id) + '"' + (AJ.comp === i.id ? ' selected' : '') + '>' + esc(i.name) + '</option>').join('') + '</select>' +
     '<span class="label">Cada toque mueve</span><div class="pills">' + AJ_PASOS.map(v => '<button class="pill" type="button" data-ajpaso="' + v + '" aria-pressed="' + (AJ.paso === v) + '">' + nf.format(v / 1000) + ' mil</button>').join('') + '</div></div>';
-  for (const [k, col, its] of grupos) {
-    h += '<div class="pgroup"><i style="background:' + col + '"></i>' + (k === '_otros' ? 'Otros' : k) + '<span class="num" data-ajg="' + esc(k) + '"></span></div>';
+  for (const { k, nombre, col, its } of rubrosPorClase(AJ.pl)) {
+    h += '<div class="pgroup"><i style="background:' + col + '"></i>' + nombre + '<span class="num" data-ajg="' + esc(k) + '"></span></div>';
     for (const i of its) h += '<div class="aj-row" data-ajrow="' + esc(i.id) + '"><button type="button" class="t" data-pitem="' + esc(i.id) + '"><b>' + esc(i.name) + '</b><span data-ajmeta></span></button>' +
       '<div class="aj-ctl"><button type="button" class="aj-step" data-ajmenos="' + esc(i.id) + '" aria-label="Bajar ' + esc(i.name) + '">−</button>' +
       '<input inputmode="numeric" class="num" data-ajamt="' + esc(i.id) + '" aria-label="Valor de ' + esc(i.name) + '">' +
@@ -77,7 +76,7 @@ function ajRefresh(){
     row.querySelector('[data-ajmeta]').innerHTML = (d ? '<b class="' + (d > 0 ? 'pos' : '') + '">' + money(d, true) + '</b> · ' : '') + uso + (AJ.comp === i.id ? ' · compensa' : '');
   }
   document.querySelectorAll('[data-ajg]').forEach(el => { const k = el.dataset.ajg;
-    el.textContent = money(AJ.pl.items.filter(i => k === '_otros' ? !CLS.some(c => c[0] === i.cls) : i.cls === k).reduce((a, i) => a + AJ.amt[i.id], 0)); });
+    el.textContent = money(AJ.pl.items.filter(i => esDeClase(i, k)).reduce((a, i) => a + AJ.amt[i.id], 0)); });
   $('#aj-acc').hidden = !n;
   const ok = $('#aj-ok'); ok.disabled = dif !== 0;
   ok.textContent = dif !== 0 ? 'Cuadra el total para guardar' : 'Guardar ' + n + (n === 1 ? ' cambio' : ' cambios');

@@ -86,7 +86,7 @@ function makeDemo(){
     }
   }
   const setB = (n, v) => { const c = byName(n); if (c) s.budgets[c.id] = v; };
-  setB('Mercado y casa', 900000); setB('Ocio', 700000); setB('Transporte', 150000); setB('Servicios', 300000); setB('Jhon', 150000); setB('Salario', 4000000);
+  setB('Mercado y casa', 900000); setB('Ocio', 700000); setB('Transporte', 150000); setB('Servicios', 300000); setB('Salario', 4000000);
   if (cash) s.transactions.push({id:uid(), type:'ajuste', amount:350000, date:iso(new Date(today.getTime() - 150*864e5)), ts:0, accountId:cash, note:'Saldo inicial'});
   if (save1) s.transactions.push({id:uid(), type:'ajuste', amount:2500000, date:iso(new Date(today.getTime() - 150*864e5)), ts:0, accountId:save1, note:'Saldo inicial'});
   const bill = (n, due, lead, est) => { const c = byName(n); if (c) (s.bills = s.bills || []).push({ id:uid(), name:n, categoryId:c.id, accountId:bank, dueDay:due, lead, estimate:est, cycles:{}, active:true }); };
