@@ -9,7 +9,7 @@ const PIN_ITER = 150000;
 const PIN_TIEMPOS = [[-1, 'Solo al cerrar'], [0, 'Apenas salgas'], [60, 'Tras 1 minuto fuera'], [300, 'Tras 5 minutos fuera'], [900, 'Tras 15 minutos fuera'], [3600, 'Tras 1 hora fuera']];
 /* tiempo de gracia al cerrar la app y volver a abrirla */
 const PIN_GRACIA = [[0, 'Pedirla siempre'], [300, 'Hasta 5 minutos'], [900, 'Hasta 15 minutos'], [1800, 'Hasta 30 minutos'], [3600, 'Hasta 1 hora']];
-/* abierto: la app está a la vista. modo: abrir (bloqueo), actual (confirmar antes de cambiar o quitar), nueva, confirmar, olvido
+/* abierto: la app está a la vista. modo: abrir (bloqueo), actual (confirmar antes de cambiarla, quitarla o borrar los datos), nueva, confirmar, olvido
    o rapido (registrar sin clave). bien: el mensaje es una buena noticia, no un error */
 const PIN = { abierto:true, modo:null, luego:null, dig:'', nueva:'', msg:'', bien:false, fuera:0, ocupado:false, reloj:null };
 
@@ -40,7 +40,7 @@ const pinEspera = () => Math.max(0, Math.ceil((pinFallos().hasta - Date.now()) /
 /* ----- pantalla ----- */
 const PIN_TXT = {
   abrir:    ['Escribe tu clave', () => 'Hola, ' + userName()],
-  actual:   ['Tu clave actual', () => 'Confírmala para seguir.'],
+  actual:   ['Tu clave actual', () => PIN.luego === 'borrar' ? 'Al escribirla se borran los datos de este navegador.' : 'Confírmala para seguir.'],
   nueva:    ['Crea tu clave', () => '4 dígitos. Será la misma en el celular y en el computador.'],
   confirmar:['Repítela', () => 'Escribe de nuevo la misma clave.'],
   olvido:   ['Recupera tu clave', () => 'Escribe la contraseña de tu cuenta ' + (session ? session.user.email : '') + '.'],
@@ -108,6 +108,7 @@ async function pinTecla(k){
     if (m === 'abrir') return pinAbrirApp();
     if (PIN.luego === 'cambiar') return pinMostrar('nueva');
     if (PIN.luego === 'quitar') { S.settings.pin = null; save(); pinCerrar(); SETIDX = null; render(); return toast('Quitaste la clave'); }
+    if (PIN.luego === 'borrar') { pinCerrar(); return borrarTodo(); }
   }
   /* fallo: a partir del quinto, espera de 30 s que se duplica en cada intento, hasta 15 minutos */
   const f = pinFallos(); f.n++;
