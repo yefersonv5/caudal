@@ -18,6 +18,11 @@ try { if (localStorage.getItem('caudal.priv') === '1') document.body.classList.a
 new MutationObserver(ms => { if (!privOn()) return; for (const m of ms) { if (m.type === 'characterData') maskNode(m.target.parentNode); else m.addedNodes.forEach(n => maskNode(n.nodeType === 3 ? n.parentNode : n)); } })
   .observe(document.body, { childList:true, subtree:true, characterData:true });
 document.addEventListener('click', e => { const b = e.target.closest('#eyebtn'); if (!b) return; e.stopPropagation(); const on = !privOn(); document.body.classList.toggle('priv', on); try { localStorage.setItem('caudal.priv', on ? '1' : '0'); } catch (_) {} eyeSync(); render(); if (on) maskNode(document.body); const sh = document.getElementById('sheet'); if (!on && sh && !sh.hidden) closeSheet(); }, true);
+/* Empezar de cero (Ajustes › Datos): quita los datos de este navegador, no los de la nube. Con clave activa, siempre la pide antes */
+function borrarTodo(){
+  try { localStorage.removeItem(KEY); } catch (_) {}
+  S = makeDemo(); ui = { ...ui, resetArm:false, offset:0, accFilter:null }; go('inicio'); toast('Datos borrados');
+}
 function go(v, sec){
   const from = ui.view; if (v !== from) { ui.bud = ui.cta = ''; ruedaCero(); } /* cada sección abre con sus carpetas guardadas */
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
@@ -99,7 +104,8 @@ document.addEventListener('click', e => {
   if (el.id === 'copyjson') { const txt = JSON.stringify(S);
     navigator.clipboard.writeText(txt).then(() => toast('Respaldo copiado'), () => { $('#impmsg').textContent = 'Tu navegador no dejó copiar. Intenta de nuevo desde Safari o Chrome.'; }); return; }
   if (el.id === 'reset') { if (!ui.resetArm) { ui.resetArm = true; return render(); }
-    try { localStorage.removeItem(KEY); } catch(_){} S = makeDemo(); ui = { ...ui, resetArm:false, offset:0, accFilter:null }; go('inicio'); return toast('Datos borrados'); }
+    ui.resetArm = false; render();
+    return S.settings.pin ? pinMostrar('actual', 'borrar') : borrarTodo(); }
   if (d.k && d.k.startsWith('rv') && (d.gp || d.gsel || d.gs || d.gopen) && SM && SM.items) { const it = SM.items[+d.k.slice(2)]; if (!it) return;
     const c = cat(it.categoryId), st = { parent:c ? (c.parentId || c.id) : null, sub:c && c.parentId ? c.id : null, open:!!it._open || !it.categoryId, expand:it._expand };
     gridTap(st, d); it.categoryId = st.sub || st.parent || it.categoryId; it._open = st.open; it._expand = st.expand; if (it.err === 'Elige una categoría.' && it.categoryId) it.err = ''; return drawReview(); }
