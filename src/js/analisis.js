@@ -293,7 +293,7 @@ function mismoDiaCard(p){
 }
 
 /* cómo vas este periodo: la barra completa es lo que entró, partida en lo gastado, lo que pasaste a tus ahorros y lo que se
-   mantiene en tus cuentas, con las mismas cifras de Cómo va el mes (Inicio). Si gastaste de más, la barra completa es el gasto y lo rayado es lo que no alcanzó a cubrir lo que entró */
+   mantiene en tus cuentas, con las mismas cifras de la carpeta Te queda (Inicio). Si gastaste de más, la barra completa es el gasto y lo rayado es lo que no alcanzó a cubrir lo que entró */
 function flowCard(p){
   const { inc, exp } = totals(p), isCur = iso(new Date()) <= p.e, mas = exp > inc;
   if (!inc && !exp) return '<section class="card"><div class="card-h"><h2>Cómo vas</h2></div><div class="empty">Aún no hay movimientos en este periodo.</div></section>';
