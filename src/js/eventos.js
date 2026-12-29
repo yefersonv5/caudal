@@ -88,7 +88,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button,[data-close]'); if (!el) return;
   const d = el.dataset;
   if ((el.closest('.nav-in') || el.classList.contains('gear')) && d.v) {
-    ui.bud = ui.cta = ''; ui.budAll = false; ruedaCero(); /* tocar una sección en el menú la muestra desde arriba y con sus carpetas guardadas */
+    ui.bud = ui.cta = ''; ruedaCero(); if (!isDesk()) { ui.allTx = false; ui.txf = ''; } /* tocar una sección en el menú la muestra desde arriba y con sus carpetas guardadas */
     return go(d.v); }
   if (el.id === 'fab' || d.add !== undefined) return txForm(null, d.add);
   if (el.id === 'prev') { ui.offset--; return render(); }

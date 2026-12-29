@@ -328,7 +328,7 @@ function paraHoyCard(plegado){
   if (!P.length) return h + '<div class="ase-p"><span class="ase-i" style="color:var(--pos)">✓</span><div class="ase-t"><span>Nada pendiente: el plan va en orden y no hay pagos en los próximos días.</span></div></div></section>';
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
-      (x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : '') + (x.go ? '<button class="pill" data-go="' + x.go + '">' + ver[x.go] + '</button>' : '') +
+      (x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : '') + (x.go === 'inicio' && !isDesk() ? '<button class="pill" data-atender>Ver en Por atender</button>' : x.go ? '<button class="pill" data-go="' + x.go + '">' + ver[x.go] + '</button>' : '') +
       '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">No aplica</button></div></div></div>'; }).join('');
   return h + '</section>';
 }

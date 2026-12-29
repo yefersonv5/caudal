@@ -581,12 +581,7 @@ button.cta:active{filter:brightness(.94)}
 .mes-queda span{font-size:12.5px;color:var(--muted)}
 .mes-queda b{font-size:17px;font-weight:600}
 .mes-queda small{margin-left:auto;font-size:11.5px;color:var(--muted)}
-/* accesos rápidos: un toque para registrar cada tipo, y Servicios con los que están por pagar */
-.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.qa.q4{grid-template-columns:repeat(4,1fr)}
-.qa button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--muted)}
-.qa-i{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--surface-3);color:var(--ink);font-size:19px}
-.qa-i:is(.t-gasto,.t-ingreso,.t-transferencia){background:var(--tc);color:var(--on-tc)}
+/* número sobre la campana de Por atender */
 .qa-n{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding-inline:6px;border-radius:999px;background:var(--ambar);color:var(--on-c);font-size:11.5px;font-weight:600;line-height:20px;font-style:normal}
 /* En qué se va: fila que se abre con sus subcategorías; el aro del emoji es el color de su carpeta en el mapa */
 .catrow.plega{flex-direction:column;align-items:stretch;gap:8px}
@@ -1267,7 +1262,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .dias .catline .nm{flex:1 0 auto}
   .mapa .card:first-child:has(>.sube){grid-template-rows:auto auto minmax(0,1fr)!important}
   .mapa .sube{grid-column:1/-1}
-  .tb-f .card>.chart~.note,.tb-f .card>.chart~.insight,.v-inicio .tb-f .mes-c .note,.v-inicio .mes-c .qa{display:none}
+  .tb-f .card>.chart~.note,.tb-f .card>.chart~.insight,.v-inicio .tb-f .mes-c .note{display:none}
   .uno-dos .mdia .delta{padding-inline:6px;font-size:10.5px;white-space:nowrap}
   /* Ritmo: veredicto y botones en una línea, para dejarle el alto al dibujo (ritmoAjustar le da su medida) */
   .alta .card.ritmo{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:0 12px}

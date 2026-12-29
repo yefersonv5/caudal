@@ -15,7 +15,7 @@ function renderFijo(attr, id, debajo){
   /* una que se guarda arriba de la tocada cambia de una vez: animarla empujaría la pantalla */
   for (const [k, c] of ya) { const v = antes.get(k); if (v && v.on !== c.on && c.y >= z.y - 1) animarCaja(c, v); }
 }
-/* la carpeta abierta (de Cuentas o de Tus presupuestos) se guarda al tocar cualquier parte de la página que no haga algo:
+/* la carpeta abierta (de Cuentas o de Rubros, en Plan) se guarda al tocar cualquier parte de la página que no haga algo:
    dentro o fuera de ella. Los botones, campos y gráficas siguen con lo suyo */
 document.addEventListener('click', e => {
   const b = document.querySelector('.cta.on [data-ctaver], .bfol.on [data-budver]');
@@ -122,18 +122,17 @@ function vInicio(p){
   let out = '';
   const demo = offlineBanner() + (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>');
   const hero = mesCard(p) + alcanzaFila() + deudasInicio(p); /* las deudas van justo después del saldo */
-  const bud = budCard(p); /* recibos, traslados, semanas y avisos van en la bandeja Por atender (atender.js), no aquí */
-
-  const accs = cuentasMini(p, 4);
+  /* Inicio va ligero: cómo voy, si me alcanza y lo último. Los avisos van en la campana (atender.js), los presupuestos en la rueda y las cuentas en su sección */
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
   const f = ui.txf || 'todos';
   out += '<section class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
-    '<div class="busca"><button type="button" class="busca-t" data-buscar>' + LUPA + '<span>Buscar por nota, categoría o cuenta</span></button></div><div class="pills tipos">' + filtroTipos('data-txf', 'todos', f) + '</div>';
-  if (f !== 'todos') txs = txs.filter(t => t.type === f);
+    '<div class="busca"><button type="button" class="busca-t" data-buscar>' + LUPA + '<span>Buscar por nota, categoría o cuenta</span></button></div>';
+  /* el filtro por tipo solo llega desde el detalle de Entró o Salió */
+  if (f !== 'todos') { txs = txs.filter(t => t.type === f); out += '<div class="filter">Solo ' + { gasto:'gastos', ingreso:'ingresos', transferencia:'transferencias' }[f] + '<button data-txf="todos" aria-label="Quitar filtro">✕</button></div>'; }
   if (ui.accFilter) { const a = accById(ui.accFilter); txs = txs.filter(t => t.accountId === ui.accFilter || t.toAccountId === ui.accFilter);
     out += '<div class="filter">Solo ' + esc(a ? a.name : 'cuenta') + '<button data-clearf aria-label="Quitar filtro">✕</button></div>'; }
-  const totalTx = txs.length, cut = !ui.allTx && totalTx > 10;
-  if (cut) txs = txs.slice(0, 10);
+  const totalTx = txs.length, cut = !ui.allTx && totalTx > 5;
+  if (cut) txs = txs.slice(0, 5);
   if (!txs.length) out += '<div class="empty"><span>No hay movimientos aquí.</span><button class="btn sm ghost" data-add>Registrar uno</button></div>';
   const days = {};
   for (const t of txs) (days[t.date] = days[t.date] || []).push(t);
@@ -146,8 +145,8 @@ function vInicio(p){
   }
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
-  else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head + smartPill() + demo + mesTiles(p) + hero + bud + accs + out + '</section>';
+  else if (ui.allTx && totalTx > 5) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
+  return head + smartPill() + demo + mesTiles(p) + hero + out + '</section>';
 }
 
 /* ---------- movimientos en tabla (computador) ---------- */
