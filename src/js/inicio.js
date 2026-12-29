@@ -40,7 +40,7 @@ function animarCaja(c, v){
    nunca al repintar lo mismo (guardar, filtrar, sincronizar) */
 let vistaPintada = '';
 function vistaEntra(){
-  const k = [ui.view, ui.view === 'analisis' ? ui.anv || 'periodo' : '', ui.view === 'ajustes' ? ui.setSec || 'general' : '', ui.offset].join('|'), nueva = vistaPintada && k !== vistaPintada; vistaPintada = k;
+  const k = [ui.view, ui.view === 'analisis' ? ui.anv || 'periodo' : '', ui.view === 'ajustes' ? ui.setSec || 'general' : '', enRecibos(), ui.offset].join('|'), nueva = vistaPintada && k !== vistaPintada; vistaPintada = k;
   if (nueva && isDesk()) $('#main .view').classList.add('entra');
 }
 let diaPintado = ''; /* el día de lo que está en pantalla: si cambia, pull() repinta aunque no haya datos nuevos */
@@ -54,13 +54,13 @@ function render(){
   const p = period(ui.offset);
   $('#plabel').textContent = pLabel(p);
   document.querySelectorAll('button[data-v]').forEach(b => b.dataset.v === ui.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('#pnav').style.visibility = (ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir' || (ui.view === 'analisis' && ui.anv === 'movs' && isDesk())) ? 'hidden' : 'visible';
+  $('#pnav').style.visibility = (enRecibos() || ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir' || (ui.view === 'analisis' && ui.anv === 'movs' && isDesk())) ? 'hidden' : 'visible';
   if (ui.view === 'decidir' && !isDesk()) ui.view = 'plan';
   /* en computador cada pestaña tiene su tablero (tablero.js). Una vista que ya no existe (como Personas) abre Inicio */
   const VISTAS = { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, decidir:vDecidir, cuentas:vCuentas, ajustes:vAjustes, ...(isDesk() ? TABLERO : {}) };
   if (!VISTAS[ui.view]) ui.view = 'inicio';
   tipHide();
-  $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + VISTAS[ui.view](p) + '</div>';
+  $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + (enRecibos() ? vRecibos() : VISTAS[ui.view](p)) + '</div>';
   if (ui.view === 'decidir') dcRefresh();
   tbAjustar(); vistaEntra();
   cloudIcon();

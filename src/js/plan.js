@@ -103,7 +103,7 @@ const accShort = id => { const a = accById(id); if (!a) return 'Sin cuenta'; con
 
 function vPlan(p){
   const pl = planFor(p);
-  let out = '<div class="hello"><h1>Tu plan</h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  let out = '<div class="hello"><h1>Tu plan</h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' + planVistas();
   const metas = metasCard();
   if (!pl) {
     const has = Object.keys(S.budgets || {}).length;

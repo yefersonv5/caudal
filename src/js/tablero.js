@@ -47,7 +47,7 @@ function tbPlan(p){
   const R = planReal(pl, p), today = iso(new Date()), cur = today >= p.s && today <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl), prox = planesOrden().find(v => v.start > p.e);
   const clase = (k, its) => its.length ? '<section class="card"><div class="card-h"><h2>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div class="tb-rs" style="--n:' + Math.min(its.length, 3) + '">' + its.map(i => tbRubro(pl, i, p, R)).join('') + '</div></section>' : '';
   return tbCab('Plan', '<button class="pill" data-pvers>' + esc(pl.name || 'Plan') + ' · Mis planes</button><button class="pill" data-pedit>Editar</button><button class="pill" data-padd>+ Rubro</button>' + (cur ? '<button class="pill solid" data-go="decidir">Acomodar en Decidir</button>' : ''),
-      cur && prox ? 'Desde el ' + fechaLarga(prox.start) + ': ' + esc(prox.name || 'Plan') : '') +
+      cur && prox ? 'Desde el ' + fechaLarga(prox.start) + ': ' + esc(prox.name || 'Plan') : '') + planVistas() +
     tbCifras([tbCifra(left < 0 ? 'main' : 'hero', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbCifra('gray', 'Ingreso del plan', money(pl.income), 'cada mes'),
       tbCifra('gray', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''), tbCifra(libre < 0 ? 'main' : 'gray2', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
     /* cada clasificación a lo ancho, como los grupos de Cuentas: se ven todos sus rubros sin una columna más larga que otra */

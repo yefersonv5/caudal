@@ -172,19 +172,21 @@ function chartCategorias(p){
 }
 
 /* ----- presupuestos con ritmo ----- */
+/* dónde se editan los límites: en Plan o, si aún no hay ningún plan, en Ajustes */
+const irPresupuesto = () => (S.plans || []).length ? 'data-go="plan"' : 'data-go="ajustes" data-sec="presupuesto"';
 function chartPresupuestos(p){
   const pl = planFor(p);
   let buds = Object.entries(S.budgets || {}).filter(([id]) => { const c = cat(id); return c && c.type === 'gasto' && !c.parentId; });
   let PR = null;
   if (pl) { PR = planReal(pl, p); buds = pl.items.filter(isGastoItem).map(i => [i.id, itemBudget(pl, i, p)]); }
-  if (!buds.length) return '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="ajustes" data-sec="presupuesto">Definir</button></div><div class="empty">Aún no tienes presupuestos por categoría.</div></section>';
+  if (!buds.length) return '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" ' + irPresupuesto() + '>Definir</button></div><div class="empty">Aún no tienes presupuestos por categoría.</div></section>';
   const m = spentByParent(p, 'gasto'), N = daysIn(p), ti = todayIdx(p);
   const today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, el = isCurrent ? (ti + 1) / N : 1;
   const list = buds.map(([id, b]) => ({ id, b, s:PR ? PR.r[id] : (m[id] && m[id].total) || 0 })).sort((a, c) => c.s / c.b - a.s / a.b);
   /* nombre y emoji de cada rubro: con plan, los de su primera categoría */
   const info = id => { if (!pl) { const c = cat(id); return { name:c.name, emoji:c.emoji }; }
     const it = pl.items.find(i => i.id === id), c0 = cat(it.cats[0]); return { name:partirEmoji(it.name).name, emoji:(c0 && c0.emoji) || '•' }; };
-  let out = '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="' + (pl ? 'plan' : 'ajustes') + '">Editar</button></div>' + barrasRubros(list, info);
+  let out = '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" ' + irPresupuesto() + '>Editar</button></div>' + barrasRubros(list, info);
   out += '<div class="legend"><span><i class="box" style="background:var(--green)"></i>Gastado</span><span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>Límite</span>' + (isCurrent ? '<span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)"></span>Dónde deberías ir hoy</span>' : '') + '</div><div>';
   for (const { id, b, s } of list) {
     const c = info(id);
