@@ -1,6 +1,6 @@
 /* El mes en tres carpetas (Inicio): lo que entró y lo que salió en gris, y lo que queda en la carpeta principal.
-   Tocar una abre su detalle (mesSheet). Debajo, Cómo va el mes (mesCard): el medio círculo con lo que te queda, los porcentajes de
-   gastos, ahorro y lo que se mantiene, lo que deja gastar el plan y los accesos rápidos. */
+   Tocar una abre su detalle (mesSheet). Debajo, Cómo va el mes (mesCard): el medio círculo con el avance de los presupuestos,
+   lo que deja gastar el plan y los accesos rápidos. */
 const pctDe = (v, base) => base > 0 ? Math.round(v / base * 100) : 0;
 const ICO = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const ICO_BILLETERA = ICO('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>');
@@ -92,28 +92,20 @@ const accesos = () => { const n = (S.bills || []).length ? billsDue() : -1;
   return '<div class="qa' + (n >= 0 ? ' q4' : '') + '">' + ['gasto', 'ingreso', 'transferencia'].map(k => '<button type="button" data-add="' + k + '"><span class="qa-i t-' + k + '">' + tipoIcono(k, 20) + '</span>' + TIPOS[k].corto + '</button>').join('') +
     (n >= 0 ? '<button type="button" data-billall><span class="qa-i">🧾' + (n ? '<i class="qa-n">' + n + '</i>' : '') + '</span>Servicios</button>' : '') + '</div>'; };
 function mesCard(p){
-  const d = mesDatos(p), ahorro = Math.min(mesAhorro(p), Math.max(0, d.queda)), today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, N = daysIn(p), ti = todayIdx(p), budget = expenseBudgetTotal(p);
-  const bexp = budget > 0 ? dailyExp(p, true).reduce((a, v) => a + v, 0) : d.exp;
-  /* qué mide el arco: la parte de lo que entró que ya salió; sin ingresos, la parte del presupuesto que ya se gastó */
-  const modo = d.inc > 0 ? 'ingresos' : budget > 0 ? 'presupuesto' : null;
-  const usado = modo === 'ingresos' ? d.exp / d.inc : modo === 'presupuesto' ? bexp / budget : 0, pct = Math.round(usado * 100);
+  const d = mesDatos(p), today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, N = daysIn(p), ti = todayIdx(p), budget = expenseBudgetTotal(p);
+  const pl = planFor(p), R = pl ? planReal(pl, p) : null;
+  const left = budget <= 0 ? 0 : pl ? planQueda(pl, p, R) : budget - dailyExp(p, true).reduce((a, v) => a + v, 0);
+  /* qué mide el arco: el avance de los presupuestos; sin presupuesto, la parte de lo que entró que ya salió */
+  const modo = budget > 0 ? 'presupuesto' : d.inc > 0 ? 'ingresos' : null;
+  const usado = modo === 'presupuesto' ? (budget - left) / budget : modo === 'ingresos' ? d.exp / d.inc : 0, pct = Math.round(usado * 100);
   const est = !modo ? ['', ''] : pct <= 60 ? ['bien', 'Equilibrado'] : pct <= 85 ? ['ojo', 'Alto'] : pct <= 100 ? ['mal', 'Muy alto'] : ['mal', 'Te pasaste'];
   let h = '<section class="card mes-c"><div class="card-h"><h2>Cómo va el mes</h2><span class="pill">' + (isCurrent ? 'Día ' + (ti + 1) + ' de ' + N : 'Cerrado') + '</span></div>';
-  if (modo) { const sobra = pct > 100, big = sobra ? pct - 100 : 100 - pct, de = modo === 'ingresos' ? 'lo que entró' : 'el presupuesto';
+  if (modo) { const sobra = pct > 100, big = sobra ? pct - 100 : 100 - pct, de = modo === 'ingresos' ? 'lo que entró' : 'tus presupuestos';
     h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? 'por encima de ' + de : 'de ' + de + ' te queda') + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
-  else h += '<p class="insight" style="margin:0">Cuando registres ingresos, aquí verás qué parte ya salió y qué parte te queda.</p>';
-  if (d.inc > 0) {
-    const g = Math.min(100, pctDe(d.exp, d.inc)), a = pctDe(ahorro, d.inc), m = Math.max(0, 100 - g - a);
-    h += '<div class="flowbar mes-bar" role="img" aria-label="Gastos ' + g + '%, ahorro ' + a + '%, se mantiene ' + m + '%">' +
-      (g ? '<i style="flex:' + g + ';background:var(--coral)"></i>' : '') + (a ? '<i style="flex:' + a + ';background:var(--teal)"></i>' : '') + (m ? '<i style="flex:' + m + ';background:var(--lila)"></i>' : '') + '</div>' +
-      '<div class="mes-leg"><div><span><i style="background:var(--coral)"></i>Gastos</span><b class="num">' + pctDe(d.exp, d.inc) + '%</b></div>' +
-      '<div><span><i style="background:var(--teal)"></i>Ahorro</span><b class="num">' + a + '%</b></div>' +
-      '<div><span><i style="background:var(--lila)"></i>Se mantiene</span><b class="num">' + m + '%</b></div></div>';
-    if (d.queda < 0) h += '<p class="note" style="padding:0;margin:0">Gastaste <b>' + money(-d.queda) + '</b> más de lo que entró en este periodo.</p>';
-  }
+  else h += '<p class="insight" style="margin:0">Cuando tengas un plan o registres ingresos, aquí verás cuánto te queda.</p>';
   /* lo que queda para gastar según tu plan, con lo que falta por pagar de fijos */
   if (budget > 0 && isCurrent) {
-    const pl = planFor(p), R = pl ? planReal(pl, p) : null, left = pl ? planQueda(pl, p, R) : budget - bexp, daysLeft = N - ti;
+    const daysLeft = N - ti;
     const fx = !pl ? [] : pl.items.filter(i => isFijo(i) && !fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p))).map(i => ({ i, f:Math.max(0, itemBudget(pl, i, p) - (R.r[i.id] || 0)) })).filter(x => x.f > 0);
     const fijoLeft = fx.reduce((a, x) => a + x.f, 0);
     h += '<div class="mes-queda"><span>Puedes gastar según tu plan</span><b class="num' + (left < 0 ? ' neg' : '') + '">' + (left < 0 ? '−' : '') + money(Math.abs(left)) + '</b><small>' + daysLeft + (daysLeft === 1 ? ' día' : ' días') + ' para el cierre</small></div>' +
