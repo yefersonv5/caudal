@@ -36,7 +36,9 @@ function animarCaja(c, v){
   const m = c.on ? el.animate([{ height:v.h + 'px' }, { height:c.h + 'px' }], o) : el.animate([{ paddingBottom:pb + Math.max(0, v.h - c.h) + 'px' }, { paddingBottom:pb + 'px' }], o);
   m.onfinish = m.oncancel = () => { f.remove(); el.classList.remove('moviendo'); };
 }
+let diaPintado = ''; /* el día de lo que está en pantalla: si cambia, pull() repinta aunque no haya datos nuevos */
 function render(){
+  diaPintado = iso(new Date()); gestoVolver(ui.view === 'ajustes');
   if (billsAutoMatch()) setTimeout(save, 0);
   eyeSync();
   /* mientras llegan tus datos de la nube no se muestra nada que se pueda tocar ni registrar */

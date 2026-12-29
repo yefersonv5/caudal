@@ -25,6 +25,8 @@ const lsGet = k => { try { return localStorage.getItem('caudal.' + k) || ''; } c
 const lsSet = (k, v) => { try { localStorage.setItem('caudal.' + k, v); } catch (_) {} };
 let storageOk = true;
 let S = load();
+/* el gesto de volver desde el borde, que eventos.js prende solo en Ajustes */
+let gestoVolver = () => {};
 let ui = { view:'inicio', offset:0, statsType:'gasto', open:new Set(), accFilter:null, delArm:false, resetArm:false };
 
 function load(){
