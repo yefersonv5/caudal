@@ -19,7 +19,7 @@ new MutationObserver(ms => { if (!privOn()) return; for (const m of ms) { if (m.
   .observe(document.body, { childList:true, subtree:true, characterData:true });
 document.addEventListener('click', e => { const b = e.target.closest('#eyebtn'); if (!b) return; e.stopPropagation(); const on = !privOn(); document.body.classList.toggle('priv', on); try { localStorage.setItem('caudal.priv', on ? '1' : '0'); } catch (_) {} eyeSync(); render(); if (on) maskNode(document.body); const sh = document.getElementById('sheet'); if (!on && sh && !sh.hidden) closeSheet(); }, true);
 function go(v, sec){
-  const from = ui.view; if (v !== from) ui.bud = ui.cta = ''; /* cada sección abre con sus carpetas guardadas */
+  const from = ui.view; if (v !== from) { ui.bud = ui.cta = ''; ruedaCero(); } /* cada sección abre con sus carpetas guardadas */
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
@@ -74,7 +74,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button,[data-close]'); if (!el) return;
   const d = el.dataset;
   if ((el.closest('.nav-in') || el.classList.contains('gear')) && d.v) {
-    ui.bud = ui.cta = ''; ui.budAll = false; /* tocar una sección en el menú la muestra desde arriba y con sus carpetas guardadas */
+    ui.bud = ui.cta = ''; ui.budAll = false; ruedaCero(); /* tocar una sección en el menú la muestra desde arriba y con sus carpetas guardadas */
     return go(d.v); }
   if (el.id === 'fab' || d.add !== undefined) return txForm(null, d.add);
   if (el.id === 'prev') { ui.offset--; return render(); }
