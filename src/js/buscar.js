@@ -36,7 +36,7 @@ const bqHayFiltro = () => !!(BQ.q.trim() || BQ.tipo || BQ.per !== '' || BQ.cat |
 function buscarSheet(ini){
   BQ = { ...BQ_CERO, ver:'fecha', ...(ini || {}) };
   openSheet('<div class="sheet-h"><b id="sheet-title">Buscar movimientos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form bq" id="bq"></div>');
-  bqDibujar(); if (!ini) setTimeout(() => { const i = $('#bq-q'); if (i) i.focus(); }, 280);
+  bqDibujar(); if (!ini) setTimeout(() => { const i = $('#bq-q'); if (i) i.focus(); }, 320);
 }
 /* el formulario completo (al abrir, al limpiar y al fijar un filtro); al escribir solo se repinta el resultado, para no perder el teclado */
 function bqDibujar(){

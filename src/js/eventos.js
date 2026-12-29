@@ -35,6 +35,7 @@ function navTo(n){ if (NAVH.depth > n) { const k = NAVH.depth - n; NAVH.depth = 
 function navAnim(cls){ const v = document.querySelector('#main .view'); if (v) { v.classList.remove('navfwd', 'navback'); void v.offsetWidth; v.classList.add(cls); } }
 window.addEventListener('popstate', () => {
   if (NAVH.skip) { NAVH.skip--; return; }
+  volverListo();
   NAVH.popAt = Date.now(); if (NAVH.depth > 0) NAVH.depth--;
   const sh = $('#sheet'); if (sh && !sh.hidden) { closeSheet(); navPush('sheet'); return; } /* con una ventana abierta, el gesto solo la cierra */
   if (ui.view !== 'ajustes') return;
@@ -42,6 +43,9 @@ window.addEventListener('popstate', () => {
   else { ui.view = ui.ajFrom && ui.ajFrom !== 'ajustes' ? ui.ajFrom : 'inicio'; ui.resetArm = false; }
   render(); window.scrollTo({ top:0 }); navAnim('navback');
 });
+/* deja la pantalla en su sitio cuando ya se pintó la anterior (o si el gesto no terminó en nada) */
+let volverT = 0;
+function volverListo(){ if (!volverT) return; clearTimeout(volverT); volverT = 0; const m = $('#main'); m.style.transition = 'none'; m.style.transform = ''; requestAnimationFrame(() => { m.style.transition = ''; }); }
 (() => {
   const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   if (!standalone) return;
@@ -52,17 +56,21 @@ window.addEventListener('popstate', () => {
     const t = e.touches[0]; if (t.clientX > 30) return;
     x0 = t.clientX; y0 = t.clientY; dx = 0; on = false; t0 = Date.now();
   }, { passive:true });
-  document.addEventListener('touchmove', e => {
+  const mover = e => {
     if (x0 === null) return; const t = e.touches[0]; dx = t.clientX - x0; const dy = t.clientY - y0;
     if (!on) { if (Math.abs(dy) > 12 && Math.abs(dy) > dx) { x0 = null; return; } if (dx > 10) { on = true; main().style.transition = 'none'; } else return; }
     e.preventDefault(); main().style.transform = 'translateX(' + Math.max(0, dx) + 'px)';
-  }, { passive:false });
+  };
+  /* solo se escucha en Ajustes (lo prende render): en las demás pantallas haría esperar al celular antes de bajar la página */
+  let puesto = false;
+  gestoVolver = on => { if (on === puesto) return; puesto = on; document[on ? 'addEventListener' : 'removeEventListener']('touchmove', mover, { passive:false }); };
   const end = () => {
     if (x0 === null) return; x0 = null; if (!on) return; on = false;
     const m = main(), v = dx / Math.max(1, Date.now() - t0);
     if (dx > window.innerWidth * 0.3 || (v > 0.45 && dx > 40)) {
       m.style.transition = 'transform .18s ease-out'; m.style.transform = 'translateX(100%)';
-      setTimeout(() => { m.style.transition = 'none'; m.style.transform = ''; if (NAVH.popAt < t0) history.back(); requestAnimationFrame(() => { m.style.transition = ''; }); }, 180);
+      /* la pantalla vuelve a su sitio cuando ya está pintada la anterior (popstate): antes la vieja alcanzaba a asomarse */
+      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 180);
     } else { m.style.transition = 'transform .2s ease-out'; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 220); }
   };
   document.addEventListener('touchend', end, { passive:true });
@@ -129,7 +137,8 @@ $('#scrim').addEventListener('click', closeSheet);
 })();
 /* en el celular el botón se encoge a un círculo al bajar y vuelve a mostrar su nombre al subir */
 (() => { let y0 = 0;
-  addEventListener('scroll', () => { const y = scrollY; document.body.classList.toggle('fab-min', y > 80 && y >= y0); y0 = y; }, { passive:true });
+  /* cambia solo tras moverse 8 px en un sentido: con los temblores del dedo se encogía y crecía sin parar */
+  addEventListener('scroll', () => { const y = scrollY; if (y > 80 && Math.abs(y - y0) < 8) return; document.body.classList.toggle('fab-min', y > 80 && y > y0); y0 = y; }, { passive:true });
 })();
 /* Falla de iOS 26 y posteriores: al cerrar el teclado, Safari no devuelve el área visible a su sitio y
    lo que es position:fixed (barra inferior y Registrar) queda flotando a mitad de pantalla hasta mover la página.

@@ -142,7 +142,7 @@ d.innerHTML='<b>Caudal no pudo abrir.</b><br>Tus datos siguen en este dispositiv
 /* ---------- 2. Base ---------- */
 *{box-sizing:border-box}
 /* overscroll-behavior-y: sin el "arrastrar para recargar" de Chrome en Android: la app se sincroniza y se actualiza sola */
-html{background:var(--bg);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
+html{background:var(--bg);touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
 body{margin:0;min-height:100vh;overflow-x:clip;overscroll-behavior-y:none;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 body.lock{position:fixed;left:0;right:0;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -214,13 +214,13 @@ input,select,textarea{font:inherit;color:inherit}
 .fab{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--main);color:var(--on-c);font-weight:600}
 .fab::after{content:"Registrar";font-size:14px}
 /* celular: flota en píldora a la derecha, sobre la barra; al bajar se encoge a un círculo y al subir muestra su nombre */
-body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .25s,transform .15s}
+body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .25s,transform .15s,opacity .2s,visibility .2s}
 body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .25s,opacity .2s}
 body.fab-min>.fab{padding:0 15px;gap:0}
 body.fab-min>.fab::after{max-width:0;opacity:0}
-body.lock>.fab{visibility:hidden}
+body.lock>.fab{visibility:hidden;opacity:0}
 /* en el Asistente la acción es escribir: el botón se quita para no tapar la caja */
-@media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden}}
+@media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden;opacity:0}}
 .fab svg{width:26px;height:26px}
 .fab:active{transform:scale(.94)}
 /* botones de la cabecera (ojo, Cuentas y Ajustes): un solo estilo; en negro cuando estás en esa sección */
@@ -1604,7 +1604,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229062339';
+const BUILD = '20261229173834';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1797,6 +1797,8 @@ const lsGet = k => { try { return localStorage.getItem('caudal.' + k) || ''; } c
 const lsSet = (k, v) => { try { localStorage.setItem('caudal.' + k, v); } catch (_) {} };
 let storageOk = true;
 let S = load();
+/* el gesto de volver desde el borde, que eventos.js prende solo en Ajustes */
+let gestoVolver = () => {};
 let ui = { view:'inicio', offset:0, statsType:'gasto', open:new Set(), accFilter:null, delArm:false, resetArm:false };
 
 function load(){
@@ -2101,7 +2103,9 @@ function animarCaja(c, v){
   const m = c.on ? el.animate([{ height:v.h + 'px' }, { height:c.h + 'px' }], o) : el.animate([{ paddingBottom:pb + Math.max(0, v.h - c.h) + 'px' }, { paddingBottom:pb + 'px' }], o);
   m.onfinish = m.oncancel = () => { f.remove(); el.classList.remove('moviendo'); };
 }
+let diaPintado = ''; /* el día de lo que está en pantalla: si cambia, pull() repinta aunque no haya datos nuevos */
 function render(){
+  diaPintado = iso(new Date()); gestoVolver(ui.view === 'ajustes');
   if (billsAutoMatch()) setTimeout(save, 0);
   eyeSync();
   /* mientras llegan tus datos de la nube no se muestra nada que se pueda tocar ni registrar */
@@ -2956,23 +2960,25 @@ document.addEventListener('click', e => {
 /* ---------- arrastrar la hoja hacia abajo para cerrarla (celular) ----------
    Funciona desde cualquier punto de la hoja: si está desplazada, primero sube el contenido y,
    cuando llega arriba, el mismo gesto empieza a bajar la hoja. Solo se excluyen los campos de texto,
-   la barra de reparto y las filas que se deslizan de lado. */
+   la barra de reparto y las filas que se deslizan de lado.
+   Los gestos que pueden frenar el movimiento de la página (touchmove sin passive) se escuchan solo en la hoja y en la sombra,
+   nunca en document: ahí el celular espera al código antes de empezar a mover cualquier pantalla y se siente trabado. */
 (() => {
   let y0 = null, x0 = 0, dy = 0, drag = false, track = [];
   const sh = () => $('#sheet'), sc = () => $('#scrim');
   const mobile = () => !isDesk();
-  document.addEventListener('touchstart', e => {
-    const s = sh(); if (!s || s.hidden || !mobile() || e.touches.length > 1) return;
-    if (!s.contains(e.target)) return;
+  const hoja = sh();
+  hoja.addEventListener('touchstart', e => {
+    if (hoja.hidden || !mobile() || e.touches.length > 1) return;
     if (e.target.closest('input,textarea,select,.chart,.pills') && !e.target.closest('.grab,.sheet-h')) return;
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; track = [[Date.now(), y0]];
   }, { passive:true });
-  document.addEventListener('touchmove', e => {
+  hoja.addEventListener('touchmove', e => {
     if (y0 === null) return; const s = sh(), y = e.touches[0].clientY, x = e.touches[0].clientX;
     if (!drag) {
       if (Math.abs(x - x0) > 14 && Math.abs(x - x0) > Math.abs(y - y0)) { y0 = null; return; } /* gesto lateral */
       if (s.scrollTop > 0 && !e.target.closest('.grab,.sheet-h')) { y0 = y; return; } /* aún sube el contenido */
-      if (y - y0 > 6) { drag = true; s.style.transition = 'none'; } else return;
+      if (y - y0 > 6) { drag = true; s.style.transition = sc().style.transition = 'none'; } /* la sombra también sigue al dedo, sin retraso */ else return;
     }
     e.preventDefault();
     dy = Math.max(0, y - y0); s.style.transform = 'translateY(' + dy + 'px)';
@@ -2983,14 +2989,15 @@ document.addEventListener('click', e => {
     if (y0 === null) return; const s = sh(), c = sc(); y0 = null;
     if (!drag) return; drag = false;
     const a = track[0], z = track[track.length - 1], v = z && a && z[0] > a[0] ? (z[1] - a[1]) / (z[0] - a[0]) : 0; /* px por ms */
-    s.style.transition = ''; if (c) c.style.opacity = '';
+    s.style.transition = c.style.transition = '';
     if (dy > 80 || (v > 0.4 && dy > 24)) closeSheet(); /* baja desde donde la soltó el dedo */
     else s.style.transform = '';
+    c.style.opacity = ''; /* después de cerrar: así la sombra sigue aclarándose desde donde iba, sin oscurecerse antes */
   };
-  document.addEventListener('touchend', end, { passive:true });
-  document.addEventListener('touchcancel', end, { passive:true });
+  hoja.addEventListener('touchend', end, { passive:true });
+  hoja.addEventListener('touchcancel', end, { passive:true });
   /* el fondo no se mueve: los toques sobre la sombra no desplazan la página */
-  document.addEventListener('touchmove', e => { const s = sh(); if (s && !s.hidden && !s.contains(e.target)) e.preventDefault(); }, { passive:false });
+  sc().addEventListener('touchmove', e => { if (!hoja.hidden) e.preventDefault(); }, { passive:false });
 })();
 
 /* ---------- detalle de un día ---------- */
@@ -4571,9 +4578,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === '/') { e.preventDefault(); smartOpen('texto'); }
 });
 
-/* sin zoom accidental: pellizco y doble toque */
+/* sin zoom accidental: pellizco y doble toque (junto con touch-action en html, styles.css) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive:false }));
-document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
 
 /* ---------- plan del mes: el presupuesto como fuente única ---------- */
 const CLS = [['Ahorro', 'var(--teal)'], ['Esenciales', 'var(--lila)'], ['No esenciales', 'var(--coral)']];
@@ -8455,6 +8461,8 @@ async function pull(){
     const empty = !R.settings.length && !R.accounts.length && !R.transactions.length;
     const remote = empty ? null : fromRows(R), rsnap = remote ? snapshot(remote) : emptySnap();
     const pending = leerPend();
+    /* lo que está en pantalla, para no repintarla si la nube trae lo mismo (null: hay que pintar de todos modos) */
+    const visto = lastSnap && !S.demo && !S.cargando ? snapshot(S) : null, respaldo = S.settings.backupAt;
     let rescatados = 0;
     /* llegan tus datos y reemplazan los de ejemplo: se guardan de una vez en el celular para que la próxima apertura no espere a la nube */
     if (remote && S.demo) { S = remote; guardarAqui(); }
@@ -8472,7 +8480,9 @@ async function pull(){
     else if (!remote || !snapIgual(snapshot(S), rsnap)) { ponerPend(true); if (rescatados) offlineHubo = true; await pushNow(true); }
     else { ponerPend(false); baseGuardar(rsnap); syncedAt = Date.now(); setSync('ok'); }
     if (billsAutoMatch()) save();
-    render();
+    if (!visto || diaPintado !== iso(new Date()) || S.settings.backupAt !== respaldo || !snapIgual(snapshot(S), visto)) {
+      const y = scrollY; render(); if (scrollY !== y) scrollTo(0, y); /* la página se queda donde va en este momento, no donde iba al empezar a bajar */
+    }
     setTimeout(autoInbox, 350);
   } finally { pulling = false; }
 }
@@ -8547,7 +8557,7 @@ function rtHit(ev){ try { if (esEco(ev)) return; } catch (_) {} rtLuego(250); }
 async function rtPull(){
   if (!session) return;
   if (syncing || pulling || leerPend() || ocupado()) return rtLuego(navigator.onLine === false ? 3000 : 500);
-  const y = window.scrollY; try { await pull(); window.scrollTo(0, y); ctaLadoAlDia(); } catch (_) {}
+  try { await pull(); ctaLadoAlDia(); } catch (_) {}
 }
 /* ¿la nube tiene algo que aquí no se ha visto? Una consulta pequeña; si cambió, se trae todo */
 async function revisarNube(){
@@ -9008,7 +9018,7 @@ function txForm(t, tipo){
     ajenaCargar(t);
   } else F = { id:null, type:TIPOS[tipo] && tipo !== 'ajuste' ? tipo : 'gasto', amount:0, date:iso(new Date()), note:'', accountId:lastAccount(), toAccountId:null, parent:null, sub:null };
   F.catOpen = !F.parent; F.expand = null;
-  drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i && !t) i.focus(); }, 280);
+  drawForm(); setTimeout(() => { const i = $('#f-amt'); if (i && !t) i.focus(); }, 320); /* cuando la hoja ya terminó de subir */
 }
 /* Más opciones sigue abierto mientras se llena el formulario */
 document.addEventListener('toggle', e => { if (F && e.target.classList && e.target.classList.contains('masop')) F.masOpen = e.target.open; }, true);
@@ -9145,13 +9155,13 @@ function cambiarTipo(tipo){
   let x0 = null, y0 = 0, dx = 0, on = false, t0 = 0;
   const pg = () => $('#txf .fpage'), ind = () => $('#txf .seg-ind');
   const idx = () => PAG.indexOf(F.type);
-  document.addEventListener('touchstart', e => {
-    x0 = null; const s = $('#sheet');
-    if (!F || !pg() || idx() < 0 || e.touches.length > 1 || !s.contains(e.target)) return;
+  const hoja = $('#sheet');
+  hoja.addEventListener('touchstart', e => {
+    x0 = null; if (!F || !pg() || idx() < 0 || e.touches.length > 1) return;
     if (e.target.closest('input,textarea,select,.cgrid,.csubs')) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false; t0 = Date.now();
   }, { passive:true });
-  document.addEventListener('touchmove', e => {
+  hoja.addEventListener('touchmove', e => {
     if (x0 === null) return; const t = e.touches[0]; dx = t.clientX - x0; const dy = t.clientY - y0;
     if (!on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { x0 = null; return; } if (Math.abs(dx) > 12) { on = true; pg().style.transition = ind().style.transition = 'none'; } else return; }
     e.preventDefault();
@@ -9175,8 +9185,8 @@ function cambiarTipo(tipo){
       requestAnimationFrame(() => requestAnimationFrame(() => { q.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s'; q.style.transform = ''; q.style.opacity = ''; }));
     }, 150);
   };
-  document.addEventListener('touchend', end, { passive:true });
-  document.addEventListener('touchcancel', end, { passive:true });
+  hoja.addEventListener('touchend', end, { passive:true });
+  hoja.addEventListener('touchcancel', end, { passive:true });
 })();
 function readAmt(){ return leerPesos($('#f-amt').value); }
 function syncForm(){ const a = $('#f-amt'); if (!a) return; const v = readAmt(); F.amount = F.type === 'ajuste' && F.amount < 0 ? -v : v; F.date = $('#f-date').value || F.date; F.note = $('#f-note').value;
@@ -9613,7 +9623,7 @@ const bqHayFiltro = () => !!(BQ.q.trim() || BQ.tipo || BQ.per !== '' || BQ.cat |
 function buscarSheet(ini){
   BQ = { ...BQ_CERO, ver:'fecha', ...(ini || {}) };
   openSheet('<div class="sheet-h"><b id="sheet-title">Buscar movimientos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form bq" id="bq"></div>');
-  bqDibujar(); if (!ini) setTimeout(() => { const i = $('#bq-q'); if (i) i.focus(); }, 280);
+  bqDibujar(); if (!ini) setTimeout(() => { const i = $('#bq-q'); if (i) i.focus(); }, 320);
 }
 /* el formulario completo (al abrir, al limpiar y al fijar un filtro); al escribir solo se repinta el resultado, para no perder el teclado */
 function bqDibujar(){
@@ -9721,6 +9731,7 @@ function navTo(n){ if (NAVH.depth > n) { const k = NAVH.depth - n; NAVH.depth = 
 function navAnim(cls){ const v = document.querySelector('#main .view'); if (v) { v.classList.remove('navfwd', 'navback'); void v.offsetWidth; v.classList.add(cls); } }
 window.addEventListener('popstate', () => {
   if (NAVH.skip) { NAVH.skip--; return; }
+  volverListo();
   NAVH.popAt = Date.now(); if (NAVH.depth > 0) NAVH.depth--;
   const sh = $('#sheet'); if (sh && !sh.hidden) { closeSheet(); navPush('sheet'); return; } /* con una ventana abierta, el gesto solo la cierra */
   if (ui.view !== 'ajustes') return;
@@ -9728,6 +9739,9 @@ window.addEventListener('popstate', () => {
   else { ui.view = ui.ajFrom && ui.ajFrom !== 'ajustes' ? ui.ajFrom : 'inicio'; ui.resetArm = false; }
   render(); window.scrollTo({ top:0 }); navAnim('navback');
 });
+/* deja la pantalla en su sitio cuando ya se pintó la anterior (o si el gesto no terminó en nada) */
+let volverT = 0;
+function volverListo(){ if (!volverT) return; clearTimeout(volverT); volverT = 0; const m = $('#main'); m.style.transition = 'none'; m.style.transform = ''; requestAnimationFrame(() => { m.style.transition = ''; }); }
 (() => {
   const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   if (!standalone) return;
@@ -9738,17 +9752,21 @@ window.addEventListener('popstate', () => {
     const t = e.touches[0]; if (t.clientX > 30) return;
     x0 = t.clientX; y0 = t.clientY; dx = 0; on = false; t0 = Date.now();
   }, { passive:true });
-  document.addEventListener('touchmove', e => {
+  const mover = e => {
     if (x0 === null) return; const t = e.touches[0]; dx = t.clientX - x0; const dy = t.clientY - y0;
     if (!on) { if (Math.abs(dy) > 12 && Math.abs(dy) > dx) { x0 = null; return; } if (dx > 10) { on = true; main().style.transition = 'none'; } else return; }
     e.preventDefault(); main().style.transform = 'translateX(' + Math.max(0, dx) + 'px)';
-  }, { passive:false });
+  };
+  /* solo se escucha en Ajustes (lo prende render): en las demás pantallas haría esperar al celular antes de bajar la página */
+  let puesto = false;
+  gestoVolver = on => { if (on === puesto) return; puesto = on; document[on ? 'addEventListener' : 'removeEventListener']('touchmove', mover, { passive:false }); };
   const end = () => {
     if (x0 === null) return; x0 = null; if (!on) return; on = false;
     const m = main(), v = dx / Math.max(1, Date.now() - t0);
     if (dx > window.innerWidth * 0.3 || (v > 0.45 && dx > 40)) {
       m.style.transition = 'transform .18s ease-out'; m.style.transform = 'translateX(100%)';
-      setTimeout(() => { m.style.transition = 'none'; m.style.transform = ''; if (NAVH.popAt < t0) history.back(); requestAnimationFrame(() => { m.style.transition = ''; }); }, 180);
+      /* la pantalla vuelve a su sitio cuando ya está pintada la anterior (popstate): antes la vieja alcanzaba a asomarse */
+      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 180);
     } else { m.style.transition = 'transform .2s ease-out'; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 220); }
   };
   document.addEventListener('touchend', end, { passive:true });
@@ -9815,7 +9833,8 @@ $('#scrim').addEventListener('click', closeSheet);
 })();
 /* en el celular el botón se encoge a un círculo al bajar y vuelve a mostrar su nombre al subir */
 (() => { let y0 = 0;
-  addEventListener('scroll', () => { const y = scrollY; document.body.classList.toggle('fab-min', y > 80 && y >= y0); y0 = y; }, { passive:true });
+  /* cambia solo tras moverse 8 px en un sentido: con los temblores del dedo se encogía y crecía sin parar */
+  addEventListener('scroll', () => { const y = scrollY; if (y > 80 && Math.abs(y - y0) < 8) return; document.body.classList.toggle('fab-min', y > 80 && y > y0); y0 = y; }, { passive:true });
 })();
 /* Falla de iOS 26 y posteriores: al cerrar el teclado, Safari no devuelve el área visible a su sitio y
    lo que es position:fixed (barra inferior y Registrar) queda flotando a mitad de pantalla hasta mover la página.
