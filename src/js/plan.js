@@ -53,7 +53,12 @@ const savedAccs = pl => new Set(pl.items.filter(i => !isGastoItem(i) && i.acc).m
    esconder un bolsillo no cambie lo gastado */
 const AHORRO_DESDE = '2026-12-27';
 const deAhorro = (id, pl) => { const a = accById(id); return !!a && !esDeuda(a) && !isCard(a) && a.id !== pl.from && (/ahorro/i.test(a.group || '') || savedAccs(pl).has(id)); };
-const pagaAhorro = (t, pl, it) => !!it && t.type === 'gasto' && t.date >= AHORRO_DESDE && !isFijo(it) && deAhorro(t.fund || (deudaOrigen(t) || t).accountId, pl);
+const saleDeAhorro = (t, pl) => deAhorro(t.fund || (deudaOrigen(t) || t).accountId, pl);
+/* sin rubro y pagado con un ahorro: no es Fuera del plan. Desde el periodo del 18 dic 2026 vale cualquier bolsillo de ahorro (Navidad);
+   antes, solo los del plan y Excedentes, para no cambiar periodos ya revisados */
+const FUERA_DESDE = '2026-12-18';
+const fueraConAhorro = (t, pl, saved) => t.date >= FUERA_DESDE ? saleDeAhorro(t, pl) : saved.has(t.fund || t.accountId);
+const pagaAhorro = (t, pl, it) => !!it && t.type === 'gasto' && t.date >= AHORRO_DESDE && !isFijo(it) && saleDeAhorro(t, pl);
 
 /* lo real del periodo contra el plan */
 function planReal(pl, p){
@@ -67,7 +72,7 @@ function planReal(pl, p){
       if (yaDescontado(t)) continue; /* asumiste un préstamo que su rubro ya había descontado */
       const it = itemOfCat(pl, t.categoryId);
       if (it && !pagaAhorro(t, pl, it)) r[it.id] += t.amount;
-      else if (it || saved.has(t.fund || t.accountId)) fromSaved += t.amount;
+      else if (it || fueraConAhorro(t, pl, saved)) fromSaved += t.amount;
       else { out += t.amount; const pc = parentOf(cat(t.categoryId)); const k = pc ? pc.id : '_'; outCats[k] = (outCats[k] || 0) + t.amount; }
     } else if (t.type === 'transferencia') {
       const pr = prestamoEnPeriodo(t, p), ir = pr && itemOfCat(pl, t.categoryId); /* préstamo: cuenta en el rubro de donde salió */
