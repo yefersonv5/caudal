@@ -194,7 +194,7 @@ function patrimonioCard(){
 
 /* ----- eventos ----- */
 document.addEventListener('click', e => {
-  const tr = e.target.closest('tr[data-tx]'); if (tr) { const t = S.transactions.find(x => x.id === tr.dataset.tx); if (t) txForm(t); return; }
+  const tr = e.target.closest('tr[data-tx]'); if (tr) { const t = S.transactions.find(x => x.id === tr.dataset.tx); if (t) movVer(t); return; }
   const b = e.target.closest('[data-xmtype],[data-xopen],[data-xcell],[data-xsort],[data-xmore],[data-xreset],[data-xcsv]'); if (!b) return;
   const d = b.dataset;
   if (d.xmtype) { ui.xmType = d.xmtype; return render(); }
