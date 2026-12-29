@@ -22,6 +22,7 @@ ORDEN = [
     'semanas.js',            # la cuenta de un pago semanal: pendientes, dadas y no necesarias
     'recibos.js', 'categorias.js', 'teclado.js',
     'plan.js', 'reacomodar.js',
+    'rueda.js',              # el anillo de los presupuestos en Cómo va el mes: se gira para ver en qué se van
     'proyeccion.js',         # cómo cerraría el periodo y qué rubros cuidar
     'decidir.js',            # acomodar los planes en computador
     'tablero.js',            # las pestañas en computador: misma cuadrícula para todas
