@@ -557,6 +557,9 @@ button.cta:active{filter:brightness(.94)}
 .rueda-c b{font-size:min(40px,10.2vw);font-weight:600;letter-spacing:-.02em;line-height:1.02}
 .rueda-c .est{margin-top:5px}
 .rueda-n{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:-2px;text-align:center}
+/* el espacio de más agranda la zona del toque sin mover nada */
+.rueda-g{display:flex;flex-direction:column;align-items:center;gap:1px;max-width:100%;padding:8px 20px;margin:-8px 0;color:inherit;font:inherit;text-align:center}
+.rueda-g:active{opacity:.6}
 .rueda-n b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600}
 .rueda-n span{font-size:12.5px;color:var(--muted)}
 .rueda-p{display:flex;justify-content:center;align-items:center;gap:6px;height:6px}

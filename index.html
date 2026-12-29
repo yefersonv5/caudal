@@ -580,6 +580,9 @@ button.cta:active{filter:brightness(.94)}
 .rueda-c b{font-size:min(40px,10.2vw);font-weight:600;letter-spacing:-.02em;line-height:1.02}
 .rueda-c .est{margin-top:5px}
 .rueda-n{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:-2px;text-align:center}
+/* el espacio de más agranda la zona del toque sin mover nada */
+.rueda-g{display:flex;flex-direction:column;align-items:center;gap:1px;max-width:100%;padding:8px 20px;margin:-8px 0;color:inherit;font:inherit;text-align:center}
+.rueda-g:active{opacity:.6}
 .rueda-n b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15.5px;font-weight:600}
 .rueda-n span{font-size:12.5px;color:var(--muted)}
 .rueda-p{display:flex;justify-content:center;align-items:center;gap:6px;height:6px}
@@ -1605,7 +1608,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229040028';
+const BUILD = '20261229055418';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -5326,7 +5329,7 @@ document.addEventListener('change', e => {
 /* La rueda de Cómo va el mes (Inicio; 28 dic 2026, idea de Yeferson): el medio círculo es la mitad visible de una rueda y
    cada media vuelta es un presupuesto. Empieza en el total del mes; al girarla sale uno y entra el siguiente.
    Reglas que él pidió, para que no interrumpa a quien solo está mirando la app:
-   - Un toque no mueve nada, salvo en el porcentaje, que vuelve al total. Cada deslizada pasa uno solo, por fuerte que sea.
+   - Un toque no mueve nada, salvo en el porcentaje, que vuelve al total; en el nombre abre sus gastos. Cada deslizada pasa uno solo, por fuerte que sea.
    - No es infinita: en el total y en el último se queda quieta (cede un poco y regresa).
    - Solo cuenta un gesto claramente de lado; si el dedo va hacia abajo, o la página venía moviéndose, es de la página.
    - Sin íconos ni nada más en el dibujo.
@@ -5358,7 +5361,8 @@ function ruedaHtml(caras){
     '<div class="rueda-p" aria-hidden="true">' + caras.map((x, i) => '<i' + (i === k ? ' class="on"' : '') + '></i>').join('') + '</div>';
 }
 const ruedaCentro = x => '<b class="num">' + x.g + '</b>' + (x.est ? '<em class="est ' + x.est[0] + '">' + x.est[1] + '</em>' : '');
-const ruedaNombre = x => '<b>' + esc(x.n) + '</b><span class="num">' + x.c + '</span>';
+/* tocar el nombre de un presupuesto abre en qué se fue (budSheet, la misma hoja de Ver gastos); el total no abre nada */
+const ruedaNombre = x => { const h = '<b>' + esc(x.n) + '</b><span class="num">' + x.c + '</span>'; return x.id ? '<button type="button" class="rueda-g" data-pbud="' + esc(x.id) + '">' + h + '</button>' : h; };
 /* tocar el porcentaje vuelve al total (gesto que él pidió, en lugar de un botón a la vista); en el total no hace nada.
    El botón es siempre el mismo y solo cambia lo de adentro: si se quitara a mitad de un arrastre, el gesto se perdería */
 const ruedaToque = k => k ? ' aria-label="' + esc(RUEDA.caras[k].n + ', ' + RUEDA.caras[k].g + '. Volver al total') + '"' : ' aria-disabled="true"';
