@@ -103,8 +103,8 @@ function mesCard(p){
   const vari = pl ? varBudget(pl, p) : budget, sv = pl ? pl.items.filter(i => isGastoItem(i) && !isFijo(i)).reduce((a, i) => a + (R.r[i.id] || 0), 0) : budget - left;
   const est = !modo ? ['', ''] : modo === 'presupuesto' ? (left < 0 ? ['mal', 'Te pasaste'] : !isCurrent ? ['bien', 'Cumpliste'] : sv > vari * (ti + 1) / N * 1.1 ? ['ojo', 'Vas rápido'] : ['bien', 'Equilibrado']) : pct <= 60 ? ['bien', 'Equilibrado'] : pct <= 85 ? ['ojo', 'Alto'] : pct <= 100 ? ['mal', 'Muy alto'] : ['mal', 'Te pasaste'];
   let h = '<section class="card mes-c"><div class="card-h"><h2>Cómo va el mes</h2><span class="pill">' + (isCurrent ? 'Día ' + (ti + 1) + ' de ' + N : 'Cerrado') + '</span></div>';
-  if (modo) { const sobra = usado > 1, big = sobra ? Math.max(1, pct - 100) : 100 - pct, de = modo === 'ingresos' ? 'lo que entró' : 'tus presupuestos';
-    h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? 'por encima de ' + de : 'de ' + de + (isCurrent ? ' te queda' : ' te quedó')) + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
+  if (modo) { const sobra = usado > 1, big = sobra ? Math.max(1, pct - 100) : 100 - pct, [de, sob] = modo === 'ingresos' ? ['de lo que entró', 'más de lo que entró'] : ['del presupuesto', 'sobre el presupuesto']; /* cortos: deben caber dentro del arco a 320 px */
+    h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? sob : de + (isCurrent ? ' te queda' : ' te quedó')) + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
   else h += '<p class="insight" style="margin:0">Cuando tengas un plan o registres ingresos, aquí verás cuánto te queda.</p>';
   /* lo que queda para gastar según tu plan, con lo que falta por pagar de fijos */
   if (budget > 0 && isCurrent) {
