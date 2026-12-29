@@ -298,20 +298,20 @@ function hoyPuntos(){
   if (pl) {
     const R = planReal(pl, p), pr = proyectar(p).por;
     for (const i of pl.items.filter(i => isGastoItem(i) && !isFijo(i))) { const b = itemBudget(pl, i, p), g = R.r[i.id] || 0; if (!b) continue;
-      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, go:'plan' });
-      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, go:'plan' }); }
+      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, n:i.name, go:'plan' });
+      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, n:i.name, go:'plan' }); }
   }
   for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
-    P.push({ k:'bill:' + b.id + ':' + c.key, bill:b.id, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
+    P.push({ k:'bill:' + b.id + ':' + c.key, bill:b.id, n:b.name, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
     const pk = cardPocket(a), falta = debt - (B[pk] || 0);
-    P.push({ k:'card:' + a.id + ':' + iso(due), t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
+    P.push({ k:'card:' + a.id + ':' + iso(due), card:a.id, n:a.name, t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
   const mv = pendingMoves(); if (mv.length) P.push({ k:'moves', t:'pendiente', txt:(mv.length === 1 ? 'Tienes 1 traslado' : 'Tienes ' + mv.length + ' traslados') + ' por mover a tus bolsillos (' + money(mv.reduce((a, t) => a + t.amount, 0)) + ').', go:'inicio' });
   const pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
   if (pend) P.push({ k:'pend', t:'pendiente', txt:(pend === 1 ? '1 valor' : pend + ' valores') + ' por confirmar.', go:'inicio' });
-  for (const m of metasList()) { const x = metaState(m); if (x.estado === 'atrasada') P.push({ k:'meta:' + m.name + ':' + p.s, t:'aviso', txt:'Meta <b>' + esc(m.name) + '</b> va atrasada: necesitas ' + money(x.porMes) + ' por mes y vienes aportando ' + money(x.aporte) + '.', go:'plan' }); }
+  for (const m of metasList()) { const x = metaState(m); if (x.estado === 'atrasada') P.push({ k:'meta:' + m.name + ':' + p.s, n:m.name, t:'aviso', txt:'Meta <b>' + esc(m.name) + '</b> va atrasada: necesitas ' + money(x.porMes) + ' por mes y vienes aportando ' + money(x.aporte) + '.', go:'plan' }); }
   return P;
 }
 /* plegado (con conversación abierta): una sola línea con cuántos pendientes hay; al tocarla se abre (ui.hoyOpen) */
