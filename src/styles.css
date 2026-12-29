@@ -545,7 +545,8 @@ button.cta:active{filter:brightness(.94)}
 .mes-g .est{margin-top:6px}
 /* la rueda de los presupuestos (rueda.js): solo se ve su mitad de arriba */
 .rueda{position:relative;width:min(100%,310px);margin:0 auto;overflow:hidden;touch-action:pan-y;outline:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.rueda:focus-visible{box-shadow:0 0 0 2px var(--ink);border-radius:var(--r-tile)}
+/* sin marco al elegirla con el mouse o el teclado: Yeferson lo pidió (28 dic 2026) */
+.rueda:focus,.rueda:focus-visible{outline:none;box-shadow:none}
 .rueda svg{display:block;width:100%;height:auto}
 .rueda-c{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none}
 .rueda-c b{font-size:min(40px,10.2vw);font-weight:600;letter-spacing:-.02em;line-height:1.02}
