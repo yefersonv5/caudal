@@ -973,9 +973,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .brow .t span,.setrow .t span{font-size:12px;color:var(--muted)}
 .setrow .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brow .r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.bst{padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--font-d);font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted)}
-.bst.ok{border-color:var(--line-2);color:var(--pos)}
-.bst.due{border-color:rgba(255,198,92,.4);color:var(--warn)}
 /* categorías en Ajustes */
 .brow .catdet{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catmas{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
@@ -988,6 +985,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .ordbtn[disabled]{opacity:.3}
 .bill{display:flex;align-items:center;gap:10px}
 .bill-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding-block:10px;text-align:left}
+#set-recibos .bill .rmain span{white-space:normal;overflow:visible}
 .bill.hoy .rmain span{color:var(--warn)}
 .bill.vencida .rmain span{color:var(--neg)}
 .bill .pill{flex:none;height:30px;padding-inline:12px;font-size:12px}
