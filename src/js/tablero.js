@@ -133,11 +133,18 @@ function tbAjustar(){
     });
   });
 }
+/* "Ver más" y "Ver menos": la fila se descubre y lo de abajo se corre a la par, desde donde estaba (antes: su alto anterior) */
+function tbCorrer(f, antes){
+  const dif = f.offsetHeight - antes; if (!dif || SIN_MOV.matches || !f.animate) return;
+  const o = { duration:340, easing:'cubic-bezier(.2,.8,.2,1)' };
+  if (dif > 0) f.animate([{ clipPath:'inset(0 0 ' + dif + 'px 0)' }, { clipPath:'inset(0)' }], o);
+  for (let n = f.nextElementSibling; n; n = n.nextElementSibling) n.animate([{ transform:'translateY(' + -dif + 'px)' }, { transform:'none' }], o);
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('.tb-mas'); if (!b) return; const d = b.dataset, f = b.closest(TB_FILAS);
   if (d.tbmovs !== undefined) { ui.xf = { ...xDefaults(), from:MV.p.s, to:MV.p.e, type:ui.txf && ui.txf !== 'todos' ? ui.txf : '', acc:ui.accFilter || '' }; ui.anv = 'movs'; return go('analisis'); }
   if (d.tbmas) ui.tbv[d.tbmas] = +d.j; else delete ui.tbv[d.tbmenos];
-  tbAjustar(); if (f.getBoundingClientRect().top < 0) f.scrollIntoView({ block:'start' });
+  const antes = f.offsetHeight; tbAjustar(); if (f.getBoundingClientRect().top < 64) f.scrollIntoView({ block:'start' }); tbCorrer(f, antes);
 });
 { let t = 0; window.addEventListener('resize', () => { cancelAnimationFrame(t); t = requestAnimationFrame(tbAjustar); }); }
 if (document.fonts) document.fonts.ready.then(() => tbAjustar());

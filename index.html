@@ -198,6 +198,7 @@ input,select,textarea{font:inherit;color:inherit}
 .view.navfwd{animation:navfwd .22s ease-out}
 .view.navback{animation:navback .22s ease-out}
 @keyframes navfwd{from{transform:translateX(24px);opacity:.4}}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}}
 @keyframes navback{from{transform:translateX(-24px);opacity:.4}}
 .hello{padding:4px 0 0}
 .hello h1{margin:0;font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
@@ -1211,6 +1212,13 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb>.hello{min-height:44px;padding:0}
   .tb>.hello h1{font-size:28px;line-height:1.2}
   .tb>.hello p{font-size:12.5px}
+  /* lo que está bajo la cabecera entra con suavidad al cambiar de pestaña o de vista (vistaEntra, inicio.js) */
+  .entra>:not(.hello){animation:entra .34s cubic-bezier(.2,.8,.2,1) backwards}
+  .entra>:nth-child(3){animation-delay:.03s}
+  .entra>:nth-child(n+4){animation-delay:.06s}
+  /* en las filas no: al bajar pasan muchas bajo el mouse y cada desvanecido frenaba la página (medido el 29 dic 2026) */
+  :is(.setrow,.tb-mas,.pill,.dc-tabs button){transition:background-color .16s,color .16s}
+  .tb-f,.tb>section{scroll-margin-top:80px}
   .tb-acc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
   .tb-acc .busca,.tb-acc .ask{width:min(400px,40vw);margin:0}
   .tb-k{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -1328,6 +1336,11 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   /* Mes a mes y Movimientos: el patrimonio con su gráfica y su tabla lado a lado; las tablas van completas en la página */
   .larga .insight{display:none}
   .larga .xscroll{overflow-y:hidden;scrollbar-width:thin}
+  /* los títulos de estas dos tablas largas quedan a la vista bajo la cabecera. Van sin deslizarse de lado (caben siempre): un
+     recuadro con overflow se volvería el marco del sticky */
+  .larga:not(.partida) :is(.card,.xscroll,.xt){overflow:visible}
+  .larga:not(.partida) .xt{border-collapse:separate;border-spacing:0}
+  .larga:not(.partida) .xt th{position:sticky;top:64px;z-index:2;background:var(--surface)}
   /* las tablas anchas siempre caben en la ventana, sin deslizarse de lado: letra y columnas según el ancho que tengan. Lo mide
      anchasAjustar (explorar.js): --cq es el 1% y data-a, los tramos. No usar container queries aquí: esconder columnas con
      @container dentro de la cuadrícula cerraba la pestaña en Chrome 159 (STATUS_BREAKPOINT, 28 dic 2026) */
@@ -1401,7 +1414,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tv{text-align:right;white-space:nowrap;font-family:var(--font-d);font-size:13px;font-weight:600}
   /* Decidir: pestañas de planes, cuatro cifras, los rubros con su barra y al lado lo que cambia */
   .dc-lado>*{margin:0!important}
-  .dc-tabs{display:flex;flex-wrap:wrap;gap:8px}
+  .dc-tabs{position:sticky;top:64px;z-index:9;display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-block:-8px!important;background:var(--bg)}
   .dc-tab{position:relative;display:flex}
   .dc-tabs button{display:flex;align-items:center;gap:4px;height:42px;padding:0 14px;border:1px solid var(--filo);border-radius:var(--r-ctl);background:var(--surface);font-size:13.5px}
   .dc-tabs b{font-weight:500}
@@ -1527,6 +1540,19 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .kbd-hint{display:none}
   .toast{right:24px;bottom:24px}
 }
+/* sin espacio para subir los títulos de todas las pestañas, sube al bajar solo el de Análisis, que lleva el menú de sus vistas */
+@media (min-width:860px) and (max-width:1199px){
+  .v-analisis>.hello{position:sticky;top:10px;z-index:12;padding-right:270px;pointer-events:none}
+  .v-analisis>.hello>*{pointer-events:auto}
+  body.scrolled:has(.v-analisis) .ptitle{opacity:0}
+}
+@media (min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
+  .v-analisis>.hello{position:sticky;top:64px;z-index:10;background:var(--bg)}
+  body.scrolled:has(.v-analisis) .ptitle{opacity:0}
+  .larga:not(.partida) .xt th{top:108px}
+  .lista .xscroll{overflow:auto hidden!important}
+  .lista .xt th{position:static!important}
+}
 /* ventana angosta: el tablero conserva sus columnas con piezas más pequeñas */
 @media (min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
   /* en Análisis cada gráfica va a lo ancho: dos por fila no se alcanzan a leer */
@@ -1557,7 +1583,10 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 }
 /* con espacio, el título sube a la altura de la cabecera */
 @media (min-width:1200px){
-  .tb>.hello{position:relative;z-index:10;margin-top:-64px!important;padding-right:300px}
+  /* y se queda ahí al bajar, con sus menús y botones. Deja pasar los toques a los controles de la cabecera, que están detrás */
+  .tb>.hello{position:sticky;top:10px;z-index:12;margin-top:-64px!important;padding-right:300px;pointer-events:none}
+  .tb>.hello>*{pointer-events:auto}
+  body.scrolled .ptitle{opacity:0}
   .v-cuentas>.hello,.v-decidir>.hello,.v-asistente>.hello,.v-ajustes>.hello{padding-right:56px}
   .top{pointer-events:none}
   .top>*{pointer-events:auto}
@@ -1604,7 +1633,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229173834';
+const BUILD = '20261229180529';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2103,6 +2132,13 @@ function animarCaja(c, v){
   const m = c.on ? el.animate([{ height:v.h + 'px' }, { height:c.h + 'px' }], o) : el.animate([{ paddingBottom:pb + Math.max(0, v.h - c.h) + 'px' }, { paddingBottom:pb + 'px' }], o);
   m.onfinish = m.oncancel = () => { f.remove(); el.classList.remove('moviendo'); };
 }
+/* en computador, lo que hay bajo la cabecera entra con suavidad al cambiar de pestaña, vista, sección de Ajustes o periodo;
+   nunca al repintar lo mismo (guardar, filtrar, sincronizar) */
+let vistaPintada = '';
+function vistaEntra(){
+  const k = [ui.view, ui.view === 'analisis' ? ui.anv || 'periodo' : '', ui.view === 'ajustes' ? ui.setSec || 'general' : '', ui.offset].join('|'), nueva = vistaPintada && k !== vistaPintada; vistaPintada = k;
+  if (nueva && isDesk()) $('#main .view').classList.add('entra');
+}
 let diaPintado = ''; /* el día de lo que está en pantalla: si cambia, pull() repinta aunque no haya datos nuevos */
 function render(){
   diaPintado = iso(new Date()); gestoVolver(ui.view === 'ajustes');
@@ -2122,7 +2158,7 @@ function render(){
   tipHide();
   $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + VISTAS[ui.view](p) + '</div>';
   if (ui.view === 'decidir') dcRefresh();
-  tbAjustar();
+  tbAjustar(); vistaEntra();
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
@@ -5868,11 +5904,18 @@ function tbAjustar(){
     });
   });
 }
+/* "Ver más" y "Ver menos": la fila se descubre y lo de abajo se corre a la par, desde donde estaba (antes: su alto anterior) */
+function tbCorrer(f, antes){
+  const dif = f.offsetHeight - antes; if (!dif || SIN_MOV.matches || !f.animate) return;
+  const o = { duration:340, easing:'cubic-bezier(.2,.8,.2,1)' };
+  if (dif > 0) f.animate([{ clipPath:'inset(0 0 ' + dif + 'px 0)' }, { clipPath:'inset(0)' }], o);
+  for (let n = f.nextElementSibling; n; n = n.nextElementSibling) n.animate([{ transform:'translateY(' + -dif + 'px)' }, { transform:'none' }], o);
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('.tb-mas'); if (!b) return; const d = b.dataset, f = b.closest(TB_FILAS);
   if (d.tbmovs !== undefined) { ui.xf = { ...xDefaults(), from:MV.p.s, to:MV.p.e, type:ui.txf && ui.txf !== 'todos' ? ui.txf : '', acc:ui.accFilter || '' }; ui.anv = 'movs'; return go('analisis'); }
   if (d.tbmas) ui.tbv[d.tbmas] = +d.j; else delete ui.tbv[d.tbmenos];
-  tbAjustar(); if (f.getBoundingClientRect().top < 0) f.scrollIntoView({ block:'start' });
+  const antes = f.offsetHeight; tbAjustar(); if (f.getBoundingClientRect().top < 64) f.scrollIntoView({ block:'start' }); tbCorrer(f, antes);
 });
 { let t = 0; window.addEventListener('resize', () => { cancelAnimationFrame(t); t = requestAnimationFrame(tbAjustar); }); }
 if (document.fonts) document.fonts.ready.then(() => tbAjustar());
