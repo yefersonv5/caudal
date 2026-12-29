@@ -6,7 +6,7 @@
 /* título de una gráfica con su "?": la explicación queda guardada hasta que se pide */
 const conAyuda = (t, lado, txt) => '<div class="card-h"><h2>' + t + '</h2><span class="aside">' + lado + '<button type="button" class="ay" data-ay aria-expanded="false" aria-label="Qué muestra esta gráfica">?</button></span></div><p class="insight ay-t" hidden>' + txt + '</p>';
 document.addEventListener('click', e => { const b = e.target.closest('[data-ay]'); if (!b) return;
-  const t = b.closest('section').querySelector('.ay-t'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); });
+  const t = b.closest('section').querySelector('.ay-t'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); ritmoAjustar(); });
 /* recuadro con una cifra: qué es, cuánto y con qué se compara */
 const cifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num ' + (cls || '') + '">' + money(v) + '</b>' + (sub ? '<small class="num">' + sub + '</small>' : '') + '</div>';
 function ritmoTope(p){
@@ -16,6 +16,16 @@ function ritmoTope(p){
   return { B:0, bud:false, nombre:'', de:'' };
 }
 const lgLinea = (color, tipo, txt) => '<span><svg width="22" height="8" aria-hidden="true"><line x1="1" x2="21" y1="4" y2="4" stroke="' + color + '" stroke-width="' + (tipo === 'grueso' ? 3 : 1.8) + '" stroke-linecap="round"' + (tipo === 'dash' ? ' stroke-dasharray="3 4"' : tipo === 'dot' ? ' stroke-dasharray="1.5 3.5"' : '') + '/></svg>' + txt + '</span>';
+/* en computador el dibujo toma la medida de su tarjeta (ancho y alto, con la letra un poco más grande); en el celular es fija.
+   ritmoAjustar la mide después de pintar y vuelve a dibujar solo si cambió */
+let ritMedida = null;
+function ritmoAjustar(){
+  const c = isDesk() && document.querySelector('.tb .chart[data-kind="ritmo"]'); if (!c || !c.clientWidth) return;
+  ritMedida = [Math.round(c.clientWidth / 1.15), Math.round(c.clientHeight / 1.15)];
+  if (c.firstChild.getAttribute('viewBox') === '0 0 ' + ritMedida.join(' ')) return;
+  const t = document.createElement('template'); t.innerHTML = chartRitmo(CH.ritmo.p);
+  c.replaceChildren(t.content.querySelector('.chart').firstChild);
+}
 function chartRitmo(p){
   const N = daysIn(p), ti = todayIdx(p), mode = ui.ritmo || 'acum', showPrev = !!ui.ritPrev;
   const botones = '<div class="pills">' + [['acum','Acumulado'],['dia','Día a día']].map(([k, l]) => '<button class="pill" data-rit="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') +
@@ -33,7 +43,7 @@ function chartRitmo(p){
   const verdict = B > 0 ? '<div class="rit-v"><span class="em" aria-hidden="true">' + (malo || proj > B * 1.05 ? '⚠️' : '✅') + '</span><b' + (malo || proj > B * 1.05 ? ' class="neg"' : '') + '>' +
     /* junta los dos datos: cómo vas hoy y dónde cerrarías */
     (isCur ? malo ? pasa ? 'Vas rápido y te pasarías' : 'Vas rápido, pero te alcanza' : proj > B * 1.05 ? 'Vas bien, ojo al cierre' : pasa || !bien ? 'Vas justo' : 'Vas bien' : malo ? 'Te pasaste' : bien ? 'Te sobró' : 'Cerraste justo') + '</b></div>' : '';
-  const W = 340, H = 190, L = 6, R = 8, T = 22, Bm = 22, pw = W - L - R, ph = H - T - Bm;
+  const [W, H] = isDesk() && ritMedida || [340, 190], L = 6, R = 8, T = 22, Bm = 22, pw = W - L - R, ph = H - T - Bm;
   const X = i => L + (N <= 1 ? 0 : i * pw / (N - 1)), xb = i => L + (i + .5) * pw / N;
   let g = '<defs><linearGradient id="gLleva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + PAL.coral + '" stop-opacity=".22"/><stop offset="1" stop-color="' + PAL.coral + '" stop-opacity="0"/></linearGradient><linearGradient id="gLinea" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + (W - R) + '" y2="0"><stop offset="0" stop-color="' + PAL.rojo + '"/><stop offset=".55" stop-color="' + PAL.coral + '"/><stop offset="1" stop-color="' + PAL.ambar + '"/></linearGradient></defs>', maxY, Y;
   const ticks = N > 20 ? [0, 7, 14, 21].filter(i => N - 1 - i > 4).concat(N - 1) : [0, Math.floor((N - 1) / 2), N - 1];
@@ -47,7 +57,7 @@ function chartRitmo(p){
     maxY = Math.max(1, ...cur, B, pMax, ...(prev.length ? [prev[prev.length - 1]] : [])) * 1.08;
     Y = v => T + ph - v / maxY * ph;
     g += axis(X);
-    const tapa = B > 0 && X(ti) < 175 && (spent > B || Math.abs(Y(spent) - 23 - (Y(B) - 10)) < 24);
+    const tapa = B > 0 && X(ti) < W / 2 + 5 && (spent > B || Math.abs(Y(spent) - 23 - (Y(B) - 10)) < 24);
     if (B > 0) {
       /* zona ideal: de cero al tope, a paso parejo; el nombre va adentro, donde nunca pasa la línea si vas bien */
       g += '<path d="M' + X(0) + ',' + Y(0) + ' L' + X(N - 1) + ',' + Y(B).toFixed(1) + ' V' + Y(0) + ' Z" fill="' + PAL.velo(.1) + '"/>' +
@@ -96,7 +106,7 @@ function chartRitmo(p){
     : B > 0 ? 'Si la línea naranja se sale de la zona gris, gastas más rápido de lo que alcanza. ' + (isCur ? 'La línea de puntos es dónde cerrarías: a lo que llevas le suma lo que sueles gastar en cada rubro según tus últimos periodos, así una compra grande no la dispara. El abanico es lo que suele fallar ese cálculo. ' : '')
     : 'Cuando registres ingresos o armes tu Plan, aquí verás si el gasto va más rápido de lo que alcanza. ') +
     (bud ? 'Cuenta los rubros variables de tu plan. ' : B > 0 ? 'Como no tienes Plan, se compara con lo que entró. ' : '') + (bud && P && pasa && N > 34 ? 'Este periodo dura ' + N + ' días y tu plan está pensado para un mes: por eso el cierre sale más alto que el presupuesto aunque gastes como siempre. ' : '') + 'Toca la gráfica para ver cada día.';
-  return '<section class="card">' + conAyuda('Ritmo del gasto', '', ayuda) + verdict +
+  return '<section class="card ritmo">' + conAyuda('Ritmo del gasto', '', ayuda) + verdict +
     '<div class="chart" data-kind="ritmo"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + (legend.length ? '<div class="legend">' + legend.join('') + '</div>' : '') +
     '<div class="cifras">' + cifras + '</div>' + botones + '</section>';
 }

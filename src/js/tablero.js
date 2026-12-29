@@ -70,7 +70,7 @@ function tbPeriodo(p){
   return tbCifras([tbCifra('main', 'Gastaste', money(m.exp), tbVs(m.exp, m.antes.exp) || de(m.exp), 'data-mesver="gasto"'), tbCifra('hero', 'Ahorraste', money(ahorro), de(ahorro), 'data-mesver="queda"'),
       tbCifra('gray2', m.queda < 0 ? 'Faltó' : 'Se mantiene', money(Math.abs(m.queda - ahorro)), de(Math.abs(m.queda - ahorro)), 'data-mesver="queda"'),
       tbCifra('gray', 'En lo que más gastas', c ? esc(c.name) : 'Sin gastos', top ? money(top[1].total) + ' · ' + pctDe(top[1].total, m.exp) + '%' : '')]) +
-    apartado(...AP.vas(p), tbFila([mismoDiaCard(p), chartRitmo(p)], 'alta')) +
+    apartado(...AP.vas(p), tbFila([mismoDiaCard(p), chartRitmo(p)], 'alta uno-dos')) +
     apartado(...AP.va(), tbFila([chartCategorias(p), cuidaCard(p)], 'dos-uno mapa')) +
     apartado(...AP.dias(), tbFila([chartCalendario(p), diasCaros(p, 6)], 'dias')) +
     (planFor(p) ? '' : apartado('Presupuestos', '¿Cuánto le queda a cada uno?', tbFila([chartPresupuestos(p)], 'libre')));
@@ -115,6 +115,7 @@ function tbCorta(el, lim){
   return n;
 }
 function tbAjustar(){
+  ritmoAjustar();
   if (!isDesk()) return;
   anchasAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-corta').forEach(c => { c.classList.remove('tb-corta'); c.style.minHeight = ''; }); document.querySelectorAll('.tb-mas').forEach(e => e.remove());
