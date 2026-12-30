@@ -360,6 +360,23 @@ button.tile:active{filter:brightness(.94)}
 .campana{position:relative;width:44px;height:44px}
 .aten{display:flex;flex-direction:column;gap:12px}
 .aten>.lnk2{align-self:center}
+/* sus carpetas: abierta, el contenido va en un papel del color de la hoja, para que textos y botones se lean igual que siempre */
+.afol .cta-n small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:400;color:var(--muted)}
+.afol .fico svg{width:17px;height:17px}
+.aten-c{flex:none;min-width:26px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--kt) 12%,transparent);font-size:13px;font-weight:600;line-height:26px;text-align:center}
+.aten-c.urge{background:var(--main);color:var(--on-c)}
+.afol.on{--c:var(--main);--kt:var(--on-c);display:flex;flex-direction:column;gap:12px;padding:28px 10px 28px}
+.afol.on:last-child{padding-bottom:10px}
+.cta+.afol.on,.afol.on+.cta{margin-top:-18px}
+.afol.on>.cta-h{padding-inline:4px}
+.afol.on>.cta-h .fico{width:32px;height:32px;background:color-mix(in srgb,var(--on-c) 12%,transparent);color:inherit}
+.afol.on .cta-n{font-size:17px}
+.afol-p{padding:14px;border-radius:16px;background:var(--surface);color:var(--ink)}
+.afol-p>div>.ase-p:first-child{padding-top:0}
+.afol-p>div>.ase-p:last-child{padding-bottom:0}
+.sheet .afol-p>:is(.card,.banner){padding:0;border:0;border-radius:0;background:none}
+.afol-p .card-h:not(:has(button)),.afol-p .card-h>h2{display:none}
+@media (hover:none){.sheet:has(.afol.on){cursor:pointer}}
 .hello.con .btn{flex:none;height:40px}
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
 .busca{display:flex;align-items:center;height:46px;border-radius:999px;background:var(--surface-3)}
@@ -1655,7 +1672,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229220253';
+const BUILD = '20261229232214';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -6689,20 +6706,20 @@ function hoyPuntos(){
   if (pl) {
     const R = planReal(pl, p), pr = proyectar(p).por;
     for (const i of pl.items.filter(i => isGastoItem(i) && !isFijo(i))) { const b = itemBudget(pl, i, p), g = R.r[i.id] || 0; if (!b) continue;
-      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, go:'plan' });
-      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, go:'plan' }); }
+      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, n:i.name, go:'plan' });
+      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, n:i.name, go:'plan' }); }
   }
   for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
-    P.push({ k:'bill:' + b.id + ':' + c.key, bill:b.id, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
+    P.push({ k:'bill:' + b.id + ':' + c.key, bill:b.id, n:b.name, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
     const pk = cardPocket(a), falta = debt - (B[pk] || 0);
-    P.push({ k:'card:' + a.id + ':' + iso(due), t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
+    P.push({ k:'card:' + a.id + ':' + iso(due), card:a.id, n:a.name, t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
   const mv = pendingMoves(); if (mv.length) P.push({ k:'moves', t:'pendiente', txt:(mv.length === 1 ? 'Tienes 1 traslado' : 'Tienes ' + mv.length + ' traslados') + ' por mover a tus bolsillos (' + money(mv.reduce((a, t) => a + t.amount, 0)) + ').', go:'inicio' });
   const pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
   if (pend) P.push({ k:'pend', t:'pendiente', txt:(pend === 1 ? '1 valor' : pend + ' valores') + ' por confirmar.', go:'inicio' });
-  for (const m of metasList()) { const x = metaState(m); if (x.estado === 'atrasada') P.push({ k:'meta:' + m.name + ':' + p.s, t:'aviso', txt:'Meta <b>' + esc(m.name) + '</b> va atrasada: necesitas ' + money(x.porMes) + ' por mes y vienes aportando ' + money(x.aporte) + '.', go:'plan' }); }
+  for (const m of metasList()) { const x = metaState(m); if (x.estado === 'atrasada') P.push({ k:'meta:' + m.name + ':' + p.s, n:m.name, t:'aviso', txt:'Meta <b>' + esc(m.name) + '</b> va atrasada: necesitas ' + money(x.porMes) + ' por mes y vienes aportando ' + money(x.aporte) + '.', go:'plan' }); }
   return P;
 }
 /* plegado (con conversación abierta): una sola línea con cuántos pendientes hay; al tocarla se abre (ui.hoyOpen) */
@@ -6832,15 +6849,41 @@ document.addEventListener('click', e => {
    En Inicio solo ocupa una campana junto al saludo, con cuántas cosas esperan algo de ti; lo demás vive en su hoja.
    Reúne lo que antes salía como tarjetas sueltas (recibos, traslados, valores por confirmar, semanas, día de pago) y los
    puntos de Para hoy (hoyPuntos: presupuestos que se pasan, recibos, tarjeta, metas). Sin IA. Lo descartado se comparte con
-   Para hoy y con los demás dispositivos (IAN.hoyOff). En computador sigue la tarjeta Por atender de tablero.js. */
+   Para hoy y con los demás dispositivos (IAN.hoyOff). En computador sigue la tarjeta Por atender de tablero.js.
+   La hoja es un cajón de carpetas apiladas, como Cuentas y Rubros: una por tipo de pendiente, con cuántos hay y un resumen;
+   al tocarla se abre en su sitio (ui.aten, una a la vez). */
+const ATEN_ICO = {
+  aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
+  plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), bill:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'), sem:SI('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'),
+  moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), meta:SI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),
+  prox:SI('<path d="M4 12V9a3 3 0 0 1 3-3h13l-3-3M20 12v3a3 3 0 0 1-3 3H4l3 3"/>'),
+};
+/* las carpetas: k, nombre (t), resumen (sub), cuántos (n), si alguno urge (alerta) y su contenido (html) */
 function atenderDatos(){
   try {
     const todos = hoyPuntos().filter(x => x.k !== 'moves' && x.k !== 'pend'), P = todos.filter(x => !IAN.hoyOff[x.k]); /* traslados y valores van con su propia tarjeta */
+    const G = [], nombres = l => { const v = l.map(x => partirEmoji(x.n).name); return esc(v.slice(0, 2).join(', ') + (v.length > 2 ? ' y ' + (v.length - 2) + ' más' : '')); };
+    const mete = (k, t, n, sub, html, alerta) => { if (html) G.push({ k, t, n, sub, html, alerta:!!alerta }); };
+    const puntos = (k, t, es, urge) => { const l = P.filter(es).sort((a, b) => (b.t === 'alerta') - (a.t === 'alerta')), u = l.filter(x => x.t === 'alerta').length;
+      if (l.length) mete(k, t, l.length, (u && urge ? plural(u, ...urge) + ' · ' : '') + nombres(l), '<div>' + l.map(atenderFila).join('') + '</div>', u); };
+    /* un solo aviso a la vez: su título es lo que va en negrita y el resumen, lo que sigue */
     const banner = iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges();
-    const D = semDatos(), u = D && D.W[D.W.length - 1], semanas = !D || D.pend.length || (u && u.k === D.hoy && u.e === 'actual') ? semanasCard() : '';
-    const tarjetas = [semanas, movesCard(), pendingCard()].filter(Boolean), arriba = [banner, inboxCard()].filter(Boolean);
-    return { P:P.sort((a, b) => (b.t === 'alerta') - (a.t === 'alerta')), arriba, tarjetas, n:P.length + arriba.length + tarjetas.length, off:todos.length - P.length };
-  } catch (e) { console.warn('por atender', e); return { P:[], arriba:[], tarjetas:[], n:0, off:0 }; } /* si algo falla aquí, Inicio abre igual */
+    if (banner) { const [, t, sub] = banner.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', '']; mete('aviso', t.replace(/[.:]$/, ''), 1, sub.replace(/<[^>]*>/g, '').trim(), banner); }
+    mete('inbox', 'Por revisar', (S.inbox || []).length, 'Llegaron desde tus atajos', inboxCard());
+    puntos('plan', 'Presupuestos', x => x.rub, ['se pasó', 'se pasaron']);
+    puntos('bill', 'Recibos', x => x.bill, ['vencido', 'vencidos']);
+    puntos('card', 'Tarjeta de crédito', x => x.card);
+    const D = semDatos(), u = D && D.W[D.W.length - 1], hoy = u && u.k === D.hoy && u.e === 'actual';
+    if (!D || D.pend.length || hoy) mete('sem', D ? esc(D.c.nombre) : 'Pago semanal', D && D.pend.length || 1, !D ? '¿Llevo la cuenta de tus semanas?' : D.pend.length ? semPend(D.pend.length) : 'Hoy toca', semanasCard());
+    const mv = pendingMoves(), pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
+    mete('moves', 'Por mover', mv.length, money(mv.reduce((a, t) => a + t.amount, 0)) + ' entre bolsillos', movesCard());
+    mete('pend', 'Por confirmar', pend, 'Valores aproximados', pendingCard());
+    puntos('meta', 'Metas', x => !x.rub && !x.bill && !x.card);
+    const n = G.reduce((a, g) => a + g.n, 0);
+    mete('prox', 'Próximos pagos', 0, 'Se registran solos', upcomingCard()); /* solo informa: no suma en la campana */
+    return { G, n, off:todos.length - P.length };
+  } catch (e) { console.warn('por atender', e); return { G:[], n:0, off:0 }; } /* si algo falla aquí, Inicio abre igual */
 }
 const CAMPANA = SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>');
 function atenderBoton(){
@@ -6854,20 +6897,38 @@ function atenderFila(x){
   return '<div class="ase-p"><span class="ase-i" style="color:var(--' + (x.t === 'alerta' ? 'neg' : 'warn') + ')">!</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' + acc +
     '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">Descartar</button></div></div></div>';
 }
+function atenderCarpeta(g, i){
+  const on = ui.aten === g.k, cab = '<span class="fico" aria-hidden="true">' + ATEN_ICO[g.k] + '</span><span class="cta-n">' + g.t + (on ? '' : '<small>' + g.sub + '</small>') + '</span>' + (g.n ? '<b class="aten-c num' + (g.alerta ? ' urge' : '') + '">' + g.n + '</b>' : ''), at = ' data-aten="' + g.k + '" aria-expanded="' + on + '">';
+  return on ? '<section class="folder afol on"><button type="button" class="cta-h"' + at + cab + CHEV + '</button><div class="afol-p">' + g.html + '</div></section>'
+    : '<button type="button" class="folder cta afol k' + (i % 3 + 1) + '"' + at + cab + '</button>';
+}
 function atenderHoja(){
-  const { P, arriba, tarjetas, n, off } = atenderDatos();
-  return '<div class="sheet-h" id="atender"><b id="sheet-title">Por atender</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="aten">' + arriba.join('') +
-    (P.length ? '<section class="card"><div>' + P.map(atenderFila).join('') + '</div></section>' : '') + tarjetas.join('') +
-    (n ? '' : '<div class="empty"><span>Todo al día: no hay nada pendiente.</span></div>') + upcomingCard() +
+  const { G, n, off } = atenderDatos();
+  return '<div class="sheet-h" id="atender"><b id="sheet-title">Por atender</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="aten">' +
+    (n ? '' : '<div class="empty"><span>Todo al día: no hay nada pendiente.</span></div>') + (G.length ? '<div class="ctas-l">' + G.map(atenderCarpeta).join('') + '</div>' : '') +
     (off ? '<button type="button" class="lnk2" data-atvolver>' + plural(off, 'descartado', 'descartados') + ' · Volver a mostrar</button>' : '') + '</div>';
 }
 /* con la bandeja abierta, lo que resuelves o descartas sale de ella sin cerrarla (la llama render) */
 const atenderAlDia = () => { if ($('#atender')) pintarHoja(atenderHoja(), $('#sheet').scrollTop); };
+/* abre o guarda una carpeta: la tocada queda a la misma altura y lo que cambió crece o se recoge, como en Cuentas (animarCaja) */
+function atenderAbrir(k){
+  const cajas = () => new Map([...document.querySelectorAll('#sheet [data-aten]')].map(e => { const el = e.closest('.folder'), c = el.getBoundingClientRect(); return [e.dataset.aten, { el, y:c.top, h:c.height, on:e.getAttribute('aria-expanded') === 'true' }]; }));
+  const antes = cajas(); ui.aten = ui.aten === k ? '' : k; atenderAlDia();
+  const ya = cajas(), z = ya.get(k), t = antes.get(k); if (!z || !t) return;
+  $('#sheet').scrollTop += z.y - Math.max(t.y, 90); /* si no hay a dónde bajar, la hoja se queda donde está */
+  if (SIN_MOV.matches || !z.el.animate) return;
+  for (const [q, c] of ya) { const v = antes.get(q); if (v && v.on !== c.on && c.y >= z.y - 1) animarCaja(c, v); }
+}
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-atender],[data-atvolver],#sheet .aten [data-go]'); if (!b) return;
+  const b = e.target.closest('[data-atender],[data-aten],[data-atvolver],#sheet .aten [data-go]');
+  if (!b) { /* tocar lo que no hace nada guarda la carpeta abierta, como en Cuentas */
+    if (ui.aten && $('#atender') && e.target.closest('#sheet') && !e.target.closest('button, a, input, select, textarea, label, [role="button"], [data-tx]')) atenderAbrir(ui.aten);
+    return; }
   if (b.dataset.go) return closeSheet(); /* va a otra sección: eventos.js hace el cambio */
   e.stopPropagation();
+  if (b.dataset.aten) return atenderAbrir(b.dataset.aten);
   if (b.dataset.atvolver !== undefined) { hoyOffPoner({}); return render(); }
+  const { G } = atenderDatos(); ui.aten = G.length === 1 ? G[0].k : ''; /* con un solo tipo, ya abierta */
   openSheet(atenderHoja());
 }, true);
 
