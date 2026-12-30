@@ -14,6 +14,7 @@ ORDEN = [
     'paleta.js',             # colores y tipos de movimiento
     'iconos.js',             # íconos de línea en lugar de los emojis guardados
     'nucleo.js',             # utilidades, estado y guardado
+    'movimiento.js',         # el resorte de todas las animaciones
     'periodos.js', 'consultas.js',
     'elegir-periodo.js',     # lista de periodos al tocar las fechas de la cabecera
     'inicio.js', 'analisis.js', 'cuentas.js', 'ajustes.js',

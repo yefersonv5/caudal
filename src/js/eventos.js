@@ -74,10 +74,10 @@ function volverListo(){ if (!volverT) return; clearTimeout(volverT); volverT = 0
     if (x0 === null) return; x0 = null; if (!on) return; on = false;
     const m = main(), v = dx / Math.max(1, Date.now() - t0);
     if (dx > window.innerWidth * 0.3 || (v > 0.45 && dx > 40)) {
-      m.style.transition = 'transform .18s ease-out'; m.style.transform = 'translateX(100%)';
+      m.style.transition = 'transform .3s ' + CURVA; m.style.transform = 'translateX(100%)';
       /* la pantalla vuelve a su sitio cuando ya está pintada la anterior (popstate): antes la vieja alcanzaba a asomarse */
-      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 180);
-    } else { m.style.transition = 'transform .2s ease-out'; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 220); }
+      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 220);
+    } else { m.style.transition = 'transform .4s ' + CURVA; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 420); }
   };
   document.addEventListener('touchend', end, { passive:true });
   document.addEventListener('touchcancel', end, { passive:true });

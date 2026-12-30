@@ -141,6 +141,7 @@ d.innerHTML='<b>Caudal no pudo abrir.</b><br>Tus datos siguen en este dispositiv
 
 /* ---------- 2. Base ---------- */
 *{box-sizing:border-box}
+:root{--curva:cubic-bezier(.32,.72,0,1)} /* la misma de movimiento.js (CURVA): sale rápido y frena suave, como iOS */
 /* overscroll-behavior-y: sin el "arrastrar para recargar" de Chrome en Android: la app se sincroniza y se actualiza sola */
 html{background:var(--bg);touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
 body{margin:0;min-height:100vh;overflow-x:clip;overscroll-behavior-y:none;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -186,8 +187,8 @@ input,select,textarea{font:inherit;color:inherit}
 .pnav #plabel:active{opacity:.6}
 /* periodos al tocar las fechas: la misma píldora, desplegada; el que se mira va como la sección elegida de la barra */
 .permenu{position:fixed;inset:0;z-index:19;touch-action:none}
-.per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:24px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra);transform-origin:50% 0;animation:perabre .2s cubic-bezier(.2,.8,.2,1)}
-@keyframes perabre{from{opacity:0;transform:translateY(-8px) scaleY(.85)}}
+.per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:24px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra);transform-origin:50% 0;animation:perabre .32s var(--curva)}
+@keyframes perabre{from{opacity:0;transform:translateY(-6px) scale(.94)}}
 .per{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;padding:0 14px;border-radius:999px;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink)}
 .per small{font-size:11px;font-weight:400;color:var(--muted)}
 .per:active{background:var(--surface-3)}
@@ -195,11 +196,13 @@ input,select,textarea{font:inherit;color:inherit}
 .per[aria-current] small{color:inherit;opacity:.75}
 .per-a{flex:none;padding:8px 14px 3px;font-size:11px;font-weight:500;color:var(--muted)}
 .view{display:flex;flex-direction:column;gap:24px;padding-top:6px}
-.view.navfwd{animation:navfwd .22s ease-out}
-.view.navback{animation:navback .22s ease-out}
-@keyframes navfwd{from{transform:translateX(24px);opacity:.4}}
+.view.llega{animation:llega .34s var(--curva)}
+@keyframes llega{from{opacity:.35;transform:translateY(8px)}} /* no parte de cero: se vería un parpadeo */
+.view.navfwd{animation:navfwd .4s var(--curva)}
+.view.navback{animation:navback .4s var(--curva)}
+@keyframes navfwd{from{transform:translateX(48px);opacity:.3}}
 @keyframes entra{from{opacity:0;transform:translateY(10px)}}
-@keyframes navback{from{transform:translateX(-24px);opacity:.4}}
+@keyframes navback{from{transform:translateX(-48px);opacity:.3}}
 .hello{padding:4px 0 0}
 .hello h1{margin:0;font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
 .hello h1 em{font-style:normal}
@@ -207,16 +210,20 @@ input,select,textarea{font:inherit;color:inherit}
 .hello p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 /* barra inferior: una cápsula que flota sobre el contenido; la sección elegida va en su propia píldora */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 16px max(10px,calc(var(--safe-b) - 12px));pointer-events:none}
-.nav-in{pointer-events:auto;max-width:400px;height:64px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:2px;padding:5px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra)}
-.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:999px;color:var(--muted);transition:color .2s,background-color .2s}
+.nav-in{position:relative;pointer-events:auto;max-width:400px;height:64px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:2px;padding:5px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra)}
+.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:999px;color:var(--muted);transition:color .2s}
 .nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1}
-.nav-in>button[aria-current="page"]{background:var(--elegido);color:var(--bg)}
+.nav-in>button[data-v]{position:relative}
+.nav-in>button[aria-current="page"]{color:var(--bg)}
+/* la píldora de la elegida se desliza de una sección a otra; en Cuentas y Ajustes, que no están en la barra, se desvanece */
+.nav-ind{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 16px) / 4);border-radius:999px;background:var(--elegido);transform:translateX(calc(var(--i,0) * (100% + 2px)));transition:transform .42s var(--curva),opacity .2s}
+.nav-in.sin .nav-ind{opacity:0;transition:opacity .2s}
 .nav-in>button[data-v]:active svg{transform:scale(.9)}
 .fab{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--main);color:var(--on-c);font-weight:600}
 .fab::after{content:"Registrar";font-size:14px}
 /* celular: flota en píldora a la derecha, sobre la barra; al bajar se encoge a un círculo y al subir muestra su nombre */
-body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .25s,transform .15s,opacity .2s,visibility .2s}
-body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .25s,opacity .2s}
+body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .3s var(--curva),transform .3s var(--curva),opacity .2s,visibility .2s}
+body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .3s var(--curva),opacity .2s}
 body.fab-min>.fab{padding:0 15px;gap:0}
 body.fab-min>.fab::after{max-width:0;opacity:0}
 body.lock>.fab{visibility:hidden;opacity:0}
@@ -224,6 +231,10 @@ body.lock>.fab{visibility:hidden;opacity:0}
 @media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden;opacity:0}}
 .fab svg{width:26px;height:26px}
 .fab:active{transform:scale(.94)}
+/* al tocar, los botones ceden un poco y al soltar regresan con suavidad */
+:is(.btn,.pill,.hbtn,.x,button.tile,button.cta,.card.resalta,.ctile,.chip){transition:transform .34s var(--curva)}
+:is(.btn,.pill,.hbtn,.x,.ctile,.chip):active{transform:scale(.96);transition-duration:.1s}
+:is(button.tile,button.cta,.card.resalta):active{transform:scale(.985);transition-duration:.1s}
 /* botones de la cabecera (ojo, Cuentas y Ajustes): un solo estilo; en negro cuando estás en esa sección */
 .hbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--ink)}
 .gear[aria-current="page"]{background:var(--ink);color:var(--bg)}
@@ -268,7 +279,6 @@ body.lock>.fab{visibility:hidden;opacity:0}
 .tile.wide .fico{grid-row:1/3}
 .tile.wide b{margin:0;padding:0;font-size:23px}
 .tile.wide .tgo{top:calc(50% + 1px)}
-button.tile:active{filter:brightness(.94)}
 /* Más: franjas anchas con pestaña, una por sección, montadas como carpetas en un cajón */
 /* nombre a la izquierda y valor a la derecha, sin partir el valor */
 .dato{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:10px 0;border-top:1px solid var(--line);font-size:13px;text-align:left}
@@ -350,7 +360,7 @@ button.tile:active{filter:brightness(.94)}
 .tagp{font-weight:500;color:var(--warn)}
 .tagd{color:var(--muted)}
 .dup{font-size:12px;color:var(--warn)}
-.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 78px);z-index:30;padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px var(--sombra);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .2s}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 78px);z-index:30;padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px var(--sombra);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .42s var(--curva)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .hit{animation:hit 1.8s ease}
 @keyframes hit{0%,40%{background:color-mix(in srgb,var(--main) 18%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--main) 18%,transparent)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
@@ -360,34 +370,23 @@ button.tile:active{filter:brightness(.94)}
 .campana{position:relative;width:44px;height:44px}
 .aten{display:flex;flex-direction:column;gap:12px}
 .aten>.lnk2{align-self:center}
-/* sus carpetas: abierta, el contenido va en un papel del color de la hoja, para que textos y botones se lean igual que siempre */
-.afol .cta-n small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:400;color:var(--muted)}
+/* sus carpetas: una por aviso, con su cifra a la derecha; lo que urge lleva el ícono en naranja */
+.afol .cta-n{white-space:normal;line-height:1.3}
+.afol .cta-n small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;font-weight:400;line-height:1.35;color:var(--muted)}
 .afol .fico svg{width:17px;height:17px}
-.aten-c{flex:none;min-width:26px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--kt) 12%,transparent);font-size:13px;font-weight:600;line-height:26px;text-align:center}
-.aten-c.urge{background:var(--main);color:var(--on-c)}
-.afol.on{--c:var(--main);--kt:var(--on-c);display:flex;flex-direction:column;gap:12px;padding:28px 10px 28px}
-.afol.on:last-child{padding-bottom:10px}
-.cta+.afol.on,.afol.on+.cta{margin-top:-18px}
-.afol.on>.cta-h{padding-inline:4px}
-.afol.on>.cta-h .fico{width:32px;height:32px;background:color-mix(in srgb,var(--on-c) 12%,transparent);color:inherit}
-.afol.on .cta-n{font-size:17px}
-.afol-p{padding:14px;border-radius:16px;background:var(--surface);color:var(--ink)}
-.afol-p>div>.ase-p:first-child{padding-top:0}
-.afol-p>div>.ase-p:last-child{padding-bottom:0}
-.sheet .afol-p>:is(.card,.banner){padding:0;border:0;border-radius:0;background:none}
-.afol-p .card-h:not(:has(button)),.afol-p .card-h>h2{display:none}
-@media (hover:none){.sheet:has(.afol.on){cursor:pointer}}
-/* deslizar a la izquierda para quitar: debajo de la carpeta aparece otra con su misma silueta (.hueco), y debajo de un aviso, su papel */
-.aten{overflow-x:clip}
-.afol-p{overflow:clip}
-.aten .ctas-l,.afol-p>div{position:relative}
-.aten [data-quita],.aten [data-aten]{touch-action:pan-y}
-.hueco{display:flex;align-items:center;justify-content:flex-end;width:100%;overflow:hidden;color:var(--tint);font-size:14px;pointer-events:none}
-.hueco.folder{--c:var(--main);--kt:var(--on-c);color:var(--on-c)}
-.hueco.abierta{--c:var(--hero);align-items:flex-start;padding-top:34px;color:var(--hero-t)}
-.hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transform-origin:100% 50%;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.afol .fico.urge{background:var(--main);color:var(--on-c)}
+/* deslizar: debajo de la carpeta aparece otra con su misma silueta (.hueco), el puesto vacío al quitarla o la naranja al entrar */
+.aten{margin-inline:-18px;padding-inline:18px;overflow-x:clip} /* sale por el borde de la hoja, no por su margen */
+.aten .ctas-l{position:relative}
+.aten [data-quita]{touch-action:pan-y}
+.aten [data-quita]:active,.afol.mueve{transform:none;transition:none} /* sigue al dedo, sin encogerse */
+.afol.mueve{will-change:transform}
+.hueco.folder{--c:var(--surface-3);justify-content:flex-end;overflow:hidden;color:var(--hero);font-size:14px;pointer-events:none}
+.hueco.entra{--c:var(--main);justify-content:flex-start;color:var(--on-c)}
+.hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transform-origin:100% 50%;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.hueco.entra b{transform-origin:0 50%}
 .hueco.ya b{transform:scale(1.12)}
-.afol.tono,.afol.tono .aten-c{transition:color .3s}
+.afol.tono{transition:color .3s}
 .afol.tono::before,.afol.tono::after{transition:background-color .3s}
 .hello.con .btn{flex:none;height:40px}
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
@@ -440,7 +439,6 @@ button.tile:active{filter:brightness(.94)}
 .cqrow.resalta .nm small{font-size:13px;color:inherit;opacity:.85}
 .resalta strong{font-weight:600}
 .resalta .chev{width:20px;height:20px;color:inherit}
-.card.resalta:active{filter:brightness(.94)}
 .cqop{background:var(--surface-2)}
 .dmini{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .dmini b{color:var(--ink);font-weight:600}
@@ -467,7 +465,6 @@ button.tile:active{filter:brightness(.94)}
 .cta .fico{width:32px;height:32px;font-size:15px}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
 button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
-button.cta:active{filter:brightness(.94)}
 /* el iPhone solo avisa de un toque en lo que se ve tocable: con una carpeta abierta, toda la página lo es (para guardarla) */
 @media (hover:none){.app:has(.cta.on,.bfol.on){min-height:100vh;cursor:pointer}}
 .cta.on{flex-direction:column;align-items:stretch;gap:12px;cursor:pointer}
@@ -814,11 +811,12 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 /* fondo oscuro detrás de la hoja */
-.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);opacity:0;transition:opacity .2s}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);opacity:0;transition:opacity .34s ease-out}
 .scrim.on{opacity:1}
 .sheet-out{pointer-events:none} /* copia que baja al cerrar la hoja (closeSheet) */
 /* hoja que sube desde abajo: casi negra */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;max-height:92vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px);margin:0 auto;padding:10px 18px calc(20px + var(--safe-b));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:var(--sheet);border:0;box-shadow:0 -14px 40px var(--sombra);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;max-height:92vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px);margin:0 auto;padding:10px 18px calc(20px + var(--safe-b));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:var(--sheet);border:0;box-shadow:0 -14px 40px var(--sombra);transform:translateY(100%);transition:transform .46s var(--curva)}
+.sheet.crece{box-shadow:0 60vh 0 var(--sheet)}
 .sheet.on{transform:none}
 .sheet .card{background:var(--surface)}
 .grab{width:40px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--brand);opacity:.5}
@@ -861,7 +859,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .sheet .seg.tabs button,.sheet .seg.tabs button[aria-pressed="true"]{position:relative;z-index:1;justify-content:center;height:40px;min-width:0;padding-inline:2px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:clamp(11.5px,3.45vw,14px);font-weight:600;transition:color .2s}
 .sheet .seg.tabs[style*="--n:4"] button{font-size:clamp(10.5px,2.95vw,13px)}
 .sheet .seg.tabs button[aria-pressed="true"]{color:var(--on-tc)}
-.seg-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:999px;background:var(--tc,var(--brand));transform:translateX(calc(var(--i) * 100%));transition:transform .28s cubic-bezier(.2,.8,.2,1),background .2s}
+.seg-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:999px;background:var(--tc,var(--brand));transform:translateX(calc(var(--i) * 100%));transition:transform .42s var(--curva),background .2s}
 .fpage{display:flex;flex-direction:column;gap:18px}
 .sheet[class*="t-"] .ctile[aria-pressed="true"],
 .sheet[class*="t-"] .chip[aria-pressed="true"],
@@ -1223,6 +1221,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .nav-in>button[data-v] svg{width:18px;height:18px}
   .nav-in>button[data-v]:hover{background:var(--surface);color:var(--ink)}
   .nav-in>button[aria-current="page"]{background:var(--ink);color:var(--bg)}
+  .nav-ind{display:none}
   .fab{width:100%;height:44px;margin-bottom:18px;border-radius:var(--r-tile)}
     .fab{gap:8px}
   .fab svg{width:20px;height:20px}
@@ -1238,7 +1237,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .row:hover,.acc:hover,.catrow:hover,.bill-main:hover{background:var(--surface-2)}
   .row,.acc,.catrow{padding-inline:8px;border-radius:var(--r-ctl)}
   /* formularios en un panel a la derecha que deja ver la página */
-  .sheet{top:0;bottom:0;left:auto;right:0;width:min(500px,100vw);height:100vh;max-height:none;padding:20px 26px 28px;border-radius:16px 0 0 16px;border:1px solid var(--line-2);border-right:0;transform:translateX(104%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .sheet{top:0;bottom:0;left:auto;right:0;width:min(500px,100vw);height:100vh;max-height:none;padding:20px 26px 28px;border-radius:16px 0 0 16px;border:1px solid var(--line-2);border-right:0;transform:translateX(104%);transition:transform .42s var(--curva)}
   .grab{display:none}
   .toast{left:auto;right:32px;bottom:32px;transform:translateY(16px)}
   .toast.on{transform:none}
@@ -1250,7 +1249,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb>.hello h1{font-size:28px;line-height:1.2}
   .tb>.hello p{font-size:12.5px}
   /* lo que está bajo la cabecera entra con suavidad al cambiar de pestaña o de vista (vistaEntra, inicio.js) */
-  .entra>:not(.hello){animation:entra .34s cubic-bezier(.2,.8,.2,1) backwards}
+  .entra>:not(.hello){animation:entra .42s var(--curva) backwards}
   .entra>:nth-child(3){animation-delay:.03s}
   .entra>:nth-child(n+4){animation-delay:.06s}
   /* en las filas no: al bajar pasan muchas bajo el mouse y cada desvanecido frenaba la página (medido el 29 dic 2026) */
@@ -1676,6 +1675,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 
 <nav class="nav" aria-label="Secciones">
   <div class="nav-in">
+    <i class="nav-ind" aria-hidden="true"></i>
     <button data-v="inicio" aria-current="page" title="Inicio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M10 15h4"/></svg><span>Inicio</span></button>
     <button data-v="analisis" title="Análisis"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20v-5h3v5M10.5 20V9h3v11M15 20v-8h3v8"/></svg><span>Análisis</span></button>
     <button class="fab" id="fab" aria-label="Registrar movimiento" title="Registrar (N)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1695,7 +1695,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261230033229';
+const BUILD = '20261230050741';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1965,6 +1965,24 @@ function completarEstado(s){ s.inbox = s.inbox || []; s.bills = s.bills || []; s
   return s; }
 function sortTx(s){ s.transactions.sort((a, b) => b.date.localeCompare(a.date) || (b.ts||0) - (a.ts||0)); }
 
+/* Movimiento: el mismo resorte para toda la app, al estilo de iOS. Lo que se suelta con el dedo sigue con la velocidad que traía
+   y frena solo, sin rebotar. Reglas: solo se animan transform y opacity (no piden recalcular la página, así no la frenan), nada
+   hace esperar para seguir tocando, y con "reducir movimiento" no hay animación. En CSS, la curva equivalente es --curva. */
+const SIN_MOV = matchMedia('(prefers-reduced-motion: reduce)');
+const CURVA = 'cubic-bezier(.32,.72,0,1)';
+const puedeMover = el => !SIN_MOV.matches && !!el.animate;
+/* mueve el de de a a (px), con velocidad inicial v (px por ms). o: eje, resp (segundos que tarda en responder), delay, fuera (sale de
+   la vista: termina apenas deja de verse), queda (no vuelve a su sitio al terminar, hasta que se cancele). Los cuadros se calculan antes y los mueve el sistema, no el código */
+function resorte(el, de, a, v = 0, o = {}){
+  if (!puedeMover(el)) return null;
+  const w = 2 * Math.PI / ((o.resp || .38) * 1000), c = de - a, d = v + w * c, K = [], pone = x => ({ transform:'translate' + (o.eje || 'Y') + '(' + x.toFixed(2) + 'px)' });
+  let t = 0; for (let x = de; t < 900; t += 1000 / 60) { x = a + (c + d * t) * Math.exp(-w * t); K.push(pone(x)); if (t > 60 && Math.abs(x - a) < (o.fuera ? 40 : .4)) break; }
+  if (!o.fuera) K.push(pone(a));
+  return el.animate(K, { duration:t, easing:'linear', delay:o.delay || 0, fill:o.queda ? 'both' : 'backwards' });
+}
+/* velocidad al soltar, con los últimos puntos del dedo [[ms, px]]; si se quedó quieto, ninguna */
+const velocidad = (pista, ahora) => { const a = pista[0], z = pista[pista.length - 1]; return a && z[0] > a[0] && ahora - z[0] < 90 ? (z[1] - a[1]) / (z[0] - a[0]) : 0; };
+
 /* Periodos: el mes de Caudal empieza el día elegido o cuando llega el sueldo. */
 /*
    Modo "fijo": del día startDay al día anterior del mes siguiente.
@@ -2161,7 +2179,6 @@ window.addEventListener('resize', perCerrar);
    salte: lo tocado queda a la misma altura. Si su pestaña ya había quedado arriba, fuera de la vista, la deja bajo la cabecera.
    Con debajo (se tocó más abajo y su pestaña no se ve), lo que queda quieto es lo que está debajo de ella.
    Lo que cambió crece o se recoge con suavidad */
-const SIN_MOV = matchMedia('(prefers-reduced-motion: reduce)');
 function renderFijo(attr, id, debajo){
   const cajas = () => new Map([...document.querySelectorAll('[' + attr + ']')].map(e => { const el = e.closest('.folder,.ctag'), r = el.getBoundingClientRect();
     return [e.getAttribute(attr), { el, y:r.top, h:r.height, on:e.getAttribute('aria-expanded') === 'true' }]; }));
@@ -2183,7 +2200,7 @@ document.addEventListener('click', e => {
   renderFijo(cta ? 'data-ctaver' : 'data-budver', id, e.clientY > r.bottom);
 });
 function animarCaja(c, v){
-  const o = { duration:360, easing:'cubic-bezier(.4,0,.2,1)' }, el = c.el, f = v.el.cloneNode(true);
+  const o = { duration:400, easing:CURVA }, el = c.el, f = v.el.cloneNode(true);
   /* encima, cómo se veía antes, que se desvanece */
   f.querySelectorAll('.fantasma').forEach(n => n.remove());
   for (const n of [f, ...f.querySelectorAll('*')]) for (const t of [...n.attributes]) if (/^(data-|id$|aria-)/.test(t.name)) n.removeAttribute(t.name);
@@ -2194,12 +2211,12 @@ function animarCaja(c, v){
   const m = c.on ? el.animate([{ height:v.h + 'px' }, { height:c.h + 'px' }], o) : el.animate([{ paddingBottom:pb + Math.max(0, v.h - c.h) + 'px' }, { paddingBottom:pb + 'px' }], o);
   m.onfinish = m.oncancel = () => { f.remove(); el.classList.remove('moviendo'); };
 }
-/* en computador, lo que hay bajo la cabecera entra con suavidad al cambiar de pestaña, vista, sección de Ajustes o periodo;
+/* lo que hay en pantalla (en computador, lo que va bajo la cabecera) entra con suavidad al cambiar de pestaña, vista, sección de Ajustes o periodo;
    nunca al repintar lo mismo (guardar, filtrar, sincronizar) */
 let vistaPintada = '';
 function vistaEntra(){
   const k = [ui.view, ui.view === 'analisis' ? ui.anv || 'periodo' : '', ui.view === 'ajustes' ? ui.setSec || 'general' : '', enRecibos(), ui.offset].join('|'), nueva = vistaPintada && k !== vistaPintada; vistaPintada = k;
-  if (nueva && isDesk()) $('#main .view').classList.add('entra');
+  if (nueva) $('#main .view').classList.add(isDesk() ? 'entra' : 'llega');
 }
 let diaPintado = ''; /* el día de lo que está en pantalla: si cambia, pull() repinta aunque no haya datos nuevos */
 function render(){
@@ -2212,6 +2229,7 @@ function render(){
   const p = period(ui.offset);
   $('#plabel').textContent = pLabel(p);
   document.querySelectorAll('button[data-v]').forEach(b => b.dataset.v === ui.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  { const n = $('.nav-in'), i = ['inicio', 'analisis', 'asistente', 'plan'].indexOf(ui.view); n.classList.toggle('sin', i < 0); if (i >= 0) n.style.setProperty('--i', i); } /* la píldora de la barra se desliza a la sección elegida */
   $('#pnav').style.visibility = (enRecibos() || ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir' || (ui.view === 'analisis' && ui.anv === 'movs' && isDesk())) ? 'hidden' : 'visible';
   if (ui.view === 'decidir' && !isDesk()) ui.view = 'plan';
   /* en computador cada pestaña tiene su tablero (tablero.js). Una vista que ya no existe (como Personas) abre Inicio */
@@ -3096,9 +3114,9 @@ document.addEventListener('click', e => {
     if (y0 === null) return; const s = sh(), c = sc(); y0 = null;
     if (!drag) return; drag = false;
     const a = track[0], z = track[track.length - 1], v = z && a && z[0] > a[0] ? (z[1] - a[1]) / (z[0] - a[0]) : 0; /* px por ms */
-    s.style.transition = c.style.transition = '';
-    if (dy > 80 || (v > 0.4 && dy > 24)) closeSheet(); /* baja desde donde la soltó el dedo */
-    else s.style.transform = '';
+    c.style.transition = ''; /* sigue desde donde la soltó el dedo y con su velocidad */
+    if (dy > 80 && v > -.25 || (v > 0.4 && dy > 24)) { HOJA_V = Math.max(0, v); closeSheet(); }
+    else { s.style.transform = ''; resorte(s, dy, 0, v); requestAnimationFrame(() => { s.style.transition = ''; }); }
     c.style.opacity = ''; /* después de cerrar: así la sombra sigue aclarándose desde donde iba, sin oscurecerse antes */
   };
   hoja.addEventListener('touchend', end, { passive:true });
@@ -5968,7 +5986,7 @@ function tbAjustar(){
 /* "Ver más" y "Ver menos": la fila se descubre y lo de abajo se corre a la par, desde donde estaba (antes: su alto anterior) */
 function tbCorrer(f, antes){
   const dif = f.offsetHeight - antes; if (!dif || SIN_MOV.matches || !f.animate) return;
-  const o = { duration:340, easing:'cubic-bezier(.2,.8,.2,1)' };
+  const o = { duration:400, easing:CURVA };
   if (dif > 0) f.animate([{ clipPath:'inset(0 0 ' + dif + 'px 0)' }, { clipPath:'inset(0)' }], o);
   for (let n = f.nextElementSibling; n; n = n.nextElementSibling) n.animate([{ transform:'translateY(' + -dif + 'px)' }, { transform:'none' }], o);
 }
@@ -6730,20 +6748,20 @@ function hoyPuntos(){
   if (pl) {
     const R = planReal(pl, p), pr = proyectar(p).por;
     for (const i of pl.items.filter(i => isGastoItem(i) && !isFijo(i))) { const b = itemBudget(pl, i, p), g = R.r[i.id] || 0; if (!b) continue;
-      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, n:i.name, go:'plan' });
-      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, n:i.name, go:'plan' }); }
+      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, n:i.name, go:'plan', sub:'Te pasaste ' + money(g - b), val:Math.round(g / b * 100) + '%' });
+      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, n:i.name, go:'plan', sub:'Podría pasarse: cerraría en unos ' + money(redondo(pr[i.id])), val:Math.round(g / b * 100) + '%' }); }
   }
   for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
-    P.push({ k:'bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : ''), bill:b.id, n:b.name, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
+    P.push({ sub:'Recibo · ' + (c.state === 'vencida' ? 'venció el ' : 'vence el ') + diaMes(c.due), val:(c.real ? '' : '≈ ') + money(c.amount), cat:b.categoryId, k:'bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : ''), bill:b.id, n:b.name, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
     const pk = cardPocket(a), falta = debt - (B[pk] || 0);
-    P.push({ k:'card:' + a.id + ':' + iso(due), card:a.id, n:a.name, t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
+    P.push({ sub:'Se paga el ' + diaMes(due) + (falta > 0 ? ' · te faltan ' + money(falta) : ''), val:money(debt), k:'card:' + a.id + ':' + iso(due), card:a.id, n:a.name, t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
   const mv = pendingMoves(); if (mv.length) P.push({ k:'moves', t:'pendiente', txt:(mv.length === 1 ? 'Tienes 1 traslado' : 'Tienes ' + mv.length + ' traslados') + ' por mover a tus bolsillos (' + money(mv.reduce((a, t) => a + t.amount, 0)) + ').', go:'inicio' });
   const pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
   if (pend) P.push({ k:'pend', t:'pendiente', txt:(pend === 1 ? '1 valor' : pend + ' valores') + ' por confirmar.', go:'inicio' });
-  for (const m of metasList()) { const x = metaState(m); if (x.estado === 'atrasada') P.push({ k:'meta:' + m.name + ':' + p.s, n:m.name, t:'aviso', txt:'Meta <b>' + esc(m.name) + '</b> va atrasada: necesitas ' + money(x.porMes) + ' por mes y vienes aportando ' + money(x.aporte) + '.', go:'plan' }); }
+  for (const m of metasList()) { const x = metaState(m); if (x.estado === 'atrasada') P.push({ sub:'Meta atrasada: necesitas ' + money(x.porMes) + ' por mes', val:Math.round(x.pct * 100) + '%', k:'meta:' + m.name + ':' + p.s, n:m.name, t:'aviso', txt:'Meta <b>' + esc(m.name) + '</b> va atrasada: necesitas ' + money(x.porMes) + ' por mes y vienes aportando ' + money(x.aporte) + '.', go:'plan' }); }
   return P;
 }
 /* plegado (con conversación abierta): una sola línea con cuántos pendientes hay; al tocarla se abre (ui.hoyOpen) */
@@ -6769,11 +6787,11 @@ document.addEventListener('click', e => { if (!e.target.closest('[data-hoytog]')
 const avisoInforma = k => /^(plan|meta):/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
 /* Quita avisos ya vistos. Se guardan en la nube con su fecha y se olvidan a los 60 días, no apenas dejan de aplicar: una
    proyección que sube y baja cerca del tope volvería a avisar lo mismo */
-function quitarAvisos(ks){
+function quitarAvisos(ks, callado){
   const hoy = iso(new Date()), off = {}; if (!ks.length) return;
   for (const [k, v] of Object.entries(IAN.hoyOff || {})) { const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
   for (const k of ks) off[k] = hoy;
-  hoyOffPoner(off); render(); const k = ks[0];
+  hoyOffPoner(off); if ($('#atender')) atenderAlDia(true); else render(); if (callado) return; const k = ks[0];
   toast(ks.every(avisoInforma) ? (ks.length > 1 ? 'Vistos. Vuelvo si hay algo nuevo' : /^plan:/.test(k) && !k.endsWith(':pasado') ? 'Visto. Te aviso de nuevo si te pasas' : 'Visto. No lo repito este periodo')
     : /^prox:/.test(k) ? 'Visto' : ks.every(x => /^(bill|card):/.test(x)) ? (ks.length > 1 ? 'Quitados. Siguen por pagar' : 'Quitado. Sigue por pagar') : 'Quitado de aquí. Nada se borró', 2600);
 }
@@ -6882,10 +6900,9 @@ document.addEventListener('click', e => {
    Reúne lo que antes salía como tarjetas sueltas (recibos, traslados, valores por confirmar, semanas, día de pago) y los
    puntos de Para hoy (hoyPuntos: presupuestos que se pasan, recibos, tarjeta, metas). Sin IA. Lo que quitas se comparte con
    Para hoy y con los demás dispositivos (IAN.hoyOff). En computador sigue la tarjeta Por atender de tablero.js.
-   La hoja es un cajón de carpetas apiladas, como Cuentas y Rubros: una por tipo de pendiente, con cuántos hay y un resumen;
-   al tocarla se abre en su sitio (ui.aten, una a la vez).
-   Deslizar a la izquierda quita un aviso, o la carpeta con todos los suyos (atenderDesliza): solo sale de la vista, no paga,
-   registra ni borra nada, y vuelve si llega algo nuevo. */
+   La hoja es un cajón de carpetas apiladas, como Cuentas y Rubros: cada aviso es una carpeta, sin nada que abrir adentro.
+   Como en iOS, deslizarla a la izquierda la quita (solo sale de la vista: no paga, registra ni borra nada, y vuelve si pasa algo
+   nuevo) y deslizarla a la derecha, o tocarla, lleva a donde se resuelve. */
 const ATEN_ICO = {
   aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
   plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), bill:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
@@ -6893,130 +6910,130 @@ const ATEN_ICO = {
   moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), meta:SI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),
   prox:SI('<path d="M4 12V9a3 3 0 0 1 3-3h13l-3-3M20 12v3a3 3 0 0 1-3 3H4l3 3"/>'),
 };
-/* las carpetas: k, nombre (t), resumen (sub), cuántos (n), si alguno urge (alerta), su contenido (html) y las llaves de sus avisos (q) */
+/* las carpetas: tipo (k), ícono (ico), nombre (t), resumen (sub), cifra (val), llaves de lo que quita (q), a dónde lleva (ir: el
+   mismo atributo que usa ese botón en el resto de la app), con qué palabra (verbo) y si urge (alerta) */
 function atenderDatos(){
   try {
-    const todos = hoyPuntos().filter(x => x.k !== 'moves' && x.k !== 'pend'), P = todos.filter(x => !IAN.hoyOff[x.k]); /* traslados y valores van con su propia tarjeta */
-    let ocultos = 0; const G = [], nombres = l => { const v = l.map(x => partirEmoji(x.n).name); return esc(v.slice(0, 2).join(', ') + (v.length > 2 ? ' y ' + (v.length - 2) + ' más' : '')); };
-    /* si ya quitaste todo lo que tiene una carpeta, no sale; con algo nuevo adentro, vuelve completa */
-    const mete = (k, t, n, sub, html, q, alerta) => { if (!html) return; if (q.every(x => IAN.hoyOff[x])) ocultos += q.length; else G.push({ k, t, n, sub, html, q, alerta:!!alerta }); };
-    const ids = (pre, l) => l.map(x => pre + ':' + x.id);
-    const puntos = (k, t, es, urge) => { const l = P.filter(es).sort((a, b) => (b.t === 'alerta') - (a.t === 'alerta')), u = l.filter(x => x.t === 'alerta').length;
-      if (l.length) mete(k, t, l.length, (u && urge ? plural(u, ...urge) + ' · ' : '') + nombres(l), '<div>' + l.map(atenderFila).join('') + '</div>', l.map(x => x.k), u); };
-    /* un solo aviso a la vez: su título es lo que va en negrita y el resumen, lo que sigue */
-    for (const banner of [iaBanner(), diaPagoBanner(), interesesBanner(), cuadreReminder(), aiNudges()]) { if (!banner) continue;
-      const [, t, sub] = banner.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], n = G.length;
-      mete('aviso', t.replace(/[.:]$/, ''), 1, sub.replace(/<[^>]*>/g, '').trim(), banner, ['av:' + avHash(t.replace(/\d/g, '')) + ':' + period(0).s]); if (G.length > n) break; }
-    mete('inbox', 'Por revisar', (S.inbox || []).length, 'Llegaron desde tus atajos', inboxCard(), ids('in', S.inbox || []));
-    puntos('plan', 'Presupuestos', x => x.rub, ['se pasó', 'se pasaron']);
-    puntos('bill', 'Recibos', x => x.bill, ['vencido', 'vencidos']);
-    puntos('card', 'Tarjeta de crédito', x => x.card);
+    const G = []; let off = 0; const limpio = h => h.replace(/<[^>]*>/g, '').trim();
+    const mete = o => { if (o.q.every(x => IAN.hoyOff[x])) off++; else G.push(o); };
+    for (const b of [iaBanner(), diaPagoBanner(), interesesBanner(), cuadreReminder(), aiNudges()]) { if (!b) continue;
+      const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(dpopen|dpsueldo|cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
+      /* los que ofrecen "Aún no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo. Adelantar el día de pago pide confirmar */
+      mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : /data-dpad=/.test(b) ? 'data-dpadelantar' : 'data-atver="intereses"',
+        q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
+    for (const { id, item:x } of S.inbox || []) mete({ k:'inbox', t:esc(x.note || 'Movimiento'), sub:'Por revisar · llegó de tus atajos', val:x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
+    for (const x of hoyPuntos()) { if (!x.sub) continue; /* traslados y valores van uno por uno, abajo */
+      const k = x.k.split(':')[0], n = partirEmoji(x.n), c = x.cat && cat(x.cat), em = k === 'plan' ? n.emoji : (c && c.emoji) || '•';
+      mete({ k, t:esc(k === 'meta' ? x.n : n.name), ico:em === '•' ? '' : em, sub:esc(x.sub), val:x.val, alerta:x.t === 'alerta', q:[x.k],
+        ...(k === 'plan' ? { verbo:'Ver gastos', ir:'data-pbud="' + esc(x.rub) + '"' } : k === 'bill' ? { verbo:'Ver recibo', ir:'data-bill="' + esc(x.bill) + '"' }
+          : k === 'card' ? { verbo:'Pagar', ir:'data-cardpay="' + esc(x.card) + '"' } : { verbo:'Ver meta', ir:'data-go="plan" data-hasta=".goal"' }) }); }
     const D = semDatos(), u = D && D.W[D.W.length - 1], hoy = u && u.k === D.hoy && u.e === 'actual';
-    if (!D || D.pend.length || hoy) mete('sem', D ? esc(D.c.nombre) : 'Pago semanal', D && D.pend.length || 1, !D ? '¿Llevo la cuenta de tus semanas?' : D.pend.length ? semPend(D.pend.length) : 'Hoy toca', semanasCard(), !D ? ['sem:propuesta'] : [...D.pend.map(w => 'sem:' + w.k), ...(hoy ? ['sem:' + u.k + ':hoy'] : [])]);
-    const mv = pendingMoves(), pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia'), px = upcomingCard();
-    mete('moves', 'Por mover', mv.length, money(mv.reduce((a, t) => a + t.amount, 0)) + ' entre bolsillos', movesCard(), ids('mv', mv));
-    mete('pend', 'Por confirmar', pend.length, 'Valores aproximados', pendingCard(), ids('pe', pend));
-    puntos('meta', 'Metas', x => !x.rub && !x.bill && !x.card);
-    const n = G.reduce((a, g) => a + g.n, 0);
-    mete('prox', 'Próximos pagos', 0, 'Se registran solos', px, ['prox:' + avHash((px.match(/<b>.*?<\/b>/g) || []).join('')) + ':' + period(0).s]); /* solo informa: no suma en la campana */
-    return { G, n, off:todos.length - P.length + ocultos };
+    if (D ? D.pend.length || hoy : semanasCard()) { const w = D && [...D.pend, ...(hoy ? [u] : [])];
+      mete({ k:'sem', t:D ? esc(D.c.nombre) : 'Pago semanal', sub:!D ? '¿Llevo la cuenta de tus semanas?' : D.pend.length ? semPend(D.pend.length) : 'Hoy toca la semana ' + semTxt(u.k), val:D && D.monto ? '≈ ' + money(w.length * D.monto) : '',
+        verbo:!D ? 'Activar' : w.length > 1 ? 'Ver semanas' : 'Ver semana', ir:!D ? 'data-semcfg' : w.length > 1 ? 'data-semver' : 'data-sem="' + w[0].k + '"', q:!D ? ['sem:propuesta'] : w.map(x => 'sem:' + x.k + (x === u && hoy ? ':hoy' : '')) }); }
+    for (const t of pendingMoves()) mete({ k:'moves', t:'De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)), sub:'Por mover · ' + esc((t.note || '').replace(/^Para la tarjeta: /, '') || fmtShort(parseISO(t.date))), val:money(t.amount), verbo:'Mover', ir:'data-atver="' + esc(t.id) + '"', q:['mv:' + t.id] });
+    for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈ ' + money(t.amount), verbo:'Confirmar', ir:'data-txedit="' + esc(t.id) + '"', q:['pe:' + t.id] });
+    G.sort((a, b) => !!b.alerta - !!a.alerta); const n = G.length, px = (upcomingCard().match(/<b>.*?<\/b>/g) || []).map(limpio); /* lo urgente, arriba */
+    if (px.length) mete({ k:'prox', t:'Próximos pagos', sub:px.join(', ') + ' · se registra' + (px.length > 1 ? 'n solos' : ' solo'), verbo:'Ver', ir:'data-go="plan" data-sec="recibos"', q:['prox:' + avHash(px.join()) + ':' + period(0).s] }); /* solo informa: no suma en la campana */
+    return { G, n, off };
   } catch (e) { console.warn('por atender', e); return { G:[], n:0, off:0 }; } /* si algo falla aquí, Inicio abre igual */
 }
 const CAMPANA = SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>');
-function atenderBoton(){
-  const { n } = atenderDatos();
+function atenderBoton({ n } = atenderDatos()){
   return '<button type="button" class="hbtn campana" data-atender aria-label="Por atender: ' + (n ? plural(n, 'pendiente', 'pendientes') : 'nada pendiente') + '">' + CAMPANA + (n ? '<i class="qa-n">' + (n > 9 ? '9+' : n) + '</i>' : '') + '</button>';
 }
-function atenderFila(x){
-  const acc = x.bill ? (x.url ? '<button class="pill solid" data-billgo="' + esc(x.bill) + '">Pagar ↗</button>' : '') + '<button class="pill' + (x.url ? '' : ' solid') + '" data-bill="' + esc(x.bill) + '">Ya lo pagué</button>'
-    : x.rub ? '<button class="pill" data-pbud="' + esc(x.rub) + '">Ver gastos</button>'
-    : x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : x.go ? '<button class="pill" data-go="' + x.go + '">Ver plan</button>' : '';
-  return '<div class="ase-p" data-quita="' + esc(x.k) + '"><span class="ase-i" style="color:var(--' + (x.t === 'alerta' ? 'neg' : 'warn') + ')">!</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' + acc +
-    '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button></div></div></div>';
-}
-function atenderCarpeta(g, i){
-  const on = ui.aten === g.k, cab = '<span class="fico" aria-hidden="true">' + ATEN_ICO[g.k] + '</span><span class="cta-n">' + g.t + (on ? '' : '<small>' + g.sub + '</small>') + '</span>' + (g.n ? '<b class="aten-c num' + (g.alerta ? ' urge' : '') + '">' + g.n + '</b>' : ''), at = ' data-aten="' + g.k + '" aria-expanded="' + on + '">';
-  return on ? '<section class="folder afol on"><button type="button" class="cta-h"' + at + cab + CHEV + '</button><div class="afol-p">' + g.html + '</div></section>'
-    : '<button type="button" class="folder cta afol k' + (i % 3 + 1) + '"' + at + cab + '</button>';
-}
+/* cada carpeta conserva su gris mientras la bandeja está abierta; al quitar una, solo cambia la que quedaría pegada a otra igual */
+let ATEN_K = new Map();
+const atenderTonos = G => G.forEach((g, i) => { const de = j => G[j] && ATEN_K.get(G[j].q[0]), a = de(i - 1), t = de(i); if (!t || t === a) { const r = (a || 0) % 3 + 1; ATEN_K.set(g.q[0], r === de(i + 1) ? 6 - r - (a || r % 3 + 1) : r); } });
+const atenderCarpeta = g => '<button type="button" class="folder cta afol k' + ATEN_K.get(g.q[0]) + '" ' + g.ir + ' data-quita="' + esc(g.q[0]) + '" aria-keyshortcuts="Delete"><span class="fico' + (g.alerta ? ' urge' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : ATEN_ICO[g.k]) + '</span>' +
+  '<span class="cta-n">' + g.t + '<small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>';
+let ATEN = { G:[], n:0 }; /* lo que muestra la bandeja */
 function atenderHoja(){
-  const { G, n, off } = atenderDatos();
+  const { G, n, off } = ATEN = atenderDatos(); atenderTonos(G);
   return '<div class="sheet-h" id="atender"><b id="sheet-title">Por atender</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="aten">' +
     (n ? '' : '<div class="empty"><span>' + (off ? 'Nada nuevo por ver.' : 'Todo al día: no hay nada pendiente.') + '</span></div>') + (G.length ? '<div class="ctas-l">' + G.map(atenderCarpeta).join('') + '</div>' : '') +
     (off ? '<button type="button" class="lnk2" data-atvolver>' + plural(off, 'aviso ya visto', 'avisos ya vistos') + ' · Volver a mostrar</button>' : '') + '</div>';
 }
 /* con la bandeja abierta, lo que resuelves o quitas sale de ella sin cerrarla (la llama render) */
-const atenderAlDia = () => { if ($('#atender')) pintarHoja(atenderHoja(), $('#sheet').scrollTop); };
-/* abre o guarda una carpeta: la tocada queda a la misma altura y lo que cambió crece o se recoge, como en Cuentas (animarCaja) */
-function atenderAbrir(k){
-  const cajas = () => new Map([...document.querySelectorAll('#sheet [data-aten]')].map(e => { const el = e.closest('.folder'), c = el.getBoundingClientRect(); return [e.dataset.aten, { el, y:c.top, h:c.height, on:e.getAttribute('aria-expanded') === 'true' }]; }));
-  const antes = cajas(); ui.aten = ui.aten === k ? '' : k; atenderAlDia();
-  const ya = cajas(), z = ya.get(k), t = antes.get(k); if (!z || !t) return;
-  $('#sheet').scrollTop += z.y - Math.max(t.y, 90); /* si no hay a dónde bajar, la hoja se queda donde está */
-  if (SIN_MOV.matches || !z.el.animate) return;
-  for (const [q, c] of ya) { const v = antes.get(q); if (v && v.on !== c.on && c.y >= z.y - 1) animarCaja(c, v); }
+const atenderAlDia = campana => { if (!$('#atender')) return; pintarHoja(atenderHoja(), $('#sheet').scrollTop);
+  const c = campana && $('.campana'); if (c) c.outerHTML = atenderBoton(ATEN); }; /* al quitar un aviso, de Inicio solo cambia la campana: repintarlo todo frenaba el gesto */
+/* lo que no tiene una hoja propia: un traslado por mover o los intereses del mes. Al resolverlo, regresa a la bandeja */
+function atenderVer(k){
+  const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h" id="atver"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
+  if (!t) return openSheet(cab('Intereses del mes') + '<section class="card">' + interesesBanner() + '</section></div>');
+  openSheet(cab('Por mover') + '<section class="card glow"><span class="label">De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</span><div class="tile-v num">' + money(t.amount) + '</div><span class="tile-s">' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></section>' +
+    '<p class="note" style="padding:0">Haz el traslado en el banco y toca Listo. Si no aplica, Omitir lo quita sin mover plata.</p>' +
+    '<div class="two"><button class="btn" type="button" data-movedone="' + esc(k) + '">Listo</button><button class="btn ghost" type="button" data-movomit="' + esc(k) + '">Omitir</button></div></div>');
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-atender],[data-aten],[data-atvolver],#sheet .aten [data-go]');
-  if (!b) { /* tocar lo que no hace nada guarda la carpeta abierta, como en Cuentas */
-    if (ui.aten && $('#atender') && e.target.closest('#sheet') && !e.target.closest('button, a, input, select, textarea, label, [role="button"], [data-tx]')) atenderAbrir(ui.aten);
-    return; }
-  if (b.dataset.go) return closeSheet(); /* va a otra sección: eventos.js hace el cambio */
+/* en window: va antes que quien abre cada cosa, que cambia la hoja y dejaría la carpeta suelta */
+window.addEventListener('click', e => {
+  const b = e.target.closest('[data-atender],[data-atver],[data-atvolver],#sheet .aten [data-quita]');
+  if (!b) { if ($('#atver') && e.target.closest('[data-movedone],[data-movomit]')) setTimeout(() => openSheet(atenderHoja())); return; }
+  const d = b.dataset;
+  if (d.quita && avisoInforma(d.quita)) setTimeout(() => quitarAvisos([d.quita], true)); /* entrar a un aviso que solo informa ya es haberlo visto */
+  if (d.go) { if (d.hasta) setTimeout(() => { const m = $('#main ' + d.hasta); if (m) m.scrollIntoView({ block:'center' }); }, 60); return closeSheet(); } /* va a otra sección: eventos.js hace el cambio */
+  if (d.quita && !d.atver) return; /* lo abre quien maneja ese botón en el resto de la app */
   e.stopPropagation();
-  if (b.dataset.aten) return atenderAbrir(b.dataset.aten);
-  if (b.dataset.atvolver !== undefined) { hoyOffPoner({}); return render(); }
-  const { G } = atenderDatos(); ui.aten = G.length === 1 ? G[0].k : ''; /* con un solo tipo, ya abierta */
+  if (d.atver) return atenderVer(d.atver);
+  ATEN_K = new Map(); if (d.atvolver !== undefined) { hoyOffPoner({}); return render(); }
   openSheet(atenderHoja());
 }, true);
-/* deslizar a la izquierda, como en iOS: pasada la mitad (o con un gesto rápido) sale; si no, regresa a su sitio. La carpeta
-   sale del cajón y deja ver, en su lugar, otra con la misma silueta; al irse, las de abajo suben y cierran el espacio. Un aviso
-   se corre dentro de su papel. Una carpeta abierta se desliza desde su título, para no quitarla toda al deslizar uno de sus
-   avisos. Solo responde a un gesto claramente de lado, para no estorbar al bajar por la hoja; mientras desliza, la hoja no se
-   arrastra (detalles.js) */
+/* deslizar, como en iOS: pasada la mitad (o con un gesto rápido) sale; si no, regresa a su sitio. La carpeta sale del cajón y deja
+   ver, en su lugar, otra con la misma silueta: a la derecha, en naranja, para entrar; a la izquierda, el puesto vacío, y al irse las
+   de abajo suben y lo cierran. Solo responde a un gesto claramente de lado, para no estorbar al bajar por la hoja; mientras desliza,
+   la hoja no se arrastra (detalles.js) */
 (() => {
-  const hoja = $('#sheet'), LISTO = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', SUAVE = 'cubic-bezier(.3,.7,.2,1)';
-  let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null;
-  const cual = t => { if (!$('#atender') || !t.closest) return null; const f = t.closest('[data-quita]'); if (f) return f; const b = t.closest('[data-aten]'); return b && b.closest('.folder'); };
-  const clave = f => (f.matches('[data-aten]') ? f : f.querySelector('[data-aten]')).dataset.aten, carpetas = () => [...hoja.querySelectorAll('.aten .folder:not(.hueco)')];
-  /* lo que queda debajo: la silueta de la carpeta o, para un aviso, su lugar en el papel */
-  const hueco = (f, texto) => { const h = document.createElement('span'), c = f.matches('.folder'); h.setAttribute('aria-hidden', 'true');
-    h.className = 'hueco' + (c ? ' folder cta' + (f.matches('.on') ? ' abierta' : '') : ''); h.style.height = f.offsetHeight + 'px'; if (texto) h.innerHTML = '<b>' + LISTO + texto + '</b>'; return h; };
-  const mover = v => { el.style.transform = v ? 'translateX(' + v + 'px)' : ''; fondo.classList.toggle('ya', -v > el.offsetWidth * .4); };
-  const quieto = () => { if (fondo) fondo.remove(); if (el) el.style.transform = el.style.transition = el.style.marginTop = ''; el = fondo = null; on = false; };
-  hoja.addEventListener('touchstart', e => { if (on || el) quieto(); if (e.touches.length > 1 || $('.aten .hueco')) return; /* una termina de irse antes de mover otra */
-    el = cual(e.target); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; pista = [[e.timeStamp, x0]]; }, { passive:true });
+  const hoja = $('#sheet'), trazo = d => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+  let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null, lado = 0, vuelta = null, termina = null;
+  const carpetas = () => [...hoja.querySelectorAll('.aten [data-quita]')], dato = f => ATEN.G.find(g => g.q[0] === f.dataset.quita), alto = n => n.getBoundingClientRect().top;
+  const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder cta' + (s > 0 ? ' entra' : '');
+    fondo.innerHTML = '<b>' + (s > 0 ? esc((dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : trazo('M5 12.5l4.5 4.5L19 7.5') + quitarTxt(el.dataset.quita)) + '</b>'; };
+  const mover = v => { el.style.transform = 'translateX(' + v + 'px)'; if (v) poner(Math.sign(v)); fondo.classList.toggle('ya', Math.abs(v) > el.offsetWidth * .4); };
+  const quieto = () => { if (vuelta) { vuelta.onfinish = null; vuelta.cancel(); vuelta = null; } if (fondo) fondo.remove(); if (el) { el.classList.remove('mueve'); el.style.transform = el.style.marginTop = ''; } el = fondo = null; on = false; lado = 0; };
+  hoja.addEventListener('touchstart', e => { if (termina) termina(); if (on || el) quieto(); if (e.touches.length > 1) return; /* no hay que esperar a que una termine de irse para mover otra */
+    el = $('#atender') && e.target.closest('[data-quita]'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; pista = [[e.timeStamp, x0]]; }, { passive:true });
   hoja.addEventListener('touchmove', e => {
     if (!el) return; const t = e.touches[0], dy = t.clientY - y0; dx = t.clientX - x0;
     if (!on) {
-      if (Math.abs(dy) > 6 && Math.abs(dy) * 1.3 >= Math.abs(dx) || dx > 8 || e.touches.length > 1) { el = null; return; }
-      if (dx > -10) return;
-      on = true; x0 -= 10; dx += 10; el.style.transition = 'none'; el.style.marginTop = getComputedStyle(el).marginTop; /* con el hueco delante, no cambia de lugar */
-      fondo = hueco(el, el.dataset.quita ? quitarTxt(el.dataset.quita) : 'Quitar'); fondo.style.position = 'absolute'; fondo.style.top = el.offsetTop + 'px'; fondo.style.marginTop = 0; el.before(fondo);
+      if (Math.abs(dy) > 6 && Math.abs(dy) * 1.3 >= Math.abs(dx) || e.touches.length > 1) { el = null; return; }
+      if (Math.abs(dx) < 10) return;
+      const s = Math.sign(dx); on = true; x0 += s * 10; dx -= s * 10; el.style.marginTop = getComputedStyle(el).marginTop; el.classList.add('mueve'); /* con el hueco delante, no cambia de lugar */
+      fondo = document.createElement('span'); fondo.setAttribute('aria-hidden', 'true'); poner(s);
+      fondo.style.cssText = 'position:absolute;margin-top:0;top:' + el.offsetTop + 'px;height:' + el.offsetHeight + 'px'; el.before(fondo);
     }
-    e.preventDefault(); e.stopPropagation(); mover(Math.min(0, dx)); pista.push([e.timeStamp, t.clientX]); if (pista.length > 5) pista.shift();
+    e.preventDefault(); e.stopPropagation(); mover(dx); pista.push([e.timeStamp, t.clientX]); if (pista.length > 5) pista.shift();
   }, { passive:false, capture:true });
-  /* quita los avisos y cierra su lugar: el hueco se recoge en altura y cada carpeta toma su nuevo gris sin saltos */
-  const cerrar = (f, ks) => {
-    const c = f.closest('.folder'), k = clave(c), i = carpetas().indexOf(c), tono = new Map(carpetas().map(n => [clave(n), n.className])), fila = f !== c ? [...f.parentNode.querySelectorAll('[data-quita]')].indexOf(f) : -1;
-    const deCarpeta = hueco(c), deFila = fila < 0 ? null : hueco(f); if (deFila) deCarpeta.classList.remove('abierta'); /* al irse su último aviso, se cierra la misma carpeta naranja */
-    fondo.remove(); el = fondo = null; quitarAvisos(ks);
-    const F = carpetas(), sigue = F.find(n => clave(n) === k); if (SIN_MOV.matches || !F.length || !deCarpeta.animate) return;
-    let h = deCarpeta, fin = 18; /* 18: lo que se monta una carpeta sobre otra */
-    if (sigue && deFila) { const l = sigue.querySelectorAll('[data-quita]'); h = deFila; fin = 0; if (l[fila]) l[fila].before(h); else l[l.length - 1].after(h); }
-    else if (sigue) return;
-    else { if (F[i]) F[i].before(h); else { F[F.length - 1].after(h); fin = 2; } if (!i) h.style.marginTop = 0; } /* la última tiene 16 menos de relleno */
-    for (const n of F) { const v = tono.get(clave(n)), ya = n.className; if (!v || v === ya || n.matches('.on')) continue; n.className = v; n.offsetWidth; n.classList.add('tono'); n.className = ya + ' tono'; setTimeout(() => n.classList.remove('tono'), 320); }
-    h.animate([{ height:h.style.height, opacity:1 }, { opacity:1, offset:.6 }, { height:fin + 'px', opacity:fin === 18 ? 1 : 0 }], { duration:300, easing:SUAVE, fill:'forwards' }).onfinish = () => h.remove();
+  /* quita el aviso: la carpeta sigue de largo con la velocidad del dedo mientras las demás cierran su lugar. Se pinta de una vez como
+     va a quedar, el hueco conserva el espacio y cada pieza va hasta su nuevo sitio; al final se retira el hueco y nada salta */
+  const quitar = (f, v) => {
+    const F0 = carpetas(), i = F0.indexOf(f), tono = new Map(F0.map(n => [n.dataset.quita, n.className])), g = dato(f), h = fondo, w = f.offsetWidth, d = dx, H = f.offsetHeight, y = alto(hoja), sc = hoja.scrollTop;
+    fondo = el = null; lado = 0; quitarAvisos(g ? g.q : [f.dataset.quita]);
+    const F = carpetas(), caja = hoja.querySelector('.aten .ctas-l'); if (!caja || !puedeMover(hoja)) return;
+    const N = [hoja.querySelector('.sheet-h'), ...F, ...[...caja.parentNode.children].filter(n => n !== caja)], fin = N.map(alto), yf = alto(hoja);
+    h.className = 'hueco folder cta'; h.style.cssText = 'height:' + H + 'px' + (i ? '' : ';margin-top:0'); h.innerHTML = '';
+    if (F[i]) F[i].before(h); else caja.append(h);
+    hoja.scrollTop = sc; const yh = alto(hoja), s = yf - yh, con = N.map(alto);
+    f.removeAttribute('data-quita'); f.disabled = true; f.classList.add('mueve'); f.style.cssText = 'position:absolute;margin:0;top:' + h.offsetTop + 'px;height:' + H + 'px;transform:none'; h.after(f);
+    if (i < F.length) F[i].style.marginTop = '-18px'; /* con la que se va en medio, conserva lo que se monta sobre el hueco */
+    const A = [resorte(hoja, y - yh, s, 0, { queda:true }), ...N.map((n, k) => { const m = fin[k] - con[k] - s; return Math.abs(m) > .5 ? resorte(n, 0, m, 0, { queda:true }) : null; })].filter(Boolean);
+    resorte(f, d, -w - 40, Math.max(-3, Math.min(v, -.6)), { eje:'X', queda:true }); h.animate([{ opacity:1 }, { opacity:0 }], { duration:300, easing:'ease-in', fill:'forwards' });
+    const C = F.map(n => [n, tono.get(n.dataset.quita), n.className]).filter(([, t, ya]) => t && t !== ya); /* si una cambia de gris, lo hace sin saltos */
+    for (const [n, t] of C) n.className = t; caja.offsetWidth; for (const [n, , ya] of C) n.className = ya + ' tono';
+    termina = () => { termina = null; h.remove(); f.remove(); if (F[i]) F[i].style.marginTop = ''; for (const n of F) n.classList.remove('tono'); for (const a of A) { a.onfinish = null; a.cancel(); } };
+    (A.reduce((a, b) => b.effect.getTiming().duration > a.effect.getTiming().duration ? b : a)).onfinish = () => termina && termina();
   };
   const fin = e => {
     if (!on) { el = null; return; }
-    const a = pista[0], z = pista[pista.length - 1], v = a && z[0] > a[0] && e.timeStamp - z[0] < 90 ? (a[1] - z[1]) / (z[0] - a[0]) : 0; /* px por ms al soltar; si el dedo se quedó quieto, ninguna */
-    const w = el.offsetWidth, sale = e.type === 'touchend' && (-dx > w * .4 || (-dx > 36 && v > .25)), f = el, ms = SIN_MOV.matches ? 0 : sale ? 200 : 280;
+    const s = Math.sign(dx), v = velocidad(pista, e.timeStamp), w = el.offsetWidth, d = Math.abs(dx), sale = e.type === 'touchend' && (d > w * .4 && s * v > -.25 || (d > 36 && s * v > .25)), f = el;
     on = false; if (!f.isConnected) return quieto(); /* se repintó a mitad del gesto */
-    f.style.transition = ms ? 'transform ' + ms + 'ms ' + SUAVE : 'none'; mover(sale ? -w - 40 : 0);
-    setTimeout(() => { if (el !== f || on) return; if (sale && f.isConnected) cerrar(f, f.dataset.quita ? [f.dataset.quita] : (atenderDatos().G.find(g => g.k === clave(f)) || { q:[] }).q); else quieto(); }, ms);
+    if (sale && s < 0) return quitar(f, v);
+    const entra = () => { if (el !== f) return; if (f.isConnected) f.click(); if ($('#atender')) quieto(); else { el = fondo = vuelta = null; lado = 0; } };
+    fondo.classList.toggle('ya', sale); f.style.transform = ''; vuelta = resorte(f, dx, sale ? w + 40 : 0, sale ? Math.max(.6, Math.min(v, 3)) : v, { eje:'X', queda:sale });
+    if (sale) return vuelta ? setTimeout(entra, 170) : entra(); /* la hoja a la que entra empieza a salir cuando la carpeta ya se fue */
+    if (vuelta) vuelta.onfinish = quieto; else quieto();
   };
   hoja.addEventListener('touchend', fin, { passive:true }); hoja.addEventListener('touchcancel', fin, { passive:true });
+  document.addEventListener('keydown', e => { const f = (e.key === 'Delete' || e.key === 'Backspace') && $('#atender') && e.target.closest && e.target.closest('.aten [data-quita]'); if (f) { const g = dato(f); if (g) quitarAvisos(g.q); } });
 })();
 
 /* ---------- Tarjeta de crédito: las compras quedan en la tarjeta y se pagan desde un bolsillo ---------- */
@@ -9245,13 +9262,22 @@ document.addEventListener('input', e => { const a = $('#f-saldo'); if (!F || !a 
   a.hidden = true; $('#f-go').textContent = F.id ? 'Guardar cambios' : 'Registrar'; });
 
 /* Hoja de registro: nuevo o editar gasto, ingreso, transferencia o ajuste; gasto dividido. */
-let F = null, LOCKY = 0, SHEET_T = null;
+let F = null, LOCKY = 0, SHEET_T = null, HOJA_V = 0; /* HOJA_V: velocidad del dedo al soltar la hoja para cerrarla */
 function openSheet(html){
   clearTimeout(SHEET_T); /* si otra hoja se cerró hace un instante, su espera ya no puede esconder la sombra de esta */
-  const sh = $('#sheet'), sc = $('#scrim');
-  sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
+  const sh = $('#sheet'), sc = $('#scrim'), otra = !sh.hidden && sh.classList.contains('on') && { t:($('#sheet-title') || {}).textContent, y:sh.getBoundingClientRect().top };
+  sh.className = 'sheet' + (otra ? ' on' : ''); sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
   if (!document.body.classList.contains('lock')) { LOCKY = window.scrollY; document.body.style.top = -LOCKY + 'px'; document.body.classList.add('lock'); }
+  if (otra) return hojaCambia(sh, otra);
   requestAnimationFrame(() => { if (sh.hidden) return; sh.classList.add('on'); sc.classList.add('on'); });
+}
+/* de una hoja a otra: la misma hoja toma su nuevo alto y lo de adentro aparece, sin bajar y volver a subir */
+function hojaCambia(sh, antes){
+  const t = $('#sheet-title'); if (!t || t.textContent === antes.t || !puedeMover(sh)) return; /* la misma hoja, repintada: no se mueve */
+  for (const n of sh.children) if (!n.classList.contains('grab')) n.animate([{ opacity:.25, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { duration:340, easing:CURVA });
+  const d = antes.y - sh.getBoundingClientRect().top; if (isDesk() || Math.abs(d) < 2) return;
+  sh.classList.add('crece'); /* si empieza más arriba, su color sigue por debajo del borde */
+  const a = resorte(sh, d, 0); a.onfinish = a.oncancel = () => sh.classList.remove('crece');
 }
 /* abre la hoja con este contenido o, si ya está abierta, la repinta sin cerrarla;
    con sc (posición) la deja en ese punto, por ejemplo 0 para volver arriba o la de antes para no saltar */
@@ -9268,10 +9294,12 @@ function closeSheet(){
     for (const x of [fx, ...fx.querySelectorAll('*')]) for (const n of x.getAttributeNames()) if (n === 'id' || n === 'name' || n.startsWith('data-')) x.removeAttribute(n);
     fx.classList.add('sheet-out'); fx.setAttribute('aria-hidden', 'true'); fx.inert = true;
     sh.after(fx); fx.scrollTop = y;
-    requestAnimationFrame(() => { fx.style.transform = ''; fx.classList.remove('on'); }); setTimeout(() => fx.remove(), 340);
+    const y0 = new DOMMatrix(getComputedStyle(sh).transform).m42, a = isDesk() ? null : resorte(fx, y0, fx.offsetHeight + 40, Math.min(HOJA_V, 3), { queda:true, fuera:true }); HOJA_V = 0;
+    if (a) a.onfinish = () => fx.remove();
+    else { requestAnimationFrame(() => { fx.style.transform = ''; fx.classList.remove('on'); }); setTimeout(() => fx.remove(), 420); }
   }
   sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sh.style.transform = ''; sc.classList.remove('on');
-  clearTimeout(SHEET_T); SHEET_T = setTimeout(() => { if (sh.hidden) sc.hidden = true; }, 260);
+  clearTimeout(SHEET_T); SHEET_T = setTimeout(() => { if (sh.hidden) sc.hidden = true; }, 360);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
   F = null; SM = null; BF = null; MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; MOV_ATRAS = []; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
 }
@@ -9449,16 +9477,15 @@ function cambiarTipo(tipo){
     if (x0 === null) return; x0 = null; if (!on) return; on = false;
     const i = idx(), w = pg().offsetWidth || window.innerWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
     const j = (Math.abs(dx) > w * 0.25 || (v > 0.4 && Math.abs(dx) > 40)) ? i + (dx < 0 ? 1 : -1) : i;
-    const p = pg(), n = ind(); p.style.transition = 'transform .16s ease-in, opacity .16s'; n.style.transition = '';
-    if (j === i || j < 0 || j >= PAG.length) { p.style.transform = ''; p.style.opacity = ''; n.parentNode.style.setProperty('--i', String(i)); return; }
+    const p = pg(), n = ind(); p.style.transition = 'transform .16s ease-out, opacity .16s'; n.style.transition = '';
+    if (j === i || j < 0 || j >= PAG.length) { p.style.transition = 'transform .4s ' + CURVA + ', opacity .2s'; p.style.transform = ''; p.style.opacity = ''; n.parentNode.style.setProperty('--i', String(i)); return; }
     n.parentNode.style.setProperty('--i', String(j));
     p.style.transform = 'translateX(' + (dx < 0 ? -w : w) * .6 + 'px)'; p.style.opacity = '0';
     setTimeout(() => {
       cambiarTipo(PAG[j]);
       const q = pg(); if (!q) return; /* la nueva página entra desde el lado contrario */
-      q.style.transition = 'none'; q.style.transform = 'translateX(' + (dx < 0 ? w : -w) * .35 + 'px)'; q.style.opacity = '0';
-      requestAnimationFrame(() => requestAnimationFrame(() => { q.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s'; q.style.transform = ''; q.style.opacity = ''; }));
-    }, 150);
+      if (puedeMover(q)) { resorte(q, (dx < 0 ? w : -w) * .35, 0, 0, { eje:'X' }); q.animate([{ opacity:0 }, { opacity:1 }], { duration:220, easing:'ease-out' }); }
+    }, 140);
   };
   hoja.addEventListener('touchend', end, { passive:true });
   hoja.addEventListener('touchcancel', end, { passive:true });
@@ -10101,10 +10128,10 @@ function volverListo(){ if (!volverT) return; clearTimeout(volverT); volverT = 0
     if (x0 === null) return; x0 = null; if (!on) return; on = false;
     const m = main(), v = dx / Math.max(1, Date.now() - t0);
     if (dx > window.innerWidth * 0.3 || (v > 0.45 && dx > 40)) {
-      m.style.transition = 'transform .18s ease-out'; m.style.transform = 'translateX(100%)';
+      m.style.transition = 'transform .3s ' + CURVA; m.style.transform = 'translateX(100%)';
       /* la pantalla vuelve a su sitio cuando ya está pintada la anterior (popstate): antes la vieja alcanzaba a asomarse */
-      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 180);
-    } else { m.style.transition = 'transform .2s ease-out'; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 220); }
+      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 220);
+    } else { m.style.transition = 'transform .4s ' + CURVA; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 420); }
   };
   document.addEventListener('touchend', end, { passive:true });
   document.addEventListener('touchcancel', end, { passive:true });
