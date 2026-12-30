@@ -57,7 +57,7 @@ function excGuardar(t, grp, keep){
   if (card) x.fund = pl.surplus;
   if (t.pending) x.pending = true;
   keep.add(x.id);
-  const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x);
+  ponTx(x);
   syncFund(x);
 }
 document.addEventListener('click', e => {

@@ -22,12 +22,16 @@ ORDEN = [
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',
     'semanas.js',            # la cuenta de un pago semanal: pendientes, dadas y no necesarias
     'recibos.js', 'categorias.js', 'teclado.js',
-    'plan.js', 'reacomodar.js',
+    'plan.js',               # el plan del mes: cálculos y la sección Plan
+    'planes.js',             # Mis planes, editar planes y rubros
+    'presupuestos.js',       # carpetas de cada rubro y aviso al registrar
+    'sobrante.js',           # repartir lo que sobró del periodo
+    'reacomodar.js',
     'rueda.js',              # el medio círculo de Cómo va el mes: se desliza para ver el avance de cada presupuesto
     'proyeccion.js',         # cómo cerraría el periodo y qué rubros cuidar
     'decidir.js',            # acomodar los planes en computador
     'tablero.js',            # las pestañas en computador: misma cuadrícula para todas
-    'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'atender.js', 'tarjeta.js', 'cotejo.js', 'excedentes.js', 'deudas.js', 'mes.js', 'diapago.js', 'alcanza.js', 'intereses.js', 'aprendizaje.js', 'avisos.js', 'nube.js', 'clave.js',
+    'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'voz.js', 'metas.js', 'atender.js', 'tarjeta.js', 'cotejo.js', 'excedentes.js', 'deudas.js', 'compartir.js', 'mes.js', 'diapago.js', 'alcanza.js', 'intereses.js', 'aprendizaje.js', 'avisos.js', 'nube.js', 'clave.js',
     'saldos.js',             # aviso cuando una cuenta quedaría en negativo
     'registro.js',
     'detalle-mov.js',        # la información de un movimiento, antes de editarlo

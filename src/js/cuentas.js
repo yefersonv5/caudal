@@ -35,7 +35,7 @@ function cuentasElegibles(b, incluir){
 }
 
 /* ----- disponible: qué cuentas suman -----
-   Por defecto, igual que dispTotal: todas las visibles menos las apartadas (las tarjetas y Por pagar restan).
+   Por defecto, todas las visibles menos las apartadas (las tarjetas y Por pagar restan).
    Marcar o desmarcar es para jugar con el total: se guarda solo en este celular y no cambia ninguna cuenta. */
 const DSEL = 'caudal.dispSel';
 const dispSel = () => { try { return JSON.parse(localStorage.getItem(DSEL) || '{}') || {}; } catch (_) { return {}; } };

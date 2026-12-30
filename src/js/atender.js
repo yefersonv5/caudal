@@ -19,7 +19,7 @@ function atenderDatos(){
   try {
     const G = [], V = []; /* V: los que ya quitaste y siguen vigentes */ const limpio = h => h.replace(/<[^>]*>/g, '').trim();
     const mete = o => { (o.q.every(x => IAN.hoyOff[x]) ? V : G).push(o); };
-    for (const b of [iaBanner(), diaPagoBanner(), interesesBanner(), cuadreReminder(), aiNudges()]) { if (!b) continue;
+    for (const b of [iaBanner(), diaPagoBanner(), interesesBanner(), aiNudges()]) { if (!b) continue;
       const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(dpopen|dpsueldo|cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
       /* los que ofrecen "Aún no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo. Adelantar el día de pago pide confirmar */
       mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : /data-dpad=/.test(b) ? 'data-dpadelantar' : 'data-atver="intereses"',

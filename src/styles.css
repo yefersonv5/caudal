@@ -56,7 +56,6 @@
   --out:var(--tint);
   --move:var(--muted);
   --que:var(--ink);
-  --adjust:var(--muted);
   --warn:var(--tint);
   --alert:var(--tint);
   --pos:var(--in);
@@ -370,8 +369,7 @@ body.lock>.fab{visibility:hidden;opacity:0}
 .busca{display:flex;align-items:center;height:46px;border-radius:999px;background:var(--surface-3)}
 /* caja de escribir del chat */
 .ask{display:flex;align-items:center;gap:10px}
-.ask-in{flex:1;min-width:0;border-radius:14px;background:var(--surface-3);border:0}
-.ask-in{height:48px;padding-inline:16px;color:var(--ink);outline:none;background:var(--surface-2)}
+.ask-in{flex:1;min-width:0;height:48px;padding-inline:16px;border:0;border-radius:14px;background:var(--surface-2);color:var(--ink);outline:none}
 .ask-in:focus{box-shadow:inset 0 0 0 1.5px var(--main)}
 .ask-ic{width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--main);color:var(--on-c)}
 .fold{padding:0 16px;border-radius:var(--r-tile);background:var(--surface-2)}
@@ -512,7 +510,7 @@ button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
 .dayh{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0}
 .dayh .d,.dayh .n{font-size:11.5px;color:var(--muted)}
 .row{display:flex;align-items:center;gap:13px;width:100%;padding-block:9px;text-align:left}
-.ico{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:var(--bola);color:var(--ink)}
+.ico{position:relative;flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:var(--bola);color:var(--ink)}
 .rmain{flex:1;min-width:0;display:flex;flex-direction:column}
 .rmain b,.rmain span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rmain b{font-size:13.5px;font-weight:500}
@@ -568,7 +566,6 @@ button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
 .goal-h span{font-weight:600;color:var(--muted)}
 .goal-s{font-size:12px;color:var(--muted)}
 /* insignia de repetir en el círculo: lo registró un pago programado */
-.ico{position:relative}
 /* color por tipo en las listas: el círculo de un ingreso va lleno, el de una transferencia en gris y el de un gasto apenas teñido */
 .ico:is(.t-ingreso,.t-transferencia){background:var(--tc);color:var(--on-tc)}
 .ico.t-gasto{background:color-mix(in srgb,var(--tc) 13%,var(--bola));color:var(--tct)}
@@ -650,12 +647,6 @@ button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
 .legend i{display:inline-block;width:14px;border-top:2px solid}
 .legend i.dash{border-top-style:dashed}
 .legend i.box{width:9px;height:9px;border:0;border-radius:50%}
-/* Cómo vas: cada valor del periodo en su recuadro */
-.circ-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-inline:-4px}
-.circ-l button{display:flex;flex-direction:column;min-width:0;padding:10px 6px 9px;border-radius:16px;background:var(--surface-2);text-align:center}
-.circ-l span{font-size:12px;font-weight:500;color:var(--muted)}
-.circ-l b{font-size:clamp(11px,3.4vw,14px);font-weight:600;letter-spacing:-.01em;white-space:nowrap}
-.circ-l small{font-size:11px;color:var(--muted)}
 .note b{color:var(--ink);font-weight:600}
 .subbar{position:relative;display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding:11px 14px;overflow:hidden;border-radius:var(--r-ctl);background:var(--surface-2);font-size:13px;text-align:left}
 .subbar i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--main) 20%,transparent)}
@@ -942,7 +933,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .ase-a .pill{height:30px}
 /* vista Asistente: la conversación crece con la página y la caja de escribir queda fija sobre la barra.
    clip y no hidden: con hidden la tarjeta se vuelve el marco del sticky y la caja quedaba a mitad de la conversación */
-.askfix{position:sticky;bottom:calc(var(--nav-h) + var(--safe-b) + 16px);z-index:2;margin-top:4px;padding:6px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line-2);box-shadow:0 8px 24px var(--sombra)}
+.askfix{position:sticky;bottom:calc(var(--nav-h) + var(--safe-b) + 16px);z-index:2;margin-top:4px;padding:6px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 8px 24px var(--sombra)}
 .inf{white-space:normal;margin-top:10px;padding:12px;border-radius:var(--r-tile);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .inf-t{font-family:var(--font-d);font-size:14px;font-weight:600}
 .inf-ley{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted)}
@@ -1142,7 +1133,6 @@ html.pinon,html.pinon body{overflow:hidden}
 .hoy-h{width:100%;text-align:left}
 .hoy-h .aside{margin-left:auto}
 .hoy-h .chev{transition:transform .2s}
-.askfix{background:var(--surface-2)}
 .askfix .ask-in{background:transparent}
 .chatv .pill{background:var(--surface-3)}
 .chatv .pill[aria-pressed="true"]{background:var(--ink)}
@@ -1152,8 +1142,7 @@ html.pinon,html.pinon body{overflow:hidden}
 .ai-t{white-space:pre-wrap}
 .msg.ai.muted{color:var(--muted)}
 .msg.ai .tts{align-self:flex-start;margin-top:0}
-.msg.ai .inf{margin-top:0;padding:16px;border:0}
-.msg.ai .inf{background:var(--surface-2)}
+.msg.ai .inf{margin-top:0;padding:16px;border:0;background:var(--surface-2)}
 .turno-b .inf{background:var(--surface-3)}
 .msg.reg{align-self:stretch;max-width:none;padding:14px 16px;border-radius:var(--r-tile);background:var(--surface-2)}
 /* Apariencia: tres opciones con vista previa del teléfono */

@@ -63,9 +63,8 @@ function vDecidir(){
         (esBorrador(v) ? '<button type="button" class="dc-x" data-dcborrar="' + esc(v.id) + '" aria-label="Eliminar ' + esc(v.name || 'borrador') + '" title="Eliminar">✕</button>' : '') + '</span>'; }).join('') +
     '<button type="button" data-dcnuevo>+ Nuevo borrador</button></div>';
   let filas = '';
-  for (const [k, col] of CLS.concat([['_otros', PAL.gris]])) {
-    const its = pl.items.filter(i => k === '_otros' ? !CLS.some(c => c[0] === i.cls) : i.cls === k); if (!its.length) continue;
-    filas += '<div class="pgroup"><i style="background:' + col + '"></i>' + (k === '_otros' ? 'Otros' : k) + '<span class="num" data-dcg="' + esc(k) + '"></span></div>' + its.map(i => dcFila(d, i, h, act)).join('');
+  for (const { k, nombre, col, its } of rubrosPorClase(pl)) {
+    filas += '<div class="pgroup"><i style="background:' + col + '"></i>' + nombre + '<span class="num" data-dcg="' + esc(k) + '"></span></div>' + its.map(i => dcFila(d, i, h, act)).join('');
   }
   const quitados = act && act !== pl ? act.items.filter(o => !pl.items.some(i => i.name === o.name)) : [];
   return head + tabs + '<div class="tiles tb-k" id="dc-kpi">' + dcIngreso(d) + '</div><div class="dc-main"><section class="card dc-rub" id="dc-rub"><div class="card-h"><h2>Rubros</h2>' +
@@ -105,7 +104,7 @@ function dcRefresh(){
       c.setAttribute('aria-label', 'Candado de ' + partirEmoji(i.name).name); }
     row.querySelector('[data-dcd]').textContent = dif ? money(dif, true) : '';
   }
-  document.querySelectorAll('[data-dcg]').forEach(el => { const k = el.dataset.dcg; el.textContent = money(de(i => k === '_otros' ? !CLS.some(c => c[0] === i.cls) : i.cls === k, d.amt)); });
+  document.querySelectorAll('[data-dcg]').forEach(el => { const k = el.dataset.dcg; el.textContent = money(de(i => esDeClase(i, k), d.amt)); });
   /* arriba, la cuenta completa: ingreso − ahorro − presupuestos = por repartir, frente al plan que usas */
   const act = DH.act, usa = f => act ? act.items.filter(f).reduce((a, i) => a + (i.amount || 0), 0) : 0, gas = de(ga, d.amt), aho = de(dcAhorro, d.amt), libre = dcLibre(d);
   const cmp = x => !x ? 'igual al plan que usas' : (x > 0 ? '↑ ' : '↓ ') + money(Math.abs(x)) + ' frente al que usas', pct = v => d.inc ? pctDe(v, d.inc) + '% · ' : '';
