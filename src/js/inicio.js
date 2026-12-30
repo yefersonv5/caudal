@@ -3,7 +3,6 @@
    salte: lo tocado queda a la misma altura. Si su pestaña ya había quedado arriba, fuera de la vista, la deja bajo la cabecera.
    Con debajo (se tocó más abajo y su pestaña no se ve), lo que queda quieto es lo que está debajo de ella.
    Lo que cambió crece o se recoge con suavidad */
-const SIN_MOV = matchMedia('(prefers-reduced-motion: reduce)');
 function renderFijo(attr, id, debajo){
   const cajas = () => new Map([...document.querySelectorAll('[' + attr + ']')].map(e => { const el = e.closest('.folder,.ctag'), r = el.getBoundingClientRect();
     return [e.getAttribute(attr), { el, y:r.top, h:r.height, on:e.getAttribute('aria-expanded') === 'true' }]; }));
@@ -15,7 +14,7 @@ function renderFijo(attr, id, debajo){
   /* una que se guarda arriba de la tocada cambia de una vez: animarla empujaría la pantalla */
   for (const [k, c] of ya) { const v = antes.get(k); if (v && v.on !== c.on && c.y >= z.y - 1) animarCaja(c, v); }
 }
-/* la carpeta abierta (de Cuentas o de Tus presupuestos) se guarda al tocar cualquier parte de la página que no haga algo:
+/* la carpeta abierta (de Cuentas o de Rubros, en Plan) se guarda al tocar cualquier parte de la página que no haga algo:
    dentro o fuera de ella. Los botones, campos y gráficas siguen con lo suyo */
 document.addEventListener('click', e => {
   const b = document.querySelector('.cta.on [data-ctaver], .bfol.on [data-budver]');
@@ -25,7 +24,7 @@ document.addEventListener('click', e => {
   renderFijo(cta ? 'data-ctaver' : 'data-budver', id, e.clientY > r.bottom);
 });
 function animarCaja(c, v){
-  const o = { duration:360, easing:'cubic-bezier(.4,0,.2,1)' }, el = c.el, f = v.el.cloneNode(true);
+  const o = { duration:400, easing:CURVA }, el = c.el, f = v.el.cloneNode(true);
   /* encima, cómo se veía antes, que se desvanece */
   f.querySelectorAll('.fantasma').forEach(n => n.remove());
   for (const n of [f, ...f.querySelectorAll('*')]) for (const t of [...n.attributes]) if (/^(data-|id$|aria-)/.test(t.name)) n.removeAttribute(t.name);
@@ -36,12 +35,12 @@ function animarCaja(c, v){
   const m = c.on ? el.animate([{ height:v.h + 'px' }, { height:c.h + 'px' }], o) : el.animate([{ paddingBottom:pb + Math.max(0, v.h - c.h) + 'px' }, { paddingBottom:pb + 'px' }], o);
   m.onfinish = m.oncancel = () => { f.remove(); el.classList.remove('moviendo'); };
 }
-/* en computador, lo que hay bajo la cabecera entra con suavidad al cambiar de pestaña, vista, sección de Ajustes o periodo;
+/* lo que hay en pantalla (en computador, lo que va bajo la cabecera) entra con suavidad al cambiar de pestaña, vista, sección de Ajustes o periodo;
    nunca al repintar lo mismo (guardar, filtrar, sincronizar) */
 let vistaPintada = '';
 function vistaEntra(){
-  const k = [ui.view, ui.view === 'analisis' ? ui.anv || 'periodo' : '', ui.view === 'ajustes' ? ui.setSec || 'general' : '', ui.offset].join('|'), nueva = vistaPintada && k !== vistaPintada; vistaPintada = k;
-  if (nueva && isDesk()) $('#main .view').classList.add('entra');
+  const k = [ui.view, ui.view === 'analisis' ? ui.anv || 'periodo' : '', ui.view === 'ajustes' ? ui.setSec || 'general' : '', enRecibos(), ui.offset].join('|'), nueva = vistaPintada && k !== vistaPintada; vistaPintada = k;
+  if (nueva) $('#main .view').classList.add(isDesk() ? 'entra' : 'llega');
 }
 let diaPintado = ''; /* el día de lo que está en pantalla: si cambia, pull() repinta aunque no haya datos nuevos */
 function render(){
@@ -54,15 +53,16 @@ function render(){
   const p = period(ui.offset);
   $('#plabel').textContent = pLabel(p);
   document.querySelectorAll('button[data-v]').forEach(b => b.dataset.v === ui.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('#pnav').style.visibility = (ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir' || (ui.view === 'analisis' && ui.anv === 'movs' && isDesk())) ? 'hidden' : 'visible';
+  { const n = $('.nav-in'), i = ['inicio', 'analisis', 'asistente', 'plan'].indexOf(ui.view); n.classList.toggle('sin', i < 0); if (i >= 0) n.style.setProperty('--i', i); } /* la píldora de la barra se desliza a la sección elegida */
+  $('#pnav').style.visibility = (enRecibos() || ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir' || (ui.view === 'analisis' && ui.anv === 'movs' && isDesk())) ? 'hidden' : 'visible';
   if (ui.view === 'decidir' && !isDesk()) ui.view = 'plan';
   /* en computador cada pestaña tiene su tablero (tablero.js). Una vista que ya no existe (como Personas) abre Inicio */
   const VISTAS = { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, decidir:vDecidir, cuentas:vCuentas, ajustes:vAjustes, ...(isDesk() ? TABLERO : {}) };
   if (!VISTAS[ui.view]) ui.view = 'inicio';
   tipHide();
-  $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + VISTAS[ui.view](p) + '</div>';
+  $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + (enRecibos() ? vRecibos() : VISTAS[ui.view](p)) + '</div>';
   if (ui.view === 'decidir') dcRefresh();
-  tbAjustar(); vistaEntra();
+  tbAjustar(); vistaEntra(); atenderAlDia();
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
@@ -120,24 +120,21 @@ function cuentasMini(p, n){
 }
 function vInicio(p){
   const today = iso(new Date());
-  const head = '<div class="hello"><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  const head = '<div class="hello con"><div><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' + atenderBoton() + '</div>';
   let out = '';
   const demo = offlineBanner() + (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>');
-  out += inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || aiNudges());
-  const notices = out; out = '';
   const hero = mesCard(p) + alcanzaFila() + deudasInicio(p); /* las deudas van justo después del saldo */
-  const bud = budCard(p), ases = '', bills = semanasCard() + billsCard() + upcomingCard();
-
-  const accs = cuentasMini(p, 4);
+  /* Inicio va ligero: cómo voy, si me alcanza y lo último. Los avisos van en la campana (atender.js), los presupuestos en la rueda y las cuentas en su sección */
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
   const f = ui.txf || 'todos';
   out += '<section class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
-    '<div class="busca"><button type="button" class="busca-t" data-buscar>' + LUPA + '<span>Buscar por nota, categoría o cuenta</span></button></div><div class="pills tipos">' + filtroTipos('data-txf', 'todos', f) + '</div>';
-  if (f !== 'todos') txs = txs.filter(t => t.type === f);
+    '<div class="busca"><button type="button" class="busca-t" data-buscar>' + LUPA + '<span>Buscar por nota, categoría o cuenta</span></button></div>';
+  /* el filtro por tipo solo llega desde el detalle de Entró o Salió */
+  if (f !== 'todos') { txs = txs.filter(t => t.type === f); out += '<div class="filter">Solo ' + { gasto:'gastos', ingreso:'ingresos', transferencia:'transferencias' }[f] + '<button data-txf="todos" aria-label="Quitar filtro">✕</button></div>'; }
   if (ui.accFilter) { const a = accById(ui.accFilter); txs = txs.filter(t => t.accountId === ui.accFilter || t.toAccountId === ui.accFilter);
     out += '<div class="filter">Solo ' + esc(a ? a.name : 'cuenta') + '<button data-clearf aria-label="Quitar filtro">✕</button></div>'; }
-  const totalTx = txs.length, cut = !ui.allTx && totalTx > 10;
-  if (cut) txs = txs.slice(0, 10);
+  const totalTx = txs.length, cut = !ui.allTx && totalTx > 5;
+  if (cut) txs = txs.slice(0, 5);
   if (!txs.length) out += '<div class="empty"><span>No hay movimientos aquí.</span><button class="btn sm ghost" data-add>Registrar uno</button></div>';
   const days = {};
   for (const t of txs) (days[t.date] = days[t.date] || []).push(t);
@@ -150,8 +147,8 @@ function vInicio(p){
   }
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
-  else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head + smartPill() + demo + mesTiles(p) + hero + notices + bills + bud + ases + accs + out + '</section>';
+  else if (ui.allTx && totalTx > 5) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
+  return head + smartPill() + demo + mesTiles(p) + hero + out + '</section>';
 }
 
 /* ---------- movimientos en tabla (computador) ---------- */

@@ -18,12 +18,19 @@ try { if (localStorage.getItem('caudal.priv') === '1') document.body.classList.a
 new MutationObserver(ms => { if (!privOn()) return; for (const m of ms) { if (m.type === 'characterData') maskNode(m.target.parentNode); else m.addedNodes.forEach(n => maskNode(n.nodeType === 3 ? n.parentNode : n)); } })
   .observe(document.body, { childList:true, subtree:true, characterData:true });
 document.addEventListener('click', e => { const b = e.target.closest('#eyebtn'); if (!b) return; e.stopPropagation(); const on = !privOn(); document.body.classList.toggle('priv', on); try { localStorage.setItem('caudal.priv', on ? '1' : '0'); } catch (_) {} eyeSync(); render(); if (on) maskNode(document.body); const sh = document.getElementById('sheet'); if (!on && sh && !sh.hidden) closeSheet(); }, true);
+/* Empezar de cero (Ajustes › Datos): quita los datos de este navegador, no los de la nube. Con clave activa, siempre la pide antes */
+function borrarTodo(){
+  try { localStorage.removeItem(KEY); } catch (_) {}
+  S = makeDemo(); ui = { ...ui, resetArm:false, offset:0, accFilter:null }; go('inicio'); toast('Datos borrados');
+}
 function go(v, sec){
   const from = ui.view; if (v !== from) { ui.bud = ui.cta = ''; ruedaCero(); } /* cada sección abre con sus carpetas guardadas */
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  ui.view = v; ui.resetArm = false; render(); window.scrollTo({ top:0 });
+  if (v === 'plan') ui.plv = sec || ''; /* Plan abre en Presupuestos, salvo que se pidan los recibos (planVistas) */
+  ui.view = v; ui.resetArm = false; if (v !== 'inicio' && (ATEN_VUELVE || $('#atender'))) closeSheet(); /* desde Por atender a otra sección */
+  render(); window.scrollTo({ top:0 });
 }
 /* ---------- volver con el gesto del celular ----------
    Ajustes y sus secciones se apilan en el historial del navegador: el gesto de volver (o el botón atrás
@@ -68,10 +75,10 @@ function volverListo(){ if (!volverT) return; clearTimeout(volverT); volverT = 0
     if (x0 === null) return; x0 = null; if (!on) return; on = false;
     const m = main(), v = dx / Math.max(1, Date.now() - t0);
     if (dx > window.innerWidth * 0.3 || (v > 0.45 && dx > 40)) {
-      m.style.transition = 'transform .18s ease-out'; m.style.transform = 'translateX(100%)';
+      m.style.transition = 'transform .3s ' + CURVA; m.style.transform = 'translateX(100%)';
       /* la pantalla vuelve a su sitio cuando ya está pintada la anterior (popstate): antes la vieja alcanzaba a asomarse */
-      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 180);
-    } else { m.style.transition = 'transform .2s ease-out'; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 220); }
+      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 220);
+    } else { m.style.transition = 'transform .4s ' + CURVA; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 420); }
   };
   document.addEventListener('touchend', end, { passive:true });
   document.addEventListener('touchcancel', end, { passive:true });
@@ -82,7 +89,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button,[data-close]'); if (!el) return;
   const d = el.dataset;
   if ((el.closest('.nav-in') || el.classList.contains('gear')) && d.v) {
-    ui.bud = ui.cta = ''; ui.budAll = false; ruedaCero(); /* tocar una sección en el menú la muestra desde arriba y con sus carpetas guardadas */
+    ui.bud = ui.cta = ''; ruedaCero(); if (!isDesk()) { ui.allTx = false; ui.txf = ''; } /* tocar una sección en el menú la muestra desde arriba y con sus carpetas guardadas */
     return go(d.v); }
   if (el.id === 'fab' || d.add !== undefined) return txForm(null, d.add);
   if (el.id === 'prev') { ui.offset--; return render(); }
@@ -99,7 +106,8 @@ document.addEventListener('click', e => {
   if (el.id === 'copyjson') { const txt = JSON.stringify(S);
     navigator.clipboard.writeText(txt).then(() => toast('Respaldo copiado'), () => { $('#impmsg').textContent = 'Tu navegador no dejó copiar. Intenta de nuevo desde Safari o Chrome.'; }); return; }
   if (el.id === 'reset') { if (!ui.resetArm) { ui.resetArm = true; return render(); }
-    try { localStorage.removeItem(KEY); } catch(_){} S = makeDemo(); ui = { ...ui, resetArm:false, offset:0, accFilter:null }; go('inicio'); return toast('Datos borrados'); }
+    ui.resetArm = false; render();
+    return S.settings.pin ? pinMostrar('actual', 'borrar') : borrarTodo(); }
   if (d.k && d.k.startsWith('rv') && (d.gp || d.gsel || d.gs || d.gopen) && SM && SM.items) { const it = SM.items[+d.k.slice(2)]; if (!it) return;
     const c = cat(it.categoryId), st = { parent:c ? (c.parentId || c.id) : null, sub:c && c.parentId ? c.id : null, open:!!it._open || !it.categoryId, expand:it._expand };
     gridTap(st, d); it.categoryId = st.sub || st.parent || it.categoryId; it._open = st.open; it._expand = st.expand; if (it.err === 'Elige una categoría.' && it.categoryId) it.err = ''; return drawReview(); }

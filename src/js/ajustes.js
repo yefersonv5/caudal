@@ -10,10 +10,6 @@ const SET_SECS = [
   { id:'cuentas', t:'Cuentas', k:'cuentas nombre grupo tarjeta credito banco nequi efectivo ahorro ocultar eliminar orden editar billetera',
     i:SI('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>'),
     s:() => { const n = S.accounts.filter(a => !a.hidden && !esDeuda(a)).length; return n + (n === 1 ? ' cuenta' : ' cuentas') + ' · nombres, grupos y tarjetas'; } },
-  { id:'recibos', t:'Recibos y pagos fijos', k:'recibos servicios luz agua gas internet vencimiento vence recordatorio rendimiento pagos programados arriendo suscripciones nomina',
-    i:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
-    s:() => { const bs = (S.bills || []).filter(b => b.active !== false); if (!bs.length) return 'Aún no tienes recibos'; const n = bs.map(b => ({ b, c:billCycle(b) })).filter(x => !x.c.cy.paid).sort((x, y) => x.c.pay - y.c.pay)[0];
-      return bs.length + (bs.length === 1 ? ' recibo' : ' recibos') + (n ? ' · ' + n.b.name + ': ' + n.c.label.toLowerCase() : ' · todo pagado'); } },
   { id:'avisos', t:'Avisos', k:'notificaciones push recordatorio hora repaso tarjeta celular alertas',
     i:SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>'),
     s:() => AV.on ? 'Activados en este celular' : 'Desactivados' },
@@ -22,21 +18,27 @@ const SET_SECS = [
     s:() => { const n = t => S.categories.filter(c => !c.parentId && !c.hidden && c.type === t).length; return n('gasto') + ' de gasto · ' + n('ingreso') + ' de ingreso'; } },
   { id:'presupuesto', t:'Presupuesto', k:'presupuesto limite meta ingresos plan',
     i:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
-    s:() => (S.plans || []).length ? 'Límites en tu Plan' : money(expenseBudgetTotal()) + ' al mes' },
+    show:() => !(S.plans || []).length, /* con un plan, los límites se editan en Plan */
+    s:() => money(expenseBudgetTotal()) + ' al mes' },
   { id:'asistente', t:'Asistente con IA', k:'ia inteligencia artificial perfil creditos consumo claude saldo lo que debe saber',
     i:SI('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'),
     show:() => !!iaCard(), s:() => 'Lo que sabe de ti y cuánto gasta' },
   { id:'atajos', t:'Registro automático', k:'atajos iphone apple pay sms correo siri llave direccion banco notificacion',
     i:SI('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'), s:() => 'Atajos del iPhone, Apple Pay y SMS' },
-  { id:'cuenta', t:'Cuenta y nube', k:'nube supabase sesion cerrar sincronizar correo cuenta entrar salir',
-    i:SI('<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 10.5 3.75 3.75 0 0 0 7 18z"/>'),
-    show:() => !!sb, s:() => session ? (session.user.email || 'Sesión iniciada') : 'Solo en este dispositivo' },
   { id:'seguridad', t:'Seguridad', k:'clave pin codigo contraseña bloqueo bloquear acceso privacidad olvide',
     i:SI('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     s:() => S.settings.pin ? 'Clave activa · ' + pinTiempoTxt() : 'Sin clave de acceso' },
-  { id:'datos', t:'Datos y respaldos', k:'respaldo backup copia importar money manager json icloud restaurar pegar descargar borrar empezar de cero',
+  { id:'datos', t:'Cuenta y datos', k:'nube supabase sesion cerrar sincronizar correo cuenta entrar salir datos respaldos respaldo backup copia importar money manager json icloud restaurar pegar descargar borrar empezar de cero',
     i:SI('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>'),
-    s:() => nf.format(S.transactions.length) + ' movimientos · ' + backupAge().split('.')[0].replace('Archivo con todos tus datos', 'sin respaldo descargado') },
+    s:() => (sb ? (session ? 'Sesión iniciada' : 'Solo en este dispositivo') + ' · ' : '') + nf.format(S.transactions.length) + ' movimientos · ' + backupAge().split('.')[0].replace('Archivo con todos tus datos', 'sin respaldo descargado') },
+];
+/* lo que se cambia en otra pestaña: el buscador de Ajustes lo encuentra y lleva allá */
+const SET_FUERA = [
+  { t:'Recibos y pagos fijos', sub:'En Plan: vencimientos, avisos, enlaces de pago y pagos programados', ir:['plan', 'recibos'],
+    k:'recibos servicios luz agua gas internet vencimiento vence recordatorio rendimiento pagos programados arriendo suscripciones nomina',
+    i:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>') },
+  { t:'Presupuestos', sub:'En Plan: cuánto va a cada rubro y tu ingreso', ir:['plan', ''], k:'presupuesto limite meta ingresos plan rubros',
+    i:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), show:() => (S.plans || []).length > 0 },
 ];
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
 function setSecBody(id){
@@ -49,20 +51,16 @@ function setSecBody(id){
       '</div></section>'; }
   if (id === 'apariencia') return temaCard();
   if (id === 'cuentas') return cuentasAdminCard();
-  if (id === 'recibos') return billsAdminCard() + recCard();
   if (id === 'avisos') return sb && session ? pushCard() : '<section class="card"><div class="card-h"><h2>Avisos</h2></div><p class="insight">Entra a tu cuenta para recibir avisos en el celular: recibos por pagar, la tarjeta y el repaso del día.</p></section>';
-  if (id === 'presupuesto') { const parents = S.categories.filter(c => !c.parentId && !c.hidden), inc = parents.filter(c => c.type === 'ingreso'), exp = parents.filter(c => c.type === 'gasto'); let out = '';
+  if (id === 'presupuesto') { const parents = S.categories.filter(c => !c.parentId && !c.hidden), inc = parents.filter(c => c.type === 'ingreso'), exp = parents.filter(c => c.type === 'gasto');
     const bRow = (c, i) => '<div class="set"' + (i === 0 ? ' style="border-top:0"' : '') + '><div class="t"><b>' + esc(c.emoji + ' ' + c.name) + '</b></div><input inputmode="numeric" class="num" data-bud="' + esc(c.id) + '" value="' + (S.budgets[c.id] ? nf.format(S.budgets[c.id]) : '') + '" placeholder="Sin límite" aria-label="Presupuesto ' + esc(c.name) + '"></div>';
-    if ((S.plans || []).length) out += '<section class="card"><div class="card-h"><h2>Presupuesto</h2><button class="pill" data-go="plan">Abrir plan</button></div><p class="insight">Tus límites y tu meta de ingresos salen de tu <b>Plan</b>. Edítalos allá y todo se actualiza.</p></section>';
-    else out += '<section class="card"><div class="card-h"><h2>Presupuesto mensual</h2><span class="aside num">' + money(expenseBudgetTotal()) + '</span></div><div>' + exp.map(bRow).join('') + '</div></section>' +
-      '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>';
-    return out + '<section class="card"><div class="card-h"><h2>Categorías</h2><button class="pill" data-setsec="categorias">Editar</button></div><p class="insight">Crea, renombra, ordena o une tus categorías de gasto e ingreso en Categorías.</p></section>'; }
+    return '<section class="card"><div class="card-h"><h2>Presupuesto mensual</h2><span class="aside num">' + money(expenseBudgetTotal()) + '</span></div><div>' + exp.map(bRow).join('') + '</div></section>' +
+      '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>'; }
   if (id === 'categorias') return catsAdminCard();
   if (id === 'asistente') return iaCard();
   if (id === 'atajos') return shortcutsCard();
-  if (id === 'cuenta') return cloudCard();
   if (id === 'seguridad') return claveCard();
-  if (id === 'datos') return '<section class="card"><div class="card-h"><h2>Respaldos</h2></div><div>' +
+  if (id === 'datos') return cloudCard() + '<section class="card"><div class="card-h"><h2>Respaldos</h2></div><div>' +
       '<div class="set" style="border-top:0"><div class="t"><b>' + (S.demo ? 'Datos de ejemplo' : 'Datos propios') + '</b><span>' + nf.format(S.transactions.length) + ' movimientos · ' + S.accounts.filter(a => !a.hidden).length + ' cuentas</span></div></div>' +
       autoBackupRow() + copiasRow() +
       '<div class="set"><div class="t"><b>Descargar respaldo</b><span>' + esc(backupAge()) + '</span></div><button class="btn sm" data-backup>Guardar</button></div>' +
@@ -71,7 +69,7 @@ function setSecBody(id){
       '<div class="set" style="border-top:0"><div class="t"><b>Restaurar respaldo</b><span>Archivo .json copiado antes desde Caudal.</span></div><label class="btn sm ghost file">Elegir<input type="file" id="jsonfile" accept=".json,application/json,text/plain"></label></div>' +
       '<div class="set"><div class="t"><b>Pegar respaldo</b><span>Restaura el texto que copiaste con Copiar respaldo.</span></div><button class="btn sm ghost" id="pastejson">Pegar</button></div></div></section>' +
       '<p class="note" id="impmsg">' + (storageOk ? (cloudAI() ? 'Tus datos se guardan en este teléfono y en tu propia base en Supabase. Si pierdes el teléfono, entras con tu cuenta y vuelven.' : 'Tus datos se guardan solo en este navegador.') : 'Este navegador no permite guardar datos: lo que registres se pierde al cerrar. Abre la app en Safari o Chrome normal.') + '</p>' +
-      '<section class="card"><div class="card-h"><h2>Zona delicada</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>' + (ui.resetArm ? '¿Seguro? Se borra todo' : 'Empezar de cero') + '</b><span>Borra los datos guardados en este navegador.</span></div><button class="btn sm ' + (ui.resetArm ? 'danger' : 'ghost') + '" id="reset">' + (ui.resetArm ? 'Sí, borrar' : 'Borrar') + '</button></div></div></section>';
+      '<section class="card"><div class="card-h"><h2>Zona delicada</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>' + (ui.resetArm ? '¿Seguro? Se borra todo' : 'Empezar de cero') + '</b><span>Borra los datos guardados en este navegador.' + (S.settings.pin ? ' Pide tu clave.' : '') + '</span></div><button class="btn sm ' + (ui.resetArm ? 'danger' : 'ghost') + '" id="reset">' + (ui.resetArm ? 'Sí, borrar' : 'Borrar') + '</button></div></div></section>';
   return '';
 }
 /* Apariencia: tres opciones con una vista previa del teléfono, como en Configuración › Pantalla del iPhone.
@@ -101,6 +99,7 @@ function setIndex(){
       out.push({ sec:x.id, text:txt, sub, hay:norm(txt + ' ' + sub) });
     });
   }
+  for (const x of SET_FUERA) if (!x.show || x.show()) out.push({ fuera:x, text:x.t, sub:x.sub, hay:norm(x.t + ' ' + x.k), top:true });
   return SETIDX = out;
 }
 function setResults(q){
@@ -108,8 +107,8 @@ function setResults(q){
   const secT = Object.fromEntries(SET_SECS.map(x => [x.id, x.t]));
   const hits = setIndex().filter(r => tk.every(w => r.hay.includes(w))).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0)).slice(0, 14);
   if (!hits.length) return '<section class="card"><p class="insight">No encontré ajustes con «' + esc(q) + '». Prueba con otra palabra, por ejemplo recibos, respaldo o avisos.</p></section>';
-  return '<section class="card setmenu">' + hits.map(r => { const x = SET_SECS.find(s => s.id === r.sec);
-    return '<button class="setrow" data-setsec="' + r.sec + '" data-sett="' + esc(r.top ? '' : r.text) + '"><span class="sico">' + x.i + '</span><span class="t"><b>' + esc(r.text) + '</b><span>' + esc(r.top ? r.sub : secT[r.sec] + (r.sub ? ' · ' + r.sub : '')) + '</span></span>' + CHEV + '</button>'; }).join('') + '</section>';
+  return '<section class="card setmenu">' + hits.map(r => { const x = r.fuera || SET_SECS.find(s => s.id === r.sec);
+    return '<button class="setrow" ' + (r.fuera ? 'data-go="' + x.ir[0] + '" data-sec="' + x.ir[1] + '"' : 'data-setsec="' + r.sec + '" data-sett="' + esc(r.top ? '' : r.text) + '"') + '><span class="sico">' + x.i + '</span><span class="t"><b>' + esc(r.text) + '</b><span>' + esc(r.top ? r.sub : secT[r.sec] + (r.sub ? ' · ' + r.sub : '')) + '</span></span>' + CHEV + '</button>'; }).join('') + '</section>';
 }
 function vAjustes(){
   SETIDX = null;
@@ -122,7 +121,7 @@ function vAjustes(){
     return '<div class="hello"><h1>Ajustes</h1><p>Busca un ajuste o elige una sección</p></div><div class="setdesk"><aside>' + side + '</aside><div class="setmain"><h2 class="sech"><span class="sico">' + x.i + '</span>' + x.t + '</h2>' + setSecBody(sec) + '</div></div>'; }
   if (sec && !q) { const x = secs.find(s => s.id === sec);
     return '<div class="sethead"><button class="setback" data-setback aria-label="Volver a Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Ajustes</button><h1>' + x.t + '</h1></div>' + setSecBody(sec); }
-  return '<div class="hello"><h1>Ajustes</h1><p>Busca un ajuste o elige una sección</p></div>' + (q ? '' : temaCard()) + side;
+  return '<div class="hello"><h1>Ajustes</h1><p>Busca un ajuste o elige una sección</p></div>' + side;
 }
 function setGo(sec, text){
   const fwd = !ui.setSec && !isDesk(); if (fwd) navPush('sec');
@@ -137,7 +136,7 @@ document.addEventListener('input', e => { if (e.target.id !== 'setq') return; ui
   const lb = e.target.closest('.setq'); let x = lb.querySelector('[data-setclear]'); if (ui.setQ && !x) lb.insertAdjacentHTML('beforeend', '<button class="x" data-setclear aria-label="Borrar búsqueda">✕</button>'); else if (!ui.setQ && x) x.remove(); });
 document.addEventListener('focusin', e => { if (e.target.id === 'setq') ui.setFocus = true; });
 document.addEventListener('focusout', e => { if (e.target.id === 'setq') ui.setFocus = false; });
-document.addEventListener('keydown', e => { if (e.target.id === 'setq' && e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('#setres [data-setsec]'); if (b) b.click(); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'setq' && e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('#setres .setrow'); if (b) b.click(); } });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-setsec],[data-setback],[data-setclear]'); if (!b) return; e.stopPropagation();
   if (b.dataset.setclear !== undefined) { ui.setQ = ''; render(); const i = $('#setq'); if (i) i.focus(); return; }

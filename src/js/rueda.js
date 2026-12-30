@@ -47,7 +47,7 @@ function ruedaTodos(){
     '<section class="card glow" style="padding:16px"><span class="label">' + (pasado ? 'Te pasaste' : iso(new Date()) <= p.e ? 'Te queda' : 'Te quedó') + '</span><div class="tile-v num ' + (pasado ? 'neg' : '') + '">' + money(Math.abs(t.b - t.s)) + '</div><span class="tile-s">Llevas ' + money(t.s) + ' de ' + money(t.b) + ' en ' + plural(movs.length, 'gasto', 'gastos') + '</span></section>' +
     '<div>' + l.map(x => { const e = rubroEstado(pl, pl.items.find(i => i.id === x.id), p, R, false);
       return '<button type="button" class="catrow gasto" data-pbud="' + esc(x.id) + '"><span class="fico">' + esc(e.ico) + '</span><span class="nm"><span class="l1"><b>' + esc(x.n) + '</b><b class="num">' + money(x.s) + '</b></span>' +
-        '<i class="cbar"><i style="width:' + Math.min(100, x.u * 100).toFixed(1) + '%"></i></i><small>' + x.c + '</small></span></button>'; }).join('') + '</div>' +
+        '<i class="cbar"><i style="width:' + Math.min(100, x.u * 100).toFixed(1) + '%"></i></i><small><b class="num">' + Math.round(x.u * 100) + '%</b> · ' + x.c + '</small></span></button>'; }).join('') + '</div>' +
     (movs.length ? '<details class="fold"><summary>Todos los gastos<span>' + movs.length + '</span></summary><div>' + movs.map(txRow).join('') + '</div></details>' : '') + '</div>');
 }
 /* al salir de Inicio o tocar su sección, vuelve al total: es lo primero que se ve */

@@ -14,6 +14,7 @@ ORDEN = [
     'paleta.js',             # colores y tipos de movimiento
     'iconos.js',             # íconos de línea en lugar de los emojis guardados
     'nucleo.js',             # utilidades, estado y guardado
+    'movimiento.js',         # el resorte de todas las animaciones
     'periodos.js', 'consultas.js',
     'elegir-periodo.js',     # lista de periodos al tocar las fechas de la cabecera
     'inicio.js', 'analisis.js', 'cuentas.js', 'ajustes.js',
@@ -30,7 +31,7 @@ ORDEN = [
     'proyeccion.js',         # cómo cerraría el periodo y qué rubros cuidar
     'decidir.js',            # acomodar los planes en computador
     'tablero.js',            # las pestañas en computador: misma cuadrícula para todas
-    'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'voz.js', 'metas.js', 'tarjeta.js', 'cotejo.js', 'excedentes.js', 'deudas.js', 'compartir.js', 'mes.js', 'diapago.js', 'alcanza.js', 'intereses.js', 'aprendizaje.js', 'avisos.js', 'nube.js', 'clave.js',
+    'preguntar.js', 'explorar.js', 'cuadre.js', 'asistente.js', 'voz.js', 'metas.js', 'atender.js', 'tarjeta.js', 'cotejo.js', 'excedentes.js', 'deudas.js', 'compartir.js', 'mes.js', 'diapago.js', 'alcanza.js', 'intereses.js', 'aprendizaje.js', 'avisos.js', 'nube.js', 'clave.js',
     'saldos.js',             # aviso cuando una cuenta quedaría en negativo
     'registro.js',
     'detalle-mov.js',        # la información de un movimiento, antes de editarlo

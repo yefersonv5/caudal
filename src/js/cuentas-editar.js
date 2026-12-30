@@ -76,7 +76,7 @@ function accEditDraw(){
       dest.map(x => '<option value="' + esc(x.id) + '"' + (x === d0 ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>' +
       (d0 ? (() => { const n = entreCuentas(AE.id, d0.id).length, sal = balances()[AE.id] || 0;
         return '<span class="tile-s">Sus movimientos quedan en ' + esc(accShort(d0.id)) + ' con las mismas fechas y valores' + (sal ? ', y su saldo de ' + money(sal) + ' se junta allá' : '') + '.' +
-          (n ? ' Se ' + (n === 1 ? 'quita 1 transferencia' : 'quitan ' + n + ' transferencias') + ' entre las dos, porque quedarían de la cuenta a sí misma.' : '') + ' Antes se guarda una copia en Ajustes › Datos.</span>'; })() : '') + '</div>';
+          (n ? ' Se ' + (n === 1 ? 'quita 1 transferencia' : 'quitan ' + n + ' transferencias') + ' entre las dos, porque quedarían de la cuenta a sí misma.' : '') + ' Antes se guarda una copia en Ajustes › Cuenta y datos.</span>'; })() : '') + '</div>';
     h += '<div class="two"><button class="btn ghost" type="button" data-aehide>' + (a.hidden ? 'Volver a mostrar' : 'Ocultar') + '</button>' +
       '<button class="btn ghost' + (AE.del ? ' danger' : '') + '" type="button" data-aedel' + ((mover ? !d0 : uso) ? ' disabled' : '') + '>' + (AE.del ? '¿Seguro? Eliminar' : mover ? 'Pasar y eliminar' : 'Eliminar') + '</button></div>' +
       '<p class="note" style="padding:0;margin:0">' + (misSubs.length ? 'Para eliminarla, primero saca o elimina sus subcuentas. ' : uso ? 'La usa ' + uso + '. ' : '') + 'Ocultarla la quita de tus listas sin borrar nada.' + '</p>'; }

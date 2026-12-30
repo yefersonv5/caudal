@@ -272,7 +272,7 @@ function cloudIcon(){
 document.addEventListener('click', e => {
   if (!e.target.closest('#cloudst')) return;
   if (syncState === 'error' || syncState === 'offline' || syncState === 'pendiente') { reintentarSesion(); scheduleSync(200); }
-  if (syncState === 'local' || syncState === 'vacio') { go('ajustes', 'cuenta'); return toast(syncText(), 3000); }
+  if (syncState === 'local' || syncState === 'vacio') { go('ajustes', 'datos'); return toast(syncText(), 3000); }
   toast(syncText(), 2600);
 });
 function syncText(){
@@ -349,7 +349,7 @@ document.addEventListener('click', e => {
 function cloudCard(){
   if (!sb) return '';
   if (!session) return '<section class="card glow"><div class="card-h"><h2>Tu nube</h2></div><p class="insight">Estás usando Caudal solo en este dispositivo. Entra para guardar todo en tu base y usar la IA y los atajos.</p><button class="btn" id="cl-in">Entrar</button></section>';
-  return '<section class="card glow"><div class="card-h"><h2>Tu nube</h2><span class="aside">' + esc(session.user.email || '') + '</span></div><p class="insight" id="syncline">' + syncText() + '</p>' +
+  return '<section class="card"><div class="card-h"><h2>Tu nube</h2><span class="aside">' + esc(session.user.email || '') + '</span></div><p class="insight" id="syncline">' + syncText() + '</p>' +
     '<div class="two"><button class="btn ghost" id="cl-sync">Sincronizar</button><button class="btn ghost" id="cl-out">Cerrar sesión</button></div></section>';
 }
 function shortcutsCard(){

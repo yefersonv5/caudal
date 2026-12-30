@@ -142,6 +142,7 @@ d.innerHTML='<b>Caudal no pudo abrir.</b><br>Tus datos siguen en este dispositiv
 
 /* ---------- 2. Base ---------- */
 *{box-sizing:border-box}
+:root{--curva:cubic-bezier(.32,.72,0,1)} /* la misma de movimiento.js (CURVA): sale rápido y frena suave, como iOS */
 /* overscroll-behavior-y: sin el "arrastrar para recargar" de Chrome en Android: la app se sincroniza y se actualiza sola */
 html{background:var(--bg);touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
 body{margin:0;min-height:100vh;overflow-x:clip;overscroll-behavior-y:none;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -187,8 +188,8 @@ input,select,textarea{font:inherit;color:inherit}
 .pnav #plabel:active{opacity:.6}
 /* periodos al tocar las fechas: la misma píldora, desplegada; el que se mira va como la sección elegida de la barra */
 .permenu{position:fixed;inset:0;z-index:19;touch-action:none}
-.per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:24px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra);transform-origin:50% 0;animation:perabre .2s cubic-bezier(.2,.8,.2,1)}
-@keyframes perabre{from{opacity:0;transform:translateY(-8px) scaleY(.85)}}
+.per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:24px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra);transform-origin:50% 0;animation:perabre .32s var(--curva)}
+@keyframes perabre{from{opacity:0;transform:translateY(-6px) scale(.94)}}
 .per{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;padding:0 14px;border-radius:999px;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink)}
 .per small{font-size:11px;font-weight:400;color:var(--muted)}
 .per:active{background:var(--surface-3)}
@@ -196,11 +197,13 @@ input,select,textarea{font:inherit;color:inherit}
 .per[aria-current] small{color:inherit;opacity:.75}
 .per-a{flex:none;padding:8px 14px 3px;font-size:11px;font-weight:500;color:var(--muted)}
 .view{display:flex;flex-direction:column;gap:24px;padding-top:6px}
-.view.navfwd{animation:navfwd .22s ease-out}
-.view.navback{animation:navback .22s ease-out}
-@keyframes navfwd{from{transform:translateX(24px);opacity:.4}}
+.view.llega{animation:llega .34s var(--curva)}
+@keyframes llega{from{opacity:.35;transform:translateY(8px)}} /* no parte de cero: se vería un parpadeo */
+.view.navfwd{animation:navfwd .4s var(--curva)}
+.view.navback{animation:navback .4s var(--curva)}
+@keyframes navfwd{from{transform:translateX(48px);opacity:.3}}
 @keyframes entra{from{opacity:0;transform:translateY(10px)}}
-@keyframes navback{from{transform:translateX(-24px);opacity:.4}}
+@keyframes navback{from{transform:translateX(-48px);opacity:.3}}
 .hello{padding:4px 0 0}
 .hello h1{margin:0;font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
 .hello h1 em{font-style:normal}
@@ -208,16 +211,20 @@ input,select,textarea{font:inherit;color:inherit}
 .hello p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 /* barra inferior: una cápsula que flota sobre el contenido; la sección elegida va en su propia píldora */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 16px max(10px,calc(var(--safe-b) - 12px));pointer-events:none}
-.nav-in{pointer-events:auto;max-width:400px;height:64px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:2px;padding:5px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra)}
-.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:999px;color:var(--muted);transition:color .2s,background-color .2s}
+.nav-in{position:relative;pointer-events:auto;max-width:400px;height:64px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:2px;padding:5px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra)}
+.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:999px;color:var(--muted);transition:color .2s}
 .nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1}
-.nav-in>button[aria-current="page"]{background:var(--elegido);color:var(--bg)}
+.nav-in>button[data-v]{position:relative}
+.nav-in>button[aria-current="page"]{color:var(--bg)}
+/* la píldora de la elegida se desliza de una sección a otra; en Cuentas y Ajustes, que no están en la barra, se desvanece */
+.nav-ind{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 16px) / 4);border-radius:999px;background:var(--elegido);transform:translateX(calc(var(--i,0) * (100% + 2px)));transition:transform .42s var(--curva),opacity .2s}
+.nav-in.sin .nav-ind{opacity:0;transition:opacity .2s}
 .nav-in>button[data-v]:active svg{transform:scale(.9)}
 .fab{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--main);color:var(--on-c);font-weight:600}
 .fab::after{content:"Registrar";font-size:14px}
 /* celular: flota en píldora a la derecha, sobre la barra; al bajar se encoge a un círculo y al subir muestra su nombre */
-body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .25s,transform .15s,opacity .2s,visibility .2s}
-body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .25s,opacity .2s}
+body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .3s var(--curva),transform .3s var(--curva),opacity .2s,visibility .2s}
+body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .3s var(--curva),opacity .2s}
 body.fab-min>.fab{padding:0 15px;gap:0}
 body.fab-min>.fab::after{max-width:0;opacity:0}
 body.lock>.fab{visibility:hidden;opacity:0}
@@ -225,6 +232,10 @@ body.lock>.fab{visibility:hidden;opacity:0}
 @media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden;opacity:0}}
 .fab svg{width:26px;height:26px}
 .fab:active{transform:scale(.94)}
+/* al tocar, los botones ceden un poco y al soltar regresan con suavidad */
+:is(.btn,.pill,.hbtn,.x,button.tile,button.cta,.card.resalta,.ctile,.chip){transition:transform .34s var(--curva)}
+:is(.btn,.pill,.hbtn,.x,.ctile,.chip):active{transform:scale(.96);transition-duration:.1s}
+:is(button.tile,button.cta,.card.resalta):active{transform:scale(.985);transition-duration:.1s}
 /* botones de la cabecera (ojo, Cuentas y Ajustes): un solo estilo; en negro cuando estás en esa sección */
 .hbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--ink)}
 .gear[aria-current="page"]{background:var(--ink);color:var(--bg)}
@@ -269,7 +280,6 @@ body.lock>.fab{visibility:hidden;opacity:0}
 .tile.wide .fico{grid-row:1/3}
 .tile.wide b{margin:0;padding:0;font-size:23px}
 .tile.wide .tgo{top:calc(50% + 1px)}
-button.tile:active{filter:brightness(.94)}
 /* Más: franjas anchas con pestaña, una por sección, montadas como carpetas en un cajón */
 /* nombre a la izquierda y valor a la derecha, sin partir el valor */
 .dato{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:10px 0;border-top:1px solid var(--line);font-size:13px;text-align:left}
@@ -329,6 +339,9 @@ button.tile:active{filter:brightness(.94)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{height:36px;padding-inline:15px}
 .seg.sm button{height:30px;padding-inline:12px;font-size:12px}
+.plvis{flex-wrap:nowrap}
+.plvis button{padding-inline:clamp(8px,3.4vw,15px);font-size:clamp(11.5px,3.45vw,12.5px)}
+.plvis i{display:grid;place-items:center;min-width:18px;height:18px;padding-inline:5px;border-radius:999px;background:var(--main);color:var(--on-c);font-size:11px;font-style:normal;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{height:36px;padding-inline:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .chip.sub{height:32px;font-size:12px}
@@ -348,13 +361,34 @@ button.tile:active{filter:brightness(.94)}
 .tagp{font-weight:500;color:var(--warn)}
 .tagd{color:var(--muted)}
 .dup{font-size:12px;color:var(--warn)}
-.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 78px);z-index:30;padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px var(--sombra);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .2s}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 78px);z-index:30;padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px var(--sombra);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .42s var(--curva)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .hit{animation:hit 1.8s ease}
 @keyframes hit{0%,40%{background:color-mix(in srgb,var(--main) 18%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--main) 18%,transparent)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
 /* Inicio: saludo con el registro por voz a la derecha */
 .hello.con{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hello.con>div{min-width:0}
+.campana{position:relative;width:44px;height:44px}
+.aten{display:flex;flex-direction:column;gap:12px}
+.aten>.lnk2{align-self:center}
+/* sus carpetas: una por aviso, con su cifra a la derecha; lo que urge lleva el ícono en naranja */
+.afol .cta-n{white-space:normal;line-height:1.3}
+.afol .cta-n small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;font-weight:400;line-height:1.35;color:var(--muted)}
+.afol .fico svg{width:17px;height:17px}
+.afol .fico.urge{background:var(--main);color:var(--on-c)}
+/* deslizar: debajo de la carpeta aparece otra con su misma silueta (.hueco), el puesto vacío al quitarla o la naranja al entrar */
+.aten{margin-inline:-18px;padding-inline:18px;overflow-x:clip} /* sale por el borde de la hoja, no por su margen */
+.aten .ctas-l{position:relative}
+.aten [data-quita]{touch-action:pan-y}
+.aten [data-quita]:active,.afol.mueve{transform:none;transition:none} /* sigue al dedo, sin encogerse */
+.afol.mueve{will-change:transform}
+.hueco.folder{--c:var(--surface-3);justify-content:flex-end;overflow:hidden;color:var(--hero);font-size:14px;pointer-events:none}
+.hueco.entra{--c:var(--main);justify-content:flex-start;color:var(--on-c)}
+.hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transform-origin:100% 50%;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.hueco.entra b{transform-origin:0 50%}
+.hueco.ya b{transform:scale(1.12)}
+.afol.tono{transition:color .3s}
+.afol.tono::before,.afol.tono::after{transition:background-color .3s}
 .hello.con .btn{flex:none;height:40px}
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
 .busca{display:flex;align-items:center;height:46px;border-radius:999px;background:var(--surface-3)}
@@ -405,7 +439,6 @@ button.tile:active{filter:brightness(.94)}
 .cqrow.resalta .nm small{font-size:13px;color:inherit;opacity:.85}
 .resalta strong{font-weight:600}
 .resalta .chev{width:20px;height:20px;color:inherit}
-.card.resalta:active{filter:brightness(.94)}
 .cqop{background:var(--surface-2)}
 .dmini{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .dmini b{color:var(--ink);font-weight:600}
@@ -432,7 +465,6 @@ button.tile:active{filter:brightness(.94)}
 .cta .fico{width:32px;height:32px;font-size:15px}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
 button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
-button.cta:active{filter:brightness(.94)}
 /* el iPhone solo avisa de un toque en lo que se ve tocable: con una carpeta abierta, toda la página lo es (para guardarla) */
 @media (hover:none){.app:has(.cta.on,.bfol.on){min-height:100vh;cursor:pointer}}
 .cta.on{flex-direction:column;align-items:stretch;gap:12px;cursor:pointer}
@@ -597,12 +629,7 @@ button.cta:active{filter:brightness(.94)}
 .mes-queda span{font-size:12.5px;color:var(--muted)}
 .mes-queda b{font-size:17px;font-weight:600}
 .mes-queda small{margin-left:auto;font-size:11.5px;color:var(--muted)}
-/* accesos rápidos: un toque para registrar cada tipo, y Servicios con los que están por pagar */
-.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.qa.q4{grid-template-columns:repeat(4,1fr)}
-.qa button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--muted)}
-.qa-i{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--surface-3);color:var(--ink);font-size:19px}
-.qa-i:is(.t-gasto,.t-ingreso,.t-transferencia){background:var(--tc);color:var(--on-tc)}
+/* número sobre la campana de Por atender */
 .qa-n{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding-inline:6px;border-radius:999px;background:var(--ambar);color:var(--on-c);font-size:11.5px;font-weight:600;line-height:20px;font-style:normal}
 /* En qué se va: fila que se abre con sus subcategorías; el aro del emoji es el color de su carpeta en el mapa */
 .catrow.plega{flex-direction:column;align-items:stretch;gap:8px}
@@ -777,11 +804,12 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 /* fondo oscuro detrás de la hoja */
-.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);opacity:0;transition:opacity .2s}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);opacity:0;transition:opacity .34s ease-out}
 .scrim.on{opacity:1}
 .sheet-out{pointer-events:none} /* copia que baja al cerrar la hoja (closeSheet) */
 /* hoja que sube desde abajo: casi negra */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;max-height:92vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px);margin:0 auto;padding:10px 18px calc(20px + var(--safe-b));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:var(--sheet);border:0;box-shadow:0 -14px 40px var(--sombra);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;max-height:92vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px);margin:0 auto;padding:10px 18px calc(20px + var(--safe-b));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:var(--sheet);border:0;box-shadow:0 -14px 40px var(--sombra);transform:translateY(100%);transition:transform .46s var(--curva)}
+.sheet.crece{box-shadow:0 12vh 0 var(--sheet),0 24vh 0 var(--sheet),0 36vh 0 var(--sheet),0 48vh 0 var(--sheet),0 60vh 0 var(--sheet),0 72vh 0 var(--sheet),0 84vh 0 var(--sheet)} /* cada sombra repite la hoja: juntas, su color sigue sin huecos hasta abajo aunque sea bajita */
 .sheet.on{transform:none}
 .sheet .card{background:var(--surface)}
 .grab{width:40px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--brand);opacity:.5}
@@ -824,7 +852,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .sheet .seg.tabs button,.sheet .seg.tabs button[aria-pressed="true"]{position:relative;z-index:1;justify-content:center;height:40px;min-width:0;padding-inline:2px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:clamp(11.5px,3.45vw,14px);font-weight:600;transition:color .2s}
 .sheet .seg.tabs[style*="--n:4"] button{font-size:clamp(10.5px,2.95vw,13px)}
 .sheet .seg.tabs button[aria-pressed="true"]{color:var(--on-tc)}
-.seg-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:999px;background:var(--tc,var(--brand));transform:translateX(calc(var(--i) * 100%));transition:transform .28s cubic-bezier(.2,.8,.2,1),background .2s}
+.seg-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:999px;background:var(--tc,var(--brand));transform:translateX(calc(var(--i) * 100%));transition:transform .42s var(--curva),background .2s}
 .fpage{display:flex;flex-direction:column;gap:18px}
 .sheet[class*="t-"] .ctile[aria-pressed="true"],
 .sheet[class*="t-"] .chip[aria-pressed="true"],
@@ -986,9 +1014,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .brow .t span,.setrow .t span{font-size:12px;color:var(--muted)}
 .setrow .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brow .r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.bst{padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--font-d);font-size:12px;font-weight:600;white-space:nowrap;color:var(--muted)}
-.bst.ok{border-color:var(--line-2);color:var(--pos)}
-.bst.due{border-color:rgba(255,198,92,.4);color:var(--warn)}
 /* categorías en Ajustes */
 .brow .catdet{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catmas{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
@@ -1001,6 +1026,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .ordbtn[disabled]{opacity:.3}
 .bill{display:flex;align-items:center;gap:10px}
 .bill-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding-block:10px;text-align:left}
+#set-recibos .bill .rmain span{white-space:normal;overflow:visible}
 .bill.hoy .rmain span{color:var(--warn)}
 .bill.vencida .rmain span{color:var(--neg)}
 .bill .pill{flex:none;height:30px;padding-inline:12px;font-size:12px}
@@ -1186,6 +1212,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .nav-in>button[data-v] svg{width:18px;height:18px}
   .nav-in>button[data-v]:hover{background:var(--surface);color:var(--ink)}
   .nav-in>button[aria-current="page"]{background:var(--ink);color:var(--bg)}
+  .nav-ind{display:none}
   .fab{width:100%;height:44px;margin-bottom:18px;border-radius:var(--r-tile)}
     .fab{gap:8px}
   .fab svg{width:20px;height:20px}
@@ -1201,7 +1228,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .row:hover,.acc:hover,.catrow:hover,.bill-main:hover{background:var(--surface-2)}
   .row,.acc,.catrow{padding-inline:8px;border-radius:var(--r-ctl)}
   /* formularios en un panel a la derecha que deja ver la página */
-  .sheet{top:0;bottom:0;left:auto;right:0;width:min(500px,100vw);height:100vh;max-height:none;padding:20px 26px 28px;border-radius:16px 0 0 16px;border:1px solid var(--line-2);border-right:0;transform:translateX(104%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .sheet{top:0;bottom:0;left:auto;right:0;width:min(500px,100vw);height:100vh;max-height:none;padding:20px 26px 28px;border-radius:16px 0 0 16px;border:1px solid var(--line-2);border-right:0;transform:translateX(104%);transition:transform .42s var(--curva)}
   .grab{display:none}
   .toast{left:auto;right:32px;bottom:32px;transform:translateY(16px)}
   .toast.on{transform:none}
@@ -1213,7 +1240,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb>.hello h1{font-size:28px;line-height:1.2}
   .tb>.hello p{font-size:12.5px}
   /* lo que está bajo la cabecera entra con suavidad al cambiar de pestaña o de vista (vistaEntra, inicio.js) */
-  .entra>:not(.hello){animation:entra .34s cubic-bezier(.2,.8,.2,1) backwards}
+  .entra>:not(.hello){animation:entra .42s var(--curva) backwards}
   .entra>:nth-child(3){animation-delay:.03s}
   .entra>:nth-child(n+4){animation-delay:.06s}
   /* en las filas no: al bajar pasan muchas bajo el mouse y cada desvanecido frenaba la página (medido el 29 dic 2026) */
@@ -1231,7 +1258,8 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-f.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tb-f.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tb-f.n2.dos-uno{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-columns:minmax(0,calc((200% - 16px)/3)) minmax(0,1fr)}
-  .tb-f.alta{--h:max(420px,min(480px,calc((100vh - 270px)/2)))}
+  .tb-f.alta{--h:max(450px,min(580px,calc(100vh - 290px)))}
+  .tb-f.n2.uno-dos{grid-template-columns:minmax(340px,1fr) minmax(0,2fr)}
   .tb-f.baja{--h:460px}
   .tb-f.movs{--h:560px}
   /* gráfica ancha: cifras a la izquierda, dibujo a la derecha */
@@ -1259,7 +1287,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .abierta .tb-mas{position:static;flex:none;width:100%;margin-top:auto}
   .tb-f.abierta{height:auto!important;min-height:var(--h);grid-template-rows:none!important;grid-auto-rows:auto!important}
   .tb-f.abierta>*{max-height:none!important}
-  .abierta>.mes-c{justify-content:flex-start;gap:24px}
   .tb-f .card>.card-h{flex-wrap:nowrap}
   .tb-f .card-h h2{white-space:nowrap}
   .tb-f .card-h>.aside{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1276,13 +1303,36 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .dias .catline .nm{flex:1 0 auto}
   .mapa .card:first-child:has(>.sube){grid-template-rows:auto auto minmax(0,1fr)!important}
   .mapa .sube{grid-column:1/-1}
-  .tb-f .card>.chart~.note,.tb-f .card>.chart~.insight,.v-inicio .tb-f .mes-c .note,.v-inicio .mes-c .qa{display:none}
+  .tb-f .card>.chart~.note,.tb-f .card>.chart~.insight,.v-inicio .tb-f .mes-c .note{display:none}
+  .uno-dos .mdia .delta{padding-inline:6px;font-size:10.5px;white-space:nowrap}
+  /* Ritmo: veredicto y botones en una línea, para dejarle el alto al dibujo (ritmoAjustar le da su medida) */
+  .alta .card.ritmo{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:0 12px}
+  .alta .ritmo>*{grid-column:1/-1}
+  .alta .ritmo>*+*{margin-top:10px}
+  .alta .ritmo>.rit-v{grid-area:3/1}
+  .alta .ritmo>.pills{grid-area:3/2;align-self:center}
+  .alta .ritmo>.chart{grid-row:4;min-height:0}
+  .alta .ritmo>.chart>svg{width:100%}
+  .alta .ritmo>.legend{grid-row:5}
+  .alta .ritmo>.cifras{grid-row:6}
   .alta .cifras{gap:6px}
   .alta .cifras div{padding:7px 10px}
   .alta .cifras span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .alta .card{gap:10px}
   .tb-f .mdia{flex:1;--alto:max(132px,calc(var(--h) - 214px))}
   .mes-c{justify-content:space-between}
+  /* lo que acompaña a la rueda (mesHechos): de a dos con la fila cerrada, uno por línea y con más aire al abrirla */
+  .mes-h{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mes-h>div{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:8px 12px;border-radius:var(--r-tile);background:var(--surface-2)}
+  .mes-h :is(span,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--muted)}
+  .mes-h b{font-size:15.5px;font-weight:600;white-space:nowrap}
+  /* si las vecinas quedan muy largas, esta no se estira: conserva su alto y acompaña al bajar */
+  .tb-f.abierta>.mes-c{position:sticky;top:80px;align-self:start;max-height:720px!important}
+  .abierta>.mes-c .rueda{width:min(100%,380px)}
+  .abierta .mes-h{flex:0 1 380px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+  .abierta .mes-h>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:1px 12px;padding:10px 16px}
+  .abierta .mes-h span{font-size:13.5px;color:var(--ink)}
+  .abierta .mes-h b{grid-area:1/2/3/3;align-self:center;font-size:18px}
   /* en una ventana angosta la tarjeta es más chica que el texto del centro */
   .rueda-n span{font-size:12px;white-space:nowrap}
   .rueda-c b{font-size:clamp(21px,3.4vw,40px)}
@@ -1556,7 +1606,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 /* ventana angosta: el tablero conserva sus columnas con piezas más pequeñas */
 @media (min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
   /* en Análisis cada gráfica va a lo ancho: dos por fila no se alcanzan a leer */
-  .tb-f.n2:is(.alta,.dias){grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
+  .tb-f.n2.dias{grid-template-columns:minmax(0,1fr);height:auto;grid-auto-rows:var(--h)}
   .mapa .card:first-child:has(>[data-kind="tree"]){grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
   .mapa .card:first-child>.tb-mas{left:calc(40% + 12px)}
   .dc-r{grid-template-columns:minmax(104px,1fr) 26px minmax(70px,1fr) 74px 76px 108px;gap:4px 10px;font-size:12px}
@@ -1565,6 +1615,8 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 @media (min-width:860px) and (max-width:999px),(min-width:640px) and (max-width:859px) and (hover:hover) and (pointer:fine){
   .tb-f.n3,.tb-f.n4{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;grid-auto-rows:var(--h)}
   .tb-f.n3.libre{grid-auto-rows:auto}
+  .tb-f.n2.uno-dos{grid-template-columns:minmax(0,1fr);height:auto;grid-template-rows:auto var(--h)}
+  .uno-dos .mdia{--alto:110px}
   .tb-f.n3>:last-child{grid-column:1/-1}
   .tb-f.n3:not(.alta){grid-template-rows:var(--h) auto}
   .tb-f.n3.libre{grid-template-rows:auto}
@@ -1614,6 +1666,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 
 <nav class="nav" aria-label="Secciones">
   <div class="nav-in">
+    <i class="nav-ind" aria-hidden="true"></i>
     <button data-v="inicio" aria-current="page" title="Inicio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M10 15h4"/></svg><span>Inicio</span></button>
     <button data-v="analisis" title="Análisis"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20v-5h3v5M10.5 20V9h3v11M15 20v-8h3v8"/></svg><span>Análisis</span></button>
     <button class="fab" id="fab" aria-label="Registrar movimiento" title="Registrar (N)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1633,7 +1686,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229190445';
+const BUILD = '20261230070505';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1903,6 +1956,24 @@ function completarEstado(s){ s.inbox = s.inbox || []; s.bills = s.bills || []; s
   return s; }
 function sortTx(s){ s.transactions.sort((a, b) => b.date.localeCompare(a.date) || (b.ts||0) - (a.ts||0)); }
 
+/* Movimiento: el mismo resorte para toda la app, al estilo de iOS. Lo que se suelta con el dedo sigue con la velocidad que traía
+   y frena solo, sin rebotar. Reglas: solo se animan transform y opacity (no piden recalcular la página, así no la frenan), nada
+   hace esperar para seguir tocando, y con "reducir movimiento" no hay animación. En CSS, la curva equivalente es --curva. */
+const SIN_MOV = matchMedia('(prefers-reduced-motion: reduce)');
+const CURVA = 'cubic-bezier(.32,.72,0,1)';
+const puedeMover = el => !SIN_MOV.matches && !!el.animate;
+/* mueve el de de a a (px), con velocidad inicial v (px por ms). o: eje, resp (segundos que tarda en responder), delay, fuera (sale de
+   la vista: termina apenas deja de verse), queda (no vuelve a su sitio al terminar, hasta que se cancele). Los cuadros se calculan antes y los mueve el sistema, no el código */
+function resorte(el, de, a, v = 0, o = {}){
+  if (!puedeMover(el)) return null;
+  const w = 2 * Math.PI / ((o.resp || .38) * 1000), c = de - a, d = v + w * c, K = [], pone = x => ({ transform:'translate' + (o.eje || 'Y') + '(' + x.toFixed(2) + 'px)' });
+  let t = 0; for (let x = de; t < 900; t += 1000 / 60) { x = a + (c + d * t) * Math.exp(-w * t); K.push(pone(x)); if (t > 60 && Math.abs(x - a) < (o.fuera ? 40 : .4)) break; }
+  if (!o.fuera) K.push(pone(a));
+  return el.animate(K, { duration:t, easing:'linear', delay:o.delay || 0, fill:o.queda ? 'both' : 'backwards' });
+}
+/* velocidad al soltar, con los últimos puntos del dedo [[ms, px]]; si se quedó quieto, ninguna */
+const velocidad = (pista, ahora) => { const a = pista[0], z = pista[pista.length - 1]; return a && z[0] > a[0] && ahora - z[0] < 90 ? (z[1] - a[1]) / (z[0] - a[0]) : 0; };
+
 /* Periodos: el mes de Caudal empieza el día elegido o cuando llega el sueldo. */
 /*
    Modo "fijo": del día startDay al día anterior del mes siguiente.
@@ -2101,7 +2172,6 @@ window.addEventListener('resize', perCerrar);
    salte: lo tocado queda a la misma altura. Si su pestaña ya había quedado arriba, fuera de la vista, la deja bajo la cabecera.
    Con debajo (se tocó más abajo y su pestaña no se ve), lo que queda quieto es lo que está debajo de ella.
    Lo que cambió crece o se recoge con suavidad */
-const SIN_MOV = matchMedia('(prefers-reduced-motion: reduce)');
 function renderFijo(attr, id, debajo){
   const cajas = () => new Map([...document.querySelectorAll('[' + attr + ']')].map(e => { const el = e.closest('.folder,.ctag'), r = el.getBoundingClientRect();
     return [e.getAttribute(attr), { el, y:r.top, h:r.height, on:e.getAttribute('aria-expanded') === 'true' }]; }));
@@ -2113,7 +2183,7 @@ function renderFijo(attr, id, debajo){
   /* una que se guarda arriba de la tocada cambia de una vez: animarla empujaría la pantalla */
   for (const [k, c] of ya) { const v = antes.get(k); if (v && v.on !== c.on && c.y >= z.y - 1) animarCaja(c, v); }
 }
-/* la carpeta abierta (de Cuentas o de Tus presupuestos) se guarda al tocar cualquier parte de la página que no haga algo:
+/* la carpeta abierta (de Cuentas o de Rubros, en Plan) se guarda al tocar cualquier parte de la página que no haga algo:
    dentro o fuera de ella. Los botones, campos y gráficas siguen con lo suyo */
 document.addEventListener('click', e => {
   const b = document.querySelector('.cta.on [data-ctaver], .bfol.on [data-budver]');
@@ -2123,7 +2193,7 @@ document.addEventListener('click', e => {
   renderFijo(cta ? 'data-ctaver' : 'data-budver', id, e.clientY > r.bottom);
 });
 function animarCaja(c, v){
-  const o = { duration:360, easing:'cubic-bezier(.4,0,.2,1)' }, el = c.el, f = v.el.cloneNode(true);
+  const o = { duration:400, easing:CURVA }, el = c.el, f = v.el.cloneNode(true);
   /* encima, cómo se veía antes, que se desvanece */
   f.querySelectorAll('.fantasma').forEach(n => n.remove());
   for (const n of [f, ...f.querySelectorAll('*')]) for (const t of [...n.attributes]) if (/^(data-|id$|aria-)/.test(t.name)) n.removeAttribute(t.name);
@@ -2134,12 +2204,12 @@ function animarCaja(c, v){
   const m = c.on ? el.animate([{ height:v.h + 'px' }, { height:c.h + 'px' }], o) : el.animate([{ paddingBottom:pb + Math.max(0, v.h - c.h) + 'px' }, { paddingBottom:pb + 'px' }], o);
   m.onfinish = m.oncancel = () => { f.remove(); el.classList.remove('moviendo'); };
 }
-/* en computador, lo que hay bajo la cabecera entra con suavidad al cambiar de pestaña, vista, sección de Ajustes o periodo;
+/* lo que hay en pantalla (en computador, lo que va bajo la cabecera) entra con suavidad al cambiar de pestaña, vista, sección de Ajustes o periodo;
    nunca al repintar lo mismo (guardar, filtrar, sincronizar) */
 let vistaPintada = '';
 function vistaEntra(){
-  const k = [ui.view, ui.view === 'analisis' ? ui.anv || 'periodo' : '', ui.view === 'ajustes' ? ui.setSec || 'general' : '', ui.offset].join('|'), nueva = vistaPintada && k !== vistaPintada; vistaPintada = k;
-  if (nueva && isDesk()) $('#main .view').classList.add('entra');
+  const k = [ui.view, ui.view === 'analisis' ? ui.anv || 'periodo' : '', ui.view === 'ajustes' ? ui.setSec || 'general' : '', enRecibos(), ui.offset].join('|'), nueva = vistaPintada && k !== vistaPintada; vistaPintada = k;
+  if (nueva) $('#main .view').classList.add(isDesk() ? 'entra' : 'llega');
 }
 let diaPintado = ''; /* el día de lo que está en pantalla: si cambia, pull() repinta aunque no haya datos nuevos */
 function render(){
@@ -2152,15 +2222,16 @@ function render(){
   const p = period(ui.offset);
   $('#plabel').textContent = pLabel(p);
   document.querySelectorAll('button[data-v]').forEach(b => b.dataset.v === ui.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('#pnav').style.visibility = (ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir' || (ui.view === 'analisis' && ui.anv === 'movs' && isDesk())) ? 'hidden' : 'visible';
+  { const n = $('.nav-in'), i = ['inicio', 'analisis', 'asistente', 'plan'].indexOf(ui.view); n.classList.toggle('sin', i < 0); if (i >= 0) n.style.setProperty('--i', i); } /* la píldora de la barra se desliza a la sección elegida */
+  $('#pnav').style.visibility = (enRecibos() || ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir' || (ui.view === 'analisis' && ui.anv === 'movs' && isDesk())) ? 'hidden' : 'visible';
   if (ui.view === 'decidir' && !isDesk()) ui.view = 'plan';
   /* en computador cada pestaña tiene su tablero (tablero.js). Una vista que ya no existe (como Personas) abre Inicio */
   const VISTAS = { inicio:vInicio, analisis:vAnalisis, plan:vPlan, asistente:vAsistente, decidir:vDecidir, cuentas:vCuentas, ajustes:vAjustes, ...(isDesk() ? TABLERO : {}) };
   if (!VISTAS[ui.view]) ui.view = 'inicio';
   tipHide();
-  $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + VISTAS[ui.view](p) + '</div>';
+  $('#main').innerHTML = '<div class="view v-' + ui.view + (isDesk() ? ' tb' : '') + '">' + (enRecibos() ? vRecibos() : VISTAS[ui.view](p)) + '</div>';
   if (ui.view === 'decidir') dcRefresh();
-  tbAjustar(); vistaEntra();
+  tbAjustar(); vistaEntra(); atenderAlDia();
   cloudIcon();
   { const ss = document.getElementById('sidesync'); if (ss) { ss.textContent = ss.title = syncText(); ss.dataset.st = syncState; } }
   if (ui.view === 'ajustes' && ui.setFocus) { const i = document.getElementById('setq'); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (_) {} } }
@@ -2218,24 +2289,21 @@ function cuentasMini(p, n){
 }
 function vInicio(p){
   const today = iso(new Date());
-  const head = '<div class="hello"><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  const head = '<div class="hello con"><div><h1>Hola' + (userName() ? ', ' + esc(userName()) : '') + '</h1><p>Así va tu dinero del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' + atenderBoton() + '</div>';
   let out = '';
   const demo = offlineBanner() + (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>');
-  out += inboxCard() + pendingCard() + movesCard() + (iaBanner() || diaPagoBanner() || interesesBanner() || aiNudges());
-  const notices = out; out = '';
   const hero = mesCard(p) + alcanzaFila() + deudasInicio(p); /* las deudas van justo después del saldo */
-  const bud = budCard(p), ases = '', bills = semanasCard() + billsCard() + upcomingCard();
-
-  const accs = cuentasMini(p, 4);
+  /* Inicio va ligero: cómo voy, si me alcanza y lo último. Los avisos van en la campana (atender.js), los presupuestos en la rueda y las cuentas en su sección */
   let txs = S.transactions.filter(t => inP(t, p) && !hiddenTx(t));
   const f = ui.txf || 'todos';
   out += '<section class="card" id="movs"><div class="card-h"><h2>Movimientos</h2><span class="aside">' + txs.length + ' en el periodo</span></div>' +
-    '<div class="busca"><button type="button" class="busca-t" data-buscar>' + LUPA + '<span>Buscar por nota, categoría o cuenta</span></button></div><div class="pills tipos">' + filtroTipos('data-txf', 'todos', f) + '</div>';
-  if (f !== 'todos') txs = txs.filter(t => t.type === f);
+    '<div class="busca"><button type="button" class="busca-t" data-buscar>' + LUPA + '<span>Buscar por nota, categoría o cuenta</span></button></div>';
+  /* el filtro por tipo solo llega desde el detalle de Entró o Salió */
+  if (f !== 'todos') { txs = txs.filter(t => t.type === f); out += '<div class="filter">Solo ' + { gasto:'gastos', ingreso:'ingresos', transferencia:'transferencias' }[f] + '<button data-txf="todos" aria-label="Quitar filtro">✕</button></div>'; }
   if (ui.accFilter) { const a = accById(ui.accFilter); txs = txs.filter(t => t.accountId === ui.accFilter || t.toAccountId === ui.accFilter);
     out += '<div class="filter">Solo ' + esc(a ? a.name : 'cuenta') + '<button data-clearf aria-label="Quitar filtro">✕</button></div>'; }
-  const totalTx = txs.length, cut = !ui.allTx && totalTx > 10;
-  if (cut) txs = txs.slice(0, 10);
+  const totalTx = txs.length, cut = !ui.allTx && totalTx > 5;
+  if (cut) txs = txs.slice(0, 5);
   if (!txs.length) out += '<div class="empty"><span>No hay movimientos aquí.</span><button class="btn sm ghost" data-add>Registrar uno</button></div>';
   const days = {};
   for (const t of txs) (days[t.date] = days[t.date] || []).push(t);
@@ -2248,8 +2316,8 @@ function vInicio(p){
   }
   out += '</div>';
   if (cut) out += '<button class="btn ghost block" data-alltx>Ver los ' + totalTx + ' movimientos</button>';
-  else if (ui.allTx && totalTx > 10) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
-  return head + smartPill() + demo + mesTiles(p) + hero + notices + bills + bud + ases + accs + out + '</section>';
+  else if (ui.allTx && totalTx > 5) out += '<button class="btn ghost block" data-alltx>Mostrar menos</button>';
+  return head + smartPill() + demo + mesTiles(p) + hero + out + '</section>';
 }
 
 /* ---------- movimientos en tabla (computador) ---------- */
@@ -2308,7 +2376,7 @@ window.addEventListener('scroll', () => { const c = document.body.classList; if 
 /* título de una gráfica con su "?": la explicación queda guardada hasta que se pide */
 const conAyuda = (t, lado, txt) => '<div class="card-h"><h2>' + t + '</h2><span class="aside">' + lado + '<button type="button" class="ay" data-ay aria-expanded="false" aria-label="Qué muestra esta gráfica">?</button></span></div><p class="insight ay-t" hidden>' + txt + '</p>';
 document.addEventListener('click', e => { const b = e.target.closest('[data-ay]'); if (!b) return;
-  const t = b.closest('section').querySelector('.ay-t'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); });
+  const t = b.closest('section').querySelector('.ay-t'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); ritmoAjustar(); });
 /* recuadro con una cifra: qué es, cuánto y con qué se compara */
 const cifra = (n, v, sub, cls) => '<div><span>' + n + '</span><b class="num ' + (cls || '') + '">' + money(v) + '</b>' + (sub ? '<small class="num">' + sub + '</small>' : '') + '</div>';
 function ritmoTope(p){
@@ -2318,6 +2386,16 @@ function ritmoTope(p){
   return { B:0, bud:false, nombre:'', de:'' };
 }
 const lgLinea = (color, tipo, txt) => '<span><svg width="22" height="8" aria-hidden="true"><line x1="1" x2="21" y1="4" y2="4" stroke="' + color + '" stroke-width="' + (tipo === 'grueso' ? 3 : 1.8) + '" stroke-linecap="round"' + (tipo === 'dash' ? ' stroke-dasharray="3 4"' : tipo === 'dot' ? ' stroke-dasharray="1.5 3.5"' : '') + '/></svg>' + txt + '</span>';
+/* en computador el dibujo toma la medida de su tarjeta (ancho y alto, con la letra un poco más grande); en el celular es fija.
+   ritmoAjustar la mide después de pintar y vuelve a dibujar solo si cambió */
+let ritMedida = null;
+function ritmoAjustar(){
+  const c = isDesk() && document.querySelector('.tb .chart[data-kind="ritmo"]'); if (!c || !c.clientWidth) return;
+  ritMedida = [Math.round(c.clientWidth / 1.15), Math.round(c.clientHeight / 1.15)];
+  if (c.firstChild.getAttribute('viewBox') === '0 0 ' + ritMedida.join(' ')) return;
+  const t = document.createElement('template'); t.innerHTML = chartRitmo(CH.ritmo.p);
+  c.replaceChildren(t.content.querySelector('.chart').firstChild);
+}
 function chartRitmo(p){
   const N = daysIn(p), ti = todayIdx(p), mode = ui.ritmo || 'acum', showPrev = !!ui.ritPrev;
   const botones = '<div class="pills">' + [['acum','Acumulado'],['dia','Día a día']].map(([k, l]) => '<button class="pill" data-rit="' + k + '" aria-pressed="' + (mode === k) + '">' + l + '</button>').join('') +
@@ -2335,7 +2413,7 @@ function chartRitmo(p){
   const verdict = B > 0 ? '<div class="rit-v"><span class="em" aria-hidden="true">' + (malo || proj > B * 1.05 ? '⚠️' : '✅') + '</span><b' + (malo || proj > B * 1.05 ? ' class="neg"' : '') + '>' +
     /* junta los dos datos: cómo vas hoy y dónde cerrarías */
     (isCur ? malo ? pasa ? 'Vas rápido y te pasarías' : 'Vas rápido, pero te alcanza' : proj > B * 1.05 ? 'Vas bien, ojo al cierre' : pasa || !bien ? 'Vas justo' : 'Vas bien' : malo ? 'Te pasaste' : bien ? 'Te sobró' : 'Cerraste justo') + '</b></div>' : '';
-  const W = 340, H = 190, L = 6, R = 8, T = 22, Bm = 22, pw = W - L - R, ph = H - T - Bm;
+  const [W, H] = isDesk() && ritMedida || [340, 190], L = 6, R = 8, T = 22, Bm = 22, pw = W - L - R, ph = H - T - Bm;
   const X = i => L + (N <= 1 ? 0 : i * pw / (N - 1)), xb = i => L + (i + .5) * pw / N;
   let g = '<defs><linearGradient id="gLleva" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + PAL.coral + '" stop-opacity=".22"/><stop offset="1" stop-color="' + PAL.coral + '" stop-opacity="0"/></linearGradient><linearGradient id="gLinea" gradientUnits="userSpaceOnUse" x1="' + L + '" y1="0" x2="' + (W - R) + '" y2="0"><stop offset="0" stop-color="' + PAL.rojo + '"/><stop offset=".55" stop-color="' + PAL.coral + '"/><stop offset="1" stop-color="' + PAL.ambar + '"/></linearGradient></defs>', maxY, Y;
   const ticks = N > 20 ? [0, 7, 14, 21].filter(i => N - 1 - i > 4).concat(N - 1) : [0, Math.floor((N - 1) / 2), N - 1];
@@ -2349,7 +2427,7 @@ function chartRitmo(p){
     maxY = Math.max(1, ...cur, B, pMax, ...(prev.length ? [prev[prev.length - 1]] : [])) * 1.08;
     Y = v => T + ph - v / maxY * ph;
     g += axis(X);
-    const tapa = B > 0 && X(ti) < 175 && (spent > B || Math.abs(Y(spent) - 23 - (Y(B) - 10)) < 24);
+    const tapa = B > 0 && X(ti) < W / 2 + 5 && (spent > B || Math.abs(Y(spent) - 23 - (Y(B) - 10)) < 24);
     if (B > 0) {
       /* zona ideal: de cero al tope, a paso parejo; el nombre va adentro, donde nunca pasa la línea si vas bien */
       g += '<path d="M' + X(0) + ',' + Y(0) + ' L' + X(N - 1) + ',' + Y(B).toFixed(1) + ' V' + Y(0) + ' Z" fill="' + PAL.velo(.1) + '"/>' +
@@ -2398,7 +2476,7 @@ function chartRitmo(p){
     : B > 0 ? 'Si la línea naranja se sale de la zona gris, gastas más rápido de lo que alcanza. ' + (isCur ? 'La línea de puntos es dónde cerrarías: a lo que llevas le suma lo que sueles gastar en cada rubro según tus últimos periodos, así una compra grande no la dispara. El abanico es lo que suele fallar ese cálculo. ' : '')
     : 'Cuando registres ingresos o armes tu Plan, aquí verás si el gasto va más rápido de lo que alcanza. ') +
     (bud ? 'Cuenta los rubros variables de tu plan. ' : B > 0 ? 'Como no tienes Plan, se compara con lo que entró. ' : '') + (bud && P && pasa && N > 34 ? 'Este periodo dura ' + N + ' días y tu plan está pensado para un mes: por eso el cierre sale más alto que el presupuesto aunque gastes como siempre. ' : '') + 'Toca la gráfica para ver cada día.';
-  return '<section class="card">' + conAyuda('Ritmo del gasto', '', ayuda) + verdict +
+  return '<section class="card ritmo">' + conAyuda('Ritmo del gasto', '', ayuda) + verdict +
     '<div class="chart" data-kind="ritmo"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ritmo del gasto del periodo">' + g + '</svg></div>' + (legend.length ? '<div class="legend">' + legend.join('') + '</div>' : '') +
     '<div class="cifras">' + cifras + '</div>' + botones + '</section>';
 }
@@ -2464,19 +2542,21 @@ function chartCategorias(p){
 }
 
 /* ----- presupuestos con ritmo ----- */
+/* dónde se editan los límites: en Plan o, si aún no hay ningún plan, en Ajustes */
+const irPresupuesto = () => (S.plans || []).length ? 'data-go="plan"' : 'data-go="ajustes" data-sec="presupuesto"';
 function chartPresupuestos(p){
   const pl = planFor(p);
   let buds = Object.entries(S.budgets || {}).filter(([id]) => { const c = cat(id); return c && c.type === 'gasto' && !c.parentId; });
   let PR = null;
   if (pl) { PR = planReal(pl, p); buds = pl.items.filter(isGastoItem).map(i => [i.id, itemBudget(pl, i, p)]); }
-  if (!buds.length) return '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="ajustes" data-sec="presupuesto">Definir</button></div><div class="empty">Aún no tienes presupuestos por categoría.</div></section>';
+  if (!buds.length) return '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" ' + irPresupuesto() + '>Definir</button></div><div class="empty">Aún no tienes presupuestos por categoría.</div></section>';
   const m = spentByParent(p, 'gasto'), N = daysIn(p), ti = todayIdx(p);
   const today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, el = isCurrent ? (ti + 1) / N : 1;
   const list = buds.map(([id, b]) => ({ id, b, s:PR ? PR.r[id] : (m[id] && m[id].total) || 0 })).sort((a, c) => c.s / c.b - a.s / a.b);
   /* nombre y emoji de cada rubro: con plan, los de su primera categoría */
   const info = id => { if (!pl) { const c = cat(id); return { name:c.name, emoji:c.emoji }; }
     const it = pl.items.find(i => i.id === id), c0 = cat(it.cats[0]); return { name:partirEmoji(it.name).name, emoji:(c0 && c0.emoji) || '•' }; };
-  let out = '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" data-go="' + (pl ? 'plan' : 'ajustes') + '">Editar</button></div>' + barrasRubros(list, info);
+  let out = '<section class="card"><div class="card-h"><h2>Presupuestos</h2><button class="pill" ' + irPresupuesto() + '>Editar</button></div>' + barrasRubros(list, info);
   out += '<div class="legend"><span><i class="box" style="background:var(--green)"></i>Gastado</span><span><i style="width:2px;height:12px;border:0;background:var(--ink)"></i>Límite</span>' + (isCurrent ? '<span><span style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--muted)"></span>Dónde deberías ir hoy</span>' : '') + '</div><div>';
   for (const { id, b, s } of list) {
     const c = info(id);
@@ -2815,10 +2895,6 @@ const SET_SECS = [
   { id:'cuentas', t:'Cuentas', k:'cuentas nombre grupo tarjeta credito banco nequi efectivo ahorro ocultar eliminar orden editar billetera',
     i:SI('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>'),
     s:() => { const n = S.accounts.filter(a => !a.hidden && !esDeuda(a)).length; return n + (n === 1 ? ' cuenta' : ' cuentas') + ' · nombres, grupos y tarjetas'; } },
-  { id:'recibos', t:'Recibos y pagos fijos', k:'recibos servicios luz agua gas internet vencimiento vence recordatorio rendimiento pagos programados arriendo suscripciones nomina',
-    i:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
-    s:() => { const bs = (S.bills || []).filter(b => b.active !== false); if (!bs.length) return 'Aún no tienes recibos'; const n = bs.map(b => ({ b, c:billCycle(b) })).filter(x => !x.c.cy.paid).sort((x, y) => x.c.pay - y.c.pay)[0];
-      return bs.length + (bs.length === 1 ? ' recibo' : ' recibos') + (n ? ' · ' + n.b.name + ': ' + n.c.label.toLowerCase() : ' · todo pagado'); } },
   { id:'avisos', t:'Avisos', k:'notificaciones push recordatorio hora repaso tarjeta celular alertas',
     i:SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>'),
     s:() => AV.on ? 'Activados en este celular' : 'Desactivados' },
@@ -2827,21 +2903,27 @@ const SET_SECS = [
     s:() => { const n = t => S.categories.filter(c => !c.parentId && !c.hidden && c.type === t).length; return n('gasto') + ' de gasto · ' + n('ingreso') + ' de ingreso'; } },
   { id:'presupuesto', t:'Presupuesto', k:'presupuesto limite meta ingresos plan',
     i:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
-    s:() => (S.plans || []).length ? 'Límites en tu Plan' : money(expenseBudgetTotal()) + ' al mes' },
+    show:() => !(S.plans || []).length, /* con un plan, los límites se editan en Plan */
+    s:() => money(expenseBudgetTotal()) + ' al mes' },
   { id:'asistente', t:'Asistente con IA', k:'ia inteligencia artificial perfil creditos consumo claude saldo lo que debe saber',
     i:SI('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'),
     show:() => !!iaCard(), s:() => 'Lo que sabe de ti y cuánto gasta' },
   { id:'atajos', t:'Registro automático', k:'atajos iphone apple pay sms correo siri llave direccion banco notificacion',
     i:SI('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'), s:() => 'Atajos del iPhone, Apple Pay y SMS' },
-  { id:'cuenta', t:'Cuenta y nube', k:'nube supabase sesion cerrar sincronizar correo cuenta entrar salir',
-    i:SI('<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 10.5 3.75 3.75 0 0 0 7 18z"/>'),
-    show:() => !!sb, s:() => session ? (session.user.email || 'Sesión iniciada') : 'Solo en este dispositivo' },
   { id:'seguridad', t:'Seguridad', k:'clave pin codigo contraseña bloqueo bloquear acceso privacidad olvide',
     i:SI('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     s:() => S.settings.pin ? 'Clave activa · ' + pinTiempoTxt() : 'Sin clave de acceso' },
-  { id:'datos', t:'Datos y respaldos', k:'respaldo backup copia importar money manager json icloud restaurar pegar descargar borrar empezar de cero',
+  { id:'datos', t:'Cuenta y datos', k:'nube supabase sesion cerrar sincronizar correo cuenta entrar salir datos respaldos respaldo backup copia importar money manager json icloud restaurar pegar descargar borrar empezar de cero',
     i:SI('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>'),
-    s:() => nf.format(S.transactions.length) + ' movimientos · ' + backupAge().split('.')[0].replace('Archivo con todos tus datos', 'sin respaldo descargado') },
+    s:() => (sb ? (session ? 'Sesión iniciada' : 'Solo en este dispositivo') + ' · ' : '') + nf.format(S.transactions.length) + ' movimientos · ' + backupAge().split('.')[0].replace('Archivo con todos tus datos', 'sin respaldo descargado') },
+];
+/* lo que se cambia en otra pestaña: el buscador de Ajustes lo encuentra y lleva allá */
+const SET_FUERA = [
+  { t:'Recibos y pagos fijos', sub:'En Plan: vencimientos, avisos, enlaces de pago y pagos programados', ir:['plan', 'recibos'],
+    k:'recibos servicios luz agua gas internet vencimiento vence recordatorio rendimiento pagos programados arriendo suscripciones nomina',
+    i:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>') },
+  { t:'Presupuestos', sub:'En Plan: cuánto va a cada rubro y tu ingreso', ir:['plan', ''], k:'presupuesto limite meta ingresos plan rubros',
+    i:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), show:() => (S.plans || []).length > 0 },
 ];
 const setSecs = () => SET_SECS.filter(x => !x.show || x.show());
 function setSecBody(id){
@@ -2854,20 +2936,16 @@ function setSecBody(id){
       '</div></section>'; }
   if (id === 'apariencia') return temaCard();
   if (id === 'cuentas') return cuentasAdminCard();
-  if (id === 'recibos') return billsAdminCard() + recCard();
   if (id === 'avisos') return sb && session ? pushCard() : '<section class="card"><div class="card-h"><h2>Avisos</h2></div><p class="insight">Entra a tu cuenta para recibir avisos en el celular: recibos por pagar, la tarjeta y el repaso del día.</p></section>';
-  if (id === 'presupuesto') { const parents = S.categories.filter(c => !c.parentId && !c.hidden), inc = parents.filter(c => c.type === 'ingreso'), exp = parents.filter(c => c.type === 'gasto'); let out = '';
+  if (id === 'presupuesto') { const parents = S.categories.filter(c => !c.parentId && !c.hidden), inc = parents.filter(c => c.type === 'ingreso'), exp = parents.filter(c => c.type === 'gasto');
     const bRow = (c, i) => '<div class="set"' + (i === 0 ? ' style="border-top:0"' : '') + '><div class="t"><b>' + esc(c.emoji + ' ' + c.name) + '</b></div><input inputmode="numeric" class="num" data-bud="' + esc(c.id) + '" value="' + (S.budgets[c.id] ? nf.format(S.budgets[c.id]) : '') + '" placeholder="Sin límite" aria-label="Presupuesto ' + esc(c.name) + '"></div>';
-    if ((S.plans || []).length) out += '<section class="card"><div class="card-h"><h2>Presupuesto</h2><button class="pill" data-go="plan">Abrir plan</button></div><p class="insight">Tus límites y tu meta de ingresos salen de tu <b>Plan</b>. Edítalos allá y todo se actualiza.</p></section>';
-    else out += '<section class="card"><div class="card-h"><h2>Presupuesto mensual</h2><span class="aside num">' + money(expenseBudgetTotal()) + '</span></div><div>' + exp.map(bRow).join('') + '</div></section>' +
-      '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>';
-    return out + '<section class="card"><div class="card-h"><h2>Categorías</h2><button class="pill" data-setsec="categorias">Editar</button></div><p class="insight">Crea, renombra, ordena o une tus categorías de gasto e ingreso en Categorías.</p></section>'; }
+    return '<section class="card"><div class="card-h"><h2>Presupuesto mensual</h2><span class="aside num">' + money(expenseBudgetTotal()) + '</span></div><div>' + exp.map(bRow).join('') + '</div></section>' +
+      '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>'; }
   if (id === 'categorias') return catsAdminCard();
   if (id === 'asistente') return iaCard();
   if (id === 'atajos') return shortcutsCard();
-  if (id === 'cuenta') return cloudCard();
   if (id === 'seguridad') return claveCard();
-  if (id === 'datos') return '<section class="card"><div class="card-h"><h2>Respaldos</h2></div><div>' +
+  if (id === 'datos') return cloudCard() + '<section class="card"><div class="card-h"><h2>Respaldos</h2></div><div>' +
       '<div class="set" style="border-top:0"><div class="t"><b>' + (S.demo ? 'Datos de ejemplo' : 'Datos propios') + '</b><span>' + nf.format(S.transactions.length) + ' movimientos · ' + S.accounts.filter(a => !a.hidden).length + ' cuentas</span></div></div>' +
       autoBackupRow() + copiasRow() +
       '<div class="set"><div class="t"><b>Descargar respaldo</b><span>' + esc(backupAge()) + '</span></div><button class="btn sm" data-backup>Guardar</button></div>' +
@@ -2876,7 +2954,7 @@ function setSecBody(id){
       '<div class="set" style="border-top:0"><div class="t"><b>Restaurar respaldo</b><span>Archivo .json copiado antes desde Caudal.</span></div><label class="btn sm ghost file">Elegir<input type="file" id="jsonfile" accept=".json,application/json,text/plain"></label></div>' +
       '<div class="set"><div class="t"><b>Pegar respaldo</b><span>Restaura el texto que copiaste con Copiar respaldo.</span></div><button class="btn sm ghost" id="pastejson">Pegar</button></div></div></section>' +
       '<p class="note" id="impmsg">' + (storageOk ? (cloudAI() ? 'Tus datos se guardan en este teléfono y en tu propia base en Supabase. Si pierdes el teléfono, entras con tu cuenta y vuelven.' : 'Tus datos se guardan solo en este navegador.') : 'Este navegador no permite guardar datos: lo que registres se pierde al cerrar. Abre la app en Safari o Chrome normal.') + '</p>' +
-      '<section class="card"><div class="card-h"><h2>Zona delicada</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>' + (ui.resetArm ? '¿Seguro? Se borra todo' : 'Empezar de cero') + '</b><span>Borra los datos guardados en este navegador.</span></div><button class="btn sm ' + (ui.resetArm ? 'danger' : 'ghost') + '" id="reset">' + (ui.resetArm ? 'Sí, borrar' : 'Borrar') + '</button></div></div></section>';
+      '<section class="card"><div class="card-h"><h2>Zona delicada</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>' + (ui.resetArm ? '¿Seguro? Se borra todo' : 'Empezar de cero') + '</b><span>Borra los datos guardados en este navegador.' + (S.settings.pin ? ' Pide tu clave.' : '') + '</span></div><button class="btn sm ' + (ui.resetArm ? 'danger' : 'ghost') + '" id="reset">' + (ui.resetArm ? 'Sí, borrar' : 'Borrar') + '</button></div></div></section>';
   return '';
 }
 /* Apariencia: tres opciones con una vista previa del teléfono, como en Configuración › Pantalla del iPhone.
@@ -2906,6 +2984,7 @@ function setIndex(){
       out.push({ sec:x.id, text:txt, sub, hay:norm(txt + ' ' + sub) });
     });
   }
+  for (const x of SET_FUERA) if (!x.show || x.show()) out.push({ fuera:x, text:x.t, sub:x.sub, hay:norm(x.t + ' ' + x.k), top:true });
   return SETIDX = out;
 }
 function setResults(q){
@@ -2913,8 +2992,8 @@ function setResults(q){
   const secT = Object.fromEntries(SET_SECS.map(x => [x.id, x.t]));
   const hits = setIndex().filter(r => tk.every(w => r.hay.includes(w))).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0)).slice(0, 14);
   if (!hits.length) return '<section class="card"><p class="insight">No encontré ajustes con «' + esc(q) + '». Prueba con otra palabra, por ejemplo recibos, respaldo o avisos.</p></section>';
-  return '<section class="card setmenu">' + hits.map(r => { const x = SET_SECS.find(s => s.id === r.sec);
-    return '<button class="setrow" data-setsec="' + r.sec + '" data-sett="' + esc(r.top ? '' : r.text) + '"><span class="sico">' + x.i + '</span><span class="t"><b>' + esc(r.text) + '</b><span>' + esc(r.top ? r.sub : secT[r.sec] + (r.sub ? ' · ' + r.sub : '')) + '</span></span>' + CHEV + '</button>'; }).join('') + '</section>';
+  return '<section class="card setmenu">' + hits.map(r => { const x = r.fuera || SET_SECS.find(s => s.id === r.sec);
+    return '<button class="setrow" ' + (r.fuera ? 'data-go="' + x.ir[0] + '" data-sec="' + x.ir[1] + '"' : 'data-setsec="' + r.sec + '" data-sett="' + esc(r.top ? '' : r.text) + '"') + '><span class="sico">' + x.i + '</span><span class="t"><b>' + esc(r.text) + '</b><span>' + esc(r.top ? r.sub : secT[r.sec] + (r.sub ? ' · ' + r.sub : '')) + '</span></span>' + CHEV + '</button>'; }).join('') + '</section>';
 }
 function vAjustes(){
   SETIDX = null;
@@ -2927,7 +3006,7 @@ function vAjustes(){
     return '<div class="hello"><h1>Ajustes</h1><p>Busca un ajuste o elige una sección</p></div><div class="setdesk"><aside>' + side + '</aside><div class="setmain"><h2 class="sech"><span class="sico">' + x.i + '</span>' + x.t + '</h2>' + setSecBody(sec) + '</div></div>'; }
   if (sec && !q) { const x = secs.find(s => s.id === sec);
     return '<div class="sethead"><button class="setback" data-setback aria-label="Volver a Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Ajustes</button><h1>' + x.t + '</h1></div>' + setSecBody(sec); }
-  return '<div class="hello"><h1>Ajustes</h1><p>Busca un ajuste o elige una sección</p></div>' + (q ? '' : temaCard()) + side;
+  return '<div class="hello"><h1>Ajustes</h1><p>Busca un ajuste o elige una sección</p></div>' + side;
 }
 function setGo(sec, text){
   const fwd = !ui.setSec && !isDesk(); if (fwd) navPush('sec');
@@ -2942,7 +3021,7 @@ document.addEventListener('input', e => { if (e.target.id !== 'setq') return; ui
   const lb = e.target.closest('.setq'); let x = lb.querySelector('[data-setclear]'); if (ui.setQ && !x) lb.insertAdjacentHTML('beforeend', '<button class="x" data-setclear aria-label="Borrar búsqueda">✕</button>'); else if (!ui.setQ && x) x.remove(); });
 document.addEventListener('focusin', e => { if (e.target.id === 'setq') ui.setFocus = true; });
 document.addEventListener('focusout', e => { if (e.target.id === 'setq') ui.setFocus = false; });
-document.addEventListener('keydown', e => { if (e.target.id === 'setq' && e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('#setres [data-setsec]'); if (b) b.click(); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'setq' && e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('#setres .setrow'); if (b) b.click(); } });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-setsec],[data-setback],[data-setclear]'); if (!b) return; e.stopPropagation();
   if (b.dataset.setclear !== undefined) { ui.setQ = ''; render(); const i = $('#setq'); if (i) i.focus(); return; }
@@ -3021,18 +3100,18 @@ document.addEventListener('click', e => {
       if (s.scrollTop > 0 && !e.target.closest('.grab,.sheet-h')) { y0 = y; return; } /* aún sube el contenido */
       if (y - y0 > 6) { drag = true; s.style.transition = sc().style.transition = 'none'; } /* la sombra también sigue al dedo, sin retraso */ else return;
     }
-    e.preventDefault();
+    e.preventDefault(); /* si al cerrarla vuelve la bandeja de avisos, el fondo se queda oscuro */
     dy = Math.max(0, y - y0); s.style.transform = 'translateY(' + dy + 'px)';
     track.push([Date.now(), y]); if (track.length > 6) track.shift();
-    const c = sc(); if (c) c.style.opacity = String(Math.max(0, 1 - dy / 400));
+    const c = sc(); if (c && !ATEN_VUELVE) c.style.opacity = String(Math.max(0, 1 - dy / 400));
   }, { passive:false });
   const end = () => {
     if (y0 === null) return; const s = sh(), c = sc(); y0 = null;
     if (!drag) return; drag = false;
     const a = track[0], z = track[track.length - 1], v = z && a && z[0] > a[0] ? (z[1] - a[1]) / (z[0] - a[0]) : 0; /* px por ms */
-    s.style.transition = c.style.transition = '';
-    if (dy > 80 || (v > 0.4 && dy > 24)) closeSheet(); /* baja desde donde la soltó el dedo */
-    else s.style.transform = '';
+    c.style.transition = ''; /* sigue desde donde la soltó el dedo y con su velocidad */
+    if (dy > 80 && v > -.25 || (v > 0.4 && dy > 24)) { HOJA_V = Math.max(0, v); closeSheet(); }
+    else { s.style.transform = ''; resorte(s, dy, 0, v); requestAnimationFrame(() => { s.style.transition = ''; }); }
     c.style.opacity = ''; /* después de cerrar: así la sombra sigue aclarándose desde donde iba, sin oscurecerse antes */
   };
   hoja.addEventListener('touchend', end, { passive:true });
@@ -3379,7 +3458,7 @@ function drawReview(msg){
   });
   h += '<div class="err" style="margin-top:0">' + esc(msg || '') + '</div>';
   h += '<button class="btn block" id="rv-save"' + (n ? '' : ' disabled') + '>Guardar ' + n + (n === 1 ? ' movimiento' : ' movimientos') + '</button>';
-  if (SM.origin === 'inbox') h += '<button class="btn ghost block" data-close>Dejar para después</button><p class="note" style="padding:0">Lo que dejes queda en <b>Por revisar</b> en Inicio. Con ✕ descartas uno que no sea tuyo o esté repetido.</p>';
+  if (SM.origin === 'inbox') h += '<button class="btn ghost block" data-close>Dejar para después</button><p class="note" style="padding:0">Lo que dejes queda en <b>Por atender</b>, en Inicio. Con ✕ descartas uno que no sea tuyo o esté repetido.</p>';
   if (SM.origin === 'smart') h += '<div class="two"><button class="btn ghost" id="rv-back">Volver</button>' + (aiOn() && SM.engine !== 'ia' ? '<button class="btn ghost" id="rv-ai"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Mejorar con IA') + '</button>' : '<span></span>') + '</div>';
   h += '</div>';
   pintarHoja(h, $('#sheet').scrollTop);
@@ -3550,7 +3629,7 @@ function upcomingCard(){
   const lim = iso(new Date(Date.now() + 7 * 864e5)), rs = (S.recurring || []).filter(r => r.active && r.next <= lim).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3);
   if (!rs.length) return '';
   const today = parseISO(iso(new Date()));
-  return '<section class="card"><div class="card-h"><h2>Próximos pagos</h2><button class="pill" data-go="ajustes" data-sec="recibos">Gestionar</button></div><div>' + rs.map(r => {
+  return '<section class="card"><div class="card-h"><h2>Próximos pagos</h2><button class="pill" data-go="plan" data-sec="recibos">Gestionar</button></div><div>' + rs.map(r => {
     const dd = Math.round((parseISO(r.next) - today) / 864e5), c = cat(r.categoryId);
     return '<div class="row" style="cursor:default"><div class="ico t-' + r.type + '">' + esc((c && c.emoji) || '•') + REPITE + '</div><div class="rmain"><b>' + esc(r.name) + '</b><span>' + (dd <= 0 ? 'Hoy' : dd === 1 ? 'Mañana' : 'En ' + dd + ' días') + ' · día ' + r.day + '</span></div><div class="ramt num"><span class="' + tipoCls(r.type) + '">' + money(r.type === 'ingreso' ? r.amount : -r.amount, r.type === 'ingreso') + '</span></div></div>';
   }).join('') + '</div></section>';
@@ -4041,7 +4120,7 @@ document.addEventListener('click', e => {
   if (d.sem) return semanaHoja(d.sem);
   if (d.semcfg !== undefined) return semAjustes();
   if (d.semguarda !== undefined) return semGuardarAjustes();
-  if (d.semnunca !== undefined) { avGuardar(a => { a.semanaNo = true; }); return toast('Listo. Si cambias de idea, está en Servicios', 3000); }
+  if (d.semnunca !== undefined) { avGuardar(a => { a.semanaNo = true; }); return toast('Listo. Si cambias de idea, está en Plan › Recibos y pagos fijos', 3000); }
   if (d.semfin !== undefined) { if (!d.ok) { d.ok = '1'; b.textContent = 'Toca otra vez para confirmar'; return; }
     closeSheet(); avGuardar(a => { delete a.semana; a.semanaNo = true; }); return toast('Ya no llevo esa cuenta. Tus gastos siguen igual', 3000); }
   if (d.sempaga) return semPagar(d.sempaga);
@@ -4103,7 +4182,7 @@ const billDone = (b, c) => !c.cy.paid && c.dPay > 5 ? billLastPaid(b) : null;
 
 /* una fila de recibo: estado, valor y una sola acción. Si tiene enlace de pago, la acción es ir a pagar;
    si no, registrar el pago cuando ya toca. Si ya se pagó, un sello en lugar del botón.
-   full agrega el número de cuenta (vista de Servicios). */
+   full agrega el número de cuenta (Plan › Recibos y pagos fijos). */
 function billRow(b, c, full){
   const ref = full && b.ref ? '<small class="bref">Cuenta ' + esc(b.ref) + '</small>' : '', p = billDone(b, c);
   if (p) return '<div class="bill pagado"><button class="bill-main" data-bill="' + esc(b.id) + '"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>Pagado el ' + diaMes(parseISO(p.paidOn)) + ' · el próximo vence el ' + diaMes(c.due) + '</span>' + ref +
@@ -4112,11 +4191,11 @@ function billRow(b, c, full){
   return '<div class="bill ' + c.state + '"><button class="bill-main" data-bill="' + esc(b.id) + '"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>' + c.label + ' · vence el ' + diaMes(c.due) + '</span>' + ref +
     '</div><div class="ramt num"><span>' + (c.real ? '' : '≈ ') + money(c.amount) + '</span>' + (c.real ? '' : '<small>sin recibo</small>') + '</div></button>' + st + '</div>';
 }
-const billList = () => (S.bills || []).filter(b => b.active !== false).map(b => ({ b, c:billCycle(b) })).sort((x, y) => x.c.pay - y.c.pay);
+const billList = todos => (S.bills || []).filter(b => todos || b.active !== false).map(b => ({ b, c:billCycle(b) })).sort((x, y) => x.c.pay - y.c.pay);
 /* tarjeta de Inicio: los recibos de los próximos días; si no hay ninguno, una línea con el próximo */
 function billsCard(){
   const all = billList(); if (!all.length) return '';
-  const list = all.filter(x => !x.c.cy.paid && x.c.dPay <= 5), head = '<div class="card-h"><h2>Servicios</h2><button class="pill" data-billall>Ver todos</button></div>';
+  const list = all.filter(x => !x.c.cy.paid && x.c.dPay <= 5), head = '<div class="card-h"><h2>Servicios</h2><button class="pill" data-go="plan" data-sec="recibos">Ver todos</button></div>';
   if (!list.length) { const n = all.find(x => !x.c.cy.paid);
     return '<section class="card">' + head + '<p class="insight">Nada por pagar en estos días.' + (n ? ' El próximo es <b>' + esc(n.b.name) + '</b>, ' + n.c.label.replace('Págala en', 'en').toLowerCase() + '.' : '') + '</p></section>'; }
   const u = list.filter(x => x.c.state !== 'espera').length;
@@ -4124,19 +4203,6 @@ function billsCard(){
     '<div>' + list.map(x => billRow(x.b, x.c)).join('') + '</div></section>';
 }
 const billsDue = () => billList().filter(x => !x.c.cy.paid && x.c.dPay <= 5).length;
-/* apartado Servicios: todos los recibos con su cuenta y el botón que lleva al sitio de pago */
-function servicesSheet(){
-  /* primero lo pendiente y al final lo pagado; lo pagado no suma en el total por pagar */
-  const all = billList(), done = all.filter(x => billDone(x.b, x.c)), list = all.filter(x => !billDone(x.b, x.c)).concat(done);
-  const total = list.filter(x => !x.c.cy.paid && !billDone(x.b, x.c) && x.c.dDue <= 31).reduce((a, x) => a + x.c.amount, 0), earned = earnedThisYear();
-  openSheet('<div class="sheet-h"><b id="sheet-title">Servicios</b><button class="x" data-close aria-label="Cerrar">✕</button></div>' +
-    '<section class="card glow" style="padding:16px"><span class="label">Por pagar en los próximos 30 días</span><div class="tile-v num">' + money(total) + '</div>' +
-    '<span class="tile-s">Con Pagar ↗ copio el número de cuenta y abro el sitio. Al volver, registras el valor y el recibo queda al día.</span></section>' +
-    (list.length ? '<div>' + list.map(x => billRow(x.b, x.c, true)).join('') + '</div>' : '<p class="insight">Aún no tienes recibos.</p>') +
-    (earned > 0 ? '<p class="insight">Este año pagar a tiempo y no antes te ha dejado <b>≈ ' + money(earned) + '</b> en rendimientos.</p>' : '') +
-    '<button class="btn ghost block" data-newbill>Agregar recibo</button>' +
-    '<button class="btn ghost block" type="button" data-semver>' + (semCfg() ? 'Ver semanas de ' + esc(semCfg().nombre) : 'Llevar la cuenta de un pago semanal') + '</button>');
-}
 /* ir a pagar: abre el sitio, copia la cuenta y, al volver a la app, pregunta el valor para registrarlo */
 let BGO = null;
 function billGo(b){
@@ -4334,16 +4400,32 @@ function billSuggestions(){
     return { name:c.name, categoryId:c.id, accountId:tx[0] ? tx[0].accountId : lastAccount(), estimate:a.length ? a[Math.floor(a.length / 2)] : 0 }; });
 }
 let BSUG = [];
+/* ----- Plan › Recibos y pagos fijos (antes en Ajustes): su propia vista, para que no se pierda entre los rubros ----- */
+const enRecibos = () => ui.view === 'plan' && ui.plv === 'recibos';
+function planVistas(){
+  const v = enRecibos(), n = billsDue(), b = (k, t, on) => '<button type="button" data-go="plan" data-sec="' + k + '" aria-pressed="' + on + '">' + t + '</button>';
+  return '<div class="seg plvis" role="group" aria-label="Qué ver en Plan">' + b('', 'Presupuestos', !v) + b('recibos', 'Recibos y pagos fijos' + (n ? '<i class="num" aria-label="' + n + ' por pagar">' + n + '</i>' : ''), v) + '</div>';
+}
+function vRecibos(){
+  const sub = 'Lo que pagas cada mes y cuándo vence';
+  return isDesk() ? tbCab('Plan', '', sub) + planVistas() + tbFila([billsAdminCard(), recCard()], 'libre')
+    : '<div class="hello"><h1>Tu plan</h1><p>' + sub + '</p></div>' + planVistas() + billsAdminCard() + recCard();
+}
+/* todos los recibos en un solo lugar: ver, pagar y editar (tocar uno abre su hoja). Primero lo pendiente y al final lo pagado,
+   que no suma en el total por pagar */
 function billsAdminCard(){
-  const bs = S.bills || []; BSUG = billSuggestions();
-  let h = '<section class="card" id="set-recibos"><div class="card-h"><h2>Recibos y vencimientos</h2>' + (bs.length ? '<span class="aside">' + bs.length + (bs.length === 1 ? ' recibo' : ' recibos') + '</span>' : '') + '</div>';
-  if (!bs.length) h += '<p class="insight">Agrega luz, agua, gas o internet con su enlace de pago. Te aviso el día que toca, te llevo al sitio y, cuando registras el pago, el recibo queda al día solo.</p>';
-  else h += '<div>' + bs.map(b => { const c = billCycle(b), paid = c.cy.paid;
-    const st = paid ? '<span class="bst ok">Pagado ✓</span>' : c.state !== 'espera' ? '<span class="bst due">' + esc(c.label) + '</span>' : '<span class="bst">' + esc(c.label.replace('Págala en', 'En')) + '</span>';
-    return '<button class="brow" data-bill="' + esc(b.id) + '"><span class="ico">' + esc(billEmoji(b)) + '</span><span class="t"><b>' + esc(b.name) + '</b><span>' + ((+b.every || 1) > 1 ? 'Cada ' + b.every + ' meses · ' : '') + 'Vence el ' + b.dueDay + (b.url ? ' · pago en línea' : '') + ' · aviso ' + (b.lead ? b.lead + (b.lead === 1 ? ' día antes' : ' días antes') : 'ese día') + '</span></span><span class="r"><span class="num">' + (c.real ? '' : '≈ ') + money(c.amount) + '</span>' + st + '</span></button>'; }).join('') + '</div>';
+  const all = billList(true), done = all.filter(x => billDone(x.b, x.c)), pend = all.filter(x => !billDone(x.b, x.c)), n = all.length; BSUG = billSuggestions();
+  const total = pend.filter(x => !x.c.cy.paid && x.c.dDue <= 31).reduce((a, x) => a + x.c.amount, 0), earned = earnedThisYear(), sem = semCfg();
+  let h = '<section class="card" id="set-recibos"><div class="card-h"><h2>Recibos y vencimientos</h2>' + (n ? '<span class="aside">' + plural(n, 'recibo', 'recibos') + '</span>' : '') + '</div>';
+  if (!n) h += '<p class="insight">Agrega luz, agua, gas o internet con su enlace de pago. Te aviso el día que toca, te llevo al sitio y, cuando registras el pago, el recibo queda al día solo.</p>';
+  else h += '<div><span class="label">Por pagar en los próximos 30 días</span><div class="tile-v num">' + money(total) + '</div></div>' +
+    '<div>' + pend.concat(done).map(x => billRow(x.b, x.c, true)).join('') + '</div>' +
+    (all.some(x => x.b.url) ? '<p class="insight">Con Pagar ↗ copio el número de cuenta y abro el sitio. Al volver, registras el valor y el recibo queda al día.</p>' : '') +
+    (earned > 0 ? '<p class="insight">Este año pagar a tiempo y no antes te ha dejado <b>≈ ' + money(earned) + '</b> en rendimientos.</p>' : '');
   if (BSUG.length) h += '<div class="field"><span class="label">Agregar rápido desde tus servicios</span><div class="pills">' + BSUG.map((s, i) => '<button class="pill" data-bsug="' + i + '">+ ' + esc(s.name) + (s.estimate ? ' · ' + short(s.estimate) : '') + '</button>').join('') + '</div></div>';
-  h += '<button class="btn block' + (bs.length ? ' ghost' : '') + '" data-newbill>Agregar recibo</button>';
-  h += '<div class="set"><div class="t"><b>Rendimiento de tu cuenta</b><span>% efectivo anual, para calcular lo que ganas pagando el día justo.</span></div><input inputmode="decimal" id="b-rate" value="' + (S.settings.rate || '') + '" placeholder="Ej. 9" aria-label="Rendimiento anual" style="width:90px"></div>';
+  h += '<button class="btn block' + (n ? ' ghost' : '') + '" data-newbill>Agregar recibo</button>';
+  h += '<div><div class="set"><div class="t"><b>' + (sem ? 'Semanas de ' + esc(sem.nombre) : 'Pago semanal') + '</b><span>' + (sem ? 'Cuáles diste, cuáles faltan y cuáles no hicieron falta.' : 'Lleva la cuenta de algo que das cada semana.') + '</span></div><button class="pill" type="button" data-semver>' + (sem ? 'Ver' : 'Activar') + '</button></div>' +
+    '<div class="set"><div class="t"><b>Rendimiento de tu cuenta</b><span>% efectivo anual, para calcular lo que ganas pagando el día justo.</span></div><input inputmode="decimal" id="b-rate" value="' + (S.settings.rate || '') + '" placeholder="Ej. 9" aria-label="Rendimiento anual" style="width:90px"></div></div>';
   return h + '</section>';
 }
 document.addEventListener('click', e => {
@@ -4352,7 +4434,6 @@ document.addEventListener('click', e => {
   if (d.bill) return billSheet((S.bills || []).find(b => b.id === d.bill));
   if (d.billpay) { const b = (S.bills || []).find(x => x.id === d.billpay); if (b) payBill(b, billCycle(b).key); return; }
   if (d.newbill !== undefined) return billSheet(null);
-  if (d.billall !== undefined) return servicesSheet();
   if (d.billgo) { const b = (S.bills || []).find(x => x.id === d.billgo); if (b) billGo(b); return; }
   if (d.bsug) { const s = BSUG[+d.bsug]; if (!s) return; const g = billGuess(s.name); return billSheet({ id:null, dueDay:g.dueDay || 20, lead:2, cycles:{}, active:true, every:g.every || 1, anchor:g.anchor || null, ...s }); }
   if (!BF) return;
@@ -4732,7 +4813,7 @@ const accShort = id => { const a = accById(id); if (!a) return 'Sin cuenta'; con
 
 function vPlan(p){
   const pl = planFor(p);
-  let out = '<div class="hello"><h1>Tu plan</h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  let out = '<div class="hello"><h1>Tu plan</h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' + planVistas();
   const metas = metasCard();
   if (!pl) {
     const has = Object.keys(S.budgets || {}).length;
@@ -4760,7 +4841,7 @@ function vPlan(p){
   out += '<section class="card p-rub"><div class="card-h"><h2>Rubros</h2><div class="pills">' + (isCur ? '<button class="pill solid" data-preac>Reacomodar</button>' : '') + '<button class="pill" data-padd>Agregar</button></div></div>';
   for (const { nombre, col, its } of rubrosPorClase(pl)) {
     out += '<div><div class="pgroup"><i style="background:' + col + '"></i>' + nombre + '<span class="num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div class="ctas-l">' +
-      its.map((i, n) => carpetaRubro(pl, i, p, R, n, true)).join('') + '</div></div>';
+      its.map((i, n) => carpetaRubro(pl, i, p, R, n)).join('') + '</div></div>';
   }
   out += '</section>';
   out += excCard(pl, p, R);
@@ -5043,14 +5124,15 @@ document.addEventListener('change', e => {
   save(); render();
 });
 
-/* Presupuestos: cómo va cada rubro (carpetas de Inicio y de Plan) y el aviso de cuánto queda al registrar. */
+/* Presupuestos: cómo va cada rubro (carpetas de Plan) y el aviso de cuánto queda al registrar. */
 /* porcentaje gastado de un presupuesto: píldora al comienzo de la línea de abajo, del color del estado */
 const pctPill = (s, b, cls) => b > 0 ? '<span class="bpct num' + (cls ? ' ' + cls : '') + '">' + Math.round(s / b * 100) + '%</span>' : '';
 
-/* ----- un rubro como carpeta: Tus presupuestos (Inicio) y Rubros (Plan) -----
+/* ----- un rubro como carpeta: Rubros, en Plan -----
    Apiladas como las de Cuentas, en tres grises que se alternan; al tocar una se abre en su sitio (ui.bud, una a la vez).
    Guardada: ícono, nombre, lo que queda, la barra y el porcentaje. El gris solo distingue la carpeta; el estado va en la barra y el texto.
-   enPlan: también los ahorros, con la cuenta donde vive la plata y el botón para editar el rubro */
+   También los ahorros, con la cuenta donde vive la plata y el botón para editar el rubro.
+   En rubroEstado, enPlan: con los ahorros y sin margen para decir que te pasaste */
 const budMovs = (pl, it, p) => S.transactions.filter(t => (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it && enRubro(t, pl, p) > 0);
 /* cómo va un rubro: lo usado, el tope, a cuánto debería ir hoy y su mensaje; lo comparten la carpeta y el tablero de computador */
 function rubroEstado(pl, i, p, R, enPlan){
@@ -5065,33 +5147,19 @@ function rubroEstado(pl, i, p, R, enPlan){
 }
 /* su barra: lo usado, el tope, el punto donde debería ir hoy y el porcentaje */
 const rubroBarra = e => '<span class="bfol-b"><span class="btrack"><span class="fill ' + (e.cls === 'pos' ? '' : e.cls) + '" style="width:' + (e.s / e.mx * 100).toFixed(1) + '%"></span><span class="cap" style="left:calc(' + (e.b / e.mx * 100).toFixed(1) + '% - 1px)"></span>' + (e.isCur && e.g && !e.fx ? '<span class="pace" style="left:' + (e.ideal / e.mx * 100).toFixed(1) + '%"></span>' : '') + '</span>' + pctPill(e.s, e.b, e.cls) + '</span>';
-function carpetaRubro(pl, i, p, R, n, enPlan){
-  const e = rubroEstado(pl, i, p, R, enPlan), { s, b, left, ideal, g, fx, cls, msg, isCur, daysLeft } = e;
+function carpetaRubro(pl, i, p, R, n){
+  const e = rubroEstado(pl, i, p, R, true), { s, b, ideal, g, fx, cls, msg, isCur } = e;
   const cab = '<span class="bfol-h"><span class="fico" aria-hidden="true">' + esc(e.ico) + '</span><span class="cta-n">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + cls + '">' + msg.replace(/^([^$]+) (\$.+)$/, '<small>$1</small>$2') + '</span></span>' + rubroBarra(e);
   if (ui.bud !== i.id) return '<button type="button" class="folder bfol k' + (n % 3 + 1) + '" data-budver="' + esc(i.id) + '" aria-expanded="false">' + cab + '</button>';
   const ult = (g ? budMovs(pl, i, p) : S.transactions.filter(t => t.type === 'transferencia' && !fueraDelPlan(t) && inP(t, p) && t.toAccountId === i.acc && t.accountId !== i.acc))
     .sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0));
   return '<section class="folder bfol on"><button type="button" class="bfol-c" data-budver="' + esc(i.id) + '" aria-expanded="true">' + cab + '</button>' +
     '<div class="cta-d">' + dato(g ? 'Llevas' : 'Guardado', money(s) + ' de ' + money(b)) +
-      (fx ? dato('Tipo', 'Pago fijo') : isCur && g ? dato('A hoy deberías ir en', money(ideal)) + (!enPlan && daysLeft && left > 0 ? dato('Te alcanza para', money(left / daysLeft) + ' por día') : '') : '') +
-      (enPlan ? (quietItem(i) ? dato('Se paga ' + everyTxt(i.every), money(i.amount) + ' al mes') : '') + dato(g ? 'Sale de' : 'Va a', esc(accShort(i.acc))) : '') + '</div>' +
+      (fx ? dato('Tipo', 'Pago fijo') : isCur && g ? dato('A hoy deberías ir en', money(ideal)) : '') +
+      (quietItem(i) ? dato('Se paga ' + everyTxt(i.every), money(i.amount) + ' al mes') : '') + dato(g ? 'Sale de' : 'Va a', esc(accShort(i.acc))) + '</div>' +
     (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.slice(0, 3).map(t => dato(esc(g ? txCells(t).desc : t.note || 'Transferencia') + ' · ' + fmtShort(parseISO(t.date)), money(g ? enRubro(t, pl, p) : t.amount))).join('') + '</div>' : '') +
     '<div class="cta-b">' + (g ? '<button type="button" class="btn sm" data-pbud="' + esc(i.id) + '">' + (ult.length ? 'Ver ' + plural(ult.length, 'gasto', 'gastos') : 'Ver detalle') + '</button>' : '') +
-      (enPlan ? '<button type="button" class="btn sm' + (g ? ' sec' : '') + '" data-pitem="' + esc(i.id) + '">Editar rubro</button>' : '<button type="button" class="btn sm sec" data-pitemgo="' + esc(i.id) + '">Editar en el plan</button>') + '</div></section>';
-}
-function budCard(p){
-  const pl = planFor(p); if (!pl) return '';
-  const gasto = pl.items.filter(isGastoItem); if (!gasto.length) return '';
-  const R = planReal(pl, p), today = iso(new Date()), isCur = today >= p.s && today <= p.e;
-  const rows = gasto.map(i => { const b = itemBudget(pl, i, p), s = R.r[i.id] || 0; return { i, b, s, pct:b ? s / b : (s ? 9 : 0) }; })
-    .sort((x, y) => (y.s > y.b && !quietItem(y.i)) - (x.s > x.b && !quietItem(x.i)) || y.pct - x.pct);
-  const open = ui.budAll, show = open ? rows : rows.slice(0, 4);
-  let h = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div>' +
-    (isCur ? '<p class="note" style="padding:0;margin:-4px 0 6px">▾ dónde deberías ir hoy · │ tope</p>' : '') + '<div class="ctas-l">';
-  h += show.map(({ i }, n) => carpetaRubro(pl, i, p, R, n)).join('');
-  h += '</div>';
-  if (rows.length > 4) h += '<button class="btn ghost block" data-budall>' + (open ? 'Ver menos' : 'Ver los ' + rows.length + ' presupuestos') + '</button>';
-  return h + '</section>';
+      '<button type="button" class="btn sm' + (g ? ' sec' : '') + '" data-pitem="' + esc(i.id) + '">Editar rubro</button>' + '</div></section>';
 }
 function budSheet(id){
   const p = period(ui.offset), pl = planFor(p), it = pl && pl.items.find(i => i.id === id); if (!it) return;
@@ -5107,7 +5175,6 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   if (el.dataset.pbud) { e.stopPropagation(); return budSheet(el.dataset.pbud); }
   if (el.dataset.budver) { e.stopPropagation(); ui.bud = ui.bud === el.dataset.budver ? '' : el.dataset.budver; return renderFijo('data-budver', el.dataset.budver); }
-  if (el.dataset.budall !== undefined) { e.stopPropagation(); ui.budAll = !ui.budAll; return render(); }
   /* en computador se edita ahí mismo, en el panel */
   if (el.dataset.pitemgo && isDesk()) { e.stopPropagation(); PF = planFor(period(ui.offset)); return itemSheet(PF.items.find(i => i.id === el.dataset.pitemgo)); }
   if (el.dataset.pitemgo) { e.stopPropagation(); closeSheet(); go('plan'); /* deja a la vista la carpeta de ese rubro, abierta */
@@ -5426,7 +5493,7 @@ function ruedaTodos(){
     '<section class="card glow" style="padding:16px"><span class="label">' + (pasado ? 'Te pasaste' : iso(new Date()) <= p.e ? 'Te queda' : 'Te quedó') + '</span><div class="tile-v num ' + (pasado ? 'neg' : '') + '">' + money(Math.abs(t.b - t.s)) + '</div><span class="tile-s">Llevas ' + money(t.s) + ' de ' + money(t.b) + ' en ' + plural(movs.length, 'gasto', 'gastos') + '</span></section>' +
     '<div>' + l.map(x => { const e = rubroEstado(pl, pl.items.find(i => i.id === x.id), p, R, false);
       return '<button type="button" class="catrow gasto" data-pbud="' + esc(x.id) + '"><span class="fico">' + esc(e.ico) + '</span><span class="nm"><span class="l1"><b>' + esc(x.n) + '</b><b class="num">' + money(x.s) + '</b></span>' +
-        '<i class="cbar"><i style="width:' + Math.min(100, x.u * 100).toFixed(1) + '%"></i></i><small>' + x.c + '</small></span></button>'; }).join('') + '</div>' +
+        '<i class="cbar"><i style="width:' + Math.min(100, x.u * 100).toFixed(1) + '%"></i></i><small><b class="num">' + Math.round(x.u * 100) + '%</b> · ' + x.c + '</small></span></button>'; }).join('') + '</div>' +
     (movs.length ? '<details class="fold"><summary>Todos los gastos<span>' + movs.length + '</span></summary><div>' + movs.map(txRow).join('') + '</div></details>' : '') + '</div>');
 }
 /* al salir de Inicio o tocar su sección, vuelve al total: es lo primero que se ve */
@@ -5830,7 +5897,7 @@ function tbPlan(p){
   const R = planReal(pl, p), today = iso(new Date()), cur = today >= p.s && today <= p.e, left = planQueda(pl, p, R), libre = pl.income - planTotal(pl), prox = planesOrden().find(v => v.start > p.e);
   const clase = (k, its) => its.length ? '<section class="card"><div class="card-h"><h2>' + k + '</h2><span class="aside num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div class="tb-rs" style="--n:' + Math.min(its.length, 3) + '">' + its.map(i => tbRubro(pl, i, p, R)).join('') + '</div></section>' : '';
   return tbCab('Plan', '<button class="pill" data-pvers>' + esc(pl.name || 'Plan') + ' · Mis planes</button><button class="pill" data-pedit>Editar</button><button class="pill" data-padd>+ Rubro</button>' + (cur ? '<button class="pill solid" data-go="decidir">Acomodar en Decidir</button>' : ''),
-      cur && prox ? 'Desde el ' + fechaLarga(prox.start) + ': ' + esc(prox.name || 'Plan') : '') +
+      cur && prox ? 'Desde el ' + fechaLarga(prox.start) + ': ' + esc(prox.name || 'Plan') : '') + planVistas() +
     tbCifras([tbCifra(left < 0 ? 'main' : 'hero', cur ? 'Te queda por gastar' : 'Quedó sin gastar', signo(left), cur ? 'día ' + (todayIdx(p) + 1) + ' de ' + daysIn(p) : 'periodo cerrado'), tbCifra('gray', 'Ingreso del plan', money(pl.income), 'cada mes'),
       tbCifra('gray', 'Ha entrado', money(R.inc), pl.income ? pctDe(R.inc, pl.income) + '% de lo planeado' : ''), tbCifra(libre < 0 ? 'main' : 'gray2', libre < 0 ? 'Asignas de más' : 'Sin asignar', money(Math.abs(libre)), libre ? (libre < 0 ? 'supera tu ingreso' : 'aún sin destino') : 'todo tiene destino')]) +
     /* cada clasificación a lo ancho, como los grupos de Cuentas: se ven todos sus rubros sin una columna más larga que otra */
@@ -5853,7 +5920,7 @@ function tbPeriodo(p){
   return tbCifras([tbCifra('main', 'Gastaste', money(m.exp), tbVs(m.exp, m.antes.exp) || de(m.exp), 'data-mesver="gasto"'), tbCifra('hero', 'Ahorraste', money(ahorro), de(ahorro), 'data-mesver="queda"'),
       tbCifra('gray2', m.queda < 0 ? 'Faltó' : 'Se mantiene', money(Math.abs(m.queda - ahorro)), de(Math.abs(m.queda - ahorro)), 'data-mesver="queda"'),
       tbCifra('gray', 'En lo que más gastas', c ? esc(c.name) : 'Sin gastos', top ? money(top[1].total) + ' · ' + pctDe(top[1].total, m.exp) + '%' : '')]) +
-    apartado(...AP.vas(p), tbFila([mismoDiaCard(p), chartRitmo(p)], 'alta')) +
+    apartado(...AP.vas(p), tbFila([mismoDiaCard(p), chartRitmo(p)], 'alta uno-dos')) +
     apartado(...AP.va(), tbFila([chartCategorias(p), cuidaCard(p)], 'dos-uno mapa')) +
     apartado(...AP.dias(), tbFila([chartCalendario(p), diasCaros(p, 6)], 'dias')) +
     (planFor(p) ? '' : apartado('Presupuestos', '¿Cuánto le queda a cada uno?', tbFila([chartPresupuestos(p)], 'libre')));
@@ -5898,6 +5965,7 @@ function tbCorta(el, lim){
   return n;
 }
 function tbAjustar(){
+  ritmoAjustar();
   if (!isDesk()) return;
   anchasAjustar();
   document.querySelectorAll('.tb-no').forEach(e => e.classList.remove('tb-no')); document.querySelectorAll('.tb-corta').forEach(c => { c.classList.remove('tb-corta'); c.style.minHeight = ''; }); document.querySelectorAll('.tb-mas').forEach(e => e.remove());
@@ -5919,7 +5987,7 @@ function tbAjustar(){
 /* "Ver más" y "Ver menos": la fila se descubre y lo de abajo se corre a la par, desde donde estaba (antes: su alto anterior) */
 function tbCorrer(f, antes){
   const dif = f.offsetHeight - antes; if (!dif || SIN_MOV.matches || !f.animate) return;
-  const o = { duration:340, easing:'cubic-bezier(.2,.8,.2,1)' };
+  const o = { duration:400, easing:CURVA };
   if (dif > 0) f.animate([{ clipPath:'inset(0 0 ' + dif + 'px 0)' }, { clipPath:'inset(0)' }], o);
   for (let n = f.nextElementSibling; n; n = n.nextElementSibling) n.animate([{ transform:'translateY(' + -dif + 'px)' }, { transform:'none' }], o);
 }
@@ -6555,8 +6623,16 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, los cierres (y resúmenes semanales viejos)
-   y lo que marcaste como "no aplica" en Para hoy (se comparte entre dispositivos) ----- */
+   y los avisos que ya viste y quitaste (se comparte entre dispositivos) ----- */
 let IAN = { guardados:[], hoyOff:{}, loaded:false };
+/* lo que ya viste y quitaste en Para hoy y Por atender: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
+   internet. sin: todavía no subió, así que se suma a lo que traiga la nube */
+const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
+IAN.hoyOff = hoyOffAqui().off || {};
+async function hoyOffPoner(off){
+  IAN.hoyOff = off; lsSet('hoyoff', JSON.stringify({ off, sin:1 }));
+  if (await iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]) && IAN.hoyOff === off) lsSet('hoyoff', JSON.stringify({ off }));
+}
 /* análisis que se guardan para volver a leerlos sin gastar: el cierre y los resúmenes semanales que ya existían */
 const IA_GUARDA = { semanal:'Resumen de la semana', cierre:'Cierre del periodo' };
 /* solo se conservan los del periodo anterior y el actual; lo más viejo se borra para no llenar la app.
@@ -6567,7 +6643,9 @@ async function iaNotesLoad(){
   const { data } = await sb.from('ia_notas').select('id,kind,date,sig,data,status').in('kind', ['aprendido', 'hoy', ...Object.keys(IA_GUARDA)]).order('date', { ascending:false }).order('id', { ascending:false }).limit(60);
   if (!data) return;
   const g = data.filter(r => IA_GUARDA[r.kind]), viejos = g.filter(iaViejo);
-  IAN = { guardados:g.filter(r => !iaViejo(r)), hoyOff:((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, loaded:true };
+  const nube = ((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, aqui = hoyOffAqui();
+  IAN = { guardados:g.filter(r => !iaViejo(r)), hoyOff:nube, loaded:true };
+  if (aqui.sin) hoyOffPoner({ ...nube, ...aqui.off }); else lsSet('hoyoff', JSON.stringify({ off:nube }));
   const fa = data.find(r => r.kind === 'aprendido'); aprSet(fa); aprInicial(!!fa);
   if (viejos.length && S.transactions.length) sb.from('ia_notas').delete().in('id', viejos.map(r => r.id)).then(() => {}, () => {});
   render();
@@ -6577,34 +6655,35 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 async function iaNoteSet(rows){
   if (!sb || !session || !rows.length) return;
   const now = new Date().toISOString();
-  try { await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now }))); } catch (_) {}
+  try { return !(await sb.from('ia_notas').upsert(rows.map(r => ({ ...r, user_id:session.user.id, updated_at:now })))).error; } catch (_) { return false; }
 }
 function iaGuardar(id, kind, data, sig){
   const row = { id, kind, date:iso(new Date()), sig:sig || null, data, status:'nueva' };
   IAN.guardados = [row].concat(IAN.guardados.filter(r => r.id !== id)); iaNoteSet([row]);
 }
 /* ----- Para hoy: lo que pide acción, calculado por Caudal con tus números de este momento (sin IA).
-   Se recalcula con cada registro; lo que marques "No aplica" no vuelve a salir mientras siga igual
-   (cada punto tiene una llave con su periodo, recibo o fecha de pago). ----- */
+   Se recalcula con cada registro. Quitar un aviso solo quiere decir "ya lo vi": no baja su importancia ni apaga ese tipo de
+   aviso. No repite mientras diga lo mismo y vuelve si pasa algo nuevo (cada llave lleva su periodo, recibo o fecha de pago):
+   de "podría pasarse" a "te pasaste", de "vence" a "venció", o en el periodo siguiente. ----- */
 function hoyPuntos(){
   const P = [], p = period(0), pl = planFor(p), N = daysIn(p), ti = todayIdx(p), el = (ti + 1) / N;
   if (pl) {
     const R = planReal(pl, p), pr = proyectar(p).por;
     for (const i of pl.items.filter(i => isGastoItem(i) && !isFijo(i))) { const b = itemBudget(pl, i, p), g = R.r[i.id] || 0; if (!b) continue;
-      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', go:'plan' });
-      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', go:'plan' }); }
+      if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, n:i.name, go:'plan', sub:'Te pasaste ' + money(g - b), val:Math.round(g / b * 100) + '%' });
+      else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, n:i.name, go:'plan', sub:'Podría pasarse: cerraría en unos ' + money(redondo(pr[i.id])), val:Math.round(g / b * 100) + '%' }); }
   }
   for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
-    P.push({ k:'bill:' + b.id + ':' + c.key, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + ', vence el ' + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
+    P.push({ sub:'Recibo · ' + (c.state === 'vencida' ? 'venció el ' : 'vence el ') + diaMes(c.due), val:(c.real ? '' : '≈ ') + money(c.amount), cat:b.categoryId, k:'bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : ''), bill:b.id, n:b.name, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
     const pk = cardPocket(a), falta = debt - (B[pk] || 0);
-    P.push({ k:'card:' + a.id + ':' + iso(due), t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
+    P.push({ sub:'Se paga el ' + diaMes(due) + (falta > 0 ? ' · te faltan ' + money(falta) : ''), val:money(debt), k:'card:' + a.id + ':' + iso(due), card:a.id, n:a.name, t:'aviso', txt:'<b>' + esc(a.name) + '</b>: debes ' + money(debt) + ', se paga el ' + diaMes(due) + '.' + (falta > 0 ? ' En ' + esc(accShort(pk)) + ' te faltan ' + money(falta) + '.' : ''), btn:['data-cardpay', a.id, 'Pagar tarjeta'] }); }
   const mv = pendingMoves(); if (mv.length) P.push({ k:'moves', t:'pendiente', txt:(mv.length === 1 ? 'Tienes 1 traslado' : 'Tienes ' + mv.length + ' traslados') + ' por mover a tus bolsillos (' + money(mv.reduce((a, t) => a + t.amount, 0)) + ').', go:'inicio' });
   const pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
   if (pend) P.push({ k:'pend', t:'pendiente', txt:(pend === 1 ? '1 valor' : pend + ' valores') + ' por confirmar.', go:'inicio' });
-  for (const m of metasList()) { const x = metaState(m); if (x.estado === 'atrasada') P.push({ k:'meta:' + m.name + ':' + p.s, t:'aviso', txt:'Meta <b>' + esc(m.name) + '</b> va atrasada: necesitas ' + money(x.porMes) + ' por mes y vienes aportando ' + money(x.aporte) + '.', go:'plan' }); }
+  for (const m of metasList()) { const x = metaState(m); if (x.estado === 'atrasada') P.push({ sub:'Meta atrasada: necesitas ' + money(x.porMes) + ' por mes', val:Math.round(x.pct * 100) + '%', k:'meta:' + m.name + ':' + p.s, n:m.name, t:'aviso', txt:'Meta <b>' + esc(m.name) + '</b> va atrasada: necesitas ' + money(x.porMes) + ' por mes y vienes aportando ' + money(x.aporte) + '.', go:'plan' }); }
   return P;
 }
 /* plegado (con conversación abierta): una sola línea con cuántos pendientes hay; al tocarla se abre (ui.hoyOpen) */
@@ -6621,17 +6700,24 @@ function paraHoyCard(plegado){
   if (!P.length) return h + '<div class="ase-p"><span class="ase-i" style="color:var(--pos)">✓</span><div class="ase-t"><span>Nada pendiente: el plan va en orden y no hay pagos en los próximos días.</span></div></div></section>';
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
-      (x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : '') + (x.go ? '<button class="pill" data-go="' + x.go + '">' + ver[x.go] + '</button>' : '') +
-      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">No aplica</button></div></div></div>'; }).join('');
+      (x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : '') + (x.go === 'inicio' && !isDesk() ? '<button class="pill" data-atender>Ver en Por atender</button>' : x.go ? '<button class="pill" data-go="' + x.go + '">' + ver[x.go] + '</button>' : '') +
+      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button></div></div></div>'; }).join('');
   return h + '</section>';
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-hoytog]')) return; e.stopPropagation(); ui.hoyOpen = !ui.hoyOpen; render(); }, true);
-/* "No aplica": se guarda en la nube; las llaves que ya no existen se limpian para no acumular */
-document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation();
-  const vivas = new Set(hoyPuntos().map(x => x.k)), off = {};
-  for (const k in IAN.hoyOff || {}) if (vivas.has(k)) off[k] = 1;
-  off[b.dataset.hoyoff] = 1; IAN.hoyOff = off;
-  iaNoteSet([{ id:'hoy-off', kind:'hoy', date:iso(new Date()), data:{ off }, status:'nueva' }]); render(); toast('Listo: no te lo muestro de nuevo'); }, true);
+/* lo que solo informa se marca Visto; lo que sigue esperando algo de ti (recibos, tarjeta) se quita de la vista */
+const avisoInforma = k => /^(plan|meta):/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
+/* Quita avisos ya vistos. Se guardan en la nube con su fecha y se olvidan a los 60 días, no apenas dejan de aplicar: una
+   proyección que sube y baja cerca del tope volvería a avisar lo mismo */
+function quitarAvisos(ks, callado){
+  const hoy = iso(new Date()), off = {}; if (!ks.length) return;
+  for (const [k, v] of Object.entries(IAN.hoyOff || {})) { const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
+  for (const k of ks) off[k] = hoy;
+  hoyOffPoner(off); if ($('#atender')) atenderAlDia(true); else render(); if (callado) return; const k = ks[0];
+  toast(ks.every(avisoInforma) ? (ks.length > 1 ? 'Vistos. Vuelvo si hay algo nuevo' : /^plan:/.test(k) && !k.endsWith(':pasado') ? 'Visto. Te aviso de nuevo si te pasas' : 'Visto. No lo repito este periodo')
+    : /^prox:/.test(k) ? 'Visto' : ks.every(x => /^(bill|card):/.test(x)) ? (ks.length > 1 ? 'Quitados. Siguen por pagar' : 'Quitado. Sigue por pagar') : 'Quitado de aquí. Nada se borró', 2600);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation(); quitarAvisos([b.dataset.hoyoff]); }, true);
 
 /* ----- resumen semanal guardado (de cuando llegaba los domingos) -----
    El resumen llega como texto con viñetas: cada viñeta se muestra como tarjeta pequeña.
@@ -6794,6 +6880,178 @@ document.addEventListener('submit', e => {
   if (m.acc) delete m.ahorrado;
   const list = metasList().filter(x => x.id !== m.id); list.push(m); S.settings.metas = list; save(); closeSheet(); render(); toast('Meta guardada');
 }, true);
+
+/* ---------- Por atender en el celular: la campana de Inicio y su bandeja ----------
+   En Inicio solo ocupa una campana junto al saludo, con cuántas cosas esperan algo de ti; lo demás vive en su hoja.
+   Reúne lo que antes salía como tarjetas sueltas (recibos, traslados, valores por confirmar, semanas, día de pago) y los
+   puntos de Para hoy (hoyPuntos: presupuestos que se pasan, recibos, tarjeta, metas). Sin IA. Lo que quitas se comparte con
+   Para hoy y con los demás dispositivos (IAN.hoyOff). En computador sigue la tarjeta Por atender de tablero.js.
+   La hoja es un cajón de carpetas apiladas, como Cuentas y Rubros: cada aviso es una carpeta, sin nada que abrir adentro.
+   Como en iOS, deslizarla a la izquierda la quita (solo sale de la vista: no paga, registra ni borra nada, y vuelve si pasa algo
+   nuevo) y deslizarla a la derecha, o tocarla, lleva a donde se resuelve. */
+const ATEN_ICO = {
+  aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
+  plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), bill:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'), sem:SI('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'),
+  moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), meta:SI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),
+  prox:SI('<path d="M4 12V9a3 3 0 0 1 3-3h13l-3-3M20 12v3a3 3 0 0 1-3 3H4l3 3"/>'),
+};
+/* las carpetas: tipo (k), ícono (ico), nombre (t), resumen (sub), cifra (val), llaves de lo que quita (q), a dónde lleva (ir: el
+   mismo atributo que usa ese botón en el resto de la app), con qué palabra (verbo) y si urge (alerta) */
+function atenderDatos(){
+  try {
+    const G = [], V = []; /* V: los que ya quitaste y siguen vigentes */ const limpio = h => h.replace(/<[^>]*>/g, '').trim();
+    const mete = o => { (o.q.every(x => IAN.hoyOff[x]) ? V : G).push(o); };
+    for (const b of [iaBanner(), diaPagoBanner(), interesesBanner(), aiNudges()]) { if (!b) continue;
+      const [, t, sub] = b.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], ir = b.match(/data-(dpopen|dpsueldo|cierre|foto|go="[^"]*" data-sec="[^"]*")(?=>)/);
+      /* los que ofrecen "Aún no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo. Adelantar el día de pago pide confirmar */
+      mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : /data-dpad=/.test(b) ? 'data-dpadelantar' : 'data-atver="intereses"',
+        q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
+    for (const { id, item:x } of S.inbox || []) mete({ k:'inbox', t:esc(x.note || 'Movimiento'), sub:'Por revisar · llegó de tus atajos', val:x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
+    for (const x of hoyPuntos()) { if (!x.sub) continue; /* traslados y valores van uno por uno, abajo */
+      const k = x.k.split(':')[0], n = partirEmoji(x.n), c = x.cat && cat(x.cat), em = k === 'plan' ? n.emoji : (c && c.emoji) || '•';
+      mete({ k, t:esc(k === 'meta' ? x.n : n.name), ico:em === '•' ? '' : em, sub:esc(x.sub), val:x.val, alerta:x.t === 'alerta', q:[x.k],
+        ...(k === 'plan' ? { verbo:'Ver gastos', ir:'data-pbud="' + esc(x.rub) + '"' } : k === 'bill' ? { verbo:'Ver recibo', ir:'data-bill="' + esc(x.bill) + '"' }
+          : k === 'card' ? { verbo:'Pagar', ir:'data-cardpay="' + esc(x.card) + '"' } : { verbo:'Ver meta', ir:'data-atver="' + esc(x.k) + '"' }) }); }
+    const D = semDatos(), u = D && D.W[D.W.length - 1], hoy = u && u.k === D.hoy && u.e === 'actual';
+    if (D ? D.pend.length || hoy : semanasCard()) { const w = D && [...D.pend, ...(hoy ? [u] : [])];
+      mete({ k:'sem', t:D ? esc(D.c.nombre) : 'Pago semanal', sub:!D ? '¿Llevo la cuenta de tus semanas?' : D.pend.length ? semPend(D.pend.length) : 'Hoy toca la semana ' + semTxt(u.k), val:D && D.monto ? '≈ ' + money(w.length * D.monto) : '',
+        verbo:!D ? 'Activar' : w.length > 1 ? 'Ver semanas' : 'Ver semana', ir:!D ? 'data-semcfg' : w.length > 1 ? 'data-semver' : 'data-sem="' + w[0].k + '"', q:!D ? ['sem:propuesta'] : w.map(x => 'sem:' + x.k + (x === u && hoy ? ':hoy' : '')) }); }
+    for (const t of pendingMoves()) mete({ k:'moves', t:'De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)), sub:'Por mover · ' + esc((t.note || '').replace(/^Para la tarjeta: /, '') || fmtShort(parseISO(t.date))), val:money(t.amount), verbo:'Mover', ir:'data-atver="' + esc(t.id) + '"', q:['mv:' + t.id] });
+    for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈ ' + money(t.amount), verbo:'Confirmar', ir:'data-txedit="' + esc(t.id) + '"', q:['pe:' + t.id] });
+    G.sort((a, b) => !!b.alerta - !!a.alerta); const n = G.length, px = (upcomingCard().match(/<b>.*?<\/b>/g) || []).map(limpio); /* lo urgente, arriba */
+    if (px.length) mete({ k:'prox', t:'Próximos pagos', sub:px.join(', ') + ' · se registra' + (px.length > 1 ? 'n solos' : ' solo'), verbo:'Ver', ir:'data-atver="prox"', q:['prox:' + avHash(px.join()) + ':' + period(0).s] }); /* solo informa: no suma en la campana */
+    return { G, V, n };
+  } catch (e) { console.warn('por atender', e); return { G:[], V:[], n:0 }; } /* si algo falla aquí, Inicio abre igual */
+}
+const CAMPANA = SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>');
+function atenderBoton({ n } = atenderDatos()){
+  return '<button type="button" class="hbtn campana" data-atender aria-label="Por atender: ' + (n ? plural(n, 'pendiente', 'pendientes') : 'nada pendiente') + '">' + CAMPANA + (n ? '<i class="qa-n">' + (n > 9 ? '9+' : n) + '</i>' : '') + '</button>';
+}
+/* cada carpeta conserva su gris mientras la bandeja está abierta; al quitar una, solo cambia la que quedaría pegada a otra igual */
+let ATEN_K = new Map();
+const atenderTonos = G => G.forEach((g, i) => { const de = j => G[j] && ATEN_K.get(G[j].q[0]), a = de(i - 1), t = de(i); if (!t || t === a) { const r = (a || 0) % 3 + 1; ATEN_K.set(g.q[0], r === de(i + 1) ? 6 - r - (a || r % 3 + 1) : r); } });
+const atenderCarpeta = g => '<button type="button" class="folder cta afol k' + ATEN_K.get(g.q[0]) + '" ' + g.ir + ' data-quita="' + esc(g.q[0]) + '" aria-keyshortcuts="Delete"><span class="fico' + (g.alerta ? ' urge' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : ATEN_ICO[g.k]) + '</span>' +
+  '<span class="cta-n">' + g.t + '<small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>';
+let ATEN = { G:[], V:[], n:0 }; /* lo que muestra la bandeja */
+function atenderHoja(){
+  const { G, V, n } = ATEN = atenderDatos(), off = V.length; atenderTonos(G);
+  return '<div class="sheet-h" id="atender"><b id="sheet-title">Por atender</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="aten">' +
+    (n ? '' : '<div class="empty"><span>' + (off ? 'Nada nuevo por ver.' : 'Todo al día: no hay nada pendiente.') + '</span></div>') + (G.length ? '<div class="ctas-l">' + G.map(atenderCarpeta).join('') + '</div>' : '') +
+    (off ? '<button type="button" class="lnk2" data-atvistos>' + plural(off, 'aviso ya visto', 'avisos ya vistos') + ' · Ver</button>' : '') + '</div>';
+}
+/* los que ya quitaste, para recuperar solo el que quieras: tocarlo o deslizarlo a la derecha lo devuelve a la bandeja */
+function atenderVistos(){
+  const { V } = ATEN = atenderDatos(); atenderTonos(V);
+  return '<div class="sheet-h" id="atvistos"><b id="sheet-title">Ya vistos</b><button class="x" data-close aria-label="Volver a los avisos">✕</button></div><div class="aten"><p class="note" style="padding:0">Toca uno o deslízalo a la derecha para recuperarlo. Aquí salen mientras sigan vigentes.</p>' +
+    '<div class="ctas-l">' + V.map(g => atenderCarpeta({ ...g, ir:'data-recupera' })).join('') + '</div>' + (V.length > 1 ? '<button type="button" class="lnk2" data-atvolver>Recuperar todos</button>' : '') + '</div>';
+}
+/* los devuelve a la bandeja; en la lista, lo que se recuperó sale sin cerrarla */
+function recuperarAvisos(ks){
+  const off = { ...IAN.hoyOff }; for (const k of ks) delete off[k];
+  hoyOffPoner(off); atenderAlDia(true); toast('De vuelta en tus avisos'); if (!ATEN.V.length) closeSheet();
+}
+/* con la bandeja abierta, lo que resuelves o quitas sale de ella sin cerrarla (la llama render) */
+const atenderAlDia = campana => { const v = $('#atvistos'); if (!v && !$('#atender')) return; pintarHoja(v ? atenderVistos() : atenderHoja(), $('#sheet').scrollTop);
+  const c = campana && $('.campana'); if (c) c.outerHTML = atenderBoton(ATEN); }; /* al quitar un aviso, de Inicio solo cambia la campana: repintarlo todo frenaba el gesto */
+/* Regresar: lo que se abre desde un aviso queda encima de la bandeja. Al cerrarlo o resolverlo baja y ella sigue detrás, en el punto
+   donde estaba, con lo que falta. ATEN_VUELVE: dónde iba; se borra al cerrar la bandeja o al irse a otra sección */
+let ATEN_VUELVE = null, ATEN_REG = false;
+function atenderRegresa(v, y){
+  const sh = $('#sheet'); sh.className = 'sheet on'; pintarHoja(atenderHoja(), v.sc);
+  ATEN_REG = true; setTimeout(() => { ATEN_REG = false; });
+  const d = y - sh.getBoundingClientRect().top; if (d > 2) resorte(sh, d, 0); /* si es más alta que lo que se cierra, crece desde ahí */
+}
+/* lo que no tiene una hoja propia: un traslado por mover, los intereses del mes, una meta o los próximos pagos */
+function atenderVer(k){
+  const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h" id="atver"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
+  if (k === 'prox') return openSheet(cab('Próximos pagos') + upcomingCard() + '</div>');
+  const m = k.startsWith('meta:') && metasList().find(m => k.startsWith('meta:' + m.name + ':'));
+  if (m) { const x = metaState(m); return openSheet(cab(esc(m.name)) + '<section class="card glow"><span class="label">Te faltan</span><div class="tile-v num">' + money(x.falta) + '</div><span class="tile-s">Llevas ' + money(x.saldo) + ' de ' + money(m.monto) + '</span></section>' +
+    '<div class="datos">' + [['Necesitas por mes', x.porMes], ['Vienes aportando', x.aporte]].map(([n, v]) => '<div class="dato"><span>' + n + '</span><b class="num">' + money(v) + '</b></div>').join('') + '</div><button class="btn block" type="button" data-metaed="' + esc(m.id) + '">Editar meta</button></div>'); }
+  if (!t) return openSheet(cab('Intereses del mes') + '<section class="card">' + interesesBanner() + '</section></div>');
+  openSheet(cab('Por mover') + '<section class="card glow"><span class="label">De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</span><div class="tile-v num">' + money(t.amount) + '</div><span class="tile-s">' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></section>' +
+    '<p class="note" style="padding:0">Haz el traslado en el banco y toca Listo. Si no aplica, Omitir lo quita sin mover plata.</p>' +
+    '<div class="two"><button class="btn" type="button" data-movedone="' + esc(k) + '">Listo</button><button class="btn ghost" type="button" data-movomit="' + esc(k) + '">Omitir</button></div></div>');
+}
+/* en window: va antes que quien abre cada cosa, que cambia la hoja y dejaría la carpeta suelta */
+window.addEventListener('click', e => {
+  const b = e.target.closest('[data-atender],[data-atver],[data-atvistos],[data-atvolver],#sheet .aten [data-quita]');
+  if (!b) { if ($('#atver') && e.target.closest('[data-movedone],[data-movomit]')) setTimeout(closeSheet); return; }
+  const d = b.dataset;
+  if (d.recupera !== undefined) { e.stopPropagation(); return atenderSaca(b); }
+  if (d.atvistos !== undefined) { e.stopPropagation(); ATEN_VUELVE = { sc:$('#sheet').scrollTop }; return openSheet(atenderVistos()); }
+  if (d.atvolver !== undefined) { e.stopPropagation(); hoyOffPoner({}); return closeSheet(); }
+  if (d.quita) { const sc = $('#sheet').scrollTop; setTimeout(() => { if (!$('#sheet').hidden && !$('#atender')) ATEN_VUELVE = { sc }; }); }
+  if (d.quita && avisoInforma(d.quita)) setTimeout(() => quitarAvisos([d.quita], true)); /* entrar a un aviso que solo informa ya es haberlo visto */
+  if (d.go) return closeSheet(); /* va a otra sección: eventos.js hace el cambio */
+  if (d.quita && !d.atver) return; /* lo abre quien maneja ese botón en el resto de la app */
+  e.stopPropagation();
+  if (d.atver) return atenderVer(d.atver);
+  ATEN_K = new Map();
+  openSheet(atenderHoja());
+}, true);
+/* deslizar, como en iOS: pasada la mitad (o con un gesto rápido) sale; si no, regresa a su sitio. La carpeta sale del cajón y deja
+   ver, en su lugar, otra con la misma silueta: a la derecha, en naranja, para entrar; a la izquierda, el puesto vacío, y al irse las
+   de abajo suben y lo cierran. Solo responde a un gesto claramente de lado, para no estorbar al bajar por la hoja; mientras desliza,
+   la hoja no se arrastra (detalles.js) */
+let atenderSaca = () => {}; /* recupera una carpeta tocada, con la misma salida que al deslizarla */
+(() => {
+  const hoja = $('#sheet'), trazo = d => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+  let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null, lado = 0, vuelta = null, termina = null;
+  const carpetas = () => [...hoja.querySelectorAll('.aten [data-quita]')], vistos = () => !!$('#atvistos'), dato = f => ATEN[vistos() ? 'V' : 'G'].find(g => g.q[0] === f.dataset.quita), alto = n => n.getBoundingClientRect().top;
+  const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder cta' + (s > 0 ? ' entra' : '');
+    fondo.innerHTML = '<b>' + (s > 0 ? esc(vistos() ? 'Recuperar' : (dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : trazo('M5 12.5l4.5 4.5L19 7.5') + quitarTxt(el.dataset.quita)) + '</b>'; };
+  const mover = v => { el.style.transform = 'translateX(' + v + 'px)'; if (v) poner(Math.sign(v)); fondo.classList.toggle('ya', Math.abs(v) > el.offsetWidth * .4); };
+  const quieto = () => { if (vuelta) { vuelta.onfinish = null; vuelta.cancel(); vuelta = null; } if (fondo) fondo.remove(); if (el) { el.classList.remove('mueve'); el.style.transform = el.style.marginTop = ''; } el = fondo = null; on = false; lado = 0; };
+  hoja.addEventListener('touchstart', e => { if (termina) termina(); if (on || el) quieto(); if (e.touches.length > 1) return; /* no hay que esperar a que una termine de irse para mover otra */
+    el = e.target.closest('.aten [data-quita]'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; pista = [[e.timeStamp, x0]]; }, { passive:true });
+  hoja.addEventListener('touchmove', e => {
+    if (!el) return; const t = e.touches[0], dy = t.clientY - y0; dx = t.clientX - x0;
+    if (!on) {
+      if (Math.abs(dy) > 6 && Math.abs(dy) * 1.3 >= Math.abs(dx) || e.touches.length > 1) { el = null; return; }
+      if (Math.abs(dx) < 10) return;
+      if (dx < 0 && vistos()) { el = null; return; } /* ya está quitado: solo se recupera */
+      const s = Math.sign(dx); on = true; x0 += s * 10; dx -= s * 10; el.style.marginTop = getComputedStyle(el).marginTop; el.classList.add('mueve'); /* con el hueco delante, no cambia de lugar */
+      fondo = document.createElement('span'); fondo.setAttribute('aria-hidden', 'true'); poner(s);
+      fondo.style.cssText = 'position:absolute;margin-top:0;top:' + el.offsetTop + 'px;height:' + el.offsetHeight + 'px'; el.before(fondo);
+    }
+    e.preventDefault(); e.stopPropagation(); if (vistos()) dx = Math.max(0, dx); mover(dx); pista.push([e.timeStamp, t.clientX]); if (pista.length > 5) pista.shift();
+  }, { passive:false, capture:true });
+  /* quita el aviso: la carpeta sigue de largo con la velocidad del dedo mientras las demás cierran su lugar. Se pinta de una vez como
+     va a quedar, el hueco conserva el espacio y cada pieza va hasta su nuevo sitio; al final se retira el hueco y nada salta */
+  const quitar = (f, v, s0 = -1) => {
+    const F0 = carpetas(), i = F0.indexOf(f), tono = new Map(F0.map(n => [n.dataset.quita, n.className])), g = dato(f), h = fondo || document.createElement('span'), w = f.offsetWidth, d = fondo ? dx : 0, H = f.offsetHeight, y = alto(hoja), sc = hoja.scrollTop;
+    fondo = el = null; lado = 0; (s0 > 0 ? recuperarAvisos : quitarAvisos)(g ? g.q : [f.dataset.quita]);
+    if (s0 > 0 && !vistos()) return; /* era el último: ya volvió la bandeja */
+    const F = carpetas(), caja = hoja.querySelector('.aten .ctas-l'); if (!caja || !puedeMover(hoja)) return;
+    const N = [hoja.querySelector('.sheet-h'), ...F, ...[...caja.parentNode.children].filter(n => n !== caja)], fin = N.map(alto), yf = alto(hoja);
+    h.className = 'hueco folder cta'; h.style.cssText = 'height:' + H + 'px' + (i ? '' : ';margin-top:0'); h.innerHTML = '';
+    if (F[i]) F[i].before(h); else caja.append(h);
+    hoja.scrollTop = sc; const yh = alto(hoja), s = yf - yh, con = N.map(alto);
+    f.removeAttribute('data-quita'); f.disabled = true; f.classList.add('mueve'); f.style.cssText = 'position:absolute;margin:0;top:' + h.offsetTop + 'px;height:' + H + 'px;transform:none'; h.after(f);
+    if (i < F.length) F[i].style.marginTop = '-18px'; /* con la que se va en medio, conserva lo que se monta sobre el hueco */
+    const A = [resorte(hoja, y - yh, s, 0, { queda:true }), ...N.map((n, k) => { const m = fin[k] - con[k] - s; return Math.abs(m) > .5 ? resorte(n, 0, m, 0, { queda:true }) : null; })].filter(Boolean);
+    resorte(f, d, s0 * (w + 40), s0 * Math.max(.6, Math.min(s0 * v, 3)), { eje:'X', queda:true }); h.animate([{ opacity:1 }, { opacity:0 }], { duration:300, easing:'ease-in', fill:'forwards' });
+    const C = F.map(n => [n, tono.get(n.dataset.quita), n.className]).filter(([, t, ya]) => t && t !== ya); /* si una cambia de gris, lo hace sin saltos */
+    for (const [n, t] of C) n.className = t; caja.offsetWidth; for (const [n, , ya] of C) n.className = ya + ' tono';
+    termina = () => { termina = null; h.remove(); f.remove(); if (F[i]) F[i].style.marginTop = ''; for (const n of F) n.classList.remove('tono'); for (const a of A) { a.onfinish = null; a.cancel(); } };
+    (A.reduce((a, b) => b.effect.getTiming().duration > a.effect.getTiming().duration ? b : a)).onfinish = () => termina && termina();
+  };
+  const fin = e => {
+    if (!on) { el = null; return; }
+    const s = Math.sign(dx), v = velocidad(pista, e.timeStamp), w = el.offsetWidth, d = Math.abs(dx), sale = e.type === 'touchend' && (d > w * .4 && s * v > -.25 || (d > 36 && s * v > .25)), f = el;
+    on = false; if (!f.isConnected) return quieto(); /* se repintó a mitad del gesto */
+    if (sale && (s < 0 || vistos())) return quitar(f, v, s);
+    const entra = () => { if (el !== f) return; if (f.isConnected) f.click(); if (f.isConnected) quieto(); else { el = fondo = vuelta = null; lado = 0; } };
+    fondo.classList.toggle('ya', sale); f.style.transform = ''; vuelta = resorte(f, dx, sale ? w + 40 : 0, sale ? Math.max(.6, Math.min(v, 3)) : v, { eje:'X', queda:sale });
+    if (sale) return vuelta ? setTimeout(entra, 170) : entra(); /* la hoja a la que entra empieza a salir cuando la carpeta ya se fue */
+    if (vuelta) vuelta.onfinish = quieto; else quieto();
+  };
+  atenderSaca = f => { if (termina) termina(); quitar(f, 0, 1); };
+  hoja.addEventListener('touchend', fin, { passive:true }); hoja.addEventListener('touchcancel', fin, { passive:true });
+  document.addEventListener('keydown', e => { const f = (e.key === 'Delete' || e.key === 'Backspace') && $('#atender') && e.target.closest && e.target.closest('.aten [data-quita]'); if (f) { const g = dato(f); if (g) quitarAvisos(g.q); } });
+})();
 
 /* ---------- Tarjeta de crédito: las compras quedan en la tarjeta y se pagan desde un bolsillo ---------- */
 const isCard = a => !!(a && a.card && a.card.pocket);
@@ -7577,8 +7835,8 @@ document.addEventListener('input', e => {
 });
 
 /* El mes en tres carpetas (Inicio): lo que entró y lo que salió en gris, y lo que queda en la carpeta principal.
-   Tocar una abre su detalle (mesSheet). Debajo, Cómo va el mes (mesCard): el medio círculo con el avance de los presupuestos (rueda.js),
-   lo que deja gastar el plan y los accesos rápidos. */
+   Tocar una abre su detalle (mesSheet). Debajo, Cómo va el mes (mesCard): el medio círculo con el avance de los presupuestos (rueda.js)
+   y lo que deja gastar el plan. */
 const pctDe = (v, base) => base > 0 ? Math.round(v / base * 100) : 0;
 const ICO = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 const ICO_BILLETERA = ICO('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/>');
@@ -7665,10 +7923,17 @@ function mesArco(used){
     (f > 0 ? arco('var(--coral)', ' pathLength="100" stroke-dasharray="' + (f * 100).toFixed(2) + ' 100"') : '') +
     (f > 0 && f < 1 ? '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5" style="fill:var(--on-c)"/>' : '') + '</svg>';
 }
-/* accesos rápidos de la tarjeta principal: un toque para registrar cada tipo de movimiento */
-const accesos = () => { const n = (S.bills || []).length ? billsDue() : -1;
-  return '<div class="qa' + (n >= 0 ? ' q4' : '') + '">' + ['gasto', 'ingreso', 'transferencia'].map(k => '<button type="button" data-add="' + k + '"><span class="qa-i t-' + k + '">' + tipoIcono(k, 20) + '</span>' + TIPOS[k].corto + '</button>').join('') +
-    (n >= 0 ? '<button type="button" data-billall><span class="qa-i">🧾' + (n ? '<i class="qa-n">' + n + '</i>' : '') + '</span>Servicios</button>' : '') + '</div>'; };
+/* en el tablero, debajo de la rueda: lo que ella no dice (cuánto llevas frente a hoy, los fijos, lo que va fuera del plan y el cierre).
+   Con la fila cerrada van de a dos; abierta, uno por línea, y así la tarjeta llena el mismo alto que sus vecinas */
+function mesHechos(pl, p, R, total, actual){
+  const fijos = pl.items.filter(i => isGastoItem(i) && isFijo(i)).map(i => ({ n:partirEmoji(i.name).name, s:R.r[i.id] || 0, b:itemBudget(pl, i, p) })), faltan = fijos.filter(x => !fijoPaid(x.s, x.b) && x.b > x.s);
+  const suma = (l, f) => l.reduce((a, x) => a + f(x), 0), dias = daysIn(p) - todayIdx(p);
+  const h = [[actual ? 'Llevas en total' : 'Gastaste en total', money(total.s), actual && total.h != null ? 'ideal a hoy ' + money(redondo(total.h * total.b)) : 'de ' + money(total.b)],
+    actual ? ['Fijos por pagar', money(suma(faltan, x => x.b - x.s)), faltan.length ? esc(faltan.map(x => x.n).join(', ')) : fijos.length ? 'ya están todos' : 'tu plan no tiene'] : ['Pagos fijos', money(suma(fijos, x => x.s)), plural(fijos.filter(x => x.s > 0).length, 'pagado', 'pagados')],
+    ['Fuera del plan', money(R.out), R.out > 0 ? 'sin presupuesto' : 'nada por fuera', R.out > 0],
+    actual ? ['Para el cierre', plural(dias, 'día', 'días'), 'cierra el ' + fmtShort(p.end)] : ['Con tus ahorros', money(R.fromSaved), 'no descuenta del plan']];
+  return '<div class="mes-h">' + h.map(([n, v, s, ojo]) => '<div><span>' + n + '</span><b class="num' + (ojo ? ' warn' : '') + '">' + v + '</b><small title="' + s + '">' + s + '</small></div>').join('') + '</div>';
+}
 function mesCard(p){
   const d = mesDatos(p), today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, N = daysIn(p), ti = todayIdx(p), budget = expenseBudgetTotal(p);
   const pl = planFor(p), R = pl ? planReal(pl, p) : null;
@@ -7681,7 +7946,10 @@ function mesCard(p){
   const vari = pl ? varBudget(pl, p) : budget, sv = pl ? pl.items.filter(i => isGastoItem(i) && !isFijo(i)).reduce((a, i) => a + (R.r[i.id] || 0), 0) : budget - left;
   const est = !modo ? ['', ''] : modo === 'presupuesto' ? (left < 0 ? ['mal', 'Te pasaste'] : !isCurrent ? ['bien', 'Cumpliste'] : sv > vari * (ti + 1) / N * 1.1 ? ['ojo', 'Vas rápido'] : ['bien', 'Equilibrado']) : pct <= 60 ? ['bien', 'Equilibrado'] : pct <= 85 ? ['ojo', 'Alto'] : pct <= 100 ? ['mal', 'Muy alto'] : ['mal', 'Te pasaste'];
   let h = '<section class="card mes-c"><div class="card-h"><h2>Cómo va el mes</h2><span class="pill">' + (isCurrent ? 'Día ' + (ti + 1) + ' de ' + N : 'Cerrado') + '</span></div>';
-  if (pl && modo === 'presupuesto') h += ruedaHtml(ruedaCaras(pl, p, R, budget, left, est));
+  if (pl && modo === 'presupuesto') {
+    const caras = ruedaCaras(pl, p, R, budget, left, est); h += ruedaHtml(caras);
+    if (isDesk()) return h + mesHechos(pl, p, R, caras[0], isCurrent) + '</section>';
+  }
   else if (modo) { const sobra = usado > 1, big = sobra ? Math.max(1, pct - 100) : 100 - pct, [de, sob] = modo === 'ingresos' ? ['de lo que entró', 'más de lo que entró'] : ['del presupuesto', 'sobre el presupuesto']; /* cortos: deben caber dentro del arco a 320 px */
     h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? sob : de + (isCurrent ? ' te queda' : ' te quedó')) + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
   else h += '<p class="insight" style="margin:0">Cuando tengas un plan o registres ingresos, aquí verás cuánto te queda.</p>';
@@ -7694,7 +7962,7 @@ function mesCard(p){
       (fijoLeft > 0 ? '<p class="note" style="padding:0;margin:0">Incluye ' + money(fijoLeft) + ' de pagos fijos por hacer (' + esc(fx.map(x => x.i.name).join(', ')) + ').</p>' : '') +
       (R && (R.out > 0 || R.fromSaved > 0) ? '<p class="note" style="padding:0;margin:0">' + (R.out > 0 ? 'Fuera del plan: <b class="warn">' + money(R.out) + '</b>' : '') + (R.out > 0 && R.fromSaved > 0 ? ' · ' : '') + (R.fromSaved > 0 ? 'pagado con tus ahorros: ' + money(R.fromSaved) : '') + '</p>' : '');
   }
-  return h + accesos() + '</section>';
+  return h + '</section>';
 }
 
 /* ---------- Día de pago: el cierre del mes en cuatro pasos ----------
@@ -8652,7 +8920,7 @@ function cloudIcon(){
 document.addEventListener('click', e => {
   if (!e.target.closest('#cloudst')) return;
   if (syncState === 'error' || syncState === 'offline' || syncState === 'pendiente') { reintentarSesion(); scheduleSync(200); }
-  if (syncState === 'local' || syncState === 'vacio') { go('ajustes', 'cuenta'); return toast(syncText(), 3000); }
+  if (syncState === 'local' || syncState === 'vacio') { go('ajustes', 'datos'); return toast(syncText(), 3000); }
   toast(syncText(), 2600);
 });
 function syncText(){
@@ -8729,7 +8997,7 @@ document.addEventListener('click', e => {
 function cloudCard(){
   if (!sb) return '';
   if (!session) return '<section class="card glow"><div class="card-h"><h2>Tu nube</h2></div><p class="insight">Estás usando Caudal solo en este dispositivo. Entra para guardar todo en tu base y usar la IA y los atajos.</p><button class="btn" id="cl-in">Entrar</button></section>';
-  return '<section class="card glow"><div class="card-h"><h2>Tu nube</h2><span class="aside">' + esc(session.user.email || '') + '</span></div><p class="insight" id="syncline">' + syncText() + '</p>' +
+  return '<section class="card"><div class="card-h"><h2>Tu nube</h2><span class="aside">' + esc(session.user.email || '') + '</span></div><p class="insight" id="syncline">' + syncText() + '</p>' +
     '<div class="two"><button class="btn ghost" id="cl-sync">Sincronizar</button><button class="btn ghost" id="cl-out">Cerrar sesión</button></div></section>';
 }
 function shortcutsCard(){
@@ -8789,7 +9057,7 @@ const PIN_ITER = 150000;
 const PIN_TIEMPOS = [[-1, 'Solo al cerrar'], [0, 'Apenas salgas'], [60, 'Tras 1 minuto fuera'], [300, 'Tras 5 minutos fuera'], [900, 'Tras 15 minutos fuera'], [3600, 'Tras 1 hora fuera']];
 /* tiempo de gracia al cerrar la app y volver a abrirla */
 const PIN_GRACIA = [[0, 'Pedirla siempre'], [300, 'Hasta 5 minutos'], [900, 'Hasta 15 minutos'], [1800, 'Hasta 30 minutos'], [3600, 'Hasta 1 hora']];
-/* abierto: la app está a la vista. modo: abrir (bloqueo), actual (confirmar antes de cambiar o quitar), nueva, confirmar, olvido
+/* abierto: la app está a la vista. modo: abrir (bloqueo), actual (confirmar antes de cambiarla, quitarla o borrar los datos), nueva, confirmar, olvido
    o rapido (registrar sin clave). bien: el mensaje es una buena noticia, no un error */
 const PIN = { abierto:true, modo:null, luego:null, dig:'', nueva:'', msg:'', bien:false, fuera:0, ocupado:false, reloj:null };
 
@@ -8820,7 +9088,7 @@ const pinEspera = () => Math.max(0, Math.ceil((pinFallos().hasta - Date.now()) /
 /* ----- pantalla ----- */
 const PIN_TXT = {
   abrir:    ['Escribe tu clave', () => 'Hola, ' + userName()],
-  actual:   ['Tu clave actual', () => 'Confírmala para seguir.'],
+  actual:   ['Tu clave actual', () => PIN.luego === 'borrar' ? 'Al escribirla se borran los datos de este navegador.' : 'Confírmala para seguir.'],
   nueva:    ['Crea tu clave', () => '4 dígitos. Será la misma en el celular y en el computador.'],
   confirmar:['Repítela', () => 'Escribe de nuevo la misma clave.'],
   olvido:   ['Recupera tu clave', () => 'Escribe la contraseña de tu cuenta ' + (session ? session.user.email : '') + '.'],
@@ -8888,6 +9156,7 @@ async function pinTecla(k){
     if (m === 'abrir') return pinAbrirApp();
     if (PIN.luego === 'cambiar') return pinMostrar('nueva');
     if (PIN.luego === 'quitar') { S.settings.pin = null; save(); pinCerrar(); SETIDX = null; render(); return toast('Quitaste la clave'); }
+    if (PIN.luego === 'borrar') { pinCerrar(); return borrarTodo(); }
   }
   /* fallo: a partir del quinto, espera de 30 s que se duplica en cada intento, hasta 15 minutos */
   const f = pinFallos(); f.n++;
@@ -9002,13 +9271,22 @@ document.addEventListener('input', e => { const a = $('#f-saldo'); if (!F || !a 
   a.hidden = true; $('#f-go').textContent = F.id ? 'Guardar cambios' : 'Registrar'; });
 
 /* Hoja de registro: nuevo o editar gasto, ingreso, transferencia o ajuste; gasto dividido. */
-let F = null, LOCKY = 0, SHEET_T = null;
+let F = null, LOCKY = 0, SHEET_T = null, HOJA_V = 0; /* HOJA_V: velocidad del dedo al soltar la hoja para cerrarla */
 function openSheet(html){
   clearTimeout(SHEET_T); /* si otra hoja se cerró hace un instante, su espera ya no puede esconder la sombra de esta */
-  const sh = $('#sheet'), sc = $('#scrim');
-  sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
+  const sh = $('#sheet'), sc = $('#scrim'), otra = !sh.hidden && sh.classList.contains('on') && { t:($('#sheet-title') || {}).textContent, y:sh.getBoundingClientRect().top };
+  sh.className = 'sheet' + (otra ? ' on' : ''); sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
   if (!document.body.classList.contains('lock')) { LOCKY = window.scrollY; document.body.style.top = -LOCKY + 'px'; document.body.classList.add('lock'); }
+  if (otra) return hojaCambia(sh, otra);
   requestAnimationFrame(() => { if (sh.hidden) return; sh.classList.add('on'); sc.classList.add('on'); });
+}
+/* de una hoja a otra: la misma hoja toma su nuevo alto y lo de adentro aparece, sin bajar y volver a subir */
+function hojaCambia(sh, antes){
+  const t = $('#sheet-title'); if (!t || t.textContent === antes.t || !puedeMover(sh)) return; /* la misma hoja, repintada: no se mueve */
+  for (const n of sh.children) if (!n.classList.contains('grab')) n.animate([{ opacity:.25, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { duration:340, easing:CURVA });
+  const d = antes.y - sh.getBoundingClientRect().top; if (isDesk() || Math.abs(d) < 2) return;
+  sh.classList.add('crece'); /* si empieza más arriba, su color sigue por debajo del borde */
+  const a = resorte(sh, d, 0); a.onfinish = a.oncancel = () => sh.classList.remove('crece');
 }
 /* abre la hoja con este contenido o, si ya está abierta, la repinta sin cerrarla;
    con sc (posición) la deja en ese punto, por ejemplo 0 para volver arriba o la de antes para no saltar */
@@ -9019,18 +9297,26 @@ function pintarHoja(h, sc){
 /* la hoja se cierra de una vez, así lo que se abra enseguida nunca la encuentra a medio cerrar.
    Lo que se ve bajar es una copia sin ids, datos ni toques, que se borra sola */
 function closeSheet(){
-  const sh = $('#sheet'), sc = $('#scrim');
-  if (!sh.hidden && sh.classList.contains('on')) {
+  const sh = $('#sheet'), sc = $('#scrim'), reg = ATEN_REG; /* reg: la bandeja acaba de volver en este mismo toque */
+  if (reg && ui.view === 'inicio') return;
+  /* lo que se abrió desde Por atender, al cerrarse, deja otra vez la bandeja (atenderRegresa) */
+  const vuelve = ATEN_VUELVE && !sh.hidden && !$('#atender') && ui.view === 'inicio' && ATEN_VUELVE, y1 = vuelve && sh.getBoundingClientRect().top;
+  ATEN_VUELVE = null;
+  if (!reg && !sh.hidden && sh.classList.contains('on')) {
     const fx = sh.cloneNode(true), y = sh.scrollTop;
     for (const x of [fx, ...fx.querySelectorAll('*')]) for (const n of x.getAttributeNames()) if (n === 'id' || n === 'name' || n.startsWith('data-')) x.removeAttribute(n);
     fx.classList.add('sheet-out'); fx.setAttribute('aria-hidden', 'true'); fx.inert = true;
     sh.after(fx); fx.scrollTop = y;
-    requestAnimationFrame(() => { fx.style.transform = ''; fx.classList.remove('on'); }); setTimeout(() => fx.remove(), 340);
+    const y0 = new DOMMatrix(getComputedStyle(sh).transform).m42, a = isDesk() ? null : resorte(fx, y0, fx.offsetHeight + 40, Math.min(HOJA_V, 3), { queda:true, fuera:true }); HOJA_V = 0;
+    if (a) a.onfinish = () => fx.remove();
+    else { requestAnimationFrame(() => { fx.style.transform = ''; fx.classList.remove('on'); }); setTimeout(() => fx.remove(), 420); }
   }
-  sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sh.style.transform = ''; sc.classList.remove('on');
-  clearTimeout(SHEET_T); SHEET_T = setTimeout(() => { if (sh.hidden) sc.hidden = true; }, 260);
-  if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
+  sh.innerHTML = ''; sh.className = 'sheet'; sh.style.transform = '';
   F = null; SM = null; BF = null; MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; MOV_ATRAS = []; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
+  if (vuelve) return atenderRegresa(vuelve, y1);
+  sh.hidden = true; sc.classList.remove('on');
+  clearTimeout(SHEET_T); SHEET_T = setTimeout(() => { if (sh.hidden) sc.hidden = true; }, 360);
+  if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
 }
 function lastAccount(){ return S.lastAccount && accById(S.lastAccount) ? S.lastAccount : (S.accounts.find(a => !a.hidden) || {}).id; }
 function txForm(t, tipo){
@@ -9206,16 +9492,15 @@ function cambiarTipo(tipo){
     if (x0 === null) return; x0 = null; if (!on) return; on = false;
     const i = idx(), w = pg().offsetWidth || window.innerWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
     const j = (Math.abs(dx) > w * 0.25 || (v > 0.4 && Math.abs(dx) > 40)) ? i + (dx < 0 ? 1 : -1) : i;
-    const p = pg(), n = ind(); p.style.transition = 'transform .16s ease-in, opacity .16s'; n.style.transition = '';
-    if (j === i || j < 0 || j >= PAG.length) { p.style.transform = ''; p.style.opacity = ''; n.parentNode.style.setProperty('--i', String(i)); return; }
+    const p = pg(), n = ind(); p.style.transition = 'transform .16s ease-out, opacity .16s'; n.style.transition = '';
+    if (j === i || j < 0 || j >= PAG.length) { p.style.transition = 'transform .4s ' + CURVA + ', opacity .2s'; p.style.transform = ''; p.style.opacity = ''; n.parentNode.style.setProperty('--i', String(i)); return; }
     n.parentNode.style.setProperty('--i', String(j));
     p.style.transform = 'translateX(' + (dx < 0 ? -w : w) * .6 + 'px)'; p.style.opacity = '0';
     setTimeout(() => {
       cambiarTipo(PAG[j]);
       const q = pg(); if (!q) return; /* la nueva página entra desde el lado contrario */
-      q.style.transition = 'none'; q.style.transform = 'translateX(' + (dx < 0 ? w : -w) * .35 + 'px)'; q.style.opacity = '0';
-      requestAnimationFrame(() => requestAnimationFrame(() => { q.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s'; q.style.transform = ''; q.style.opacity = ''; }));
-    }, 150);
+      if (puedeMover(q)) { resorte(q, (dx < 0 ? w : -w) * .35, 0, 0, { eje:'X' }); q.animate([{ opacity:0 }, { opacity:1 }], { duration:220, easing:'ease-out' }); }
+    }, 140);
   };
   hoja.addEventListener('touchend', end, { passive:true });
   hoja.addEventListener('touchcancel', end, { passive:true });
@@ -9465,7 +9750,7 @@ function accEditDraw(){
       dest.map(x => '<option value="' + esc(x.id) + '"' + (x === d0 ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>' +
       (d0 ? (() => { const n = entreCuentas(AE.id, d0.id).length, sal = balances()[AE.id] || 0;
         return '<span class="tile-s">Sus movimientos quedan en ' + esc(accShort(d0.id)) + ' con las mismas fechas y valores' + (sal ? ', y su saldo de ' + money(sal) + ' se junta allá' : '') + '.' +
-          (n ? ' Se ' + (n === 1 ? 'quita 1 transferencia' : 'quitan ' + n + ' transferencias') + ' entre las dos, porque quedarían de la cuenta a sí misma.' : '') + ' Antes se guarda una copia en Ajustes › Datos.</span>'; })() : '') + '</div>';
+          (n ? ' Se ' + (n === 1 ? 'quita 1 transferencia' : 'quitan ' + n + ' transferencias') + ' entre las dos, porque quedarían de la cuenta a sí misma.' : '') + ' Antes se guarda una copia en Ajustes › Cuenta y datos.</span>'; })() : '') + '</div>';
     h += '<div class="two"><button class="btn ghost" type="button" data-aehide>' + (a.hidden ? 'Volver a mostrar' : 'Ocultar') + '</button>' +
       '<button class="btn ghost' + (AE.del ? ' danger' : '') + '" type="button" data-aedel' + ((mover ? !d0 : uso) ? ' disabled' : '') + '>' + (AE.del ? '¿Seguro? Eliminar' : mover ? 'Pasar y eliminar' : 'Eliminar') + '</button></div>' +
       '<p class="note" style="padding:0;margin:0">' + (misSubs.length ? 'Para eliminarla, primero saca o elimina sus subcuentas. ' : uso ? 'La usa ' + uso + '. ' : '') + 'Ocultarla la quita de tus listas sin borrar nada.' + '</p>'; }
@@ -9802,12 +10087,19 @@ try { if (localStorage.getItem('caudal.priv') === '1') document.body.classList.a
 new MutationObserver(ms => { if (!privOn()) return; for (const m of ms) { if (m.type === 'characterData') maskNode(m.target.parentNode); else m.addedNodes.forEach(n => maskNode(n.nodeType === 3 ? n.parentNode : n)); } })
   .observe(document.body, { childList:true, subtree:true, characterData:true });
 document.addEventListener('click', e => { const b = e.target.closest('#eyebtn'); if (!b) return; e.stopPropagation(); const on = !privOn(); document.body.classList.toggle('priv', on); try { localStorage.setItem('caudal.priv', on ? '1' : '0'); } catch (_) {} eyeSync(); render(); if (on) maskNode(document.body); const sh = document.getElementById('sheet'); if (!on && sh && !sh.hidden) closeSheet(); }, true);
+/* Empezar de cero (Ajustes › Datos): quita los datos de este navegador, no los de la nube. Con clave activa, siempre la pide antes */
+function borrarTodo(){
+  try { localStorage.removeItem(KEY); } catch (_) {}
+  S = makeDemo(); ui = { ...ui, resetArm:false, offset:0, accFilter:null }; go('inicio'); toast('Datos borrados');
+}
 function go(v, sec){
   const from = ui.view; if (v !== from) { ui.bud = ui.cta = ''; ruedaCero(); } /* cada sección abre con sus carpetas guardadas */
   if (v === 'ajustes') { ui.setSec = sec || null; ui.setQ = '';
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
-  ui.view = v; ui.resetArm = false; render(); window.scrollTo({ top:0 });
+  if (v === 'plan') ui.plv = sec || ''; /* Plan abre en Presupuestos, salvo que se pidan los recibos (planVistas) */
+  ui.view = v; ui.resetArm = false; if (v !== 'inicio' && (ATEN_VUELVE || $('#atender'))) closeSheet(); /* desde Por atender a otra sección */
+  render(); window.scrollTo({ top:0 });
 }
 /* ---------- volver con el gesto del celular ----------
    Ajustes y sus secciones se apilan en el historial del navegador: el gesto de volver (o el botón atrás
@@ -9852,10 +10144,10 @@ function volverListo(){ if (!volverT) return; clearTimeout(volverT); volverT = 0
     if (x0 === null) return; x0 = null; if (!on) return; on = false;
     const m = main(), v = dx / Math.max(1, Date.now() - t0);
     if (dx > window.innerWidth * 0.3 || (v > 0.45 && dx > 40)) {
-      m.style.transition = 'transform .18s ease-out'; m.style.transform = 'translateX(100%)';
+      m.style.transition = 'transform .3s ' + CURVA; m.style.transform = 'translateX(100%)';
       /* la pantalla vuelve a su sitio cuando ya está pintada la anterior (popstate): antes la vieja alcanzaba a asomarse */
-      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 180);
-    } else { m.style.transition = 'transform .2s ease-out'; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 220); }
+      volverT = setTimeout(() => { volverT = setTimeout(volverListo, 400); if (NAVH.popAt < t0) history.back(); else volverListo(); }, 220);
+    } else { m.style.transition = 'transform .4s ' + CURVA; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 420); }
   };
   document.addEventListener('touchend', end, { passive:true });
   document.addEventListener('touchcancel', end, { passive:true });
@@ -9866,7 +10158,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button,[data-close]'); if (!el) return;
   const d = el.dataset;
   if ((el.closest('.nav-in') || el.classList.contains('gear')) && d.v) {
-    ui.bud = ui.cta = ''; ui.budAll = false; ruedaCero(); /* tocar una sección en el menú la muestra desde arriba y con sus carpetas guardadas */
+    ui.bud = ui.cta = ''; ruedaCero(); if (!isDesk()) { ui.allTx = false; ui.txf = ''; } /* tocar una sección en el menú la muestra desde arriba y con sus carpetas guardadas */
     return go(d.v); }
   if (el.id === 'fab' || d.add !== undefined) return txForm(null, d.add);
   if (el.id === 'prev') { ui.offset--; return render(); }
@@ -9883,7 +10175,8 @@ document.addEventListener('click', e => {
   if (el.id === 'copyjson') { const txt = JSON.stringify(S);
     navigator.clipboard.writeText(txt).then(() => toast('Respaldo copiado'), () => { $('#impmsg').textContent = 'Tu navegador no dejó copiar. Intenta de nuevo desde Safari o Chrome.'; }); return; }
   if (el.id === 'reset') { if (!ui.resetArm) { ui.resetArm = true; return render(); }
-    try { localStorage.removeItem(KEY); } catch(_){} S = makeDemo(); ui = { ...ui, resetArm:false, offset:0, accFilter:null }; go('inicio'); return toast('Datos borrados'); }
+    ui.resetArm = false; render();
+    return S.settings.pin ? pinMostrar('actual', 'borrar') : borrarTodo(); }
   if (d.k && d.k.startsWith('rv') && (d.gp || d.gsel || d.gs || d.gopen) && SM && SM.items) { const it = SM.items[+d.k.slice(2)]; if (!it) return;
     const c = cat(it.categoryId), st = { parent:c ? (c.parentId || c.id) : null, sub:c && c.parentId ? c.id : null, open:!!it._open || !it.categoryId, expand:it._expand };
     gridTap(st, d); it.categoryId = st.sub || st.parent || it.categoryId; it._open = st.open; it._expand = st.expand; if (it.err === 'Elige una categoría.' && it.categoryId) it.err = ''; return drawReview(); }

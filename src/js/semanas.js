@@ -156,7 +156,7 @@ document.addEventListener('click', e => {
   if (d.sem) return semanaHoja(d.sem);
   if (d.semcfg !== undefined) return semAjustes();
   if (d.semguarda !== undefined) return semGuardarAjustes();
-  if (d.semnunca !== undefined) { avGuardar(a => { a.semanaNo = true; }); return toast('Listo. Si cambias de idea, está en Servicios', 3000); }
+  if (d.semnunca !== undefined) { avGuardar(a => { a.semanaNo = true; }); return toast('Listo. Si cambias de idea, está en Plan › Recibos y pagos fijos', 3000); }
   if (d.semfin !== undefined) { if (!d.ok) { d.ok = '1'; b.textContent = 'Toca otra vez para confirmar'; return; }
     closeSheet(); avGuardar(a => { delete a.semana; a.semanaNo = true; }); return toast('Ya no llevo esa cuenta. Tus gastos siguen igual', 3000); }
   if (d.sempaga) return semPagar(d.sempaga);

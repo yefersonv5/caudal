@@ -107,7 +107,7 @@ const accShort = id => { const a = accById(id); if (!a) return 'Sin cuenta'; con
 
 function vPlan(p){
   const pl = planFor(p);
-  let out = '<div class="hello"><h1>Tu plan</h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>';
+  let out = '<div class="hello"><h1>Tu plan</h1><p>Lo que planeaste contra lo que pasó, del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' + planVistas();
   const metas = metasCard();
   if (!pl) {
     const has = Object.keys(S.budgets || {}).length;
@@ -135,7 +135,7 @@ function vPlan(p){
   out += '<section class="card p-rub"><div class="card-h"><h2>Rubros</h2><div class="pills">' + (isCur ? '<button class="pill solid" data-preac>Reacomodar</button>' : '') + '<button class="pill" data-padd>Agregar</button></div></div>';
   for (const { nombre, col, its } of rubrosPorClase(pl)) {
     out += '<div><div class="pgroup"><i style="background:' + col + '"></i>' + nombre + '<span class="num">' + money(its.reduce((a, i) => a + i.amount, 0)) + '</span></div><div class="ctas-l">' +
-      its.map((i, n) => carpetaRubro(pl, i, p, R, n, true)).join('') + '</div></div>';
+      its.map((i, n) => carpetaRubro(pl, i, p, R, n)).join('') + '</div></div>';
   }
   out += '</section>';
   out += excCard(pl, p, R);

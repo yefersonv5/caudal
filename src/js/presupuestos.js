@@ -1,11 +1,12 @@
-/* Presupuestos: cómo va cada rubro (carpetas de Inicio y de Plan) y el aviso de cuánto queda al registrar. */
+/* Presupuestos: cómo va cada rubro (carpetas de Plan) y el aviso de cuánto queda al registrar. */
 /* porcentaje gastado de un presupuesto: píldora al comienzo de la línea de abajo, del color del estado */
 const pctPill = (s, b, cls) => b > 0 ? '<span class="bpct num' + (cls ? ' ' + cls : '') + '">' + Math.round(s / b * 100) + '%</span>' : '';
 
-/* ----- un rubro como carpeta: Tus presupuestos (Inicio) y Rubros (Plan) -----
+/* ----- un rubro como carpeta: Rubros, en Plan -----
    Apiladas como las de Cuentas, en tres grises que se alternan; al tocar una se abre en su sitio (ui.bud, una a la vez).
    Guardada: ícono, nombre, lo que queda, la barra y el porcentaje. El gris solo distingue la carpeta; el estado va en la barra y el texto.
-   enPlan: también los ahorros, con la cuenta donde vive la plata y el botón para editar el rubro */
+   También los ahorros, con la cuenta donde vive la plata y el botón para editar el rubro.
+   En rubroEstado, enPlan: con los ahorros y sin margen para decir que te pasaste */
 const budMovs = (pl, it, p) => S.transactions.filter(t => (t.type === 'gasto' || t.type === 'transferencia') && inP(t, p) && itemOfCat(pl, t.categoryId) === it && enRubro(t, pl, p) > 0);
 /* cómo va un rubro: lo usado, el tope, a cuánto debería ir hoy y su mensaje; lo comparten la carpeta y el tablero de computador */
 function rubroEstado(pl, i, p, R, enPlan){
@@ -20,33 +21,19 @@ function rubroEstado(pl, i, p, R, enPlan){
 }
 /* su barra: lo usado, el tope, el punto donde debería ir hoy y el porcentaje */
 const rubroBarra = e => '<span class="bfol-b"><span class="btrack"><span class="fill ' + (e.cls === 'pos' ? '' : e.cls) + '" style="width:' + (e.s / e.mx * 100).toFixed(1) + '%"></span><span class="cap" style="left:calc(' + (e.b / e.mx * 100).toFixed(1) + '% - 1px)"></span>' + (e.isCur && e.g && !e.fx ? '<span class="pace" style="left:' + (e.ideal / e.mx * 100).toFixed(1) + '%"></span>' : '') + '</span>' + pctPill(e.s, e.b, e.cls) + '</span>';
-function carpetaRubro(pl, i, p, R, n, enPlan){
-  const e = rubroEstado(pl, i, p, R, enPlan), { s, b, left, ideal, g, fx, cls, msg, isCur, daysLeft } = e;
+function carpetaRubro(pl, i, p, R, n){
+  const e = rubroEstado(pl, i, p, R, true), { s, b, ideal, g, fx, cls, msg, isCur } = e;
   const cab = '<span class="bfol-h"><span class="fico" aria-hidden="true">' + esc(e.ico) + '</span><span class="cta-n">' + esc(partirEmoji(i.name).name) + '</span><span class="am num ' + cls + '">' + msg.replace(/^([^$]+) (\$.+)$/, '<small>$1</small>$2') + '</span></span>' + rubroBarra(e);
   if (ui.bud !== i.id) return '<button type="button" class="folder bfol k' + (n % 3 + 1) + '" data-budver="' + esc(i.id) + '" aria-expanded="false">' + cab + '</button>';
   const ult = (g ? budMovs(pl, i, p) : S.transactions.filter(t => t.type === 'transferencia' && !fueraDelPlan(t) && inP(t, p) && t.toAccountId === i.acc && t.accountId !== i.acc))
     .sort((x, y) => y.date.localeCompare(x.date) || (y.ts || 0) - (x.ts || 0));
   return '<section class="folder bfol on"><button type="button" class="bfol-c" data-budver="' + esc(i.id) + '" aria-expanded="true">' + cab + '</button>' +
     '<div class="cta-d">' + dato(g ? 'Llevas' : 'Guardado', money(s) + ' de ' + money(b)) +
-      (fx ? dato('Tipo', 'Pago fijo') : isCur && g ? dato('A hoy deberías ir en', money(ideal)) + (!enPlan && daysLeft && left > 0 ? dato('Te alcanza para', money(left / daysLeft) + ' por día') : '') : '') +
-      (enPlan ? (quietItem(i) ? dato('Se paga ' + everyTxt(i.every), money(i.amount) + ' al mes') : '') + dato(g ? 'Sale de' : 'Va a', esc(accShort(i.acc))) : '') + '</div>' +
+      (fx ? dato('Tipo', 'Pago fijo') : isCur && g ? dato('A hoy deberías ir en', money(ideal)) : '') +
+      (quietItem(i) ? dato('Se paga ' + everyTxt(i.every), money(i.amount) + ' al mes') : '') + dato(g ? 'Sale de' : 'Va a', esc(accShort(i.acc))) + '</div>' +
     (ult.length ? '<div class="cta-d"><span class="cta-s">Lo último</span>' + ult.slice(0, 3).map(t => dato(esc(g ? txCells(t).desc : t.note || 'Transferencia') + ' · ' + fmtShort(parseISO(t.date)), money(g ? enRubro(t, pl, p) : t.amount))).join('') + '</div>' : '') +
     '<div class="cta-b">' + (g ? '<button type="button" class="btn sm" data-pbud="' + esc(i.id) + '">' + (ult.length ? 'Ver ' + plural(ult.length, 'gasto', 'gastos') : 'Ver detalle') + '</button>' : '') +
-      (enPlan ? '<button type="button" class="btn sm' + (g ? ' sec' : '') + '" data-pitem="' + esc(i.id) + '">Editar rubro</button>' : '<button type="button" class="btn sm sec" data-pitemgo="' + esc(i.id) + '">Editar en el plan</button>') + '</div></section>';
-}
-function budCard(p){
-  const pl = planFor(p); if (!pl) return '';
-  const gasto = pl.items.filter(isGastoItem); if (!gasto.length) return '';
-  const R = planReal(pl, p), today = iso(new Date()), isCur = today >= p.s && today <= p.e;
-  const rows = gasto.map(i => { const b = itemBudget(pl, i, p), s = R.r[i.id] || 0; return { i, b, s, pct:b ? s / b : (s ? 9 : 0) }; })
-    .sort((x, y) => (y.s > y.b && !quietItem(y.i)) - (x.s > x.b && !quietItem(x.i)) || y.pct - x.pct);
-  const open = ui.budAll, show = open ? rows : rows.slice(0, 4);
-  let h = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div>' +
-    (isCur ? '<p class="note" style="padding:0;margin:-4px 0 6px">▾ dónde deberías ir hoy · │ tope</p>' : '') + '<div class="ctas-l">';
-  h += show.map(({ i }, n) => carpetaRubro(pl, i, p, R, n)).join('');
-  h += '</div>';
-  if (rows.length > 4) h += '<button class="btn ghost block" data-budall>' + (open ? 'Ver menos' : 'Ver los ' + rows.length + ' presupuestos') + '</button>';
-  return h + '</section>';
+      '<button type="button" class="btn sm' + (g ? ' sec' : '') + '" data-pitem="' + esc(i.id) + '">Editar rubro</button>' + '</div></section>';
 }
 function budSheet(id){
   const p = period(ui.offset), pl = planFor(p), it = pl && pl.items.find(i => i.id === id); if (!it) return;
@@ -62,7 +49,6 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   if (el.dataset.pbud) { e.stopPropagation(); return budSheet(el.dataset.pbud); }
   if (el.dataset.budver) { e.stopPropagation(); ui.bud = ui.bud === el.dataset.budver ? '' : el.dataset.budver; return renderFijo('data-budver', el.dataset.budver); }
-  if (el.dataset.budall !== undefined) { e.stopPropagation(); ui.budAll = !ui.budAll; return render(); }
   /* en computador se edita ahí mismo, en el panel */
   if (el.dataset.pitemgo && isDesk()) { e.stopPropagation(); PF = planFor(period(ui.offset)); return itemSheet(PF.items.find(i => i.id === el.dataset.pitemgo)); }
   if (el.dataset.pitemgo) { e.stopPropagation(); closeSheet(); go('plan'); /* deja a la vista la carpeta de ese rubro, abierta */
