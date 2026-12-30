@@ -29,7 +29,7 @@ function atenderDatos(){
       const k = x.k.split(':')[0], n = partirEmoji(x.n), c = x.cat && cat(x.cat), em = k === 'plan' ? n.emoji : (c && c.emoji) || '•';
       mete({ k, t:esc(k === 'meta' ? x.n : n.name), ico:em === '•' ? '' : em, sub:esc(x.sub), val:x.val, alerta:x.t === 'alerta', q:[x.k],
         ...(k === 'plan' ? { verbo:'Ver gastos', ir:'data-pbud="' + esc(x.rub) + '"' } : k === 'bill' ? { verbo:'Ver recibo', ir:'data-bill="' + esc(x.bill) + '"' }
-          : k === 'card' ? { verbo:'Pagar', ir:'data-cardpay="' + esc(x.card) + '"' } : { verbo:'Ver meta', ir:'data-go="plan" data-hasta=".goal"' }) }); }
+          : k === 'card' ? { verbo:'Pagar', ir:'data-cardpay="' + esc(x.card) + '"' } : { verbo:'Ver meta', ir:'data-atver="' + esc(x.k) + '"' }) }); }
     const D = semDatos(), u = D && D.W[D.W.length - 1], hoy = u && u.k === D.hoy && u.e === 'actual';
     if (D ? D.pend.length || hoy : semanasCard()) { const w = D && [...D.pend, ...(hoy ? [u] : [])];
       mete({ k:'sem', t:D ? esc(D.c.nombre) : 'Pago semanal', sub:!D ? '¿Llevo la cuenta de tus semanas?' : D.pend.length ? semPend(D.pend.length) : 'Hoy toca la semana ' + semTxt(u.k), val:D && D.monto ? '≈ ' + money(w.length * D.monto) : '',
@@ -37,7 +37,7 @@ function atenderDatos(){
     for (const t of pendingMoves()) mete({ k:'moves', t:'De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)), sub:'Por mover · ' + esc((t.note || '').replace(/^Para la tarjeta: /, '') || fmtShort(parseISO(t.date))), val:money(t.amount), verbo:'Mover', ir:'data-atver="' + esc(t.id) + '"', q:['mv:' + t.id] });
     for (const t of S.transactions) if (t.pending && t.type !== 'transferencia') mete({ k:'pend', t:esc(t.note || (cat(t.categoryId) || {}).name || 'Movimiento'), sub:'Valor por confirmar', val:'≈ ' + money(t.amount), verbo:'Confirmar', ir:'data-txedit="' + esc(t.id) + '"', q:['pe:' + t.id] });
     G.sort((a, b) => !!b.alerta - !!a.alerta); const n = G.length, px = (upcomingCard().match(/<b>.*?<\/b>/g) || []).map(limpio); /* lo urgente, arriba */
-    if (px.length) mete({ k:'prox', t:'Próximos pagos', sub:px.join(', ') + ' · se registra' + (px.length > 1 ? 'n solos' : ' solo'), verbo:'Ver', ir:'data-go="plan" data-sec="recibos"', q:['prox:' + avHash(px.join()) + ':' + period(0).s] }); /* solo informa: no suma en la campana */
+    if (px.length) mete({ k:'prox', t:'Próximos pagos', sub:px.join(', ') + ' · se registra' + (px.length > 1 ? 'n solos' : ' solo'), verbo:'Ver', ir:'data-atver="prox"', q:['prox:' + avHash(px.join()) + ':' + period(0).s] }); /* solo informa: no suma en la campana */
     return { G, n, off };
   } catch (e) { console.warn('por atender', e); return { G:[], n:0, off:0 }; } /* si algo falla aquí, Inicio abre igual */
 }
@@ -60,9 +60,21 @@ function atenderHoja(){
 /* con la bandeja abierta, lo que resuelves o quitas sale de ella sin cerrarla (la llama render) */
 const atenderAlDia = campana => { if (!$('#atender')) return; pintarHoja(atenderHoja(), $('#sheet').scrollTop);
   const c = campana && $('.campana'); if (c) c.outerHTML = atenderBoton(ATEN); }; /* al quitar un aviso, de Inicio solo cambia la campana: repintarlo todo frenaba el gesto */
-/* lo que no tiene una hoja propia: un traslado por mover o los intereses del mes. Al resolverlo, regresa a la bandeja */
+/* Regresar: lo que se abre desde un aviso queda encima de la bandeja. Al cerrarlo o resolverlo baja y ella sigue detrás, en el punto
+   donde estaba, con lo que falta. ATEN_VUELVE: dónde iba; se borra al cerrar la bandeja o al irse a otra sección */
+let ATEN_VUELVE = null, ATEN_REG = false;
+function atenderRegresa(v, y){
+  const sh = $('#sheet'); sh.className = 'sheet on'; pintarHoja(atenderHoja(), v.sc);
+  ATEN_REG = true; setTimeout(() => { ATEN_REG = false; });
+  const d = y - sh.getBoundingClientRect().top; if (d > 2) resorte(sh, d, 0); /* si es más alta que lo que se cierra, crece desde ahí */
+}
+/* lo que no tiene una hoja propia: un traslado por mover, los intereses del mes, una meta o los próximos pagos */
 function atenderVer(k){
   const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h" id="atver"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
+  if (k === 'prox') return openSheet(cab('Próximos pagos') + upcomingCard() + '</div>');
+  const m = k.startsWith('meta:') && metasList().find(m => k.startsWith('meta:' + m.name + ':'));
+  if (m) { const x = metaState(m); return openSheet(cab(esc(m.name)) + '<section class="card glow"><span class="label">Te faltan</span><div class="tile-v num">' + money(x.falta) + '</div><span class="tile-s">Llevas ' + money(x.saldo) + ' de ' + money(m.monto) + '</span></section>' +
+    '<div class="datos">' + [['Necesitas por mes', x.porMes], ['Vienes aportando', x.aporte]].map(([n, v]) => '<div class="dato"><span>' + n + '</span><b class="num">' + money(v) + '</b></div>').join('') + '</div><button class="btn block" type="button" data-metaed="' + esc(m.id) + '">Editar meta</button></div>'); }
   if (!t) return openSheet(cab('Intereses del mes') + '<section class="card">' + interesesBanner() + '</section></div>');
   openSheet(cab('Por mover') + '<section class="card glow"><span class="label">De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</span><div class="tile-v num">' + money(t.amount) + '</div><span class="tile-s">' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></section>' +
     '<p class="note" style="padding:0">Haz el traslado en el banco y toca Listo. Si no aplica, Omitir lo quita sin mover plata.</p>' +
@@ -71,10 +83,11 @@ function atenderVer(k){
 /* en window: va antes que quien abre cada cosa, que cambia la hoja y dejaría la carpeta suelta */
 window.addEventListener('click', e => {
   const b = e.target.closest('[data-atender],[data-atver],[data-atvolver],#sheet .aten [data-quita]');
-  if (!b) { if ($('#atver') && e.target.closest('[data-movedone],[data-movomit]')) setTimeout(() => openSheet(atenderHoja())); return; }
+  if (!b) { if ($('#atver') && e.target.closest('[data-movedone],[data-movomit]')) setTimeout(closeSheet); return; }
   const d = b.dataset;
+  if (d.quita) { const sc = $('#sheet').scrollTop; setTimeout(() => { if (!$('#sheet').hidden && !$('#atender')) ATEN_VUELVE = { sc }; }); }
   if (d.quita && avisoInforma(d.quita)) setTimeout(() => quitarAvisos([d.quita], true)); /* entrar a un aviso que solo informa ya es haberlo visto */
-  if (d.go) { if (d.hasta) setTimeout(() => { const m = $('#main ' + d.hasta); if (m) m.scrollIntoView({ block:'center' }); }, 60); return closeSheet(); } /* va a otra sección: eventos.js hace el cambio */
+  if (d.go) return closeSheet(); /* va a otra sección: eventos.js hace el cambio */
   if (d.quita && !d.atver) return; /* lo abre quien maneja ese botón en el resto de la app */
   e.stopPropagation();
   if (d.atver) return atenderVer(d.atver);
@@ -130,7 +143,7 @@ window.addEventListener('click', e => {
     const s = Math.sign(dx), v = velocidad(pista, e.timeStamp), w = el.offsetWidth, d = Math.abs(dx), sale = e.type === 'touchend' && (d > w * .4 && s * v > -.25 || (d > 36 && s * v > .25)), f = el;
     on = false; if (!f.isConnected) return quieto(); /* se repintó a mitad del gesto */
     if (sale && s < 0) return quitar(f, v);
-    const entra = () => { if (el !== f) return; if (f.isConnected) f.click(); if ($('#atender')) quieto(); else { el = fondo = vuelta = null; lado = 0; } };
+    const entra = () => { if (el !== f) return; if (f.isConnected) f.click(); if (f.isConnected) quieto(); else { el = fondo = vuelta = null; lado = 0; } };
     fondo.classList.toggle('ya', sale); f.style.transform = ''; vuelta = resorte(f, dx, sale ? w + 40 : 0, sale ? Math.max(.6, Math.min(v, 3)) : v, { eje:'X', queda:sale });
     if (sale) return vuelta ? setTimeout(entra, 170) : entra(); /* la hoja a la que entra empieza a salir cuando la carpeta ya se fue */
     if (vuelta) vuelta.onfinish = quieto; else quieto();
