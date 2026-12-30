@@ -337,34 +337,21 @@ button.tile:active{filter:brightness(.94)}
 .campana{position:relative;width:44px;height:44px}
 .aten{display:flex;flex-direction:column;gap:12px}
 .aten>.lnk2{align-self:center}
-/* sus carpetas: abierta, el contenido va en un papel del color de la hoja, para que textos y botones se lean igual que siempre */
-.afol .cta-n small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:400;color:var(--muted)}
+/* sus carpetas: una por aviso, con su cifra a la derecha; lo que urge lleva el ícono en naranja */
+.afol .cta-n{white-space:normal;line-height:1.3}
+.afol .cta-n small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;font-weight:400;line-height:1.35;color:var(--muted)}
 .afol .fico svg{width:17px;height:17px}
-.aten-c{flex:none;min-width:26px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--kt) 12%,transparent);font-size:13px;font-weight:600;line-height:26px;text-align:center}
-.aten-c.urge{background:var(--main);color:var(--on-c)}
-.afol.on{--c:var(--main);--kt:var(--on-c);display:flex;flex-direction:column;gap:12px;padding:28px 10px 28px}
-.afol.on:last-child{padding-bottom:10px}
-.cta+.afol.on,.afol.on+.cta{margin-top:-18px}
-.afol.on>.cta-h{padding-inline:4px}
-.afol.on>.cta-h .fico{width:32px;height:32px;background:color-mix(in srgb,var(--on-c) 12%,transparent);color:inherit}
-.afol.on .cta-n{font-size:17px}
-.afol-p{padding:14px;border-radius:16px;background:var(--surface);color:var(--ink)}
-.afol-p>div>.ase-p:first-child{padding-top:0}
-.afol-p>div>.ase-p:last-child{padding-bottom:0}
-.sheet .afol-p>:is(.card,.banner){padding:0;border:0;border-radius:0;background:none}
-.afol-p .card-h:not(:has(button)),.afol-p .card-h>h2{display:none}
-@media (hover:none){.sheet:has(.afol.on){cursor:pointer}}
-/* deslizar a la izquierda para quitar: debajo de la carpeta aparece otra con su misma silueta (.hueco), y debajo de un aviso, su papel */
-.aten{overflow-x:clip}
-.afol-p{overflow:clip}
-.aten .ctas-l,.afol-p>div{position:relative}
-.aten [data-quita],.aten [data-aten]{touch-action:pan-y}
-.hueco{display:flex;align-items:center;justify-content:flex-end;width:100%;overflow:hidden;color:var(--tint);font-size:14px;pointer-events:none}
-.hueco.folder{--c:var(--main);--kt:var(--on-c);color:var(--on-c)}
-.hueco.abierta{--c:var(--hero);align-items:flex-start;padding-top:34px;color:var(--hero-t)}
+.afol .fico.urge{background:var(--main);color:var(--on-c)}
+/* deslizar: debajo de la carpeta aparece otra con su misma silueta (.hueco), el puesto vacío al quitarla o la naranja al entrar */
+.aten{margin-inline:-18px;padding-inline:18px;overflow-x:clip} /* sale por el borde de la hoja, no por su margen */
+.aten .ctas-l{position:relative}
+.aten [data-quita]{touch-action:pan-y}
+.hueco.folder{--c:var(--surface-3);justify-content:flex-end;overflow:hidden;color:var(--hero);font-size:14px;pointer-events:none}
+.hueco.entra{--c:var(--main);justify-content:flex-start;color:var(--on-c)}
 .hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transform-origin:100% 50%;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.hueco.entra b{transform-origin:0 50%}
 .hueco.ya b{transform:scale(1.12)}
-.afol.tono,.afol.tono .aten-c{transition:color .3s}
+.afol.tono{transition:color .3s}
 .afol.tono::before,.afol.tono::after{transition:background-color .3s}
 .hello.con .btn{flex:none;height:40px}
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
