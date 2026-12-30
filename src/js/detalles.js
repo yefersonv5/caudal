@@ -69,10 +69,10 @@ document.addEventListener('click', e => {
       if (s.scrollTop > 0 && !e.target.closest('.grab,.sheet-h')) { y0 = y; return; } /* aún sube el contenido */
       if (y - y0 > 6) { drag = true; s.style.transition = sc().style.transition = 'none'; } /* la sombra también sigue al dedo, sin retraso */ else return;
     }
-    e.preventDefault();
+    e.preventDefault(); /* si al cerrarla vuelve la bandeja de avisos, el fondo se queda oscuro */
     dy = Math.max(0, y - y0); s.style.transform = 'translateY(' + dy + 'px)';
     track.push([Date.now(), y]); if (track.length > 6) track.shift();
-    const c = sc(); if (c) c.style.opacity = String(Math.max(0, 1 - dy / 400));
+    const c = sc(); if (c && !ATEN_VUELVE) c.style.opacity = String(Math.max(0, 1 - dy / 400));
   }, { passive:false });
   const end = () => {
     if (y0 === null) return; const s = sh(), c = sc(); y0 = null;

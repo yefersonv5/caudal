@@ -29,7 +29,8 @@ function go(v, sec){
     if (from !== 'ajustes') { ui.ajFrom = from; navPush('aj'); if (sec) navPush('sec'); } else navTo(Math.min(NAVH.depth, sec ? 2 : 1)); }
   else if (from === 'ajustes') navTo(0);
   if (v === 'plan') ui.plv = sec || ''; /* Plan abre en Presupuestos, salvo que se pidan los recibos (planVistas) */
-  ui.view = v; ui.resetArm = false; render(); window.scrollTo({ top:0 });
+  ui.view = v; ui.resetArm = false; if (v !== 'inicio' && (ATEN_VUELVE || $('#atender'))) closeSheet(); /* desde Por atender a otra sección */
+  render(); window.scrollTo({ top:0 });
 }
 /* ---------- volver con el gesto del celular ----------
    Ajustes y sus secciones se apilan en el historial del navegador: el gesto de volver (o el botón atrás

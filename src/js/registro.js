@@ -25,8 +25,12 @@ function pintarHoja(h, sc){
 /* la hoja se cierra de una vez, así lo que se abra enseguida nunca la encuentra a medio cerrar.
    Lo que se ve bajar es una copia sin ids, datos ni toques, que se borra sola */
 function closeSheet(){
-  const sh = $('#sheet'), sc = $('#scrim');
-  if (!sh.hidden && sh.classList.contains('on')) {
+  const sh = $('#sheet'), sc = $('#scrim'), reg = ATEN_REG; /* reg: la bandeja acaba de volver en este mismo toque */
+  if (reg && ui.view === 'inicio') return;
+  /* lo que se abrió desde Por atender, al cerrarse, deja otra vez la bandeja (atenderRegresa) */
+  const vuelve = ATEN_VUELVE && !sh.hidden && !$('#atender') && ui.view === 'inicio' && ATEN_VUELVE, y1 = vuelve && sh.getBoundingClientRect().top;
+  ATEN_VUELVE = null;
+  if (!reg && !sh.hidden && sh.classList.contains('on')) {
     const fx = sh.cloneNode(true), y = sh.scrollTop;
     for (const x of [fx, ...fx.querySelectorAll('*')]) for (const n of x.getAttributeNames()) if (n === 'id' || n === 'name' || n.startsWith('data-')) x.removeAttribute(n);
     fx.classList.add('sheet-out'); fx.setAttribute('aria-hidden', 'true'); fx.inert = true;
@@ -35,10 +39,12 @@ function closeSheet(){
     if (a) a.onfinish = () => fx.remove();
     else { requestAnimationFrame(() => { fx.style.transform = ''; fx.classList.remove('on'); }); setTimeout(() => fx.remove(), 420); }
   }
-  sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sh.style.transform = ''; sc.classList.remove('on');
+  sh.innerHTML = ''; sh.className = 'sheet'; sh.style.transform = '';
+  F = null; SM = null; BF = null; MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; MOV_ATRAS = []; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
+  if (vuelve) return atenderRegresa(vuelve, y1);
+  sh.hidden = true; sc.classList.remove('on');
   clearTimeout(SHEET_T); SHEET_T = setTimeout(() => { if (sh.hidden) sc.hidden = true; }, 360);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
-  F = null; SM = null; BF = null; MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; MOV_ATRAS = []; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
 }
 function lastAccount(){ return S.lastAccount && accById(S.lastAccount) ? S.lastAccount : (S.accounts.find(a => !a.hidden) || {}).id; }
 function txForm(t, tipo){
