@@ -1363,6 +1363,19 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-js .card-h h2{font-size:14px}
   .tb-js .insight,.tb-js .note{font-size:12px;line-height:1.5}
   .tb-js .card:has([data-movedone]) .insight{display:none}
+  /* Por atender: cada tema en su bloque, con su ícono junto al título, para que no parezcan uno solo */
+  .tb-js:has(>.tb-av){gap:8px}
+  .tb-js>.tb-av{position:relative;padding:10px 14px!important;border:0!important;border-radius:var(--r-tile)!important;background:var(--surface-2)!important}
+  .tb-av>:not(.tb-avi){height:auto;overflow:visible;margin:0;padding:0;gap:8px;border:0;border-radius:0;background:none}
+  .tb-avi{position:absolute;top:11px;left:14px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg)}
+  .tb-avi svg{width:16px;height:16px}
+  .tb-avi.ya{background:var(--main);color:var(--on-c)}
+  .tb-av .card-h,.tb-av>.banner{min-height:32px!important;padding-left:40px!important}
+  .tb-av :is(.pill,.btn.ghost):not(.solid){background:color-mix(in srgb,var(--ink) 11%,transparent)}
+  .tb-av .sem-n b{font-size:16px}
+  .tb-av .sem-i{width:30px;height:30px;font-size:13px}
+  .tb-av .sem-l button{gap:4px;padding-block:0}
+  .tb-av .sem-p{gap:8px;padding-top:8px}
   .tb-pila{display:flex;flex-direction:column;gap:16px}
   .tb-pila>.card{flex:1;height:auto}
   .tb .minis{grid-template-columns:minmax(0,1fr);gap:0}
@@ -1686,7 +1699,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261230070505';
+const BUILD = '20261230171341';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -5865,6 +5878,8 @@ const tbFila = (l, cls) => { l = l.filter(Boolean); return l.length ? '<div clas
 /* varias tarjetas pequeñas como secciones de una sola */
 const tbJunta = (titulo, lado, partes, vacio) => { const h = partes.filter(Boolean).join('');
   return '<section class="card tb-j"><div class="card-h"><h2>' + titulo + '</h2>' + (lado || '') + '</div>' + (h ? '<div class="tb-js">' + h + '</div>' : '<div class="empty">' + vacio + '</div>') + '</section>'; };
+/* un tema de Por atender en su propio bloque, con el ícono que lleva en la bandeja del celular (ATEN_ICO); en naranja si algo venció */
+const tbAviso = (k, h, vencio) => h ? '<div class="tb-av"><span class="tb-avi' + (vencio ? ' ya' : '') + '" aria-hidden="true">' + ATEN_ICO[k] + '</span>' + h + '</div>' : '';
 const tbVs = (v, antes) => { if (!antes) return ''; const d = Math.round((v - antes) / antes * 100); return d ? (d > 0 ? '↑ ' : '↓ ') + Math.abs(d) + '% frente al anterior' : 'igual al anterior'; };
 /* un rubro en una fila: nombre, lo que queda, la barra y el porcentaje. Tocarlo abre su detalle a la derecha */
 function tbRubro(pl, i, p, R){
@@ -5883,7 +5898,8 @@ function tbInicio(p){
     const l = pl.items.filter(isGastoItem).map(i => ({ i, v:pct(i), fin:isFijo(i) && fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p)) })).sort((a, b) => a.fin - b.fin || b.v - a.v);
     bud = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div><div>' + l.map(z => tbRubro(pl, z.i, p, R)).join('') + '</div></section>'; }
   const atender = tbJunta('Por atender', '',
-    [inboxCard(), pendingCard(), movesCard(), iaBanner() || diaPagoBanner() || interesesBanner() || aiNudges(), semanasCard(), billsCard(), upcomingCard(), deudasInicio(p)], 'Todo al día: no hay nada pendiente.');
+    [tbAviso('inbox', inboxCard()), tbAviso('pend', pendingCard()), tbAviso('moves', movesCard()), tbAviso('aviso', iaBanner() || diaPagoBanner() || interesesBanner() || aiNudges()), tbAviso('sem', semanasCard()),
+      tbAviso('bill', billsCard(), billList().some(x => !x.c.cy.paid && x.c.state === 'vencida')), tbAviso('prox', upcomingCard()), tbAviso('deuda', deudasInicio(p))], 'Todo al día: no hay nada pendiente.');
   return tbCab('Hola' + (userName() ? ', ' + esc(userName()) : ''), smartPill()) + offlineBanner() +
     (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>') +
     tbCifras([tbCifra('gray', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbCifra('gray', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
@@ -5956,10 +5972,10 @@ const TB_FILAS = '.tb-f:not(.libre):not(.larga),.dc-lado', tbClave = i => ui.vie
 ui.tbv = ui.tbv || {}; /* fila abierta → la tarjeta donde se tocó, que lleva el "Ver menos" */
 /* esconde desde el final lo que pasa del límite; una lista o una sección se recorta por dentro. Las gráficas nunca se quitan. Devuelve cuántas filas quitó */
 function tbCorta(el, lim){
-  const l = [...el.children].map(e => ({ e, r:e.getBoundingClientRect() })).filter(x => x.r.height && !x.e.matches('.chart,.legend,.cifras,.card-h')), fuera = l.filter(x => x.r.bottom > lim);
+  const l = [...el.children].map(e => ({ e, r:e.getBoundingClientRect() })).filter(x => x.r.height && !x.e.matches('.chart,.legend,.cifras,.card-h,.tb-avi')), fuera = l.filter(x => x.r.bottom > lim);
   let n = 0;
   for (const { e, r } of fuera) {
-    if (r.top < lim - 40 && e.matches('div:not([class]),section,.minis,.tb-js,#mtbody')) { const k = tbCorta(e, lim); n += k; if (k && [...e.children].some(x => !x.matches('.tb-no,.card-h'))) continue; n -= k; }
+    if (r.top < lim - 40 && e.matches('div:not([class]),section,.minis,.tb-js,.tb-av,#mtbody')) { const k = tbCorta(e, lim); n += k; if (k && [...e.children].some(x => x.offsetHeight && !x.matches('.tb-no,.card-h,.tb-avi'))) continue; n -= k; }
     e.classList.add('tb-no'); n++;
   }
   return n;
@@ -5980,7 +5996,8 @@ function tbAjustar(){
       if (![...c.children].some(e => { const r = e.getBoundingClientRect(); return r.height && r.bottom > lim + 2; })) return;
       const n = tbCorta(c, lim - 36), movs = c.id === 'movs' && !ui.txq; if (!n) return;
       c.classList.add('tb-corta'); c.style.minHeight = caja.height + 'px'; /* conserva el alto que tenía sin recortar */
-      boton(c, movs ? 'Ver los ' + MV.txs.length + ' en Análisis' : c.matches('.tb-j') ? 'Ver todo' : 'Ver ' + n + ' más', movs ? 'data-tbmovs' : 'data-tbmas="' + k + '" data-j="' + j + '"');
+      const temas = c.querySelectorAll('.tb-av.tb-no').length; /* Por atender: cuántos temas quedaron sin verse */
+      boton(c, movs ? 'Ver los ' + MV.txs.length + ' en Análisis' : temas ? 'Ver ' + plural(temas, 'tema más', 'temas más') : c.matches('.tb-j') ? 'Ver todo' : 'Ver ' + n + ' más', movs ? 'data-tbmovs' : 'data-tbmas="' + k + '" data-j="' + j + '"');
     });
   });
 }
@@ -6895,6 +6912,7 @@ const ATEN_ICO = {
   card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'), sem:SI('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'),
   moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), meta:SI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),
   prox:SI('<path d="M4 12V9a3 3 0 0 1 3-3h13l-3-3M20 12v3a3 3 0 0 1-3 3H4l3 3"/>'),
+  deuda:SI('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4a6 6 0 0 1 3 5.6"/>'), /* solo en computador: en el celular las deudas tienen su tarjeta */
 };
 /* las carpetas: tipo (k), ícono (ico), nombre (t), resumen (sub), cifra (val), llaves de lo que quita (q), a dónde lleva (ir: el
    mismo atributo que usa ese botón en el resto de la app), con qué palabra (verbo) y si urge (alerta) */

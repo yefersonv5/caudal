@@ -15,6 +15,8 @@ const tbFila = (l, cls) => { l = l.filter(Boolean); return l.length ? '<div clas
 /* varias tarjetas pequeñas como secciones de una sola */
 const tbJunta = (titulo, lado, partes, vacio) => { const h = partes.filter(Boolean).join('');
   return '<section class="card tb-j"><div class="card-h"><h2>' + titulo + '</h2>' + (lado || '') + '</div>' + (h ? '<div class="tb-js">' + h + '</div>' : '<div class="empty">' + vacio + '</div>') + '</section>'; };
+/* un tema de Por atender en su propio bloque, con el ícono que lleva en la bandeja del celular (ATEN_ICO); en naranja si algo venció */
+const tbAviso = (k, h, vencio) => h ? '<div class="tb-av"><span class="tb-avi' + (vencio ? ' ya' : '') + '" aria-hidden="true">' + ATEN_ICO[k] + '</span>' + h + '</div>' : '';
 const tbVs = (v, antes) => { if (!antes) return ''; const d = Math.round((v - antes) / antes * 100); return d ? (d > 0 ? '↑ ' : '↓ ') + Math.abs(d) + '% frente al anterior' : 'igual al anterior'; };
 /* un rubro en una fila: nombre, lo que queda, la barra y el porcentaje. Tocarlo abre su detalle a la derecha */
 function tbRubro(pl, i, p, R){
@@ -33,7 +35,8 @@ function tbInicio(p){
     const l = pl.items.filter(isGastoItem).map(i => ({ i, v:pct(i), fin:isFijo(i) && fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p)) })).sort((a, b) => a.fin - b.fin || b.v - a.v);
     bud = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div><div>' + l.map(z => tbRubro(pl, z.i, p, R)).join('') + '</div></section>'; }
   const atender = tbJunta('Por atender', '',
-    [inboxCard(), pendingCard(), movesCard(), iaBanner() || diaPagoBanner() || interesesBanner() || aiNudges(), semanasCard(), billsCard(), upcomingCard(), deudasInicio(p)], 'Todo al día: no hay nada pendiente.');
+    [tbAviso('inbox', inboxCard()), tbAviso('pend', pendingCard()), tbAviso('moves', movesCard()), tbAviso('aviso', iaBanner() || diaPagoBanner() || interesesBanner() || aiNudges()), tbAviso('sem', semanasCard()),
+      tbAviso('bill', billsCard(), billList().some(x => !x.c.cy.paid && x.c.state === 'vencida')), tbAviso('prox', upcomingCard()), tbAviso('deuda', deudasInicio(p))], 'Todo al día: no hay nada pendiente.');
   return tbCab('Hola' + (userName() ? ', ' + esc(userName()) : ''), smartPill()) + offlineBanner() +
     (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>') +
     tbCifras([tbCifra('gray', 'Entró', money(m.inc), tbVs(m.inc, m.antes.inc), 'data-mesver="ingreso"'), tbCifra('gray', 'Salió', money(m.exp), tbVs(m.exp, m.antes.exp), 'data-mesver="gasto"'),
@@ -106,10 +109,10 @@ const TB_FILAS = '.tb-f:not(.libre):not(.larga),.dc-lado', tbClave = i => ui.vie
 ui.tbv = ui.tbv || {}; /* fila abierta → la tarjeta donde se tocó, que lleva el "Ver menos" */
 /* esconde desde el final lo que pasa del límite; una lista o una sección se recorta por dentro. Las gráficas nunca se quitan. Devuelve cuántas filas quitó */
 function tbCorta(el, lim){
-  const l = [...el.children].map(e => ({ e, r:e.getBoundingClientRect() })).filter(x => x.r.height && !x.e.matches('.chart,.legend,.cifras,.card-h')), fuera = l.filter(x => x.r.bottom > lim);
+  const l = [...el.children].map(e => ({ e, r:e.getBoundingClientRect() })).filter(x => x.r.height && !x.e.matches('.chart,.legend,.cifras,.card-h,.tb-avi')), fuera = l.filter(x => x.r.bottom > lim);
   let n = 0;
   for (const { e, r } of fuera) {
-    if (r.top < lim - 40 && e.matches('div:not([class]),section,.minis,.tb-js,#mtbody')) { const k = tbCorta(e, lim); n += k; if (k && [...e.children].some(x => !x.matches('.tb-no,.card-h'))) continue; n -= k; }
+    if (r.top < lim - 40 && e.matches('div:not([class]),section,.minis,.tb-js,.tb-av,#mtbody')) { const k = tbCorta(e, lim); n += k; if (k && [...e.children].some(x => x.offsetHeight && !x.matches('.tb-no,.card-h,.tb-avi'))) continue; n -= k; }
     e.classList.add('tb-no'); n++;
   }
   return n;
@@ -130,7 +133,8 @@ function tbAjustar(){
       if (![...c.children].some(e => { const r = e.getBoundingClientRect(); return r.height && r.bottom > lim + 2; })) return;
       const n = tbCorta(c, lim - 36), movs = c.id === 'movs' && !ui.txq; if (!n) return;
       c.classList.add('tb-corta'); c.style.minHeight = caja.height + 'px'; /* conserva el alto que tenía sin recortar */
-      boton(c, movs ? 'Ver los ' + MV.txs.length + ' en Análisis' : c.matches('.tb-j') ? 'Ver todo' : 'Ver ' + n + ' más', movs ? 'data-tbmovs' : 'data-tbmas="' + k + '" data-j="' + j + '"');
+      const temas = c.querySelectorAll('.tb-av.tb-no').length; /* Por atender: cuántos temas quedaron sin verse */
+      boton(c, movs ? 'Ver los ' + MV.txs.length + ' en Análisis' : temas ? 'Ver ' + plural(temas, 'tema más', 'temas más') : c.matches('.tb-j') ? 'Ver todo' : 'Ver ' + n + ' más', movs ? 'data-tbmovs' : 'data-tbmas="' + k + '" data-j="' + j + '"');
     });
   });
 }
