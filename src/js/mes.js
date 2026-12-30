@@ -87,6 +87,17 @@ function mesArco(used){
     (f > 0 ? arco('var(--coral)', ' pathLength="100" stroke-dasharray="' + (f * 100).toFixed(2) + ' 100"') : '') +
     (f > 0 && f < 1 ? '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5" style="fill:var(--on-c)"/>' : '') + '</svg>';
 }
+/* en el tablero, debajo de la rueda: lo que ella no dice (cuánto llevas frente a hoy, los fijos, lo que va fuera del plan y el cierre).
+   Con la fila cerrada van de a dos; abierta, uno por línea, y así la tarjeta llena el mismo alto que sus vecinas */
+function mesHechos(pl, p, R, total, actual){
+  const fijos = pl.items.filter(i => isGastoItem(i) && isFijo(i)).map(i => ({ n:partirEmoji(i.name).name, s:R.r[i.id] || 0, b:itemBudget(pl, i, p) })), faltan = fijos.filter(x => !fijoPaid(x.s, x.b) && x.b > x.s);
+  const suma = (l, f) => l.reduce((a, x) => a + f(x), 0), dias = daysIn(p) - todayIdx(p);
+  const h = [[actual ? 'Llevas en total' : 'Gastaste en total', money(total.s), actual && total.h != null ? 'ideal a hoy ' + money(redondo(total.h * total.b)) : 'de ' + money(total.b)],
+    actual ? ['Fijos por pagar', money(suma(faltan, x => x.b - x.s)), faltan.length ? esc(faltan.map(x => x.n).join(', ')) : fijos.length ? 'ya están todos' : 'tu plan no tiene'] : ['Pagos fijos', money(suma(fijos, x => x.s)), plural(fijos.filter(x => x.s > 0).length, 'pagado', 'pagados')],
+    ['Fuera del plan', money(R.out), R.out > 0 ? 'sin presupuesto' : 'nada por fuera', R.out > 0],
+    actual ? ['Para el cierre', plural(dias, 'día', 'días'), 'cierra el ' + fmtShort(p.end)] : ['Con tus ahorros', money(R.fromSaved), 'no descuenta del plan']];
+  return '<div class="mes-h">' + h.map(([n, v, s, ojo]) => '<div><span>' + n + '</span><b class="num' + (ojo ? ' warn' : '') + '">' + v + '</b><small title="' + s + '">' + s + '</small></div>').join('') + '</div>';
+}
 function mesCard(p){
   const d = mesDatos(p), today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, N = daysIn(p), ti = todayIdx(p), budget = expenseBudgetTotal(p);
   const pl = planFor(p), R = pl ? planReal(pl, p) : null;
@@ -99,7 +110,10 @@ function mesCard(p){
   const vari = pl ? varBudget(pl, p) : budget, sv = pl ? pl.items.filter(i => isGastoItem(i) && !isFijo(i)).reduce((a, i) => a + (R.r[i.id] || 0), 0) : budget - left;
   const est = !modo ? ['', ''] : modo === 'presupuesto' ? (left < 0 ? ['mal', 'Te pasaste'] : !isCurrent ? ['bien', 'Cumpliste'] : sv > vari * (ti + 1) / N * 1.1 ? ['ojo', 'Vas rápido'] : ['bien', 'Equilibrado']) : pct <= 60 ? ['bien', 'Equilibrado'] : pct <= 85 ? ['ojo', 'Alto'] : pct <= 100 ? ['mal', 'Muy alto'] : ['mal', 'Te pasaste'];
   let h = '<section class="card mes-c"><div class="card-h"><h2>Cómo va el mes</h2><span class="pill">' + (isCurrent ? 'Día ' + (ti + 1) + ' de ' + N : 'Cerrado') + '</span></div>';
-  if (pl && modo === 'presupuesto') h += ruedaHtml(ruedaCaras(pl, p, R, budget, left, est));
+  if (pl && modo === 'presupuesto') {
+    const caras = ruedaCaras(pl, p, R, budget, left, est); h += ruedaHtml(caras);
+    if (isDesk()) return h + mesHechos(pl, p, R, caras[0], isCurrent) + '</section>';
+  }
   else if (modo) { const sobra = usado > 1, big = sobra ? Math.max(1, pct - 100) : 100 - pct, [de, sob] = modo === 'ingresos' ? ['de lo que entró', 'más de lo que entró'] : ['del presupuesto', 'sobre el presupuesto']; /* cortos: deben caber dentro del arco a 320 px */
     h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? sob : de + (isCurrent ? ' te queda' : ' te quedó')) + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
   else h += '<p class="insight" style="margin:0">Cuando tengas un plan o registres ingresos, aquí verás cuánto te queda.</p>';

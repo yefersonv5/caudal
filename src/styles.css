@@ -1262,7 +1262,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .abierta .tb-mas{position:static;flex:none;width:100%;margin-top:auto}
   .tb-f.abierta{height:auto!important;min-height:var(--h);grid-template-rows:none!important;grid-auto-rows:auto!important}
   .tb-f.abierta>*{max-height:none!important}
-  .abierta>.mes-c{justify-content:flex-start;gap:24px}
   .tb-f .card>.card-h{flex-wrap:nowrap}
   .tb-f .card-h h2{white-space:nowrap}
   .tb-f .card-h>.aside{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1297,6 +1296,18 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .alta .card{gap:10px}
   .tb-f .mdia{flex:1;--alto:max(132px,calc(var(--h) - 214px))}
   .mes-c{justify-content:space-between}
+  /* lo que acompaña a la rueda (mesHechos): de a dos con la fila cerrada, uno por línea y con más aire al abrirla */
+  .mes-h{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mes-h>div{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:8px 12px;border-radius:var(--r-tile);background:var(--surface-2)}
+  .mes-h :is(span,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--muted)}
+  .mes-h b{font-size:15.5px;font-weight:600;white-space:nowrap}
+  /* si las vecinas quedan muy largas, esta no se estira: conserva su alto y acompaña al bajar */
+  .tb-f.abierta>.mes-c{position:sticky;top:80px;align-self:start;max-height:720px!important}
+  .abierta>.mes-c .rueda{width:min(100%,380px)}
+  .abierta .mes-h{flex:0 1 380px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+  .abierta .mes-h>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:1px 12px;padding:10px 16px}
+  .abierta .mes-h span{font-size:13.5px;color:var(--ink)}
+  .abierta .mes-h b{grid-area:1/2/3/3;align-self:center;font-size:18px}
   /* en una ventana angosta la tarjeta es más chica que el texto del centro */
   .rueda-n span{font-size:12px;white-space:nowrap}
   .rueda-c b{font-size:clamp(21px,3.4vw,40px)}
