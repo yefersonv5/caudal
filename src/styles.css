@@ -354,6 +354,18 @@ button.tile:active{filter:brightness(.94)}
 .sheet .afol-p>:is(.card,.banner){padding:0;border:0;border-radius:0;background:none}
 .afol-p .card-h:not(:has(button)),.afol-p .card-h>h2{display:none}
 @media (hover:none){.sheet:has(.afol.on){cursor:pointer}}
+/* deslizar a la izquierda para quitar: debajo de la carpeta aparece otra con su misma silueta (.hueco), y debajo de un aviso, su papel */
+.aten{overflow-x:clip}
+.afol-p{overflow:clip}
+.aten .ctas-l,.afol-p>div{position:relative}
+.aten [data-quita],.aten [data-aten]{touch-action:pan-y}
+.hueco{display:flex;align-items:center;justify-content:flex-end;width:100%;overflow:hidden;color:var(--tint);font-size:14px;pointer-events:none}
+.hueco.folder{--c:var(--main);--kt:var(--on-c);color:var(--on-c)}
+.hueco.abierta{--c:var(--hero);align-items:flex-start;padding-top:34px;color:var(--hero-t)}
+.hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transform-origin:100% 50%;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.hueco.ya b{transform:scale(1.12)}
+.afol.tono,.afol.tono .aten-c{transition:color .3s}
+.afol.tono::before,.afol.tono::after{transition:background-color .3s}
 .hello.con .btn{flex:none;height:40px}
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
 .busca{display:flex;align-items:center;height:46px;border-radius:999px;background:var(--surface-3)}
