@@ -137,7 +137,7 @@ function tbAjustar(){
 /* "Ver más" y "Ver menos": la fila se descubre y lo de abajo se corre a la par, desde donde estaba (antes: su alto anterior) */
 function tbCorrer(f, antes){
   const dif = f.offsetHeight - antes; if (!dif || SIN_MOV.matches || !f.animate) return;
-  const o = { duration:340, easing:'cubic-bezier(.2,.8,.2,1)' };
+  const o = { duration:400, easing:CURVA };
   if (dif > 0) f.animate([{ clipPath:'inset(0 0 ' + dif + 'px 0)' }, { clipPath:'inset(0)' }], o);
   for (let n = f.nextElementSibling; n; n = n.nextElementSibling) n.animate([{ transform:'translateY(' + -dif + 'px)' }, { transform:'none' }], o);
 }

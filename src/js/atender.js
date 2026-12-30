@@ -42,20 +42,24 @@ function atenderDatos(){
   } catch (e) { console.warn('por atender', e); return { G:[], n:0, off:0 }; } /* si algo falla aquí, Inicio abre igual */
 }
 const CAMPANA = SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>');
-function atenderBoton(){
-  const { n } = atenderDatos();
+function atenderBoton({ n } = atenderDatos()){
   return '<button type="button" class="hbtn campana" data-atender aria-label="Por atender: ' + (n ? plural(n, 'pendiente', 'pendientes') : 'nada pendiente') + '">' + CAMPANA + (n ? '<i class="qa-n">' + (n > 9 ? '9+' : n) + '</i>' : '') + '</button>';
 }
-const atenderCarpeta = (g, i) => '<button type="button" class="folder cta afol k' + (i % 3 + 1) + '" ' + g.ir + ' data-quita="' + esc(g.q[0]) + '" aria-keyshortcuts="Delete"><span class="fico' + (g.alerta ? ' urge' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : ATEN_ICO[g.k]) + '</span>' +
+/* cada carpeta conserva su gris mientras la bandeja está abierta; al quitar una, solo cambia la que quedaría pegada a otra igual */
+let ATEN_K = new Map();
+const atenderTonos = G => G.forEach((g, i) => { const de = j => G[j] && ATEN_K.get(G[j].q[0]), a = de(i - 1), t = de(i); if (!t || t === a) { const r = (a || 0) % 3 + 1; ATEN_K.set(g.q[0], r === de(i + 1) ? 6 - r - (a || r % 3 + 1) : r); } });
+const atenderCarpeta = g => '<button type="button" class="folder cta afol k' + ATEN_K.get(g.q[0]) + '" ' + g.ir + ' data-quita="' + esc(g.q[0]) + '" aria-keyshortcuts="Delete"><span class="fico' + (g.alerta ? ' urge' : '') + '" aria-hidden="true">' + (g.ico ? esc(g.ico) : ATEN_ICO[g.k]) + '</span>' +
   '<span class="cta-n">' + g.t + '<small>' + g.sub + '</small></span>' + (g.val ? '<b class="num">' + g.val + '</b>' : '') + '</button>';
+let ATEN = { G:[], n:0 }; /* lo que muestra la bandeja */
 function atenderHoja(){
-  const { G, n, off } = atenderDatos();
+  const { G, n, off } = ATEN = atenderDatos(); atenderTonos(G);
   return '<div class="sheet-h" id="atender"><b id="sheet-title">Por atender</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="aten">' +
     (n ? '' : '<div class="empty"><span>' + (off ? 'Nada nuevo por ver.' : 'Todo al día: no hay nada pendiente.') + '</span></div>') + (G.length ? '<div class="ctas-l">' + G.map(atenderCarpeta).join('') + '</div>' : '') +
     (off ? '<button type="button" class="lnk2" data-atvolver>' + plural(off, 'aviso ya visto', 'avisos ya vistos') + ' · Volver a mostrar</button>' : '') + '</div>';
 }
 /* con la bandeja abierta, lo que resuelves o quitas sale de ella sin cerrarla (la llama render) */
-const atenderAlDia = () => { if ($('#atender')) pintarHoja(atenderHoja(), $('#sheet').scrollTop); };
+const atenderAlDia = campana => { if (!$('#atender')) return; pintarHoja(atenderHoja(), $('#sheet').scrollTop);
+  const c = campana && $('.campana'); if (c) c.outerHTML = atenderBoton(ATEN); }; /* al quitar un aviso, de Inicio solo cambia la campana: repintarlo todo frenaba el gesto */
 /* lo que no tiene una hoja propia: un traslado por mover o los intereses del mes. Al resolverlo, regresa a la bandeja */
 function atenderVer(k){
   const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h" id="atver"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
@@ -74,7 +78,7 @@ window.addEventListener('click', e => {
   if (d.quita && !d.atver) return; /* lo abre quien maneja ese botón en el resto de la app */
   e.stopPropagation();
   if (d.atver) return atenderVer(d.atver);
-  if (d.atvolver !== undefined) { hoyOffPoner({}); return render(); }
+  ATEN_K = new Map(); if (d.atvolver !== undefined) { hoyOffPoner({}); return render(); }
   openSheet(atenderHoja());
 }, true);
 /* deslizar, como en iOS: pasada la mitad (o con un gesto rápido) sale; si no, regresa a su sitio. La carpeta sale del cajón y deja
@@ -82,44 +86,54 @@ window.addEventListener('click', e => {
    de abajo suben y lo cierran. Solo responde a un gesto claramente de lado, para no estorbar al bajar por la hoja; mientras desliza,
    la hoja no se arrastra (detalles.js) */
 (() => {
-  const hoja = $('#sheet'), SUAVE = 'cubic-bezier(.3,.7,.2,1)', trazo = d => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
-  let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null, lado = 0;
-  const carpetas = () => [...hoja.querySelectorAll('.aten [data-quita]')], dato = f => atenderDatos().G.find(g => g.q[0] === f.dataset.quita);
+  const hoja = $('#sheet'), trazo = d => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+  let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], fondo = null, lado = 0, vuelta = null, termina = null;
+  const carpetas = () => [...hoja.querySelectorAll('.aten [data-quita]')], dato = f => ATEN.G.find(g => g.q[0] === f.dataset.quita), alto = n => n.getBoundingClientRect().top;
   const poner = s => { if (s === lado) return; lado = s; fondo.className = 'hueco folder cta' + (s > 0 ? ' entra' : '');
     fondo.innerHTML = '<b>' + (s > 0 ? esc((dato(el) || {}).verbo || 'Abrir') + trazo('M5 12h14M13 6l6 6-6 6') : trazo('M5 12.5l4.5 4.5L19 7.5') + quitarTxt(el.dataset.quita)) + '</b>'; };
-  const mover = v => { el.style.transform = v ? 'translateX(' + v + 'px)' : ''; if (v) poner(Math.sign(v)); fondo.classList.toggle('ya', Math.abs(v) > el.offsetWidth * .4); };
-  const quieto = () => { if (fondo) fondo.remove(); if (el) el.style.transform = el.style.transition = el.style.marginTop = ''; el = fondo = null; on = false; lado = 0; };
-  hoja.addEventListener('touchstart', e => { if (on || el) quieto(); if (e.touches.length > 1 || $('.aten .hueco')) return; /* una termina de irse antes de mover otra */
+  const mover = v => { el.style.transform = 'translateX(' + v + 'px)'; if (v) poner(Math.sign(v)); fondo.classList.toggle('ya', Math.abs(v) > el.offsetWidth * .4); };
+  const quieto = () => { if (vuelta) { vuelta.onfinish = null; vuelta.cancel(); vuelta = null; } if (fondo) fondo.remove(); if (el) { el.classList.remove('mueve'); el.style.transform = el.style.marginTop = ''; } el = fondo = null; on = false; lado = 0; };
+  hoja.addEventListener('touchstart', e => { if (termina) termina(); if (on || el) quieto(); if (e.touches.length > 1) return; /* no hay que esperar a que una termine de irse para mover otra */
     el = $('#atender') && e.target.closest('[data-quita]'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; pista = [[e.timeStamp, x0]]; }, { passive:true });
   hoja.addEventListener('touchmove', e => {
     if (!el) return; const t = e.touches[0], dy = t.clientY - y0; dx = t.clientX - x0;
     if (!on) {
       if (Math.abs(dy) > 6 && Math.abs(dy) * 1.3 >= Math.abs(dx) || e.touches.length > 1) { el = null; return; }
       if (Math.abs(dx) < 10) return;
-      const s = Math.sign(dx); on = true; x0 += s * 10; dx -= s * 10; el.style.transition = 'none'; el.style.marginTop = getComputedStyle(el).marginTop; /* con el hueco delante, no cambia de lugar */
+      const s = Math.sign(dx); on = true; x0 += s * 10; dx -= s * 10; el.style.marginTop = getComputedStyle(el).marginTop; el.classList.add('mueve'); /* con el hueco delante, no cambia de lugar */
       fondo = document.createElement('span'); fondo.setAttribute('aria-hidden', 'true'); poner(s);
       fondo.style.cssText = 'position:absolute;margin-top:0;top:' + el.offsetTop + 'px;height:' + el.offsetHeight + 'px'; el.before(fondo);
     }
     e.preventDefault(); e.stopPropagation(); mover(dx); pista.push([e.timeStamp, t.clientX]); if (pista.length > 5) pista.shift();
   }, { passive:false, capture:true });
-  /* quita el aviso y cierra su lugar: el hueco se recoge en altura y cada carpeta toma su nuevo gris sin saltos */
-  const cerrar = f => {
-    const F0 = carpetas(), i = F0.indexOf(f), tono = new Map(F0.map(n => [n.dataset.quita, n.className])), g = dato(f), h = fondo, alto = h.style.height;
-    quieto(); quitarAvisos(g ? g.q : [f.dataset.quita]);
-    const F = carpetas(); if (SIN_MOV.matches || !F.length || !h.animate) return;
-    h.innerHTML = ''; h.style.cssText = 'height:' + alto; let fin = 18; /* 18: lo que se monta una carpeta sobre otra; la última tiene 16 menos de relleno */
-    if (F[i]) F[i].before(h); else { F[F.length - 1].after(h); fin = 2; }
-    if (!i) h.style.marginTop = 0;
-    for (const n of F) { const v = tono.get(n.dataset.quita), ya = n.className; if (!v || v === ya) continue; n.className = v; n.offsetWidth; n.className = ya + ' tono'; setTimeout(() => n.classList.remove('tono'), 320); }
-    h.animate([{ height:alto, opacity:1 }, { opacity:1, offset:.6 }, { height:fin + 'px', opacity:fin === 18 ? 1 : 0 }], { duration:300, easing:SUAVE, fill:'forwards' }).onfinish = () => h.remove();
+  /* quita el aviso: la carpeta sigue de largo con la velocidad del dedo mientras las demás cierran su lugar. Se pinta de una vez como
+     va a quedar, el hueco conserva el espacio y cada pieza va hasta su nuevo sitio; al final se retira el hueco y nada salta */
+  const quitar = (f, v) => {
+    const F0 = carpetas(), i = F0.indexOf(f), tono = new Map(F0.map(n => [n.dataset.quita, n.className])), g = dato(f), h = fondo, w = f.offsetWidth, d = dx, H = f.offsetHeight, y = alto(hoja), sc = hoja.scrollTop;
+    fondo = el = null; lado = 0; quitarAvisos(g ? g.q : [f.dataset.quita]);
+    const F = carpetas(), caja = hoja.querySelector('.aten .ctas-l'); if (!caja || !puedeMover(hoja)) return;
+    const N = [hoja.querySelector('.sheet-h'), ...F, ...[...caja.parentNode.children].filter(n => n !== caja)], fin = N.map(alto), yf = alto(hoja);
+    h.className = 'hueco folder cta'; h.style.cssText = 'height:' + H + 'px' + (i ? '' : ';margin-top:0'); h.innerHTML = '';
+    if (F[i]) F[i].before(h); else caja.append(h);
+    hoja.scrollTop = sc; const yh = alto(hoja), s = yf - yh, con = N.map(alto);
+    f.removeAttribute('data-quita'); f.disabled = true; f.classList.add('mueve'); f.style.cssText = 'position:absolute;margin:0;top:' + h.offsetTop + 'px;height:' + H + 'px;transform:none'; h.after(f);
+    if (i < F.length) F[i].style.marginTop = '-18px'; /* con la que se va en medio, conserva lo que se monta sobre el hueco */
+    const A = [resorte(hoja, y - yh, s, 0, { queda:true }), ...N.map((n, k) => { const m = fin[k] - con[k] - s; return Math.abs(m) > .5 ? resorte(n, 0, m, 0, { queda:true }) : null; })].filter(Boolean);
+    resorte(f, d, -w - 40, Math.max(-3, Math.min(v, -.6)), { eje:'X', queda:true }); h.animate([{ opacity:1 }, { opacity:0 }], { duration:300, easing:'ease-in', fill:'forwards' });
+    const C = F.map(n => [n, tono.get(n.dataset.quita), n.className]).filter(([, t, ya]) => t && t !== ya); /* si una cambia de gris, lo hace sin saltos */
+    for (const [n, t] of C) n.className = t; caja.offsetWidth; for (const [n, , ya] of C) n.className = ya + ' tono';
+    termina = () => { termina = null; h.remove(); f.remove(); if (F[i]) F[i].style.marginTop = ''; for (const n of F) n.classList.remove('tono'); for (const a of A) { a.onfinish = null; a.cancel(); } };
+    (A.reduce((a, b) => b.effect.getTiming().duration > a.effect.getTiming().duration ? b : a)).onfinish = () => termina && termina();
   };
   const fin = e => {
     if (!on) { el = null; return; }
-    const a = pista[0], z = pista[pista.length - 1], s = Math.sign(dx), v = a && z[0] > a[0] && e.timeStamp - z[0] < 90 ? s * (z[1] - a[1]) / (z[0] - a[0]) : 0; /* px por ms al soltar; si el dedo se quedó quieto, ninguna */
-    const w = el.offsetWidth, d = Math.abs(dx), sale = e.type === 'touchend' && (d > w * .4 && v > -.25 || (d > 36 && v > .25)), f = el, ms = SIN_MOV.matches ? 0 : sale ? 200 : 280;
+    const s = Math.sign(dx), v = velocidad(pista, e.timeStamp), w = el.offsetWidth, d = Math.abs(dx), sale = e.type === 'touchend' && (d > w * .4 && s * v > -.25 || (d > 36 && s * v > .25)), f = el;
     on = false; if (!f.isConnected) return quieto(); /* se repintó a mitad del gesto */
-    f.style.transition = ms ? 'transform ' + ms + 'ms ' + SUAVE : 'none'; mover(sale ? s * (w + 40) : 0);
-    setTimeout(() => { if (el !== f || on) return; if (!sale || !f.isConnected) return quieto(); if (s < 0) return cerrar(f); f.click(); if ($('#atender')) quieto(); else el = fondo = null, lado = 0; }, ms);
+    if (sale && s < 0) return quitar(f, v);
+    const entra = () => { if (el !== f) return; if (f.isConnected) f.click(); if ($('#atender')) quieto(); else { el = fondo = vuelta = null; lado = 0; } };
+    fondo.classList.toggle('ya', sale); f.style.transform = ''; vuelta = resorte(f, dx, sale ? w + 40 : 0, sale ? Math.max(.6, Math.min(v, 3)) : v, { eje:'X', queda:sale });
+    if (sale) return vuelta ? setTimeout(entra, 170) : entra(); /* la hoja a la que entra empieza a salir cuando la carpeta ya se fue */
+    if (vuelta) vuelta.onfinish = quieto; else quieto();
   };
   hoja.addEventListener('touchend', fin, { passive:true }); hoja.addEventListener('touchcancel', fin, { passive:true });
   document.addEventListener('keydown', e => { const f = (e.key === 'Delete' || e.key === 'Backspace') && $('#atender') && e.target.closest && e.target.closest('.aten [data-quita]'); if (f) { const g = dato(f); if (g) quitarAvisos(g.q); } });

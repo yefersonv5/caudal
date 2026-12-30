@@ -1,11 +1,20 @@
 /* Hoja de registro: nuevo o editar gasto, ingreso, transferencia o ajuste; gasto dividido. */
-let F = null, LOCKY = 0, SHEET_T = null;
+let F = null, LOCKY = 0, SHEET_T = null, HOJA_V = 0; /* HOJA_V: velocidad del dedo al soltar la hoja para cerrarla */
 function openSheet(html){
   clearTimeout(SHEET_T); /* si otra hoja se cerró hace un instante, su espera ya no puede esconder la sombra de esta */
-  const sh = $('#sheet'), sc = $('#scrim');
-  sh.className = 'sheet'; sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
+  const sh = $('#sheet'), sc = $('#scrim'), otra = !sh.hidden && sh.classList.contains('on') && { t:($('#sheet-title') || {}).textContent, y:sh.getBoundingClientRect().top };
+  sh.className = 'sheet' + (otra ? ' on' : ''); sh.innerHTML = '<div class="grab"></div>' + html; sh.hidden = false; sc.hidden = false; sh.scrollTop = 0;
   if (!document.body.classList.contains('lock')) { LOCKY = window.scrollY; document.body.style.top = -LOCKY + 'px'; document.body.classList.add('lock'); }
+  if (otra) return hojaCambia(sh, otra);
   requestAnimationFrame(() => { if (sh.hidden) return; sh.classList.add('on'); sc.classList.add('on'); });
+}
+/* de una hoja a otra: la misma hoja toma su nuevo alto y lo de adentro aparece, sin bajar y volver a subir */
+function hojaCambia(sh, antes){
+  const t = $('#sheet-title'); if (!t || t.textContent === antes.t || !puedeMover(sh)) return; /* la misma hoja, repintada: no se mueve */
+  for (const n of sh.children) if (!n.classList.contains('grab')) n.animate([{ opacity:.25, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { duration:340, easing:CURVA });
+  const d = antes.y - sh.getBoundingClientRect().top; if (isDesk() || Math.abs(d) < 2) return;
+  sh.classList.add('crece'); /* si empieza más arriba, su color sigue por debajo del borde */
+  const a = resorte(sh, d, 0); a.onfinish = a.oncancel = () => sh.classList.remove('crece');
 }
 /* abre la hoja con este contenido o, si ya está abierta, la repinta sin cerrarla;
    con sc (posición) la deja en ese punto, por ejemplo 0 para volver arriba o la de antes para no saltar */
@@ -22,10 +31,12 @@ function closeSheet(){
     for (const x of [fx, ...fx.querySelectorAll('*')]) for (const n of x.getAttributeNames()) if (n === 'id' || n === 'name' || n.startsWith('data-')) x.removeAttribute(n);
     fx.classList.add('sheet-out'); fx.setAttribute('aria-hidden', 'true'); fx.inert = true;
     sh.after(fx); fx.scrollTop = y;
-    requestAnimationFrame(() => { fx.style.transform = ''; fx.classList.remove('on'); }); setTimeout(() => fx.remove(), 340);
+    const y0 = new DOMMatrix(getComputedStyle(sh).transform).m42, a = isDesk() ? null : resorte(fx, y0, fx.offsetHeight + 40, Math.min(HOJA_V, 3), { queda:true, fuera:true }); HOJA_V = 0;
+    if (a) a.onfinish = () => fx.remove();
+    else { requestAnimationFrame(() => { fx.style.transform = ''; fx.classList.remove('on'); }); setTimeout(() => fx.remove(), 420); }
   }
   sh.hidden = true; sh.innerHTML = ''; sh.className = 'sheet'; sh.style.transform = ''; sc.classList.remove('on');
-  clearTimeout(SHEET_T); SHEET_T = setTimeout(() => { if (sh.hidden) sc.hidden = true; }, 260);
+  clearTimeout(SHEET_T); SHEET_T = setTimeout(() => { if (sh.hidden) sc.hidden = true; }, 360);
   if (document.body.classList.contains('lock')) { document.body.classList.remove('lock'); document.body.style.top = ''; window.scrollTo(0, LOCKY); }
   F = null; SM = null; BF = null; MF = null; RF = null; PF = null; IF = null; CQ = null; CQ_RET = null; MOV_ATRAS = []; if (REC) { try { REC.stop(); } catch (_) {} REC = null; }
 }
@@ -203,16 +214,15 @@ function cambiarTipo(tipo){
     if (x0 === null) return; x0 = null; if (!on) return; on = false;
     const i = idx(), w = pg().offsetWidth || window.innerWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
     const j = (Math.abs(dx) > w * 0.25 || (v > 0.4 && Math.abs(dx) > 40)) ? i + (dx < 0 ? 1 : -1) : i;
-    const p = pg(), n = ind(); p.style.transition = 'transform .16s ease-in, opacity .16s'; n.style.transition = '';
-    if (j === i || j < 0 || j >= PAG.length) { p.style.transform = ''; p.style.opacity = ''; n.parentNode.style.setProperty('--i', String(i)); return; }
+    const p = pg(), n = ind(); p.style.transition = 'transform .16s ease-out, opacity .16s'; n.style.transition = '';
+    if (j === i || j < 0 || j >= PAG.length) { p.style.transition = 'transform .4s ' + CURVA + ', opacity .2s'; p.style.transform = ''; p.style.opacity = ''; n.parentNode.style.setProperty('--i', String(i)); return; }
     n.parentNode.style.setProperty('--i', String(j));
     p.style.transform = 'translateX(' + (dx < 0 ? -w : w) * .6 + 'px)'; p.style.opacity = '0';
     setTimeout(() => {
       cambiarTipo(PAG[j]);
       const q = pg(); if (!q) return; /* la nueva página entra desde el lado contrario */
-      q.style.transition = 'none'; q.style.transform = 'translateX(' + (dx < 0 ? w : -w) * .35 + 'px)'; q.style.opacity = '0';
-      requestAnimationFrame(() => requestAnimationFrame(() => { q.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s'; q.style.transform = ''; q.style.opacity = ''; }));
-    }, 150);
+      if (puedeMover(q)) { resorte(q, (dx < 0 ? w : -w) * .35, 0, 0, { eje:'X' }); q.animate([{ opacity:0 }, { opacity:1 }], { duration:220, easing:'ease-out' }); }
+    }, 140);
   };
   hoja.addEventListener('touchend', end, { passive:true });
   hoja.addEventListener('touchcancel', end, { passive:true });

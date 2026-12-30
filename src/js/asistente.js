@@ -342,7 +342,7 @@ function quitarAvisos(ks, callado){
   const hoy = iso(new Date()), off = {}; if (!ks.length) return;
   for (const [k, v] of Object.entries(IAN.hoyOff || {})) { const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
   for (const k of ks) off[k] = hoy;
-  hoyOffPoner(off); render(); if (callado) return; const k = ks[0];
+  hoyOffPoner(off); if ($('#atender')) atenderAlDia(true); else render(); if (callado) return; const k = ks[0];
   toast(ks.every(avisoInforma) ? (ks.length > 1 ? 'Vistos. Vuelvo si hay algo nuevo' : /^plan:/.test(k) && !k.endsWith(':pasado') ? 'Visto. Te aviso de nuevo si te pasas' : 'Visto. No lo repito este periodo')
     : /^prox:/.test(k) ? 'Visto' : ks.every(x => /^(bill|card):/.test(x)) ? (ks.length > 1 ? 'Quitados. Siguen por pagar' : 'Quitado. Sigue por pagar') : 'Quitado de aquí. Nada se borró', 2600);
 }

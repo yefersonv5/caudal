@@ -118,6 +118,7 @@
 
 /* ---------- 2. Base ---------- */
 *{box-sizing:border-box}
+:root{--curva:cubic-bezier(.32,.72,0,1)} /* la misma de movimiento.js (CURVA): sale rápido y frena suave, como iOS */
 /* overscroll-behavior-y: sin el "arrastrar para recargar" de Chrome en Android: la app se sincroniza y se actualiza sola */
 html{background:var(--bg);touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
 body{margin:0;min-height:100vh;overflow-x:clip;overscroll-behavior-y:none;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -163,8 +164,8 @@ input,select,textarea{font:inherit;color:inherit}
 .pnav #plabel:active{opacity:.6}
 /* periodos al tocar las fechas: la misma píldora, desplegada; el que se mira va como la sección elegida de la barra */
 .permenu{position:fixed;inset:0;z-index:19;touch-action:none}
-.per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:24px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra);transform-origin:50% 0;animation:perabre .2s cubic-bezier(.2,.8,.2,1)}
-@keyframes perabre{from{opacity:0;transform:translateY(-8px) scaleY(.85)}}
+.per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:24px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra);transform-origin:50% 0;animation:perabre .32s var(--curva)}
+@keyframes perabre{from{opacity:0;transform:translateY(-6px) scale(.94)}}
 .per{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:42px;padding:0 14px;border-radius:999px;white-space:nowrap;font-size:13px;font-weight:500;color:var(--ink)}
 .per small{font-size:11px;font-weight:400;color:var(--muted)}
 .per:active{background:var(--surface-3)}
@@ -172,11 +173,13 @@ input,select,textarea{font:inherit;color:inherit}
 .per[aria-current] small{color:inherit;opacity:.75}
 .per-a{flex:none;padding:8px 14px 3px;font-size:11px;font-weight:500;color:var(--muted)}
 .view{display:flex;flex-direction:column;gap:24px;padding-top:6px}
-.view.navfwd{animation:navfwd .22s ease-out}
-.view.navback{animation:navback .22s ease-out}
-@keyframes navfwd{from{transform:translateX(24px);opacity:.4}}
+.view.llega{animation:llega .34s var(--curva)}
+@keyframes llega{from{opacity:.35;transform:translateY(8px)}} /* no parte de cero: se vería un parpadeo */
+.view.navfwd{animation:navfwd .4s var(--curva)}
+.view.navback{animation:navback .4s var(--curva)}
+@keyframes navfwd{from{transform:translateX(48px);opacity:.3}}
 @keyframes entra{from{opacity:0;transform:translateY(10px)}}
-@keyframes navback{from{transform:translateX(-24px);opacity:.4}}
+@keyframes navback{from{transform:translateX(-48px);opacity:.3}}
 .hello{padding:4px 0 0}
 .hello h1{margin:0;font-size:27px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
 .hello h1 em{font-style:normal}
@@ -184,16 +187,20 @@ input,select,textarea{font:inherit;color:inherit}
 .hello p{margin:3px 0 0;font-size:13px;color:var(--muted)}
 /* barra inferior: una cápsula que flota sobre el contenido; la sección elegida va en su propia píldora */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 16px max(10px,calc(var(--safe-b) - 12px));pointer-events:none}
-.nav-in{pointer-events:auto;max-width:400px;height:64px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;gap:2px;padding:5px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra)}
-.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:999px;color:var(--muted);transition:color .2s,background-color .2s}
+.nav-in{position:relative;pointer-events:auto;max-width:400px;height:64px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:2px;padding:5px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra)}
+.nav-in>button[data-v]{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:999px;color:var(--muted);transition:color .2s}
 .nav-in>button[data-v] span{font-size:10.5px;font-weight:500;line-height:1}
-.nav-in>button[aria-current="page"]{background:var(--elegido);color:var(--bg)}
+.nav-in>button[data-v]{position:relative}
+.nav-in>button[aria-current="page"]{color:var(--bg)}
+/* la píldora de la elegida se desliza de una sección a otra; en Cuentas y Ajustes, que no están en la barra, se desvanece */
+.nav-ind{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 16px) / 4);border-radius:999px;background:var(--elegido);transform:translateX(calc(var(--i,0) * (100% + 2px)));transition:transform .42s var(--curva),opacity .2s}
+.nav-in.sin .nav-ind{opacity:0;transition:opacity .2s}
 .nav-in>button[data-v]:active svg{transform:scale(.9)}
 .fab{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--main);color:var(--on-c);font-weight:600}
 .fab::after{content:"Registrar";font-size:14px}
 /* celular: flota en píldora a la derecha, sobre la barra; al bajar se encoge a un círculo y al subir muestra su nombre */
-body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .25s,transform .15s,opacity .2s,visibility .2s}
-body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .25s,opacity .2s}
+body>.fab{border:1px solid rgba(11,11,11,.25);position:fixed;z-index:11;right:max(18px,calc((100vw - 520px) / 2 + 18px));bottom:calc(var(--nav-h) + var(--safe-b) + 10px);height:56px;padding:0 21px 0 16px;border-radius:999px;box-shadow:0 8px 24px var(--sombra);transition:padding .3s var(--curva),transform .3s var(--curva),opacity .2s,visibility .2s}
+body>.fab::after{max-width:110px;overflow:hidden;white-space:nowrap;transition:max-width .3s var(--curva),opacity .2s}
 body.fab-min>.fab{padding:0 15px;gap:0}
 body.fab-min>.fab::after{max-width:0;opacity:0}
 body.lock>.fab{visibility:hidden;opacity:0}
@@ -201,6 +208,10 @@ body.lock>.fab{visibility:hidden;opacity:0}
 @media (max-width:859px){body:has(.v-asistente)>.fab{visibility:hidden;opacity:0}}
 .fab svg{width:26px;height:26px}
 .fab:active{transform:scale(.94)}
+/* al tocar, los botones ceden un poco y al soltar regresan con suavidad */
+:is(.btn,.pill,.hbtn,.x,button.tile,button.cta,.card.resalta,.ctile,.chip){transition:transform .34s var(--curva)}
+:is(.btn,.pill,.hbtn,.x,.ctile,.chip):active{transform:scale(.96);transition-duration:.1s}
+:is(button.tile,button.cta,.card.resalta):active{transform:scale(.985);transition-duration:.1s}
 /* botones de la cabecera (ojo, Cuentas y Ajustes): un solo estilo; en negro cuando estás en esa sección */
 .hbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--surface-2);color:var(--ink)}
 .gear[aria-current="page"]{background:var(--ink);color:var(--bg)}
@@ -245,7 +256,6 @@ body.lock>.fab{visibility:hidden;opacity:0}
 .tile.wide .fico{grid-row:1/3}
 .tile.wide b{margin:0;padding:0;font-size:23px}
 .tile.wide .tgo{top:calc(50% + 1px)}
-button.tile:active{filter:brightness(.94)}
 /* Más: franjas anchas con pestaña, una por sección, montadas como carpetas en un cajón */
 /* nombre a la izquierda y valor a la derecha, sin partir el valor */
 .dato{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:10px 0;border-top:1px solid var(--line);font-size:13px;text-align:left}
@@ -327,7 +337,7 @@ button.tile:active{filter:brightness(.94)}
 .tagp{font-weight:500;color:var(--warn)}
 .tagd{color:var(--muted)}
 .dup{font-size:12px;color:var(--warn)}
-.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 78px);z-index:30;padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px var(--sombra);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .2s}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 78px);z-index:30;padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px var(--sombra);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .2s,transform .42s var(--curva)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .hit{animation:hit 1.8s ease}
 @keyframes hit{0%,40%{background:color-mix(in srgb,var(--main) 18%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--main) 18%,transparent)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
@@ -346,9 +356,11 @@ button.tile:active{filter:brightness(.94)}
 .aten{margin-inline:-18px;padding-inline:18px;overflow-x:clip} /* sale por el borde de la hoja, no por su margen */
 .aten .ctas-l{position:relative}
 .aten [data-quita]{touch-action:pan-y}
+.aten [data-quita]:active,.afol.mueve{transform:none;transition:none} /* sigue al dedo, sin encogerse */
+.afol.mueve{will-change:transform}
 .hueco.folder{--c:var(--surface-3);justify-content:flex-end;overflow:hidden;color:var(--hero);font-size:14px;pointer-events:none}
 .hueco.entra{--c:var(--main);justify-content:flex-start;color:var(--on-c)}
-.hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transform-origin:100% 50%;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.hueco b{display:flex;align-items:center;gap:6px;font-weight:600;transform-origin:100% 50%;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .hueco.entra b{transform-origin:0 50%}
 .hueco.ya b{transform:scale(1.12)}
 .afol.tono{transition:color .3s}
@@ -404,7 +416,6 @@ button.tile:active{filter:brightness(.94)}
 .cqrow.resalta .nm small{font-size:13px;color:inherit;opacity:.85}
 .resalta strong{font-weight:600}
 .resalta .chev{width:20px;height:20px;color:inherit}
-.card.resalta:active{filter:brightness(.94)}
 .cqop{background:var(--surface-2)}
 .dmini{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11.5px;color:var(--muted);white-space:nowrap}
 .dmini b{color:var(--ink);font-weight:600}
@@ -431,7 +442,6 @@ button.tile:active{filter:brightness(.94)}
 .cta .fico{width:32px;height:32px;font-size:15px}
 .cta-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
 button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
-button.cta:active{filter:brightness(.94)}
 /* el iPhone solo avisa de un toque en lo que se ve tocable: con una carpeta abierta, toda la página lo es (para guardarla) */
 @media (hover:none){.app:has(.cta.on,.bfol.on){min-height:100vh;cursor:pointer}}
 .cta.on{flex-direction:column;align-items:stretch;gap:12px;cursor:pointer}
@@ -778,11 +788,12 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 /* fondo oscuro detrás de la hoja */
-.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);opacity:0;transition:opacity .2s}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);opacity:0;transition:opacity .34s ease-out}
 .scrim.on{opacity:1}
 .sheet-out{pointer-events:none} /* copia que baja al cerrar la hoja (closeSheet) */
 /* hoja que sube desde abajo: casi negra */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;max-height:92vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px);margin:0 auto;padding:10px 18px calc(20px + var(--safe-b));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:var(--sheet);border:0;box-shadow:0 -14px 40px var(--sombra);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;max-height:92vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 44px);margin:0 auto;padding:10px 18px calc(20px + var(--safe-b));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-radius:32px 32px 0 0;background:var(--sheet);border:0;box-shadow:0 -14px 40px var(--sombra);transform:translateY(100%);transition:transform .46s var(--curva)}
+.sheet.crece{box-shadow:0 60vh 0 var(--sheet)}
 .sheet.on{transform:none}
 .sheet .card{background:var(--surface)}
 .grab{width:40px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--brand);opacity:.5}
@@ -825,7 +836,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .sheet .seg.tabs button,.sheet .seg.tabs button[aria-pressed="true"]{position:relative;z-index:1;justify-content:center;height:40px;min-width:0;padding-inline:2px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:clamp(11.5px,3.45vw,14px);font-weight:600;transition:color .2s}
 .sheet .seg.tabs[style*="--n:4"] button{font-size:clamp(10.5px,2.95vw,13px)}
 .sheet .seg.tabs button[aria-pressed="true"]{color:var(--on-tc)}
-.seg-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:999px;background:var(--tc,var(--brand));transform:translateX(calc(var(--i) * 100%));transition:transform .28s cubic-bezier(.2,.8,.2,1),background .2s}
+.seg-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / var(--n));border-radius:999px;background:var(--tc,var(--brand));transform:translateX(calc(var(--i) * 100%));transition:transform .42s var(--curva),background .2s}
 .fpage{display:flex;flex-direction:column;gap:18px}
 .sheet[class*="t-"] .ctile[aria-pressed="true"],
 .sheet[class*="t-"] .chip[aria-pressed="true"],
@@ -1187,6 +1198,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .nav-in>button[data-v] svg{width:18px;height:18px}
   .nav-in>button[data-v]:hover{background:var(--surface);color:var(--ink)}
   .nav-in>button[aria-current="page"]{background:var(--ink);color:var(--bg)}
+  .nav-ind{display:none}
   .fab{width:100%;height:44px;margin-bottom:18px;border-radius:var(--r-tile)}
     .fab{gap:8px}
   .fab svg{width:20px;height:20px}
@@ -1202,7 +1214,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .row:hover,.acc:hover,.catrow:hover,.bill-main:hover{background:var(--surface-2)}
   .row,.acc,.catrow{padding-inline:8px;border-radius:var(--r-ctl)}
   /* formularios en un panel a la derecha que deja ver la página */
-  .sheet{top:0;bottom:0;left:auto;right:0;width:min(500px,100vw);height:100vh;max-height:none;padding:20px 26px 28px;border-radius:16px 0 0 16px;border:1px solid var(--line-2);border-right:0;transform:translateX(104%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .sheet{top:0;bottom:0;left:auto;right:0;width:min(500px,100vw);height:100vh;max-height:none;padding:20px 26px 28px;border-radius:16px 0 0 16px;border:1px solid var(--line-2);border-right:0;transform:translateX(104%);transition:transform .42s var(--curva)}
   .grab{display:none}
   .toast{left:auto;right:32px;bottom:32px;transform:translateY(16px)}
   .toast.on{transform:none}
@@ -1214,7 +1226,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb>.hello h1{font-size:28px;line-height:1.2}
   .tb>.hello p{font-size:12.5px}
   /* lo que está bajo la cabecera entra con suavidad al cambiar de pestaña o de vista (vistaEntra, inicio.js) */
-  .entra>:not(.hello){animation:entra .34s cubic-bezier(.2,.8,.2,1) backwards}
+  .entra>:not(.hello){animation:entra .42s var(--curva) backwards}
   .entra>:nth-child(3){animation-delay:.03s}
   .entra>:nth-child(n+4){animation-delay:.06s}
   /* en las filas no: al bajar pasan muchas bajo el mouse y cada desvanecido frenaba la página (medido el 29 dic 2026) */
