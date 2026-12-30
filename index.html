@@ -1285,7 +1285,6 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .abierta .tb-mas{position:static;flex:none;width:100%;margin-top:auto}
   .tb-f.abierta{height:auto!important;min-height:var(--h);grid-template-rows:none!important;grid-auto-rows:auto!important}
   .tb-f.abierta>*{max-height:none!important}
-  .abierta>.mes-c{justify-content:flex-start;gap:24px}
   .tb-f .card>.card-h{flex-wrap:nowrap}
   .tb-f .card-h h2{white-space:nowrap}
   .tb-f .card-h>.aside{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1320,6 +1319,18 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .alta .card{gap:10px}
   .tb-f .mdia{flex:1;--alto:max(132px,calc(var(--h) - 214px))}
   .mes-c{justify-content:space-between}
+  /* lo que acompaña a la rueda (mesHechos): de a dos con la fila cerrada, uno por línea y con más aire al abrirla */
+  .mes-h{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mes-h>div{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:8px 12px;border-radius:var(--r-tile);background:var(--surface-2)}
+  .mes-h :is(span,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--muted)}
+  .mes-h b{font-size:15.5px;font-weight:600;white-space:nowrap}
+  /* si las vecinas quedan muy largas, esta no se estira: conserva su alto y acompaña al bajar */
+  .tb-f.abierta>.mes-c{position:sticky;top:80px;align-self:start;max-height:720px!important}
+  .abierta>.mes-c .rueda{width:min(100%,380px)}
+  .abierta .mes-h{flex:0 1 380px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr)}
+  .abierta .mes-h>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:1px 12px;padding:10px 16px}
+  .abierta .mes-h span{font-size:13.5px;color:var(--ink)}
+  .abierta .mes-h b{grid-area:1/2/3/3;align-self:center;font-size:18px}
   /* en una ventana angosta la tarjeta es más chica que el texto del centro */
   .rueda-n span{font-size:12px;white-space:nowrap}
   .rueda-c b{font-size:clamp(21px,3.4vw,40px)}
@@ -1672,7 +1683,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261229232214';
+const BUILD = '20261230014348';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -7806,6 +7817,17 @@ function mesArco(used){
     (f > 0 ? arco('var(--coral)', ' pathLength="100" stroke-dasharray="' + (f * 100).toFixed(2) + ' 100"') : '') +
     (f > 0 && f < 1 ? '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="5" style="fill:var(--on-c)"/>' : '') + '</svg>';
 }
+/* en el tablero, debajo de la rueda: lo que ella no dice (cuánto llevas frente a hoy, los fijos, lo que va fuera del plan y el cierre).
+   Con la fila cerrada van de a dos; abierta, uno por línea, y así la tarjeta llena el mismo alto que sus vecinas */
+function mesHechos(pl, p, R, total, actual){
+  const fijos = pl.items.filter(i => isGastoItem(i) && isFijo(i)).map(i => ({ n:partirEmoji(i.name).name, s:R.r[i.id] || 0, b:itemBudget(pl, i, p) })), faltan = fijos.filter(x => !fijoPaid(x.s, x.b) && x.b > x.s);
+  const suma = (l, f) => l.reduce((a, x) => a + f(x), 0), dias = daysIn(p) - todayIdx(p);
+  const h = [[actual ? 'Llevas en total' : 'Gastaste en total', money(total.s), actual && total.h != null ? 'ideal a hoy ' + money(redondo(total.h * total.b)) : 'de ' + money(total.b)],
+    actual ? ['Fijos por pagar', money(suma(faltan, x => x.b - x.s)), faltan.length ? esc(faltan.map(x => x.n).join(', ')) : fijos.length ? 'ya están todos' : 'tu plan no tiene'] : ['Pagos fijos', money(suma(fijos, x => x.s)), plural(fijos.filter(x => x.s > 0).length, 'pagado', 'pagados')],
+    ['Fuera del plan', money(R.out), R.out > 0 ? 'sin presupuesto' : 'nada por fuera', R.out > 0],
+    actual ? ['Para el cierre', plural(dias, 'día', 'días'), 'cierra el ' + fmtShort(p.end)] : ['Con tus ahorros', money(R.fromSaved), 'no descuenta del plan']];
+  return '<div class="mes-h">' + h.map(([n, v, s, ojo]) => '<div><span>' + n + '</span><b class="num' + (ojo ? ' warn' : '') + '">' + v + '</b><small title="' + s + '">' + s + '</small></div>').join('') + '</div>';
+}
 function mesCard(p){
   const d = mesDatos(p), today = iso(new Date()), isCurrent = today >= p.s && today <= p.e, N = daysIn(p), ti = todayIdx(p), budget = expenseBudgetTotal(p);
   const pl = planFor(p), R = pl ? planReal(pl, p) : null;
@@ -7818,7 +7840,10 @@ function mesCard(p){
   const vari = pl ? varBudget(pl, p) : budget, sv = pl ? pl.items.filter(i => isGastoItem(i) && !isFijo(i)).reduce((a, i) => a + (R.r[i.id] || 0), 0) : budget - left;
   const est = !modo ? ['', ''] : modo === 'presupuesto' ? (left < 0 ? ['mal', 'Te pasaste'] : !isCurrent ? ['bien', 'Cumpliste'] : sv > vari * (ti + 1) / N * 1.1 ? ['ojo', 'Vas rápido'] : ['bien', 'Equilibrado']) : pct <= 60 ? ['bien', 'Equilibrado'] : pct <= 85 ? ['ojo', 'Alto'] : pct <= 100 ? ['mal', 'Muy alto'] : ['mal', 'Te pasaste'];
   let h = '<section class="card mes-c"><div class="card-h"><h2>Cómo va el mes</h2><span class="pill">' + (isCurrent ? 'Día ' + (ti + 1) + ' de ' + N : 'Cerrado') + '</span></div>';
-  if (pl && modo === 'presupuesto') h += ruedaHtml(ruedaCaras(pl, p, R, budget, left, est));
+  if (pl && modo === 'presupuesto') {
+    const caras = ruedaCaras(pl, p, R, budget, left, est); h += ruedaHtml(caras);
+    if (isDesk()) return h + mesHechos(pl, p, R, caras[0], isCurrent) + '</section>';
+  }
   else if (modo) { const sobra = usado > 1, big = sobra ? Math.max(1, pct - 100) : 100 - pct, [de, sob] = modo === 'ingresos' ? ['de lo que entró', 'más de lo que entró'] : ['del presupuesto', 'sobre el presupuesto']; /* cortos: deben caber dentro del arco a 320 px */
     h += '<div class="mes-g">' + mesArco(usado) + '<div class="gv"><span class="pct num">' + big + '%</span><span class="cs">' + (sobra ? sob : de + (isCurrent ? ' te queda' : ' te quedó')) + '</span><em class="est ' + est[0] + '">' + est[1] + '</em></div></div>'; }
   else h += '<p class="insight" style="margin:0">Cuando tengas un plan o registres ingresos, aquí verás cuánto te queda.</p>';
