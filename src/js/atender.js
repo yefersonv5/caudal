@@ -12,6 +12,7 @@ const ATEN_ICO = {
   card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'), sem:SI('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'),
   moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), meta:SI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),
   prox:SI('<path d="M4 12V9a3 3 0 0 1 3-3h13l-3-3M20 12v3a3 3 0 0 1-3 3H4l3 3"/>'),
+  deuda:SI('<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4a6 6 0 0 1 3 5.6"/>'), /* solo en computador: en el celular las deudas tienen su tarjeta */
 };
 /* las carpetas: tipo (k), ícono (ico), nombre (t), resumen (sub), cifra (val), llaves de lo que quita (q), a dónde lleva (ir: el
    mismo atributo que usa ese botón en el resto de la app), con qué palabra (verbo) y si urge (alerta) */

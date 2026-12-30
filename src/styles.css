@@ -1338,6 +1338,19 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
   .tb-js .card-h h2{font-size:14px}
   .tb-js .insight,.tb-js .note{font-size:12px;line-height:1.5}
   .tb-js .card:has([data-movedone]) .insight{display:none}
+  /* Por atender: cada tema en su bloque, con su ícono junto al título, para que no parezcan uno solo */
+  .tb-js:has(>.tb-av){gap:8px}
+  .tb-js>.tb-av{position:relative;padding:10px 14px!important;border:0!important;border-radius:var(--r-tile)!important;background:var(--surface-2)!important}
+  .tb-av>:not(.tb-avi){height:auto;overflow:visible;margin:0;padding:0;gap:8px;border:0;border-radius:0;background:none}
+  .tb-avi{position:absolute;top:11px;left:14px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg)}
+  .tb-avi svg{width:16px;height:16px}
+  .tb-avi.ya{background:var(--main);color:var(--on-c)}
+  .tb-av .card-h,.tb-av>.banner{min-height:32px!important;padding-left:40px!important}
+  .tb-av :is(.pill,.btn.ghost):not(.solid){background:color-mix(in srgb,var(--ink) 11%,transparent)}
+  .tb-av .sem-n b{font-size:16px}
+  .tb-av .sem-i{width:30px;height:30px;font-size:13px}
+  .tb-av .sem-l button{gap:4px;padding-block:0}
+  .tb-av .sem-p{gap:8px;padding-top:8px}
   .tb-pila{display:flex;flex-direction:column;gap:16px}
   .tb-pila>.card{flex:1;height:auto}
   .tb .minis{grid-template-columns:minmax(0,1fr);gap:0}
