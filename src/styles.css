@@ -354,6 +354,14 @@ button.tile:active{filter:brightness(.94)}
 .sheet .afol-p>:is(.card,.banner){padding:0;border:0;border-radius:0;background:none}
 .afol-p .card-h:not(:has(button)),.afol-p .card-h>h2{display:none}
 @media (hover:none){.sheet:has(.afol.on){cursor:pointer}}
+/* deslizar a la izquierda para quitar: la marca crece detrás del dedo y se llena cuando ya alcanza para quitarlo */
+.aten{overflow-x:clip}
+.afol-p{overflow:clip}
+.aten .ctas-l,.afol-p>div{position:relative}
+.aten [data-quita],.aten [data-aten]{touch-action:pan-y}
+.quitar{position:absolute;right:0;z-index:3;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:var(--ink);color:var(--bg);font-size:13px;white-space:nowrap;opacity:.72}
+.quitar b{font-weight:600}
+.quitar.ya{opacity:1;background:var(--main);color:var(--on-c)}
 .hello.con .btn{flex:none;height:40px}
 /* buscar, encima del historial: una sola pieza con la lupa y, al final, los filtros */
 .busca{display:flex;align-items:center;height:46px;border-radius:999px;background:var(--surface-3)}

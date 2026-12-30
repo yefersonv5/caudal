@@ -1,10 +1,12 @@
 /* ---------- Por atender en el celular: la campana de Inicio y su bandeja ----------
    En Inicio solo ocupa una campana junto al saludo, con cuántas cosas esperan algo de ti; lo demás vive en su hoja.
    Reúne lo que antes salía como tarjetas sueltas (recibos, traslados, valores por confirmar, semanas, día de pago) y los
-   puntos de Para hoy (hoyPuntos: presupuestos que se pasan, recibos, tarjeta, metas). Sin IA. Lo descartado se comparte con
+   puntos de Para hoy (hoyPuntos: presupuestos que se pasan, recibos, tarjeta, metas). Sin IA. Lo que quitas se comparte con
    Para hoy y con los demás dispositivos (IAN.hoyOff). En computador sigue la tarjeta Por atender de tablero.js.
    La hoja es un cajón de carpetas apiladas, como Cuentas y Rubros: una por tipo de pendiente, con cuántos hay y un resumen;
-   al tocarla se abre en su sitio (ui.aten, una a la vez). */
+   al tocarla se abre en su sitio (ui.aten, una a la vez).
+   Deslizar a la izquierda quita un aviso, o la carpeta con todos los suyos (atenderDesliza): solo sale de la vista, no paga,
+   registra ni borra nada, y vuelve si llega algo nuevo. */
 const ATEN_ICO = {
   aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
   plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), bill:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
@@ -12,30 +14,33 @@ const ATEN_ICO = {
   moves:SI('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), pend:SI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), meta:SI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),
   prox:SI('<path d="M4 12V9a3 3 0 0 1 3-3h13l-3-3M20 12v3a3 3 0 0 1-3 3H4l3 3"/>'),
 };
-/* las carpetas: k, nombre (t), resumen (sub), cuántos (n), si alguno urge (alerta) y su contenido (html) */
+/* las carpetas: k, nombre (t), resumen (sub), cuántos (n), si alguno urge (alerta), su contenido (html) y las llaves de sus avisos (q) */
 function atenderDatos(){
   try {
     const todos = hoyPuntos().filter(x => x.k !== 'moves' && x.k !== 'pend'), P = todos.filter(x => !IAN.hoyOff[x.k]); /* traslados y valores van con su propia tarjeta */
-    const G = [], nombres = l => { const v = l.map(x => partirEmoji(x.n).name); return esc(v.slice(0, 2).join(', ') + (v.length > 2 ? ' y ' + (v.length - 2) + ' más' : '')); };
-    const mete = (k, t, n, sub, html, alerta) => { if (html) G.push({ k, t, n, sub, html, alerta:!!alerta }); };
+    let ocultos = 0; const G = [], nombres = l => { const v = l.map(x => partirEmoji(x.n).name); return esc(v.slice(0, 2).join(', ') + (v.length > 2 ? ' y ' + (v.length - 2) + ' más' : '')); };
+    /* si ya quitaste todo lo que tiene una carpeta, no sale; con algo nuevo adentro, vuelve completa */
+    const mete = (k, t, n, sub, html, q, alerta) => { if (!html) return; if (q.every(x => IAN.hoyOff[x])) ocultos += q.length; else G.push({ k, t, n, sub, html, q, alerta:!!alerta }); };
+    const ids = (pre, l) => l.map(x => pre + ':' + x.id);
     const puntos = (k, t, es, urge) => { const l = P.filter(es).sort((a, b) => (b.t === 'alerta') - (a.t === 'alerta')), u = l.filter(x => x.t === 'alerta').length;
-      if (l.length) mete(k, t, l.length, (u && urge ? plural(u, ...urge) + ' · ' : '') + nombres(l), '<div>' + l.map(atenderFila).join('') + '</div>', u); };
+      if (l.length) mete(k, t, l.length, (u && urge ? plural(u, ...urge) + ' · ' : '') + nombres(l), '<div>' + l.map(atenderFila).join('') + '</div>', l.map(x => x.k), u); };
     /* un solo aviso a la vez: su título es lo que va en negrita y el resumen, lo que sigue */
-    const banner = iaBanner() || diaPagoBanner() || interesesBanner() || cuadreReminder() || aiNudges();
-    if (banner) { const [, t, sub] = banner.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', '']; mete('aviso', t.replace(/[.:]$/, ''), 1, sub.replace(/<[^>]*>/g, '').trim(), banner); }
-    mete('inbox', 'Por revisar', (S.inbox || []).length, 'Llegaron desde tus atajos', inboxCard());
+    for (const banner of [iaBanner(), diaPagoBanner(), interesesBanner(), cuadreReminder(), aiNudges()]) { if (!banner) continue;
+      const [, t, sub] = banner.match(/<b>(.*?)<\/b>(.*?)<\/span>/) || [, 'Aviso', ''], n = G.length;
+      mete('aviso', t.replace(/[.:]$/, ''), 1, sub.replace(/<[^>]*>/g, '').trim(), banner, ['av:' + avHash(t.replace(/\d/g, '')) + ':' + period(0).s]); if (G.length > n) break; }
+    mete('inbox', 'Por revisar', (S.inbox || []).length, 'Llegaron desde tus atajos', inboxCard(), ids('in', S.inbox || []));
     puntos('plan', 'Presupuestos', x => x.rub, ['se pasó', 'se pasaron']);
     puntos('bill', 'Recibos', x => x.bill, ['vencido', 'vencidos']);
     puntos('card', 'Tarjeta de crédito', x => x.card);
     const D = semDatos(), u = D && D.W[D.W.length - 1], hoy = u && u.k === D.hoy && u.e === 'actual';
-    if (!D || D.pend.length || hoy) mete('sem', D ? esc(D.c.nombre) : 'Pago semanal', D && D.pend.length || 1, !D ? '¿Llevo la cuenta de tus semanas?' : D.pend.length ? semPend(D.pend.length) : 'Hoy toca', semanasCard());
-    const mv = pendingMoves(), pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia').length;
-    mete('moves', 'Por mover', mv.length, money(mv.reduce((a, t) => a + t.amount, 0)) + ' entre bolsillos', movesCard());
-    mete('pend', 'Por confirmar', pend, 'Valores aproximados', pendingCard());
+    if (!D || D.pend.length || hoy) mete('sem', D ? esc(D.c.nombre) : 'Pago semanal', D && D.pend.length || 1, !D ? '¿Llevo la cuenta de tus semanas?' : D.pend.length ? semPend(D.pend.length) : 'Hoy toca', semanasCard(), !D ? ['sem:propuesta'] : [...D.pend.map(w => 'sem:' + w.k), ...(hoy ? ['sem:' + u.k + ':hoy'] : [])]);
+    const mv = pendingMoves(), pend = S.transactions.filter(t => t.pending && t.type !== 'transferencia'), px = upcomingCard();
+    mete('moves', 'Por mover', mv.length, money(mv.reduce((a, t) => a + t.amount, 0)) + ' entre bolsillos', movesCard(), ids('mv', mv));
+    mete('pend', 'Por confirmar', pend.length, 'Valores aproximados', pendingCard(), ids('pe', pend));
     puntos('meta', 'Metas', x => !x.rub && !x.bill && !x.card);
     const n = G.reduce((a, g) => a + g.n, 0);
-    mete('prox', 'Próximos pagos', 0, 'Se registran solos', upcomingCard()); /* solo informa: no suma en la campana */
-    return { G, n, off:todos.length - P.length };
+    mete('prox', 'Próximos pagos', 0, 'Se registran solos', px, ['prox:' + avHash((px.match(/<b>.*?<\/b>/g) || []).join('')) + ':' + period(0).s]); /* solo informa: no suma en la campana */
+    return { G, n, off:todos.length - P.length + ocultos };
   } catch (e) { console.warn('por atender', e); return { G:[], n:0, off:0 }; } /* si algo falla aquí, Inicio abre igual */
 }
 const CAMPANA = SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>');
@@ -47,8 +52,8 @@ function atenderFila(x){
   const acc = x.bill ? (x.url ? '<button class="pill solid" data-billgo="' + esc(x.bill) + '">Pagar ↗</button>' : '') + '<button class="pill' + (x.url ? '' : ' solid') + '" data-bill="' + esc(x.bill) + '">Ya lo pagué</button>'
     : x.rub ? '<button class="pill" data-pbud="' + esc(x.rub) + '">Ver gastos</button>'
     : x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : x.go ? '<button class="pill" data-go="' + x.go + '">Ver plan</button>' : '';
-  return '<div class="ase-p"><span class="ase-i" style="color:var(--' + (x.t === 'alerta' ? 'neg' : 'warn') + ')">!</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' + acc +
-    '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">Descartar</button></div></div></div>';
+  return '<div class="ase-p" data-quita="' + esc(x.k) + '"><span class="ase-i" style="color:var(--' + (x.t === 'alerta' ? 'neg' : 'warn') + ')">!</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' + acc +
+    '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button></div></div></div>';
 }
 function atenderCarpeta(g, i){
   const on = ui.aten === g.k, cab = '<span class="fico" aria-hidden="true">' + ATEN_ICO[g.k] + '</span><span class="cta-n">' + g.t + (on ? '' : '<small>' + g.sub + '</small>') + '</span>' + (g.n ? '<b class="aten-c num' + (g.alerta ? ' urge' : '') + '">' + g.n + '</b>' : ''), at = ' data-aten="' + g.k + '" aria-expanded="' + on + '">';
@@ -58,10 +63,10 @@ function atenderCarpeta(g, i){
 function atenderHoja(){
   const { G, n, off } = atenderDatos();
   return '<div class="sheet-h" id="atender"><b id="sheet-title">Por atender</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="aten">' +
-    (n ? '' : '<div class="empty"><span>Todo al día: no hay nada pendiente.</span></div>') + (G.length ? '<div class="ctas-l">' + G.map(atenderCarpeta).join('') + '</div>' : '') +
-    (off ? '<button type="button" class="lnk2" data-atvolver>' + plural(off, 'descartado', 'descartados') + ' · Volver a mostrar</button>' : '') + '</div>';
+    (n ? '' : '<div class="empty"><span>' + (off ? 'Nada nuevo por ver.' : 'Todo al día: no hay nada pendiente.') + '</span></div>') + (G.length ? '<div class="ctas-l">' + G.map(atenderCarpeta).join('') + '</div>' : '') +
+    (off ? '<button type="button" class="lnk2" data-atvolver>' + plural(off, 'aviso ya visto', 'avisos ya vistos') + ' · Volver a mostrar</button>' : '') + '</div>';
 }
-/* con la bandeja abierta, lo que resuelves o descartas sale de ella sin cerrarla (la llama render) */
+/* con la bandeja abierta, lo que resuelves o quitas sale de ella sin cerrarla (la llama render) */
 const atenderAlDia = () => { if ($('#atender')) pintarHoja(atenderHoja(), $('#sheet').scrollTop); };
 /* abre o guarda una carpeta: la tocada queda a la misma altura y lo que cambió crece o se recoge, como en Cuentas (animarCaja) */
 function atenderAbrir(k){
@@ -84,3 +89,42 @@ document.addEventListener('click', e => {
   const { G } = atenderDatos(); ui.aten = G.length === 1 ? G[0].k : ''; /* con un solo tipo, ya abierta */
   openSheet(atenderHoja());
 }, true);
+/* deslizar a la izquierda, como en iOS: pasada la mitad (o con un gesto rápido) sale; si no, regresa a su sitio. Una carpeta
+   abierta se desliza desde su título, para no quitarla toda al deslizar uno de sus avisos. Solo responde a un gesto claramente
+   de lado, para no estorbar al bajar por la hoja; mientras desliza, la hoja no se arrastra (detalles.js) */
+(() => {
+  const hoja = $('#sheet'); let el = null, x0 = 0, y0 = 0, dx = 0, on = false, pista = [], marca = null;
+  const cual = t => { if (!$('#atender') || !t.closest) return null; const f = t.closest('[data-quita]'); if (f) return f; const b = t.closest('[data-aten]'); return b && b.closest('.folder'); };
+  const llaves = e => { if (e.dataset.quita) return [e.dataset.quita]; const k = (e.matches('[data-aten]') ? e : e.querySelector('[data-aten]')).dataset.aten, g = atenderDatos().G.find(g => g.k === k); return g ? g.q : []; };
+  const mover = v => { el.style.transform = 'translateX(' + v + 'px)'; marca.style.width = Math.max(0, -v - 8) + 'px'; marca.classList.toggle('ya', -v > el.offsetWidth * .4); };
+  const quieto = () => { if (marca) marca.remove(); if (el) el.style.transform = el.style.transition = ''; el = marca = null; on = false; };
+  hoja.addEventListener('touchstart', e => { if (on || el) quieto(); if (e.touches.length > 1) return;
+    el = cual(e.target); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; pista = [[e.timeStamp, x0]]; }, { passive:true });
+  hoja.addEventListener('touchmove', e => {
+    if (!el) return; const t = e.touches[0], dy = t.clientY - y0; dx = t.clientX - x0;
+    if (!on) {
+      if (Math.abs(dy) > 6 && Math.abs(dy) * 1.3 >= Math.abs(dx) || dx > 8 || e.touches.length > 1) { el = null; return; }
+      if (dx > -10) return;
+      on = true; x0 -= 10; dx += 10; el.style.transition = 'none';
+      marca = document.createElement('span'); marca.className = 'quitar'; marca.setAttribute('aria-hidden', 'true'); marca.innerHTML = '<b>' + (el.dataset.quita ? quitarTxt(el.dataset.quita) : 'Quitar') + '</b>';
+      const tapa = el.matches('.folder') && el.nextElementSibling ? 18 : 0; /* lo que le monta la carpeta siguiente */
+      marca.style.top = el.offsetTop + 6 + 'px'; marca.style.height = el.offsetHeight - tapa - 12 + 'px'; el.parentNode.append(marca);
+    }
+    e.preventDefault(); e.stopPropagation(); mover(Math.min(0, dx)); pista.push([e.timeStamp, t.clientX]); if (pista.length > 5) pista.shift();
+  }, { passive:false, capture:true });
+  const fin = e => {
+    if (!on) { el = null; return; }
+    const a = pista[0], z = pista[pista.length - 1], v = a && z[0] > a[0] && e.timeStamp - z[0] < 90 ? (a[1] - z[1]) / (z[0] - a[0]) : 0; /* px por ms al soltar; si el dedo se quedó quieto, ninguna */
+    const w = el.offsetWidth, sale = e.type === 'touchend' && (-dx > w * .4 || (-dx > 36 && v > .25)), f = el, ms = SIN_MOV.matches ? 0 : 180;
+    on = false; if (!f.isConnected) return quieto(); /* se repintó a mitad del gesto */
+    f.style.transition = marca.style.transition = ms ? 'transform ' + ms + 'ms ease-out, width ' + ms + 'ms ease-out' : 'none';
+    if (!sale) { mover(0); setTimeout(() => { if (el === f && !on) quieto(); }, ms); return; }
+    mover(-w - 24); const ks = llaves(f); el = null; const s = marca; marca = null;
+    setTimeout(() => { s.remove(); const y = () => new Map([...hoja.querySelectorAll('.aten .folder,.aten [data-quita]')].map(n => [n.dataset.quita || (n.dataset.aten || n.querySelector('[data-aten]').dataset.aten), n]));
+      const antes = new Map([...y()].map(([k, n]) => [k, n.getBoundingClientRect().top])); quitarAvisos(ks); if (!ms) return;
+      let sube = 0; /* lo de abajo sube a ocupar el lugar; un aviso dentro de una carpeta ya sube con ella */
+      for (const [k, n] of y()) { if (!antes.has(k)) continue; let d = antes.get(k) - n.getBoundingClientRect().top; if (n.dataset.quita) d -= sube; else if (n.matches('.on')) sube = d;
+        if (Math.abs(d) > 1) n.animate([{ transform:'translateY(' + d + 'px)' }, { transform:'none' }], { duration:240, easing:'cubic-bezier(.2,.8,.2,1)' }); } }, ms);
+  };
+  hoja.addEventListener('touchend', fin, { passive:true }); hoja.addEventListener('touchcancel', fin, { passive:true });
+})();

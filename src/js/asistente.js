@@ -232,9 +232,9 @@ document.addEventListener('click', e => {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && TTS.on) ttsStop(); });
 
 /* ----- notas guardadas en Supabase (tabla ia_notas): lo aprendido, los cierres (y resúmenes semanales viejos)
-   y lo que marcaste como "no aplica" en Para hoy (se comparte entre dispositivos) ----- */
+   y los avisos que ya viste y quitaste (se comparte entre dispositivos) ----- */
 let IAN = { guardados:[], hoyOff:{}, loaded:false };
-/* lo que descartaste en Para hoy y Por atender: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
+/* lo que ya viste y quitaste en Para hoy y Por atender: vive en la nube y se guarda también aquí, para que no reaparezca al abrir ni sin
    internet. sin: todavía no subió, así que se suma a lo que traiga la nube */
 const hoyOffAqui = () => { try { return JSON.parse(lsGet('hoyoff') || '') || {}; } catch (_) { return {}; } };
 IAN.hoyOff = hoyOffAqui().off || {};
@@ -291,8 +291,9 @@ function metasBlock(){
 }
 
 /* ----- Para hoy: lo que pide acción, calculado por Caudal con tus números de este momento (sin IA).
-   Se recalcula con cada registro; lo que marques "No aplica" no vuelve a salir mientras siga igual
-   (cada punto tiene una llave con su periodo, recibo o fecha de pago). ----- */
+   Se recalcula con cada registro. Quitar un aviso solo quiere decir "ya lo vi": no baja su importancia ni apaga ese tipo de
+   aviso. No repite mientras diga lo mismo y vuelve si pasa algo nuevo (cada llave lleva su periodo, recibo o fecha de pago):
+   de "podría pasarse" a "te pasaste", de "vence" a "venció", o en el periodo siguiente. ----- */
 function hoyPuntos(){
   const P = [], p = period(0), pl = planFor(p), N = daysIn(p), ti = todayIdx(p), el = (ti + 1) / N;
   if (pl) {
@@ -302,7 +303,7 @@ function hoyPuntos(){
       else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, n:i.name, go:'plan' }); }
   }
   for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
-    P.push({ k:'bill:' + b.id + ':' + c.key, bill:b.id, n:b.name, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
+    P.push({ k:'bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : ''), bill:b.id, n:b.name, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
@@ -329,15 +330,23 @@ function paraHoyCard(plegado){
   h += P.map(x => { const [i, col] = ico[x.t];
     return '<div class="ase-p"><span class="ase-i" style="color:' + col + '">' + i + '</span><div class="ase-t"><span>' + x.txt + '</span><div class="ase-a">' +
       (x.btn ? '<button class="pill solid" ' + x.btn[0] + '="' + esc(x.btn[1]) + '">' + x.btn[2] + '</button>' : '') + (x.go === 'inicio' && !isDesk() ? '<button class="pill" data-atender>Ver en Por atender</button>' : x.go ? '<button class="pill" data-go="' + x.go + '">' + ver[x.go] + '</button>' : '') +
-      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">No aplica</button></div></div></div>'; }).join('');
+      '<button class="lnk2" data-hoyoff="' + esc(x.k) + '">' + quitarTxt(x.k) + '</button></div></div></div>'; }).join('');
   return h + '</section>';
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-hoytog]')) return; e.stopPropagation(); ui.hoyOpen = !ui.hoyOpen; render(); }, true);
-/* "No aplica": se guarda en la nube; las llaves que ya no existen se limpian para no acumular */
-document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation();
-  const vivas = new Set(hoyPuntos().map(x => x.k)), off = {};
-  for (const k in IAN.hoyOff || {}) if (vivas.has(k)) off[k] = 1;
-  off[b.dataset.hoyoff] = 1; hoyOffPoner(off); render(); toast('Listo: no te lo muestro de nuevo'); }, true);
+/* lo que solo informa se marca Visto; lo que sigue esperando algo de ti (recibos, tarjeta) se quita de la vista */
+const avisoInforma = k => /^(plan|meta):/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
+/* Quita avisos ya vistos. Se guardan en la nube con su fecha y se olvidan a los 60 días, no apenas dejan de aplicar: una
+   proyección que sube y baja cerca del tope volvería a avisar lo mismo */
+function quitarAvisos(ks){
+  const hoy = iso(new Date()), off = {}; if (!ks.length) return;
+  for (const [k, v] of Object.entries(IAN.hoyOff || {})) { const f = typeof v === 'string' ? v : hoy; if (daysAgo(f) < 60) off[k] = f; }
+  for (const k of ks) off[k] = hoy;
+  hoyOffPoner(off); render(); const k = ks[0];
+  toast(ks.every(avisoInforma) ? (ks.length > 1 ? 'Vistos. Vuelvo si hay algo nuevo' : /^plan:/.test(k) && !k.endsWith(':pasado') ? 'Visto. Te aviso de nuevo si te pasas' : 'Visto. No lo repito este periodo')
+    : /^prox:/.test(k) ? 'Visto' : ks.every(x => /^(bill|card):/.test(x)) ? (ks.length > 1 ? 'Quitados. Siguen por pagar' : 'Quitado. Sigue por pagar') : 'Quitado de aquí. Nada se borró', 2600);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-hoyoff]'); if (!b) return; e.stopPropagation(); quitarAvisos([b.dataset.hoyoff]); }, true);
 
 /* ----- resumen semanal guardado (de cuando llegaba los domingos) -----
    El resumen llega como texto con viñetas: cada viñeta se muestra como tarjeta pequeña.
