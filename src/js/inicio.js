@@ -53,7 +53,7 @@ function render(){
   const p = period(ui.offset);
   $('#plabel').textContent = pLabel(p);
   document.querySelectorAll('button[data-v]').forEach(b => b.dataset.v === ui.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  { const n = $('.nav-in'), i = ['inicio', 'analisis', 'asistente', 'plan'].indexOf(ui.view); n.classList.toggle('sin', i < 0); if (i >= 0) n.style.setProperty('--i', i); } /* la píldora de la barra se desliza a la sección elegida */
+  { const n = $('.nav-in'), i = ['inicio', 'analisis', 'cuentas', 'plan'].indexOf(ui.view); n.classList.toggle('sin', i < 0); if (i >= 0) n.style.setProperty('--i', i); } /* la píldora de la barra se desliza a la sección elegida */
   $('#pnav').style.visibility = (enRecibos() || ui.view === 'cuentas' || ui.view === 'ajustes' || ui.view === 'asistente' || ui.view === 'decidir' || (ui.view === 'analisis' && ui.anv === 'movs' && isDesk())) ? 'hidden' : 'visible';
   if (ui.view === 'decidir' && !isDesk()) ui.view = 'plan';
   /* en computador cada pestaña tiene su tablero (tablero.js). Una vista que ya no existe (como Personas) abre Inicio */
