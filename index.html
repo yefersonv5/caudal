@@ -182,10 +182,11 @@ input,select,textarea{font:inherit;color:inherit}
 .logost-s{position:absolute;right:-1px;bottom:1px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--bg);transform:scale(0);transition:transform .2s}
 .logost-s svg{width:11px;height:11px}
 .logost.sena .logost-s{transform:none}
-.pnav{display:flex;align-items:center;height:38px;padding:0 3px;border-radius:999px;background:var(--surface-2)}
+.pnav{position:relative;display:flex;align-items:center;height:38px;padding:0 3px;border-radius:999px;background:var(--surface-2)}
 .pnav button:not(#plabel){position:relative;width:28px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
 .pnav #plabel{height:32px;padding-inline:2px;white-space:nowrap;font-size:12.5px;font-weight:500}
 .pnav #plabel:active{opacity:.6}
+.per-f{position:absolute;top:50%;margin-top:-.75em;line-height:1.5;white-space:nowrap;font-size:12.5px;font-weight:500;pointer-events:none} /* las fechas que salen al volver al periodo actual */
 /* periodos al tocar las fechas: la misma píldora, desplegada; el que se mira va como la sección elegida de la barra */
 .permenu{position:fixed;inset:0;z-index:19;touch-action:none}
 .per-l{position:fixed;touch-action:pan-y;display:flex;flex-direction:column;gap:2px;max-height:min(322px,60vh);padding:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line-2);border-radius:24px;background:var(--surface-2);box-shadow:0 10px 28px var(--sombra);transform-origin:50% 0;animation:perabre .32s var(--curva)}
@@ -242,8 +243,8 @@ body.lock>.fab{visibility:hidden;opacity:0}
 .top .brand{gap:8px}
 .top .brand .mark{width:34px;height:30px}
 .nav-in>button.desk-only{display:none}
-@media (max-width:374px){.tright{gap:4px} .hbtn{width:34px;height:34px} .pnav{height:34px} .pnav button:not(#plabel){width:24px} .pnav #plabel{font-size:11.5px;padding-inline:0}}
-@media (max-width:339px){.tright{gap:3px} .pnav button:not(#plabel){width:18px} .pnav #plabel{font-size:10.5px}}
+@media (max-width:374px){.tright{gap:4px} .hbtn{width:34px;height:34px} .pnav{height:34px} .pnav button:not(#plabel){width:24px} .pnav #plabel{font-size:11.5px;padding-inline:0} .per-f{font-size:11.5px}}
+@media (max-width:339px){.tright{gap:3px} .pnav button:not(#plabel){width:18px} .pnav #plabel,.per-f{font-size:10.5px}}
 /* la app instalada en el iPhone dibuja la hora y la batería siempre en blanco; en tema claro
    esa franja lleva un fondo oscuro para que se lean */
 @media (display-mode:standalone){[data-tema="claro"] body::before{content:"";position:fixed;z-index:100;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#141311;pointer-events:none}}
@@ -1666,7 +1667,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
     <div class="tright">
     <div class="pnav" id="pnav">
       <button id="prev" aria-label="Periodo anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <button id="plabel" class="num" type="button" aria-haspopup="true" aria-expanded="false" title="Elegir periodo">…</button>
+      <button id="plabel" class="num" type="button" aria-haspopup="true" aria-expanded="false" title="Elegir periodo. Doble clic: volver al actual">…</button>
       <button id="next" aria-label="Periodo siguiente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <button class="hbtn eyetop" id="eyebtn" aria-label="Ocultar valores"></button>
@@ -1699,7 +1700,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261231193905';
+const BUILD = '20261231234304';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2149,7 +2150,9 @@ function mono(pts){
 }
 
 
-/* Elegir periodo: al tocar las fechas de la cabecera, la píldora se despliega con los periodos para saltar a cualquiera. */
+/* Elegir periodo: al tocar las fechas de la cabecera, la píldora se despliega con los periodos para saltar a cualquiera.
+   Dos toques regresan al periodo actual (31 dic 2026, pedido de Yeferson). */
+const PER = { espera:0, doble:false, abrio:0 };
 function perCerrar(){
   const m = document.getElementById('permenu'); if (!m) return;
   m.remove(); $('#plabel').setAttribute('aria-expanded', 'false');
@@ -2170,10 +2173,38 @@ function perAbrir(){
   const s = c.querySelector('[aria-current]'); if (s) { c.scrollTop = s.offsetTop - (c.clientHeight - s.offsetHeight) / 2; s.focus({ preventScroll:true }); }
   $('#plabel').setAttribute('aria-expanded', 'true');
 }
+/* al periodo actual: las fechas y el contenido se corren en el sentido del tiempo, como al pasar una página */
+function perHoy(){
+  perCerrar(); if (!ui.offset) return;
+  const l = $('#plabel'), lado = ui.offset < 0 ? 1 : -1, r = l.getBoundingClientRect(), f = document.createElement('span');
+  f.className = 'per-f num'; f.setAttribute('aria-hidden', 'true'); f.textContent = l.textContent;
+  ui.offset = 0; render();
+  if (!puedeMover(l)) return;
+  /* las fechas de antes salen por un lado y, casi idas, entran las de ahora por el otro: a la vez se leían encimadas */
+  const caja = $('#pnav').getBoundingClientRect(), corre = x => 'translateX(' + x * lado + 'px)', o = { duration:420, easing:CURVA };
+  f.style.left = r.left + r.width / 2 - caja.left + 'px'; $('#pnav').append(f);
+  const sale = f.animate([{ opacity:1, transform:'translateX(-50%)' }, { opacity:0, transform:'translateX(-50%) ' + corre(-9) }], { duration:120, easing:'ease-out', fill:'forwards' });
+  sale.onfinish = sale.oncancel = () => f.remove();
+  l.animate([{ opacity:0, transform:corre(9) }, { opacity:1, transform:'none' }], { ...o, delay:80, fill:'backwards' });
+  /* en computador el contenido ya entra con vistaEntra, sin mover su cabecera fija */
+  const v = $('#main .view'); if (!isDesk() && v) { v.classList.remove('llega'); v.animate([{ opacity:.35, transform:corre(28) }, { opacity:1, transform:'none' }], o); }
+}
+/* fuera del periodo actual, el primer toque espera un momento por si viene el segundo; en el actual la lista abre de una vez */
+document.addEventListener('pointerdown', e => { PER.doble = !!PER.espera && !!e.target.closest('#plabel'); clearTimeout(PER.espera); PER.espera = 0; }, true);
 document.addEventListener('click', e => {
-  if (e.target.closest('#plabel')) return document.getElementById('permenu') ? perCerrar() : perAbrir();
+  if (e.target.closest('#plabel')) {
+    if (PER.doble) { PER.doble = false; return perHoy(); }
+    if (document.getElementById('permenu')) return perCerrar();
+    if (!ui.offset || !e.detail) return perAbrir(); /* con el teclado no hay segundo toque que esperar */
+    PER.espera = setTimeout(() => { PER.espera = 0; PER.abrio = performance.now(); perAbrir(); }, 260); return;
+  }
   if (!e.target.closest('#permenu')) return;
-  const b = e.target.closest('[data-irper]'); if (!b) { if (!e.target.closest('.per-l')) perCerrar(); return; } /* tocar afuera solo cierra */
+  const b = e.target.closest('[data-irper]');
+  if (!b) { /* tocar afuera solo cierra, salvo un segundo toque algo lento sobre las fechas, que también regresa */
+    if (e.target.closest('.per-l')) return;
+    const r = $('#plabel').getBoundingClientRect(), encima = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    return encima && performance.now() - PER.abrio < 240 ? perHoy() : perCerrar();
+  }
   perCerrar(); $('#plabel').focus({ preventScroll:true });
   if (+b.dataset.irper !== ui.offset) { ui.offset = +b.dataset.irper; render(); }
 });
