@@ -6,3 +6,4 @@
 *.xlsx
 .env*
 caudal-*.json
+__pycache__/
