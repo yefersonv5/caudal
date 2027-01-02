@@ -131,6 +131,6 @@ document.addEventListener('click', e => {
     S.transactions.push({ id:uid(), type:'gasto', amount:-CQ.diff, date:iso(new Date()), ts:Date.now(), accountId:CQ.id, note:'Sin identificar (cuadre)', src:'cuadre' });
     return cqMark(0, 'Anotado como gasto sin identificar');
   }
-  if (d.cqadd) { const id = CQ.id, D = Math.abs(CQ.diff); CQ_RET = ((real) => () => accSheet(id, real))(CQ.real); txForm(null); F.type = d.cqadd; F.amount = D; F.accountId = id; F.catOpen = true; return drawForm(); }
+  if (d.cqadd) { const id = CQ.id, D = Math.abs(CQ.diff); CQ_RET = ((real) => () => accSheet(id, real))(CQ.real); txForm(null); F.type = d.cqadd; F.amount = D; F.accountId = id; F.catOpen = true; F.gmfNo = true; /* la diferencia ya lo incluye */ return drawForm(); }
   if (d.cqlist) { const id = d.cqlist; closeSheet(); ui.accFilter = id; ui.view = 'inicio'; render(); return scrollMovs(); }
 }, true);

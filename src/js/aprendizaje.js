@@ -52,7 +52,7 @@ function habitosLista(){
     else if (sobra >= 2) H.push('En ' + i.name + ' suele sobrarle: gasta en promedio ' + COP(prom) + ' de ' + COP(i.amount) + '.');
   }
   /* conceptos frecuentes de los últimos 3 meses */
-  const g = S.transactions.filter(t => t.type === 'gasto' && t.date >= desde && !esDeuda(accById(t.accountId)) && t.note), m = {};
+  const g = S.transactions.filter(t => t.type === 'gasto' && t.date >= desde && !esDeuda(accById(t.accountId)) && t.note && t.src !== 'gmf'), m = {};
   for (const t of g) { const k = norm(t.note); if (k) (m[k] = m[k] || { n:t.note, v:[], acc:{} }).v.push(t.amount), m[k].acc[t.accountId] = (m[k].acc[t.accountId] || 0) + 1; }
   const top = Object.values(m).filter(x => x.v.length >= 4).sort((a, b) => b.v.length - a.v.length).slice(0, 6);
   if (top.length) H.push('Gastos frecuentes (3 meses): ' + top.map(x => x.n + ' ' + x.v.length + ' veces, típico ' + COP(mediana(x.v)) + ' con ' + accShort(Object.entries(x.acc).sort((a, b) => b[1] - a[1])[0][0])).join('; ') + '.');

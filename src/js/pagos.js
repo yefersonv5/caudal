@@ -1,7 +1,7 @@
 /* Frecuentes de un toque y pagos programados (suscripciones y cobros fijos). */
 /* ----- frecuentes: un toque ----- */
 /* lo que registra la app sola: su nota no la escribiste tú, así que no se propone para repetir */
-const SRC_APP = ['programado', 'tarjeta', 'omitido', 'diapago', 'plan', 'sobrante', 'extra', 'cuadre', 'intereses', 'deuda', 'ajena', 'asumida'];
+const SRC_APP = ['programado', 'tarjeta', 'omitido', 'diapago', 'plan', 'sobrante', 'extra', 'cuadre', 'intereses', 'deuda', 'ajena', 'asumida', 'gmf'];
 /* movimientos que repites cada tanto, aunque no valgan lo mismo: misma nota y categoría (o mismas cuentas en una transferencia) en los últimos 6 meses.
    Al tocarlos se llena todo con lo de la última vez y el valor queda listo para cambiarlo. */
 function frequent(type){

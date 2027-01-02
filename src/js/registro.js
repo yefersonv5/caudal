@@ -51,6 +51,8 @@ function txForm(t, tipo){
   ui.delArm = false;
   /* la parte ajena se edita desde su gasto */
   if (t && t.src === 'ajena' && t.grp) t = S.transactions.find(x => x.grp === t.grp && x.type === 'gasto') || t;
+  /* el 4x1000 se cambia o se quita desde el movimiento que lo causó */
+  if (t && t.src === 'gmf') t = S.transactions.find(x => x.id === t.auto) || t;
   /* lo que asumiste de una deuda se ve y se deshace en el detalle de esa deuda */
   if (t && t.src === 'asumida' && S.transactions.some(x => x.id === t.auto)) return deudaVerSheet(t.auto);
   if (t) { const c = cat(t.categoryId);
@@ -106,6 +108,7 @@ function drawForm(){
   } else {
     h += '<div class="field"><span class="label">Cuenta</span>' + accChips('accountId') + '</div><div class="seg" role="group" aria-label="Sentido del ajuste"><button type="button" data-sign="1" aria-pressed="' + (F.amount >= 0) + '">Sumar al saldo</button><button type="button" data-sign="-1" aria-pressed="' + (F.amount < 0) + '">Restar al saldo</button></div>';
   }
+  h += gmfCaja();
   /* la nota va a lo ancho y crece con el texto, para leerla completa al abrir el movimiento */
   h += '<div class="field"><label class="label" for="f-note">Nota</label><textarea class="inp fnote" id="f-note" rows="1" autocomplete="off" placeholder="' + (esDeuda(accById(F.toAccountId)) ? 'Qué fue, para acordarte' : 'Opcional') + '">' + esc(F.note) + '</textarea>' + notasChips() + '</div>' +
     '<div class="field"><label class="label" for="f-date">Fecha</label><input class="inp" type="date" id="f-date" value="' + F.date + '"></div>';
@@ -284,7 +287,7 @@ function submitForm(){
   }
   if (!esDeuda(accById(F.accountId))) S.lastAccount = F.accountId;
   if (F.semana && t.type === 'gasto') semLigar(F.semana, t.id);
-  sortTx(S); save();
+  gmfGuardar(t.id, F.gmfNo); sortTx(S); save();
   const wasEdit = !!F.id, ret = CQ_RET; closeSheet();
   if (ret) { render(); setTimeout(ret, 300); return toast(wasEdit ? 'Cambios guardados' : 'Registrado'); }
   const p = period(ui.offset); if (!inP(t, p)) { for (let o = -24; o <= 1; o++) { if (inP(t, period(o))) { ui.offset = o; break; } } }

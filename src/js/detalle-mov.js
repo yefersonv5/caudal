@@ -4,7 +4,7 @@
    Si se abrió desde otra hoja (los gastos de un presupuesto, el buscador, un cuadre), la flecha regresa a ella tal como estaba. */
 let MOV_ATRAS = []; /* las hojas de donde se vino; closeSheet la vacía */
 const MOV_ORIGEN = { banco:'Mensaje del banco', applepay:'Apple Pay', siri:'Siri', atajo:'Atajo del iPhone', texto:'Texto', ia:'Con IA', recibo:'Pago de un servicio', programado:'Pago programado',
-  diapago:'Día de pago', plan:'Reparto del plan', sobrante:'Reparto del sobrante', extra:'Extra del sueldo', tarjeta:'Aviso de Por mover', omitido:'Aviso de Por mover', cuadre:'Cuadre con el banco', intereses:'Intereses del mes', deuda:'Pago de una deuda' };
+  diapago:'Día de pago', plan:'Reparto del plan', sobrante:'Reparto del sobrante', extra:'Extra del sueldo', tarjeta:'Aviso de Por mover', omitido:'Aviso de Por mover', cuadre:'Cuadre con el banco', intereses:'Intereses del mes', deuda:'Pago de una deuda', gmf:'Calculado por Caudal' };
 /* una línea que lleva a otra hoja */
 const datoVer = (n, v, attr) => '<button type="button" class="dato" ' + attr + '><span>' + n + '</span><b class="num">' + v + '</b>' + CHEV + '</button>';
 /* a qué presupuesto va y, si no descuenta, por qué */
@@ -31,6 +31,8 @@ function movVer(t){
   if (t.ts > 15e11) { const r = new Date(t.ts); h += dato('Registrado', diaMes(r) + ', ' + horaTxt(r.getHours() + ':' + String(r.getMinutes()).padStart(2, '0'))); }
   /* con qué otro movimiento o deuda está ligado */
   const liga = tr && t.auto && (t.src === 'tarjeta' || movOmitido(t)) ? T.find(y => y.id === t.auto) : null, mueve = g ? T.find(y => y.type === 'transferencia' && y.auto === t.id && (y.src === 'tarjeta' || movOmitido(y))) : null;
+  const gm = t.src === 'gmf' ? T.find(y => y.id === t.auto) : null; if (gm) h += datoVer('Viene de', esc(txCells(gm).desc), 'data-tx="' + esc(gm.id) + '"');
+  const cob = t.src === 'gmf' ? [] : T.filter(y => y.src === 'gmf' && (y.auto === t.id || (t.grp && y.id.startsWith('gmf-' + t.grp + '-')))); if (cob.length) h += dato('4x1000', money(suma(cob)));
   const deu = deudas.find(y => y.t.id === t.id || (saldaDeuda(t) && y.t.id === t.auto));
   if (liga) h += datoVer('Viene de', esc(txCells(liga).desc), 'data-tx="' + esc(liga.id) + '"');
   if (mueve) h += datoVer('Traslado para la tarjeta', movOmitido(mueve) ? 'Omitido' : mueve.pending ? 'Por mover' : 'Hecho', 'data-tx="' + esc(mueve.id) + '"');
@@ -44,7 +46,7 @@ function movVer(t){
   const sh = $('#sheet'); if (!sh.hidden) { MOV_ATRAS.push({ n:[...sh.childNodes], y:sh.scrollTop, c:sh.className }); sh.replaceChildren(); sh.classList.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste'); }
   pintarHoja('<div class="sheet-h">' + (MOV_ATRAS.length ? '<button type="button" class="x mov-a" data-movatras aria-label="Volver">' + CHEV + '</button>' : '') + '<b id="sheet-title">' + TIPOS[t.type].nombre + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form mov-d">' +
     '<section class="card glow mov-c"><span class="ico t-' + t.type + '">' + (tr || aj ? tipoIcono(t.type, 20) : esc(x.ico)) + '</span><b class="mov-n">' + esc(x.desc) + '</b><div class="tile-v num ' + tipoCls(t.type) + '">' + (tr ? money(total) : aj || !g ? money(total, true) : money(-total)) + '</div>' + (est ? '<em class="tagp">' + est + '</em>' : '') + '</section>' + h +
-    '<button class="btn accent block" type="button" data-txedit="' + esc(t.id) + '">Editar</button></div>', 0);
+    '<button class="btn accent block" type="button" data-txedit="' + esc(t.id) + '">' + (gm ? 'Cambiar o quitar' : 'Editar') + '</button></div>', 0);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-txedit],[data-movatras]'); if (!b) return; e.stopPropagation();

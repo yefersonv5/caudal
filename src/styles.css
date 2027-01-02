@@ -563,6 +563,8 @@ button.cta>.num{flex:none;font-size:15.5px;font-weight:600}
 .sheet .form>.field:empty,.sheet .fpage>.field:empty{display:none}
 .fbud{margin-top:8px;padding:10px 14px;border-radius:var(--r-ctl);background:var(--surface-2);font-size:12.5px;color:var(--muted)}
 .fbud b{color:var(--ink);font-weight:600}
+#f-gmf:empty{display:none}
+.set.gmf{border:0;padding:10px 14px;border-radius:var(--r-ctl);background:var(--surface-2)}
 .goal{display:flex;flex-direction:column;gap:7px;width:100%;padding:13px 0;text-align:left}
 .goal:first-of-type{border-top:0}
 .goal-h{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}

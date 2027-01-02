@@ -97,5 +97,5 @@ const fbudRefrescar = () => { const fb = $('#f-bud'); if (fb) fb.outerHTML = for
 function formRefrescar(){
   const r = $('#f-rest'); if (r) r.innerHTML = splitMainTxt();
   const xr = $('#f-xres'); if (xr) xr.innerHTML = splitCuentas();
-  fbudRefrescar();
+  fbudRefrescar(); gmfRefrescar();
 }

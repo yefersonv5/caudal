@@ -41,6 +41,7 @@ function load(){
   return s;
 }
 function save(){
+  gmfSync(); /* el 4x1000 de lo que cambió */
   PCACHE = null; FCACHE = null;
   billsAutoMatch();
   try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; }

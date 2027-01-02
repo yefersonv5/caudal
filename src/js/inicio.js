@@ -134,7 +134,7 @@ function vInicio(p){
   if (ui.accFilter) { const a = accById(ui.accFilter); txs = txs.filter(t => t.accountId === ui.accFilter || t.toAccountId === ui.accFilter);
     out += '<div class="filter">Solo ' + esc(a ? a.name : 'cuenta') + '<button data-clearf aria-label="Quitar filtro">✕</button></div>'; }
   const totalTx = txs.length, cut = !ui.allTx && totalTx > 5;
-  if (cut) txs = txs.slice(0, 5);
+  if (cut) txs = txs.filter(t => t.src !== 'gmf').slice(0, 5); /* el 4x1000 no ocupa puesto entre los últimos */
   if (!txs.length) out += '<div class="empty"><span>No hay movimientos aquí.</span><button class="btn sm ghost" data-add>Registrar uno</button></div>';
   const days = {};
   for (const t of txs) (days[t.date] = days[t.date] || []).push(t);
