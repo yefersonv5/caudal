@@ -11,6 +11,7 @@ const AV_KINDS = [
   ['cierre', 'Cierre del periodo', { on:true, h:'09:00', titulo:'Cerró tu periodo', texto:'Mira cómo te fue y qué ajustar del plan.' }],
   ['intereses', 'Intereses del mes', { on:true, h:'09:00' }],
   ['semana', 'Pago de la semana', { on:true, h:'18:00' }],
+  ['recap', 'Tu año en Caudal', { on:true, h:'18:00' }],
 ];
 const DIAS_CORTOS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'], DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 let AV = { on:false, busy:false, msg:'' };
@@ -102,6 +103,7 @@ function avItems(){
   if (avOn('intereses') && S.settings.rate) { const d = new Date(), e = intMes(intYm()).e, esta = d.getDate() <= intDia() && e !== 'ok' && (e || !intHechos().length); /* este mes o, si ya quedó comparado o pasó, el otro */
     const v = !esta ? intProyeccion().cierre : e ? intSuma(intRegistrados()) : intSuma(intEstimados());
     add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + (esta ? 0 : 1), intDia()), 'intereses'), 'Hoy llegan los intereses', (v ? 'Calculé unos ' + money(Math.round(v / 1000) * 1000) + '. ' : '') + 'Abre Caudal y compáralos con tu banco.'); }
+  if (avOn('recap')) { const d = new Date(), f = new Date(d.getFullYear(), 11, 31); if ((f - d) / 864e5 < 30) add('recap', atK(f, 'recap'), 'Tu ' + d.getFullYear() + ' en Caudal', 'Ya puedes ver tu año: lo que entró, lo que salió y en qué se fue.'); }
   if (avOn('semana')) semAvisos(add, d => atK(d, 'semana'));
   /* recordatorios propios: una vez en su fecha; diarios y semanales en los próximos 14 días; mensuales, el próximo */
   for (const R of avPropios().filter(x => x.on !== false)) {
@@ -143,6 +145,7 @@ function avResumen(k){
   if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';
   if (k === 'cierre') return 'El primer día del periodo nuevo, ' + h;
   if (k === 'semana') return 'El ' + DIAS_LARGOS[semCfg().dia] + ' y al día siguiente si sigue pendiente, ' + h;
+  if (k === 'recap') return 'El 31 de diciembre, ' + h;
   return 'El día ' + intDia() + ' de cada mes, ' + h;
 }
 const repTxt = R => { const t = R.rep === 'una' ? (R.fecha ? fmtShort(parseISO(R.fecha)) : 'Sin fecha') : R.rep === 'mes' ? 'El ' + (R.dia || 1) + ' de cada mes' : R.rep === 'diario' ? 'Todos los días' : diasTxt(R.dias); return t[0].toUpperCase() + t.slice(1); };

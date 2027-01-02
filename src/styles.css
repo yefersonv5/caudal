@@ -16,6 +16,9 @@
 @font-face{font-family:"Poppins";font-weight:500;font-style:normal;font-display:swap;src:url("fuentes/poppins-500.woff2") format("woff2")}
 @font-face{font-family:"Poppins";font-weight:600;font-style:normal;font-display:swap;src:url("fuentes/poppins-600.woff2") format("woff2")}
 @font-face{font-family:"Poppins";font-weight:700;font-style:normal;font-display:swap;src:url("fuentes/poppins-700.woff2") format("woff2")}
+/* Archivo, de ancho variable (licencia OFL), solo para el recap del año */
+@font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url("fuentes/archivo.woff2") format("woff2")}
+@font-face{font-family:"ArchivoAlta";font-display:swap;src:url("fuentes/archivo-alta.woff2") format("woff2")}
 /* tema oscuro. Los mismos colores viven en paleta.js */
 :root{
   color-scheme:dark;
@@ -1167,6 +1170,87 @@ html.pinon,html.pinon body{overflow:hidden}
 @keyframes giro{to{transform:rotate(360deg)}}
 body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 .xt tr.xfila.on td{background:var(--surface-2)} /* fila de categoría abierta; no usar .xrow: es la fila del divisor de gastos */
+
+/* ----- Tu año en Caudal (recap.js): pantalla completa, con sus propias letras y los colores de la app en los dos temas ----- */
+#recap{--nar:#FC5602;--tin:#141311;--cre:#F8F6F7;--u:3.9px;position:fixed;inset:0;z-index:55;background:#0b0a09;color:var(--fg);font-family:Archivo,Poppins,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+body.con-recap{overflow:hidden}
+#recap button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.rc-esc{position:absolute;inset:0;margin:auto;overflow:hidden;background:var(--tin)}
+@media (min-width:600px){.rc-esc{border-radius:28px}}
+.rc-lz{position:absolute;inset:0;width:100%;height:100%}
+.rc-pro{position:absolute;z-index:5;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(env(safe-area-inset-top,0px) + var(--u)*3);display:flex;gap:4px;transition:color .5s}
+.rc-pro i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,currentColor 28%,transparent);overflow:hidden}
+.rc-pro b{display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(0)}
+.rc-tb{position:absolute;z-index:6;right:calc(var(--u)*1.5);top:calc(env(safe-area-inset-top,0px) + var(--u)*5);display:flex}
+.rc-tb button{width:44px;height:44px;display:grid;place-items:center}
+.rc-tb svg{width:22px;height:22px}
+.rc-s{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + var(--u)*17) calc(var(--u)*7) calc(env(safe-area-inset-bottom,0px) + var(--u)*8);visibility:hidden;opacity:0;transition:opacity .18s}
+.rc-s.on{visibility:visible;opacity:1;transition:opacity .2s .1s}
+.rc-k{margin:0;padding-right:calc(var(--u)*12);font-size:calc(var(--u)*6);font-weight:700;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.rc-p{margin:0;font-size:calc(var(--u)*4.5);font-weight:500;line-height:1.35;text-wrap:pretty}
+.rc-p b{font-weight:800}
+.rc-n{margin:0;font-size:calc(var(--u)*3.5);font-weight:500;line-height:1.35;opacity:.8}
+.rc-g{font-weight:900;font-stretch:62%;line-height:.82;letter-spacing:-.02em;white-space:nowrap}
+.rc-g small{font-size:.5em}
+.rc-exp{flex:1}
+.rc-in,.rc-est,.rc-top i{--d:calc(var(--i,0)*90ms + .25s)}
+.on .rc-in{animation:rc-sube .7s var(--curva) var(--d) both}
+@keyframes rc-sube{from{opacity:0;transform:translateY(calc(var(--u)*9))}}
+.on .rc-est{animation:rc-est 1.1s cubic-bezier(.16,1,.3,1) var(--d) both}
+@keyframes rc-est{from{opacity:0;font-stretch:125%;font-weight:300;transform:scaleY(.35)}}
+.rc-est{transform-origin:left bottom}
+.rc-anio{margin-left:calc(var(--u)*-1.5);font-size:calc(var(--u)*66)}
+.rc-anio+.rc-anio{margin-top:calc(var(--u)*-2)}
+#recap .rc-bot{align-self:flex-start;min-height:48px;padding:0 calc(var(--u)*7);border-radius:99px;background:var(--tin);color:var(--cre);font-size:calc(var(--u)*4.6);font-weight:700}
+.rc-niv{margin-left:calc(var(--u)*-2);font-size:calc(var(--u)*78)}
+.rc-fil p{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*3);margin:0;padding:calc(var(--u)*2.6) 0;border-top:2px solid color-mix(in srgb,currentColor 25%,transparent);font-size:calc(var(--u)*4.4);font-weight:600}
+.rc-fil span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-fil b{font-weight:900;white-space:nowrap}
+.rc-ley{display:flex;gap:1.6em;margin:calc(var(--u)*2.5) 0 0;font-size:calc(var(--u)*3.5);font-weight:500}
+.rc-ley i{display:inline-block;width:.8em;height:.8em;margin-right:.5em;border-radius:50%;background:var(--tin)}
+.rc-ley .nar{background:var(--nar)}
+.rc-mm{display:flex;flex:1;min-height:0;margin:0 calc(var(--u)*-2)}
+.rc-mm div{flex:1;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5);font-size:calc(var(--u)*3.2);font-weight:700}
+.rc-mm span{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*.6);width:100%}
+.rc-mm i{width:calc(var(--u)*2.9);height:calc(var(--h)*100%);border-radius:99px;background:var(--tin);transform-origin:bottom}
+.rc-mm i+i{background:var(--nar)}
+.on .rc-mm i{animation:rc-alza .8s cubic-bezier(.16,1,.3,1) calc(var(--j)*40ms + .4s) both}
+@keyframes rc-alza{from{transform:scaleY(0)}}
+.rc-cal{flex:1;display:grid;grid-template-columns:repeat(12,1fr);gap:calc(var(--u)*.9);min-height:0;max-height:calc(var(--u)*125)}
+.rc-cal div{display:grid;grid-template-rows:auto repeat(31,minmax(0,1fr));gap:calc(var(--u)*.5);min-height:0}
+.rc-cal i{border-radius:99px;background:currentColor;opacity:.13}
+.rc-cal span{margin-bottom:calc(var(--u)*.8);font-size:calc(var(--u)*3);font-weight:700;text-align:center}
+.on .rc-cal i{animation:rc-punto .4s calc(var(--j)*3ms + .5s) both}
+@keyframes rc-punto{from{transform:scale(0)}}
+.rc-top{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin:0;padding:0;list-style:none}
+.rc-top li{display:flex;align-items:center;gap:calc(var(--u)*3.4)}
+.rc-nu{width:calc(var(--u)*12);font-size:calc(var(--u)*19);font-weight:900;font-stretch:62%;line-height:.9;text-align:center}
+.rc-top li:first-child .rc-nu{color:var(--nar)}
+.rc-top div{flex:1;min-width:0}
+.rc-top b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(var(--u)*5.5);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.rc-top small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(var(--u)*3.5);font-weight:500;opacity:.85}
+.rc-top i{display:block;width:calc(var(--h)*100%);height:calc(var(--u)*2.2);margin-top:calc(var(--u)*1.3);border-radius:9px;background:currentColor;transform-origin:left}
+.rc-top li:first-child i{background:var(--nar)}
+.rc-top .rc-de{margin-top:calc(var(--u)*1.2);opacity:.7}
+.on .rc-top i{animation:rc-crece .9s cubic-bezier(.16,1,.3,1) calc(var(--d) + .2s) both}
+@keyframes rc-crece{from{transform:scaleX(0)}}
+.rc-gr,.rc-pos{position:absolute;left:0;right:0;margin-top:env(safe-area-inset-top,0px)}
+.rc-pos{padding:0 calc(var(--u)*7)}
+.rc-gr span{position:absolute;display:grid;place-items:center;width:calc(var(--u)*var(--r)*2);height:calc(var(--u)*var(--r)*2);border-radius:50%;background:var(--tin);color:var(--cre);text-align:center}
+.rc-gr em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;width:82%;font-size:min(calc(var(--u)*3.3),calc(var(--u)*var(--r)*.3));font-style:normal;font-weight:700;line-height:1.1}
+.on .rc-gr span{animation:rc-punto .8s cubic-bezier(.16,1.3,.3,1) calc(var(--j)*110ms + .3s) both}
+.rc-s:has(.rc-cv){align-items:center;justify-content:center;gap:calc(var(--u)*3.5);padding-top:calc(env(safe-area-inset-top,0px) + var(--u)*5 + 46px)}
+.rc-cv{display:block;flex:0 1 auto;width:auto;max-width:100%;min-height:0;border-radius:calc(var(--u)*4);box-shadow:0 calc(var(--u)*3) calc(var(--u)*10) #0006}
+.rc-bots{display:flex;gap:calc(var(--u)*3);width:100%}
+#recap .rc-bots button{flex:1;min-height:48px;border-radius:99px;background:var(--cre);color:var(--tin);font-size:calc(var(--u)*4.2);font-weight:800}
+#recap .rc-bots button+button{background:var(--tin);color:var(--cre)}
+.rc-av{min-height:1.3em;margin:0;font-size:calc(var(--u)*3.4);font-weight:600;text-align:center}
+@media (prefers-reduced-motion:reduce){#recap *{animation:none!important;transition:none!important}}
+.rcaj .set select{max-width:52%}
+.rcaj .rc-mas{gap:8px}
+.rcaj .rc-mas select{flex:1;min-width:0;max-width:none}
+.rcaj .rc-mas input{flex:1;min-width:0;width:0}
+.rc-fila{display:flex;align-items:center;gap:13px;width:100%;padding:6px 0;text-align:left}
 
 /* ---------- 9. Computador: barra lateral, tableros y formularios en panel ---------- */
 @media (min-width:860px),(min-width:640px) and (hover:hover) and (pointer:fine){

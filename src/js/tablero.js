@@ -35,7 +35,7 @@ function tbInicio(p){
     const l = pl.items.filter(isGastoItem).map(i => ({ i, v:pct(i), fin:isFijo(i) && fijoPaid(R.r[i.id] || 0, itemBudget(pl, i, p)) })).sort((a, b) => a.fin - b.fin || b.v - a.v);
     bud = '<section class="card"><div class="card-h"><h2>Tus presupuestos</h2><button class="pill" data-go="plan">Plan</button></div><div>' + l.map(z => tbRubro(pl, z.i, p, R)).join('') + '</div></section>'; }
   const atender = tbJunta('Por atender', '',
-    [tbAviso('inbox', inboxCard()), tbAviso('pend', pendingCard()), tbAviso('moves', movesCard()), tbAviso('aviso', iaBanner() || diaPagoBanner() || interesesBanner() || aiNudges()), tbAviso('sem', semanasCard()),
+    [tbAviso('inbox', inboxCard()), tbAviso('pend', pendingCard()), tbAviso('moves', movesCard()), tbAviso('aviso', iaBanner() || diaPagoBanner() || interesesBanner() || aiNudges()), tbAviso('aviso', recapAviso()), tbAviso('sem', semanasCard()),
       tbAviso('bill', billsCard(), billList().some(x => !x.c.cy.paid && x.c.state === 'vencida')), tbAviso('prox', upcomingCard()), tbAviso('deuda', deudasInicio(p))], 'Todo al día: no hay nada pendiente.');
   return tbCab('Hola' + (userName() ? ', ' + esc(userName()) : ''), smartPill()) + offlineBanner() +
     (!S.demo ? '' : '<div class="banner"><span><b>Datos de ejemplo.</b> Tus categorías y cuentas con movimientos ficticios.</span><button class="btn sm" data-go="ajustes" data-sec="datos">Importar mi respaldo</button></div>') +
@@ -86,7 +86,7 @@ function tbHistoria(){
   const e = prom(t => t.inc), g = prom(t => t.exp);
   return tbCifras([tbCifra('hero', 'Patrimonio hoy', signo(pat), 'ya descontadas tus deudas'), tbCifra('gray', 'Entra al mes', money(e), sub), tbCifra('gray', 'Sale al mes', money(g), sub), tbCifra(e < g ? 'main' : 'gray2', e < g ? 'Falta al mes' : 'Queda al mes', money(Math.abs(e - g)), e ? pctDe(Math.abs(e - g), e) + '% de lo que entra' : sub)]) +
     apartado('Categorías', '¿Cómo cambia lo que gastas en cada una?', tbFila([xMonthly()], 'larga')) + apartado('Lo que te queda', '¿Cuánto sobra cada mes?', tbFila([quedaCard()], 'ancha')) +
-    apartado('Patrimonio', '¿Está creciendo y en qué cuentas?', tbFila([patrimonioCard()], 'ancha') + tbFila([xWorth()], 'larga partida'));
+    apartado('Patrimonio', '¿Está creciendo y en qué cuentas?', tbFila([patrimonioCard()], 'ancha') + tbFila([xWorth()], 'larga partida')) + (c => c ? tbFila([c], 'libre') : '')(recapCard());
 }
 
 function tbCuentas(){

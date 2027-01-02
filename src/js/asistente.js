@@ -271,7 +271,7 @@ function paraHoyCard(plegado){
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-hoytog]')) return; e.stopPropagation(); ui.hoyOpen = !ui.hoyOpen; render(); }, true);
 /* lo que solo informa se marca Visto; lo que sigue esperando algo de ti (recibos, tarjeta) se quita de la vista */
-const avisoInforma = k => /^(plan|meta):/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
+const avisoInforma = k => /^(plan|meta|recap):/.test(k), quitarTxt = k => avisoInforma(k) ? 'Visto' : 'Quitar';
 /* Quita avisos ya vistos. Se guardan en la nube con su fecha y se olvidan a los 60 días, no apenas dejan de aplicar: una
    proyección que sube y baja cerca del tope volvería a avisar lo mismo */
 function quitarAvisos(ks, callado){

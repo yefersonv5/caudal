@@ -329,5 +329,5 @@ const AP = { vas:p => ['Cómo vas', iso(new Date()) <= p.e ? '¿Gastas más que 
 function vAnalisis(p){
   return '<div class="hello"><h1>Análisis</h1><p>Del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '</p></div>' +
     apartado(...AP.vas(p), mismoDiaCard(p) + chartRitmo(p) + flowCard(p)) + apartado(...AP.va(), chartCategorias(p) + (planFor(p) ? cuidaCard(p) : chartPresupuestos(p))) +
-    apartado(...AP.dias(), chartCalendario(p) + diasCaros(p, 3)) + apartado('Otros periodos', '¿Cuánto te queda cada mes?', chartPeriodos());
+    apartado(...AP.dias(), chartCalendario(p) + diasCaros(p, 3)) + apartado('Otros periodos', '¿Cuánto te queda cada mes?', chartPeriodos() + recapCard());
 }

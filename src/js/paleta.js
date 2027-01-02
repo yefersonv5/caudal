@@ -49,3 +49,5 @@ const tipoCls = k => TIPOS[k] ? TIPOS[k].cls : '';
 /* botones para filtrar por tipo: el elegido toma el color de su tipo */
 const filtroTipos = (attr, todo, sel, solo) => [[todo, 'Todos'], ['gasto', 'Gastos'], ['ingreso', 'Ingresos'], ['transferencia', 'Transferencias']].filter(([k]) => !solo || solo.includes(k)).map(([k, l]) =>
   '<button type="button" class="pill' + (k && TIPOS[k] ? ' t-' + k : '') + '" ' + attr + '="' + k + '" aria-pressed="' + (sel === k) + '">' + l + '</button>').join('');
+/* recap del año (recap.js): los tres colores de la app con sus grises, iguales en los dos temas. También están en styles.css (#recap) */
+const PAL_RC = { nar:'#FC5602', tin:'#141311', cre:'#F8F6F7', g1:'#DAD6D7', g2:'#9A9593', g3:'#4A4744' };
