@@ -9,7 +9,7 @@ const privOn = () => document.body.classList.contains('priv');
 const MASK_RX = [/(−|-)?\$\s?\d[\d.]*(,\d+)?/g, /\b\d{1,3}(\.\d{3})+(,\d+)?\b/g, /\d+(,\d+)?\s(mil|M)(?![\p{L}])/gu]; /* la última, las cifras cortas: 190 mil, 2,4 M */
 function maskNode(root){
   if (!privOn() || !root) return;
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode:n => n.parentElement && n.parentElement.closest('#plabel,script,style,textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode:n => n.parentElement && n.parentElement.closest('#plabel,#recap,script,style,textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   const list = []; while (w.nextNode()) list.push(w.currentNode);
   for (const n of list) { let v = n.nodeValue, o = v; v = v.replace(MASK_RX[0], '$ ••••').replace(MASK_RX[1], '••••').replace(MASK_RX[2], '••••'); if (v !== o) n.nodeValue = v; }
 }

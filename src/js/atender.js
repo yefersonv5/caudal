@@ -7,6 +7,7 @@
    Como en iOS, deslizarla a la izquierda la quita (solo sale de la vista: no paga, registra ni borra nada, y vuelve si pasa algo
    nuevo) y deslizarla a la derecha, o tocarla, lleva a donde se resuelve. */
 const ATEN_ICO = {
+  recap:SI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   aviso:SI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'), inbox:SI('<path d="M4 13l2.5-8h11L20 13v6H4z"/><path d="M4 13h4l1.5 3h5L16 13h4"/>'),
   plan:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), bill:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
   card:SI('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h2"/>'), sem:SI('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'),
@@ -25,6 +26,7 @@ function atenderDatos(){
       /* los que ofrecen "Aún no" vuelven mañana; los demás, si cambia lo que dicen o en otro periodo. Adelantar el día de pago pide confirmar */
       mete({ k:'aviso', t:t.replace(/[.:]$/, ''), sub:limpio(sub), verbo:'Abrir', ir:ir ? 'data-' + ir[1] : /data-dpad=/.test(b) ? 'data-dpadelantar' : 'data-atver="intereses"',
         q:['av:' + avHash(t.replace(/\d/g, '')) + ':' + (/luego|fotoskip/.test(b) ? iso(new Date()) : period(0).s)] }); }
+    { const y = recapNuevo(); if (y) mete({ k:'recap', t:'Tu ' + y + ' en Caudal', sub:'Tu año ya está listo', verbo:'Ver', ir:'data-recap="' + y + '"', q:['recap:' + y] }); }
     for (const { id, item:x } of S.inbox || []) mete({ k:'inbox', t:esc(x.note || 'Movimiento'), sub:'Por revisar · llegó de tus atajos', val:x.amount ? money(x.amount) : '', verbo:'Revisar', ir:'data-inbox', q:['in:' + id] });
     for (const x of hoyPuntos()) { if (!x.sub) continue; /* traslados y valores van uno por uno, abajo */
       const k = x.k.split(':')[0], n = partirEmoji(x.n), c = x.cat && cat(x.cat), em = k === 'plan' ? n.emoji : (c && c.emoji) || '•';
