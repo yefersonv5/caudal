@@ -56,7 +56,7 @@ function askContext(){
 
   /* 5. recibos */
   const bs = (S.bills || []).filter(b => b.active !== false);
-  if (bs.length) { L.push('\n## Recibos'); bs.forEach(b => { const c = billCycle(b); L.push('- ' + b.name + ': vence el día ' + b.dueDay + ', ' + (c.cy.paid ? 'pagado este mes' : 'pendiente') + ', valor ' + COP(c.amount)); }); }
+  if (bs.length) { L.push('\n## Recibos'); bs.forEach(b => { const c = billCycle(b); L.push('- ' + b.name + ': ' + (c.usual ? 'suele pagarlo hacia el ' + iso(c.pay) + ', ' : '') + 'vence el día ' + b.dueDay + ', ' + (c.cy.paid ? 'pagado este mes' : 'pendiente') + ', valor ' + COP(c.amount)); }); }
 
   /* 6. lo más repetido en notas (últimos 3 periodos) */
   const since = period(-2).s, notes = {};

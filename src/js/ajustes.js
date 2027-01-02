@@ -13,6 +13,9 @@ const SET_SECS = [
   { id:'avisos', t:'Avisos', k:'notificaciones push recordatorio hora repaso tarjeta celular alertas',
     i:SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>'),
     s:() => AV.on ? 'Activados en este celular' : 'Desactivados' },
+  { id:'rendimientos', t:'Rendimientos', k:'intereses interes rendimiento tasa efectiva anual ea porcentaje lulo banco ahorro retencion',
+    i:SI('<path d="M4 17l6-6 4 4 6-8"/><path d="M15 7h5v5"/>'),
+    s:() => S.settings.rate ? tasaTxt(S.settings.rate) + ' anual · llegan el ' + intDia() : 'Los intereses que te paga tu banco' },
   { id:'categorias', t:'Categorías', k:'categorias subcategorias gastos ingresos editar renombrar nombre emoji nueva crear ocultar eliminar borrar orden unir juntar mover tipo',
     i:SI('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),
     s:() => { const n = t => S.categories.filter(c => !c.parentId && !c.hidden && c.type === t).length; return n('gasto') + ' de gasto · ' + n('ingreso') + ' de ingreso'; } },
@@ -35,7 +38,7 @@ const SET_SECS = [
 /* lo que se cambia en otra pestaña: el buscador de Ajustes lo encuentra y lleva allá */
 const SET_FUERA = [
   { t:'Recibos y pagos fijos', sub:'En Plan: vencimientos, avisos, enlaces de pago y pagos programados', ir:['plan', 'recibos'],
-    k:'recibos servicios luz agua gas internet vencimiento vence recordatorio rendimiento pagos programados arriendo suscripciones nomina',
+    k:'recibos servicios luz agua gas internet vencimiento vence recordatorio pagos programados arriendo suscripciones nomina',
     i:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>') },
   { t:'Presupuestos', sub:'En Plan: cuánto va a cada rubro y tu ingreso', ir:['plan', ''], k:'presupuesto limite meta ingresos plan rubros',
     i:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), show:() => (S.plans || []).length > 0 },
@@ -56,6 +59,7 @@ function setSecBody(id){
     const bRow = (c, i) => '<div class="set"' + (i === 0 ? ' style="border-top:0"' : '') + '><div class="t"><b>' + esc(c.emoji + ' ' + c.name) + '</b></div><input inputmode="numeric" class="num" data-bud="' + esc(c.id) + '" value="' + (S.budgets[c.id] ? nf.format(S.budgets[c.id]) : '') + '" placeholder="Sin límite" aria-label="Presupuesto ' + esc(c.name) + '"></div>';
     return '<section class="card"><div class="card-h"><h2>Presupuesto mensual</h2><span class="aside num">' + money(expenseBudgetTotal()) + '</span></div><div>' + exp.map(bRow).join('') + '</div></section>' +
       '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>'; }
+  if (id === 'rendimientos') return rindeCard();
   if (id === 'categorias') return catsAdminCard();
   if (id === 'asistente') return iaCard();
   if (id === 'atajos') return shortcutsCard();

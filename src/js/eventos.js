@@ -193,5 +193,6 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'txf') return submitForm();
 });
 
+if (!cuentaGuardada() && intAuto()) save(); /* sin cuenta no hay nube que esperar */
 render();
 window.caudalListo = true; /* abrió bien: head.html no ofrece la página de rescate */

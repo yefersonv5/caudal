@@ -80,14 +80,14 @@ function atenderRegresa(v, y){
   ATEN_REG = true; setTimeout(() => { ATEN_REG = false; });
   const d = y - sh.getBoundingClientRect().top; if (d > 2) resorte(sh, d, 0); /* si es más alta que lo que se cierra, crece desde ahí */
 }
-/* lo que no tiene una hoja propia: un traslado por mover, los intereses del mes, una meta o los próximos pagos */
+/* lo que no tiene una hoja propia: un traslado por mover, una meta o los próximos pagos */
 function atenderVer(k){
   const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h" id="atver"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
   if (k === 'prox') return openSheet(cab('Próximos pagos') + upcomingCard() + '</div>');
   const m = k.startsWith('meta:') && metasList().find(m => k.startsWith('meta:' + m.name + ':'));
   if (m) { const x = metaState(m); return openSheet(cab(esc(m.name)) + '<section class="card glow"><span class="label">Te faltan</span><div class="tile-v num">' + money(x.falta) + '</div><span class="tile-s">Llevas ' + money(x.saldo) + ' de ' + money(m.monto) + '</span></section>' +
     '<div class="datos">' + [['Necesitas por mes', x.porMes], ['Vienes aportando', x.aporte]].map(([n, v]) => '<div class="dato"><span>' + n + '</span><b class="num">' + money(v) + '</b></div>').join('') + '</div><button class="btn block" type="button" data-metaed="' + esc(m.id) + '">Editar meta</button></div>'); }
-  if (!t) return openSheet(cab('Intereses del mes') + '<section class="card">' + interesesBanner() + '</section></div>');
+  if (!t) return intOpen();
   openSheet(cab('Por mover') + '<section class="card glow"><span class="label">De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</span><div class="tile-v num">' + money(t.amount) + '</div><span class="tile-s">' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></section>' +
     '<p class="note" style="padding:0">Haz el traslado en el banco y toca Listo. Si no aplica, Omitir lo quita sin mover plata.</p>' +
     '<div class="two"><button class="btn" type="button" data-movedone="' + esc(k) + '">Listo</button><button class="btn ghost" type="button" data-movomit="' + esc(k) + '">Omitir</button></div></div>');
