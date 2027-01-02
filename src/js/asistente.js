@@ -15,19 +15,19 @@ function pendingCard(){
 /* ----- avisos de la IA en Inicio (uno a la vez) ----- */
 function cierrePeriod(){ const p0 = period(0); return { prev:period(-1), day:daysAgo(p0.s) }; }
 function aiNudges(){
-  if (S.demo || !aiOn() || !(S.transactions || []).length || ui.offset !== 0) return '';
+  if (S.demo || !(S.transactions || []).length || ui.offset !== 0) return '';
   const { prev, day } = cierrePeriod();
   if (day <= 6 && lsGet('cierre') !== prev.s && S.transactions.some(t => inP(t, prev) && t.type === 'gasto'))
-    return '<div class="banner"><span><b>Cerró tu periodo del ' + fmtShort(prev.start) + ' al ' + fmtShort(prev.end) + '.</b> La IA te arma el cierre: cómo te fue y qué ajustar del plan.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-ainot="cierre:' + prev.s + '">Hoy no</button><button class="btn sm" data-cierre>Ver cierre</button></span></div>';
+    return '<div class="banner"><span><b>Cerró tu periodo del ' + fmtShort(prev.start) + ' al ' + fmtShort(prev.end) + '.</b> Mira cómo te fue y qué ajustar del plan.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-ainot="cierre:' + prev.s + '">Hoy no</button><button class="btn sm" data-cierre>Ver cierre</button></span></div>';
   const card = S.accounts.find(a => isCard(a) && !a.hidden && a.card.due);
   if (card) { const due = nextDay(card.card.due), left = Math.round((due - new Date()) / 864e5), lf = lsGet('foto');
     if (left <= 5 && (!lf || daysAgo(lf) >= 15) && lsGet('fotoskip') !== iso(new Date()))
-      return '<div class="banner"><span><b>Antes de pagar la tarjeta</b> (' + due.getDate() + ' ' + MES[due.getMonth()] + '), cuadra tus cuentas con una captura de Lulo. Es un minuto.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-ainot="fotoskip:' + iso(new Date()) + '">Hoy no</button><button class="btn sm" data-foto>Cuadrar</button></span></div>'; }
+      return '<div class="banner"><span><b>Antes de pagar la tarjeta</b> (' + due.getDate() + ' ' + MES[due.getMonth()] + '), cuadra tus cuentas con el banco. Es un minuto.</span><span style="display:flex;gap:6px"><button class="btn sm ghost" data-ainot="fotoskip:' + iso(new Date()) + '">Hoy no</button><button class="btn sm" ' + (aiOn() ? 'data-foto' : 'data-cqhub') + '>Cuadrar</button></span></div>'; }
   return '';
 }
 function aiCard(){
-  if (!aiOn() || S.demo) return '';
-  return '<section class="card"><div class="card-h"><h2>Cierre del periodo</h2>' + SPARK + '</div>' +
+  if (S.demo) return '';
+  return '<section class="card"><div class="card-h"><h2>Cierre del periodo</h2></div>' +
     '<div class="set" style="border-top:0"><div class="t"><b>Periodo anterior</b><span>Cómo te fue y qué ajustar del plan</span></div><button class="btn sm ghost" data-cierre>Ver</button></div></section>' + iaGuardadosCard();
 }
 /* análisis guardados: abrirlos no consulta a la IA, se leen de lo que quedó en la nube */
@@ -100,68 +100,6 @@ function cqAiResult(){
   return h + '</div>';
 }
 
-/* ----- 5. cierre del periodo ----- */
-let CIE = null;
-async function cierreRun(){
-  const p = period(-1), pl = planFor(p);
-  aiLoading('Cierre del periodo', 'Armando el cierre del ' + fmtShort(p.start) + ' al ' + fmtShort(p.end) + '…');
-  const ps = [p, period(-2), period(-3)];
-  const L = ['Periodo que cerró: ' + p.s + ' a ' + p.e + '. Hoy: ' + iso(new Date()) + '.'];
-  for (const q of ps) { let inc = 0, exp = 0; for (const t of S.transactions) if (inP(t, q)) { if (t.type === 'ingreso') inc += t.amount; else if (t.type === 'gasto') exp += t.amount; }
-    L.push('- ' + q.s + ' a ' + q.e + ': ingresos ' + COP(inc) + ', gastos ' + COP(exp) + ', balance ' + COP(inc - exp)); }
-  if (pl) {
-    const R = planReal(pl, p);
-    L.push('\nPlan "' + (pl.name || 'Plan') + '": ingreso planeado ' + COP(pl.income) + ', entró ' + COP(R.inc) + '. Rubros (id | nombre | tipo | plan | real en el periodo que cerró, -1, -2):');
-    for (const i of pl.items) L.push('- ' + i.id + ' | ' + i.name + ' | ' + (isGastoItem(i) ? 'gasto ' + i.cls : 'ahorro') + ((i.every || 1) > 1 ? ' (se paga ' + everyTxt(i.every) + ')' : '') + ' | ' + COP(i.amount) + ' | ' + ps.map(q => COP(itemSpentIn(pl, i, q))).join(' | '));
-    L.push('- Gastos fuera del plan en el periodo que cerró: ' + COP(R.out) + (R.fromSaved ? '; pagado con ahorros: ' + COP(R.fromSaved) : '') + '. Por categoría: ' + Object.entries(R.outCats).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => (k === '_' ? 'Sin categoría' : (cat(k) || {}).name) + ' ' + COP(v)).join(', '));
-  }
-  const top = {}; for (const t of S.transactions) if (t.type === 'gasto' && inP(t, p)) { const k = (t.note || catPath(t.categoryId)).slice(0, 40); top[k] = (top[k] || 0) + t.amount; }
-  L.push('\nMayores conceptos del periodo: ' + Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + ' ' + COP(v)).join('; '));
-  const prompt = 'Eres el analista financiero personal de ' + userName() + ', en Bogotá. Escribe el cierre del periodo que acaba de terminar, en español de Colombia, directo y cálido, sin la raya larga. Cifras como $1.234.567.\n' +
-    'texto (markdown corto, máximo 12 líneas): **Cómo te fue** con 2 o 3 frases y cifras (ingresos, gastos, balance, frente al plan); **Lo que se salió** en viñetas "- "; **Lo que salió bien** en viñetas.\n' +
-    'ajustes: propuestas para el plan del periodo siguiente, solo con razón clara en los 3 periodos (rubro que se pasa o se queda corto 2 de 3 veces). Máximo 4, montos redondeados a miles. itemId de la lista de rubros. Si no hay plan o nada que ajustar, lista vacía.\n' +
-    'Usa solo estos datos:\n' + perfilBlock() + '\n' + L.join('\n') +
-    '\naprendizajes: hasta 3 patrones duraderos de cómo maneja su plata que veas en estos datos y que no estén ya en su perfil, hábitos o lo aprendido (frase corta en tercera persona). Si no hay nada nuevo, lista vacía.' +
-    '\n\nResponde SOLO con JSON: {"texto":"","ajustes":[{"itemId":"","nuevo":0,"razon":""}],"aprendizajes":[""]}';
-  try {
-    const r = await iaCall(prompt, true, null, 'ask');
-    CIE = { p, texto:r.texto || '', ajustes:(r.ajustes || []).map(a => ({ ...a, nuevo:Math.round(+a.nuevo || 0), item:pl && pl.items.find(i => i.id === a.itemId) })).filter(a => a.item && a.nuevo > 0 && a.nuevo !== a.item.amount) };
-    aprAdd(r.aprendizajes, 'cierre'); lsSet('cierre', p.s); cierreGuardar(); render(); cierreDraw();
-  } catch (e) { openSheet('<div class="sheet-h"><b id="sheet-title">Cierre del periodo</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form"><div class="err">' + esc(aiErr(e)) + '</div><button class="btn block" data-cierre>Intentar de nuevo</button></div>'); }
-}
-function cierreGuardar(){ if (CIE) iaGuardar('cierre-' + CIE.p.s, 'cierre', { ps:CIE.p.s, pe:CIE.p.e, texto:CIE.texto, ajustes:CIE.ajustes.map(({ itemId, nuevo, razon, done }) => ({ itemId, nuevo, razon, done:!!done })) }, CIE.p.s); }
-/* arma CIE desde un cierre guardado: los ajustes se vuelven a enlazar con los rubros del plan de ese periodo */
-function cierreCargar(row){
-  const d = row.data || {}, p = { s:d.ps, e:d.pe, start:parseISO(d.ps), end:parseISO(d.pe) }, pl = planFor(p);
-  CIE = { p, texto:d.texto || '', ajustes:(d.ajustes || []).map(a => ({ ...a, item:pl && pl.items.find(i => i.id === a.itemId) })).filter(a => a.item) };
-}
-function cierreDraw(){
-  let h = '<div class="sheet-h"><b id="sheet-title">Cierre: ' + fmtShort(CIE.p.start) + ' al ' + fmtShort(CIE.p.end) + '</b>' + ttsBtn('cie', CIE.texto) + '<button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
-  h += '<div class="answer" style="margin:0;white-space:pre-wrap">' + mdLite(CIE.texto) + '</div>';
-  if (CIE.ajustes.length) {
-    h += '<section class="card" style="padding:16px"><h2 style="margin:0 0 4px;font-size:15px">Ajustes sugeridos al plan</h2><p class="note" style="padding:0">Se aplican desde este periodo; los anteriores no cambian.</p>';
-    CIE.ajustes.forEach((a, i) => { h += '<div class="set"><div class="t"><b>' + esc(a.item.name) + ': ' + money(a.item.amount) + ' → ' + money(a.nuevo) + '</b><span>' + esc(a.razon || '') + '</span></div>' +
-      (a.done ? '<span class="pos">Aplicado ✓</span>' : '<button class="btn sm" type="button" data-cieapply="' + i + '">Aplicar</button>') + '</div>'; });
-    h += '</section>';
-  }
-  h += '<p class="note" style="padding:0">Puedes volver a verlo en Asistente › Tus análisis guardados.</p></div>';
-  pintarHoja(h, $('#sheet').scrollTop);
-}
-/* aplica el ajuste en la versión del plan vigente desde este periodo (la crea si hace falta) */
-function cierreApply(i){
-  const a = CIE.ajustes[i]; if (!a || a.done) return;
-  const p0 = period(0); let pl = planFor(p0); if (!pl) return;
-  if (pl.start < p0.s) {
-    const old = pl; pl = JSON.parse(JSON.stringify(old)); pl.id = uid(); pl.start = p0.s; pl.name = 'Plan ' + MESL[p0.start.getMonth()] + ' ' + p0.start.getFullYear();
-    const map = {}; pl.items.forEach(it => { const n = uid(); map[it.id] = n; it.id = n; });
-    S.plans.push(pl); CIE.ajustes.forEach(x => { if (map[x.item.id]) x.itemNew = map[x.item.id]; });
-  }
-  const it = pl.items.find(x => x.id === (a.itemNew || a.item.id) || x.name === a.item.name); if (!it) return toast('No encontré ese rubro en el plan');
-  it.amount = a.nuevo; a.done = true;
-  CIE.ajustes.forEach(x => { if (!x.itemNew) { const m = pl.items.find(y => y.name === x.item.name); if (m) x.itemNew = m.id; } });
-  cierreGuardar(); save(); render(); cierreDraw(); toast('Plan actualizado');
-}
-
 /* ----- eventos ----- */
 document.addEventListener('change', e => {
   if (e.target.id !== 'cq-files' || !CQAI) return;
@@ -172,8 +110,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return;
   const d = el.dataset;
   if (d.ainot) { e.stopPropagation(); const [k, v] = d.ainot.split(':'); lsSet(k, v); return render(); }
-  if (d.cierre !== undefined) { e.stopPropagation(); const ps = period(-1).s, g = IAN.guardados.find(r => r.id === 'cierre-' + ps);
-    if (!(CIE && CIE.p.s === ps) && g) cierreCargar(g); return (CIE && CIE.p.s === ps) ? cierreDraw() : cierreRun(); }
+  if (d.cierre !== undefined) { e.stopPropagation(); return cierreRun(); }
   if (d.iaver) { e.stopPropagation(); return iaVer(d.iaver); }
   if (d.cieapply) { e.stopPropagation(); return cierreApply(+d.cieapply); }
   if (!CQAI || !el.closest('#cq-ai')) return;
@@ -211,7 +148,7 @@ async function iaNotesLoad(){
   const nube = ((data.find(r => r.kind === 'hoy') || {}).data || {}).off || {}, aqui = hoyOffAqui();
   IAN = { guardados:g.filter(r => !iaViejo(r)), hoyOff:nube, loaded:true };
   if (aqui.sin) hoyOffPoner({ ...nube, ...aqui.off }); else lsSet('hoyoff', JSON.stringify({ off:nube }));
-  const fa = data.find(r => r.kind === 'aprendido'); aprSet(fa); aprInicial(!!fa);
+  const fa = data.find(r => r.kind === 'aprendido'); aprSet(fa);
   if (viejos.length && S.transactions.length) sb.from('ia_notas').delete().in('id', viejos.map(r => r.id)).then(() => {}, () => {});
   render();
 }
@@ -318,16 +255,22 @@ async function iaUsageLoad(){
 }
 setTimeout(iaUsageLoad, 5000);
 function iaBanner(){
-  if (!IAU || S.demo) return '';
+  if (!IAU || S.demo || !aiOn()) return '';
   if (IAU.noCred) return '<div class="banner"><span><b>Se acabaron los créditos de la IA.</b> Registrar sigue funcionando, pero sin IA. Recarga en console.anthropic.com y anótalo en Ajustes.</span><button class="btn sm" data-go="ajustes" data-sec="asistente">Ajustes</button></div>';
   if (IAU.left != null && IAU.left < 1) return '<div class="banner"><span><b>Te quedan unos US$' + Math.max(0, IAU.left).toFixed(2).replace('.', ',') + ' de créditos de IA.</b> Recarga pronto en console.anthropic.com.</span><button class="btn sm" data-go="ajustes" data-sec="asistente">Ver</button></div>';
   return '';
 }
+/* encender o apagar la IA en todos los dispositivos (S.settings.avisos.sinIA; la función atajo también lo respeta) */
+document.addEventListener('click', e => { if (!e.target.closest('[data-iaon]')) return; e.stopPropagation(); const on = aiOn();
+  avGuardar(c => { if (on) c.sinIA = true; else delete c.sinIA; }); toast(on ? 'IA apagada: Caudal sigue igual sin ella' : 'IA encendida'); }, true);
 function iaCard(){
-  if (!aiOn() || S.demo) return '';
+  if (!cloudAI() || S.demo) return '';
+  const on = aiOn(), llave = '<section class="card"><div class="card-h"><h2>Usar IA</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>' + (on ? 'Encendida' : 'Apagada') + '</b><span>' +
+    (on ? 'La usan el chat, leer capturas del banco y los textos que Caudal no entiende solo.' : 'Nada se envía ni gasta créditos. Registrar, cuadrar, el cierre y los avisos siguen igual.') + '</span></div><button class="pill" data-iaon aria-pressed="' + on + '">' + (on ? 'Sí' : 'No') + '</button></div></div></section>';
+  if (!on) return llave;
   const sal = S.settings.iaSaldo, f = v => 'US$' + v.toFixed(2).replace('.', ',');
-  return '<section class="card"><div class="card-h"><h2>Tu asistente</h2>' + SPARK + '</div>' +
-    '<p class="insight" style="margin:0 0 8px">Aprende solo: de tu configuración, de tus movimientos, de lo que le cuentas al conversar y de cada cierre. No tienes que escribir nada.</p>' + aprAjustes() +
+  return llave + '<section class="card"><div class="card-h"><h2>Tu asistente</h2>' + SPARK + '</div>' +
+    '<p class="insight" style="margin:0 0 8px">Aprende solo: de tu configuración, de tus movimientos y de lo que le cuentas al conversar. No tienes que escribir nada.</p>' + aprAjustes() +
     '<div class="set" style="margin-top:8px"><div class="t"><b>Consumo de IA este mes</b><span>' + (IAU ? f(IAU.month) : 'Cargando…') + '</span></div></div>' +
     '<div class="set"><div class="t"><b>Créditos que te quedan</b><span>' + (IAU && IAU.left != null ? '≈ ' + f(Math.max(0, IAU.left)) + ' (recargaste ' + f(sal.usd) + ' el ' + fmtShort(new Date(sal.date)) + ')' : 'Anota cuánto tienes para que te avise antes de que se acaben') + '</span></div></div>' +
     '<div class="two"><input class="inp num" id="iasaldo" inputmode="decimal" placeholder="Saldo actual en US$"><button class="btn" data-iasaldo>Anotar</button></div>' +

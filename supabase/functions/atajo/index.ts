@@ -1,7 +1,8 @@
 // Caudal · función "atajo": recibe lo que mandan los atajos del iPhone (notificaciones del banco, Apple Pay, Siri)
 // y lo deja en la bandeja "Por revisar". Se identifica con la llave personal, no con sesión.
 // Las notificaciones y el dictado se leen con Claude (Haiku): descarta lo que no es un movimiento de dinero
-// y separa bien los movimientos dictados. Si el mismo texto llega dos veces seguidas, se guarda una sola vez.
+// y separa bien los movimientos dictados. La IA solo ayuda: si está apagada en la app, sin créditos, lenta o caída, el texto se
+// guarda igual y la app lo lee con sus reglas. Si el mismo texto llega dos veces seguidas, se guarda una sola vez.
 // IMPORTANTE: al crearla, desactiva "Verify JWT" / "Enforce JWT verification".
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -15,6 +16,15 @@ const out = (body: unknown, status = 200) =>
 const bogotaNow = () => new Date(Date.now() - 5 * 3600_000);
 const bogota = () => bogotaNow().toISOString().slice(0, 10);
 const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+// mensajes que no mueven plata; la misma regla de noMueve en src/js/registro-ia.js
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function noMueve(text: string): boolean {
+  const n = norm(text);
+  if (/rechazad|declinad|no fue (aprobad|exitos|posible)|no (se )?pudo|fallid|sin fondos|reversad/.test(n)) return true;
+  if (/\b(compraste|pagaste|transferiste|enviaste|recibiste|retiraste|realizaste|te enviaron|te consignaron|compra por|pago por|transferencia por|retiro por)\b/.test(n)) return false;
+  return /\b(codigo|otp|clave|token|inicio de sesion|ingresaste|gana|ganar|sorteo|promo\w*|invita|tyc|aplican|aprovecha|descuento|preaprobad\w*|pago minimo|fecha limite|fecha de (pago|corte)|vence|recuerda|cupo)\b/.test(n);
+}
 
 type Item = { type: string; amount: number; date: string; note: string; categoryId: string | null; accountId: string | null; toAccountId?: string | null; pending?: boolean };
 
@@ -44,7 +54,7 @@ async function leer(admin: ReturnType<typeof createClient>, uid: string, texto: 
     '\n\nResponde SOLO con JSON: {"movimiento":true,"items":[{"type":"gasto","amount":0,"date":"YYYY-MM-DD","categoryId":"","accountId":null,"toAccountId":null,"note":"","pending":false}]}' +
     "\nSi no es un movimiento: {\"movimiento\":false,\"items\":[]}\n\nTexto:\n<<<\n" + texto + "\n>>>";
   const body = { model: Deno.env.get("CLAUDE_MODEL") ?? "claude-haiku-5-5", max_tokens: 4000, messages: [{ role: "user", content: prompt }] };
-  const call = (extra: Record<string, unknown>) => fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ ...body, ...extra }) });
+  const call = (extra: Record<string, unknown>) => fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(12_000), headers: { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" }, body: JSON.stringify({ ...body, ...extra }) });
   let r = await call({ thinking: { type: "adaptive" }, output_config: { effort: "low" } });
   if (r.status === 400) r = await call({});
   const d = await r.json().catch(() => ({}));
@@ -89,8 +99,10 @@ Deno.serve(async (req) => {
 
   if (item.kind === "sms" || item.kind === "texto") {
     const texto = String(item.kind === "sms" ? item.n : item.t);
-    const r = await leer(admin, tk.user_id, texto, item.kind as "sms" | "texto");
-    if (r && !r.mov && item.kind === "sms") return out({ ok: true, ignorado: true, mensaje: "No es un movimiento: no se anotó" });
+    const { data: aj } = await admin.from("settings").select("avisos").eq("user_id", tk.user_id).maybeSingle();
+    let r: Awaited<ReturnType<typeof leer>> = null;
+    if (!aj?.avisos?.sinIA) { try { r = await leer(admin, tk.user_id, texto, item.kind as "sms" | "texto"); } catch (e) { console.log("IA no disponible", String(e).slice(0, 200)); } }
+    if (item.kind === "sms" && (r ? !r.mov : noMueve(texto))) return out({ ok: true, ignorado: true, mensaje: "No es un movimiento: no se anotó" });
     if (r && r.mov) item.items = r.items; // la app usa esta lectura; si falla, la app lee el texto como antes
   }
 

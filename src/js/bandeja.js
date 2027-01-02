@@ -5,7 +5,7 @@ function parseInboxSrc(src){
   if (src.kind === 'applepay') { const am = amountsIn(String(src.monto || ''))[0]; if (!am) return [];
     const comercio = String(src.comercio || '').trim(), key = norm(src.tarjeta || ''), g = guess(comercio, 'gasto', L);
     return [{ type:'gasto', amount:am.v, date:day, note:comercio || 'Apple Pay', categoryId:g.cat, accountId:(S.cardMap || {})[key] || g.acc || lastAccount(), last4:key || null, src:'applepay' }]; }
-  if (src.kind === 'sms') { const it = bankParse(src.n || '') || localParse(src.n || '')[0]; return it ? [it] : []; }
+  if (src.kind === 'sms') { if (noMueve(src.n)) return []; const it = bankParse(src.n || '') || localParse(src.n || '')[0]; return it ? [it] : []; }
   return localParse(src.t || '').map(it => ({ ...it, src:'siri' }));
 }
 function inboxAdd(rowId, raw, src, at){

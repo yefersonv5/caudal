@@ -2,7 +2,7 @@
    Reescrito el 1 ene 2027 (pedido de Yeferson: que los calcule bien, los registre solos, avise para contrastar y aprenda).
    Cálculo: por cada bolsillo, el saldo de cada día del mes anterior por la tasa diaria que equivale a la efectiva anual
    (S.settings.rate). Eso da el interés bruto: el "Abono intereses mes anterior" de Lulo. Ese mismo día, horas después, salen la
-   retención en la fuente (7 % del abono) y el 4x1000 de esa retención: lo que queda es INT_NETO del bruto, exacto al centavo en sus
+   retención en la fuente (7 % del abono) y el 4x1000 de esa retención: lo que queda es intNeto() del bruto, exacto al centavo en sus
    capturas del 2 ene 2027. Lo aprendido de los meses confirmados (intFactor) solo reemplaza esa regla si se aparta de verdad (otra
    tasa, otro banco): una diferencia pequeña viene del día en que se movió la plata, no de lo que cobra el banco.
    Ciclo: el día de pago, al abrir la app y después de sincronizar, intAuto() registra un ingreso de Rendimientos por bolsillo y
@@ -18,9 +18,11 @@ const intSuma = m => Object.values(m).reduce((a, v) => a + v, 0);
 const tasaTxt = v => String(+(+v).toFixed(2)).replace('.', ',') + ' %';
 /* cambia la configuración sin repintar ni guardar (quien la llama guarda) */
 function intPon(fn){ const c = JSON.parse(JSON.stringify(avConf())); c.rinde = c.rinde || {}; c.rinde.meses = c.rinde.meses || {}; fn(c.rinde); S.settings.avisos = c; }
-const INT_RET = .07, INT_NETO = 1 - INT_RET * 1.004;
+/* lo que queda del abono: menos la retención en la fuente (7 % si no ha puesto otra: rinde.ret) y el 4x1000 de esa retención */
+const intRet = () => { const r = intCfg().ret; return r >= 0 ? +r : 7; };
+const intNeto = () => 1 - intRet() / 100 * 1.004;
 let INT = null;
-const intCat = () => S.categories.find(c => c.type === 'ingreso' && !c.parentId && /rendim|inter[eé]s/i.test(c.name)) || null;
+const intCat = () => catUsada('rinde', () => S.categories.find(c => c.type === 'ingreso' && !c.parentId && /rendim|inter[eé]s/i.test(c.name)));
 function intCatCrear(){
   let c = intCat();
   if (!c) { c = { id:uid(), name:'Rendimientos', emoji:'📈', type:'ingreso', parentId:null, order:999, hidden:false }; S.categories.push(c); }
@@ -68,10 +70,11 @@ function intHistoria(antes){
 /* qué parte del bruto llega de verdad. general: el centro de lo visto en todos los bolsillos, con más peso a lo reciente y a los
    saldos grandes. por cuenta: solo si una se aparta siempre igual de las demás (por ejemplo, la principal con otra tasa) o no rinde */
 function intFactor(antes){
-  const H = intHistoria(antes), L = [], C = {};
+  /* si cambió la retención, lo de antes ya no enseña */
+  const desde = intCfg().retD || '', H = intHistoria(antes).filter(m => m.ym > desde), L = [], C = {}, neto = intNeto();
   H.forEach((m, i) => { for (const [id, r] of Object.entries(m.real)) { const b = m.bruto[id] || 0; if (b < 500) continue; const q = r / b;
     (C[id] = C[id] || []).push(q); if (q > .5 && q < 1.4) L.push([q, b * Math.pow(.5, i / 2)]); } });
-  const m = L.length ? medianaPeso(L) : INT_NETO, g = Math.abs(m - INT_NETO) < .03 ? INT_NETO : m, por = {};
+  const m = L.length ? medianaPeso(L) : neto, g = Math.abs(m - neto) < .03 ? neto : m, por = {};
   for (const id in C) { const [u, v] = C[id]; if (u === 0) por[id] = 0; else if (v !== undefined && Math.abs(u - v) < .04 && Math.abs((u + v) / 2 - g) > .03 && u < 1.6) por[id] = (u + v) / 2; }
   return { g, por, meses:H.length, aprendio:L.length > 0 };
 }
@@ -124,8 +127,9 @@ function interesesBanner(){
 /* último cuadre de la cuenta hecho después del registro: si cambia el interés, ese cuadre absorbe la diferencia y el saldo,
    que ya era el del banco, no se mueve */
 const intCuadre = (acc, t) => S.transactions.filter(x => x.type === 'ajuste' && x.src === 'cuadre' && x.accountId === acc && (x.ts || 0) > (t.ts || 0) && x.date >= t.date).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
-function intOpen(){
-  const ym = intYm(), M = intMes(ym), reg = intRegistrados(ym), x = M.x || intEstimados(ym), b = M.b || intBruto(...intLapso(ym));
+/* ym: un mes ya comparado que se quiere corregir (Ajustes › Rendimientos); sin él, el mes en curso */
+function intOpen(ym = intYm()){
+  const M = intMes(ym), reg = intRegistrados(ym), x = M.x || intEstimados(ym), b = M.b || intBruto(...intLapso(ym));
   INT = { ym, x, b, y:M.y || [], amt:{} };
   for (const a of S.accounts) if (reg[a.id] || (intPuede(a) && ((x[a.id] || 0) > 0 || b[a.id] >= 500))) INT.amt[a.id] = (M.y || []).includes(a.id) ? 0 : reg[a.id] || x[a.id] || 0;
   if (!Object.keys(INT.amt).length) for (const a of intCuentas()) INT.amt[a.id] = 0;
@@ -133,11 +137,11 @@ function intOpen(){
 }
 const intBoton = () => { const t = intSuma(INT.amt); return intMes(INT.ym).e === 'auto' && JSON.stringify(INT.amt) === INT.ini ? 'Todo coincide' : 'Guardar ' + money(t); };
 function intDraw(){
-  const auto = !!intMes(INT.ym).e;
-  let h = '<div class="sheet-h"><b id="sheet-title">Intereses del mes</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form int">' +
-    '<p class="insight" style="margin:0">' + (auto ? 'Esto fue lo que calculé y registré. Si tu banco pagó otra cosa, escribe lo que quedó: el abono menos la retención en la fuente y su 4x1000, que salen el mismo día más tarde. Si un bolsillo no recibió nada, déjalo en blanco.'
+  const e = intMes(INT.ym).e, auto = !!e;
+  let h = '<div class="sheet-h"><b id="sheet-title">Intereses ' + (INT.ym === intYm() ? 'del mes' : 'de ' + MESL[+INT.ym.slice(5) - 1]) + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form int">' +
+    '<p class="insight" style="margin:0">' + (e === 'ok' ? 'Corrige lo que quedó en cada bolsillo. Si lo cuadraste después con el banco, su saldo no cambia.' : auto ? 'Esto fue lo que calculé y registré. Si tu banco pagó otra cosa, escribe lo que quedó: el abono menos la retención en la fuente y su 4x1000, que salen el mismo día más tarde. Si un bolsillo no recibió nada, déjalo en blanco.'
       : 'Escribe lo que le quedó a cada bolsillo: el abono menos la retención en la fuente y su 4x1000.' + (S.settings.rate ? ' Viene sugerido con lo calculado.' : '')) + '</p>' +
-    (aiOn() ? '<button class="btn ghost block" type="button" data-intfoto>Comparar con una captura</button>' : '') + '<div>';
+    (aiOn() && INT.ym === intYm() && e !== 'ok' ? '<button class="btn ghost block" type="button" data-intfoto>Comparar con una captura</button>' : '') + '<div>';
   h += Object.keys(INT.amt).map(id => '<div class="set"><div class="t"><b>' + esc(accShort(id)) + '</b><span>' + (INT.y.includes(id) ? 'Ya la habías cuadrado: no registré nada' : INT.x[id] ? 'Calculé ' + money(INT.x[id]) + (INT.b[id] ? ' · abono de ' + money(Math.round(INT.b[id])) : '') : 'Sin cálculo') + '</span></div><input inputmode="numeric" class="num" data-intacc="' + esc(id) + '" value="' + (INT.amt[id] ? nf.format(INT.amt[id]) : '') + '" placeholder="0" aria-label="Interés de ' + esc(accShort(id)) + '"></div>').join('');
   h += '</div><button class="btn accent block" data-intgo>' + intBoton() + '</button></div>';
   pintarHoja(h);
@@ -155,7 +159,7 @@ function intGuardar(montos, ym, foto){
     }
     if (v || !(M.y || []).includes(id)) r[id] = v; /* de una ya cuadrada sin valor no se sabe cuánto fue: no enseña */
   }
-  intPon(q => { q.meses[ym] = { e:'ok', x, b:Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Math.round(v)])), r }; });
+  intPon(q => { q.meses[ym] = { e:'ok', x, b:Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Math.round(v)])), r, ...(M.y ? { y:M.y } : {}) }; });
   sortTx(S); save(); render();
   const E = Object.keys(r).filter(k => x[k]), e = E.reduce((a, k) => a + x[k], 0), R = E.reduce((a, k) => a + r[k], 0);
   toast(!e ? 'Intereses registrados' : Math.abs(R - e) < Math.max(50, e * .005) ? 'Listo: el cálculo coincidió' : 'Listo: llegó ' + tasaTxt((Math.abs(R - e) / e * 100).toFixed(1)) + (R > e ? ' más' : ' menos') + ' de lo calculado. Lo tengo en cuenta', 3600);
@@ -176,17 +180,18 @@ function rindeCard(){
   h += '<section class="card"><div class="card-h"><h2>Tu cuenta</h2></div><div>' +
     set('Tasa', '% efectivo anual que ofrece tu banco. Si cambia, lo nuevo cuenta desde ese día.', '<input inputmode="decimal" id="r-tasa" value="' + (v ? String(v).replace('.', ',') : '') + '" placeholder="Ej. 10" aria-label="Tasa efectiva anual" style="width:84px">', 0) +
     set('Día en que llegan', 'El día del mes en que tu banco los paga.', '<select id="r-dia" aria-label="Día de pago de intereses">' + Array.from({ length:10 }, (_, i) => '<option' + (i + 1 === intDia() ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select>', 1) +
+    set('Retención en la fuente', '% que tu banco descuenta de cada abono.', '<input inputmode="decimal" id="r-ret" value="' + String(intRet()).replace('.', ',') + '" aria-label="Retención en la fuente" style="width:84px">', 1) +
     set('Registrarlos solos', solo ? 'Ese día los anoto en cada bolsillo y te aviso para compararlos.' : 'Ese día solo te aviso, sin anotar nada.', '<button class="pill" data-rsolo aria-pressed="' + solo + '">' + (solo ? 'Sí' : 'No') + '</button>', 1) +
     '</div><details class="fold"' + (ui.rinde ? ' open' : '') + '><summary>Cuentas que rinden<span>' + intCuentas().length + ' de ' + S.accounts.filter(intPuede).length + '</span></summary><div class="fold-b"><div class="chips">' +
     S.accounts.filter(intPuede).map(a => '<button type="button" class="chip" data-rcta="' + esc(a.id) + '" aria-pressed="' + !no.includes(a.id) + '">' + esc(accShort(a.id)) + '</button>').join('') + '</div></div></details></section>';
   if (!v) return h;
   /* lo aprendido: qué tanto de la tasa llega de verdad y cómo le ha ido mes a mes */
   const pct = Math.round(F.g * 1000) / 10, H = intHistoria(), ef = (Math.pow(1 + (Math.pow(1 + v / 100, 1 / 365) - 1) * F.g, 365) - 1) * 100;
-  h += '<section class="card"><div class="card-h"><h2>Lo que he aprendido</h2></div>' + (!F.aprendio ? '<p class="insight">Aún no he comparado ningún mes. Descuento la retención en la fuente, el 7 %, y su 4x1000.</p>'
-    : '<p class="insight">Te llega el <b>' + tasaTxt(pct) + '</b> de lo que da la tasa: en la práctica, un <b>' + tasaTxt(ef.toFixed(1)) + '</b> anual.' + (F.g === INT_NETO ? ' Lo demás es la retención en la fuente, el 7 %, y su 4x1000.' : '') + '</p>' +
-      Object.entries(F.por).filter(([id]) => accById(id)).map(([id, q]) => '<p class="note" style="padding:0">' + esc(accShort(id)) + (q ? ' va aparte: le llega el ' + tasaTxt((q * 100).toFixed(1)) + '.' : ' no recibió nada la última vez, así que no le calculo.') + '</p>').join('') +
-      '<div>' + H.slice(0, 6).map((m, i) => { const x = m.x || intAplica(m.bruto, intFactor(m.ym)), ks = Object.keys(m.real).filter(k => x[k]), e = ks.reduce((a, k) => a + x[k], 0), R = ks.reduce((a, k) => a + m.real[k], 0), [, hasta] = intLapso(m.ym), d = e ? (R - e) / e * 100 : 0;
-        return set('Lo de ' + MESL[parseISO(hasta).getMonth()], 'Calculado ' + money(e) + (Math.abs(d) < .5 ? ' · coincidió' : ' · llegó ' + tasaTxt(Math.abs(d).toFixed(1)) + (d > 0 ? ' más' : ' menos')), '<b class="num">' + money(R) + '</b>', i); }).join('') + '</div>') + '</section>';
+  h += '<section class="card"><div class="card-h"><h2>Lo que he aprendido</h2></div>' + (!F.aprendio ? '<p class="insight">Aún no he comparado ningún mes. Descuento la retención en la fuente, el ' + tasaTxt(intRet()) + ', y su 4x1000.</p>'
+    : '<p class="insight">Te llega el <b>' + tasaTxt(pct) + '</b> de lo que da la tasa: en la práctica, un <b>' + tasaTxt(ef.toFixed(1)) + '</b> anual.' + (F.g === intNeto() ? ' Lo demás es la retención en la fuente, el ' + tasaTxt(intRet()) + ', y su 4x1000.' : '') + '</p>' +
+      Object.entries(F.por).filter(([id]) => accById(id)).map(([id, q]) => '<p class="note" style="padding:0">' + esc(accShort(id)) + (q ? ' va aparte: le llega el ' + tasaTxt((q * 100).toFixed(1)) + '.' : ' no recibió nada la última vez, así que no le calculo.') + '</p>').join('')) +
+      (!H.length ? '' : '<div>' + H.slice(0, 6).map((m, i) => { const x = m.x || intAplica(m.bruto, intFactor(m.ym)), ks = Object.keys(m.real).filter(k => x[k]), e = ks.reduce((a, k) => a + x[k], 0), R = ks.reduce((a, k) => a + m.real[k], 0), [, hasta] = intLapso(m.ym), d = e ? (R - e) / e * 100 : 0;
+        return set('Lo de ' + MESL[parseISO(hasta).getMonth()], 'Calculado ' + money(e) + (Math.abs(d) < .5 ? ' · coincidió' : ' · llegó ' + tasaTxt(Math.abs(d).toFixed(1)) + (d > 0 ? ' más' : ' menos')), '<span class="r-mes"><b class="num">' + money(R) + '</b><button class="pill" type="button" data-intmes="' + m.ym + '">Corregir</button></span>', i); }).join('') + '</div>') + '</section>';
   return h;
 }
 
@@ -197,12 +202,15 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'r-tasa') { const v = parseFloat(String(e.target.value).replace(',', '.')); tasaPoner(v > 0 && v < 100 ? v : 0); save(); render(); toast('Tasa guardada'); }
+  if (e.target.id === 'r-ret') { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!(v >= 0 && v < 50)) { toast('Escribe un porcentaje entre 0 y 50'); return render(); }
+    if (v !== intRet()) intPon(c => { if (v === 7) { delete c.ret; delete c.retD; } else { c.ret = v; c.retD = intYm(); } }); save(); render(); toast('Retención guardada'); }
   if (e.target.id === 'r-dia') { const v = +e.target.value; intPon(c => { c.dia = v; }); save(); render(); toast('Día guardado'); }
 });
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.intluego !== undefined) { e.stopPropagation(); lsSet('int.luego', iso(new Date())); return render(); }
   if (d.intmano !== undefined) { e.stopPropagation(); return intOpen(); }
+  if (d.intmes) { e.stopPropagation(); return intOpen(d.intmes); }
   if (d.intfoto !== undefined) { e.stopPropagation(); INT = null; FS = { files:[], res:null, busy:false, modo:'int' }; return fsDraw(); }
   if (d.intgo !== undefined && INT) { e.stopPropagation(); const { amt, ym } = INT; INT = null; closeSheet(); return intGuardar(amt, ym); }
   if (d.rsolo !== undefined) { e.stopPropagation(); intPon(c => { c.solo = c.solo === false; }); save(); return render(); }

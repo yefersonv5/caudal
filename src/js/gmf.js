@@ -10,7 +10,9 @@ const gmfCfg = () => avConf().gmf || {};
 const gmfPon = fn => { const c = JSON.parse(JSON.stringify(avConf())); c.gmf = c.gmf || {}; fn(c.gmf); S.settings.avisos = c; };
 const gmfPuede = a => !!a && !isCard(a) && !esDeuda(a) && !esEfectivo(a.id);
 const gmfCobra = id => { const a = accById(id); return gmfPuede(a) && !(gmfCfg().no || []).includes(id); };
-const gmfDe = v => Math.round(v * .004);
+/* pesos por cada $1.000. Un cambio de tarifa vale desde ese día: lo ya cobrado se queda con la que tenía (tasas:[{ desde, v }]) */
+const gmfTarifa = (f = iso(new Date())) => { let v = 4; for (const t of gmfCfg().tasas || []) if (t.desde <= f) v = t.v; return v; };
+const gmfDe = (v, f) => Math.round(v * gmfTarifa(f) / 1000);
 /* ¿las dos cuentas son del mismo banco? */
 const gmfBanco = id => { const a = accById(id), n = bolsilloNombre(a); return n ? n.banco.toLowerCase() : a && a.parentAcc ? gmfBanco(a.parentAcc) : id; };
 /* ¿esta plata sale del banco? */
@@ -18,7 +20,7 @@ const gmfSale = (tipo, de, a) => gmfCobra(de) && (tipo === 'gasto' || (tipo === 
 const gmfAplica = t => !['gmf', 'cuadre'].includes(t.src) && !(t.pending && t.type === 'transferencia') && gmfSale(t.type, t.accountId, t.toAccountId);
 const gmfQuitado = id => { const t = S.transactions.find(x => x.id === id), s = gmfCfg().sin || {}; return !!s[id] || !!(t && t.grp && S.transactions.some(x => x.grp === t.grp && s[x.id])); };
 function gmfCat(){
-  const g = S.categories.filter(c => c.type === 'gasto' && !c.hidden); let c = g.find(x => /4 ?x ?1[.,]?000|impuesto|banc(o|ari)/i.test(x.name)) || g.find(x => !x.parentId && /^otros/i.test(x.name));
+  const g = S.categories.filter(c => c.type === 'gasto' && !c.hidden); let c = catUsada('gmf', () => null) || g.find(x => /4 ?x ?1[.,]?000|impuesto|banc(o|ari)/i.test(x.name)) || g.find(x => !x.parentId && /^otros/i.test(x.name));
   if (!c) { c = { id:uid(), name:'Otros', emoji:'📦', type:'gasto', parentId:null, order:999, hidden:false }; S.categories.push(c); }
   return c.id;
 }
@@ -36,7 +38,7 @@ function gmfSync(){
       if (l.some(t => sin[t.id]) || !l.some(t => con.has(t.id) || (t.ts || 0) >= c.ts)) continue;
       const base = l.slice().sort((a, b) => (a.src === 'ajena') - (b.src === 'ajena') || (a.id < b.id ? -1 : 1))[0], v = {};
       for (const t of l) v[t.accountId] = (v[t.accountId] || 0) + t.amount;
-      for (const acc in v) { const m = gmfDe(v[acc]), id = 'gmf-' + k + '-' + acc; if (!m) continue;
+      for (const acc in v) { const m = gmfDe(v[acc], base.date), id = 'gmf-' + k + '-' + acc; if (!m) continue;
         debe.set(id, { id, type:'gasto', amount:m, date:base.date, ts:(base.ts || 1) - 1, accountId:acc, note:gmfNota(base), src:'gmf', auto:base.id }); } }
     const l = S.transactions.filter(t => t.src !== 'gmf' || debe.has(t.id)); n += S.transactions.length - l.length; let cid = null;
     for (const [id, x] of debe) { const o = viejo.get(id);
@@ -55,7 +57,7 @@ function gmfForm(){
   const ac = Object.keys(v); if (!ac.length) return '';
   const o = F.id && S.transactions.find(t => t.id === F.id); if (o && !S.transactions.some(t => t.src === 'gmf' && (t.auto === o.id || (o.grp && t.id.startsWith('gmf-' + o.grp + '-')))) && (o.ts || 0) < gmfCfg().ts) return ''; /* de antes de encenderlo */
   if (F.gmfNo === undefined) F.gmfNo = !!F.id && gmfQuitado(F.id);
-  const m = ac.reduce((a, k) => a + gmfDe(v[k]), 0);
+  const m = ac.reduce((a, k) => a + gmfDe(v[k], F.date), 0);
   return '<div class="set gmf"><div class="t"><b>4x1000' + (F.gmfNo ? '' : ': ' + money(m)) + '</b><span>' + (F.gmfNo ? 'No se anota en este movimiento' : 'Sale de ' + esc(ac.map(accShort).join(' y ')) + ', aparte') + '</span></div><button type="button" class="pill" data-gmfno>' + (F.gmfNo ? 'Ponerlo' : 'Quitar') + '</button></div>';
 }
 const gmfCaja = () => '<div id="f-gmf">' + gmfForm() + '</div>';
@@ -69,7 +71,8 @@ function gmfGuardar(id, no){ if (!gmfCfg().on || no === undefined || no === gmfQ
 function gmfCard(){
   const c = gmfCfg(), on = !!c.on, no = c.no || [], l = S.accounts.filter(a => !a.hidden && gmfPuede(a)), p = period(0), m = S.transactions.reduce((a, t) => a + (t.src === 'gmf' && inP(t, p) ? t.amount : 0), 0);
   return '<section class="card"><div class="card-h"><h2>4x1000</h2></div><div><div class="set" style="border-top:0"><div class="t"><b>Anotarlo solo</b><span>' +
-    (on ? 'Lo sumo a cada pago, retiro o transferencia que sale del banco. Entre tus bolsillos no.' : 'Tu banco lo cobra en lo que sale: $ 4 por cada $ 1.000. Cuenta desde que lo enciendas.') + '</span></div><button class="pill" data-gmfon aria-pressed="' + on + '">' + (on ? 'Sí' : 'No') + '</button></div>' +
+    (on ? 'Lo sumo a cada pago, retiro o transferencia que sale del banco. Entre tus bolsillos no.' : 'Tu banco lo cobra en lo que sale: $ ' + String(gmfTarifa()).replace('.', ',') + ' por cada $ 1.000. Cuenta desde que lo enciendas.') + '</span></div><button class="pill" data-gmfon aria-pressed="' + on + '">' + (on ? 'Sí' : 'No') + '</button></div>' +
+    (on ? '<div class="set"><div class="t"><b>Cuánto cobran</b><span>Pesos por cada $ 1.000. Si cambia, lo nuevo cuenta desde hoy.</span></div><input inputmode="decimal" id="gmf-t" value="' + String(gmfTarifa()).replace('.', ',') + '" aria-label="Pesos por cada mil" style="width:84px"></div>' : '') +
     (on && m ? '<div class="set"><div class="t"><b>Este periodo</b><span>Lo que va en 4x1000.</span></div><b class="num">' + money(m) + '</b></div>' : '') + '</div>' +
     (on ? '<details class="fold"' + (ui.gmf ? ' open' : '') + '><summary>Cuentas que lo cobran<span>' + l.filter(a => !no.includes(a.id)).length + ' de ' + l.length + '</span></summary><div class="fold-b"><div class="chips">' +
       l.map(a => '<button type="button" class="chip" data-gmfcta="' + esc(a.id) + '" aria-pressed="' + !no.includes(a.id) + '">' + esc(accShort(a.id)) + '</button>').join('') + '</div></div></details>' : '') + '</section>';
@@ -81,3 +84,6 @@ document.addEventListener('click', e => {
   else { ui.gmf = true; gmfPon(c => { const l = c.no || []; c.no = l.includes(d.gmfcta) ? l.filter(x => x !== d.gmfcta) : l.concat(d.gmfcta); }); }
   save(); render();
 }, true);
+document.addEventListener('change', e => { if (e.target.id !== 'gmf-t') return;
+  const v = parseFloat(String(e.target.value).replace(',', '.')); if (!(v >= 0 && v <= 50)) { toast('Escribe cuántos pesos por cada mil'); return render(); }
+  if (v !== gmfTarifa()) { const hoy = iso(new Date()); gmfPon(c => { c.tasas = (c.tasas || []).filter(t => t.desde !== hoy).concat({ desde:hoy, v }); }); save(); toast('Tarifa guardada'); } render(); });

@@ -1045,6 +1045,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .set .t b{font-weight:500}
 .set .t span{font-size:12px;color:var(--muted)}
 .set select,.set input[inputmode],.set input[type="text"]{height:36px;padding-inline:12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface-2)}
+.set select[data-catusa]{max-width:46%}
+.r-mes{display:flex;align-items:center;gap:8px}
 .set input[inputmode]{width:132px;text-align:right}
 .set input[type="text"]{width:150px}
 /* bienvenida y primeros pasos */

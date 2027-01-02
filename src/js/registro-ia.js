@@ -3,7 +3,8 @@
 const STOP = new Set(['de','la','el','en','y','a','con','para','por','los','las','del','un','una','mi','me','que','al','se','lo','le','su','fue','fueron','hoy','ayer','gaste','gasté','pague','pagué','compre','compré','costo','costó','valor','pesos','plata','pagaron','recibi','consignaron','salio','compre','pague']);
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const topKey = o => { let b = null, v = -1; for (const k in o || {}) if (o[k] > v) { v = o[k]; b = k; } return b; };
-const aiOn = () => cloudAI();
+/* hay IA si hay sesión y no la apagó en Ajustes › Asistente con IA */
+const aiOn = () => cloudAI() && !avConf().sinIA;
 
 function learn(){
   const tok = {}, notes = {};
@@ -63,6 +64,14 @@ function accountIn(text){
 }
 const INCOME = /\b(recibiste|recibi|me pagaron|me consignaron|te consignaron|te enviaron|me enviaron|abono|consignacion|deposito|ingreso|nomina|salario|sueldo|prima|reembolso)\b/;
 
+/* mensajes del banco que no mueven plata: rechazos, códigos, promociones y avisos de pago. La función atajo tiene la misma regla:
+   si cambias una, cambia la otra */
+function noMueve(text){
+  const n = norm(text);
+  if (/rechazad|declinad|no fue (aprobad|exitos|posible)|no (se )?pudo|fallid|sin fondos|reversad/.test(n)) return true;
+  if (/\b(compraste|pagaste|transferiste|enviaste|recibiste|retiraste|realizaste|te enviaron|te consignaron|compra por|pago por|transferencia por|retiro por)\b/.test(n)) return false;
+  return /\b(codigo|otp|clave|token|inicio de sesion|ingresaste|gana|ganar|sorteo|promo\w*|invita|tyc|aplican|aprovecha|descuento|preaprobad\w*|pago minimo|fecha limite|fecha de (pago|corte)|vence|recuerda|cupo)\b/.test(n);
+}
 function bankParse(raw){
   const s = String(raw).replace(/\s+/g, ' ').trim(), n = norm(s);
   const verbs = /(compraste|pagaste|transferiste|recibiste|retiraste|realizaste|compra por|transaccion|t deb|t cred|debito|credito)/.test(n) || /\*\s?\d{3,4}/.test(s);
@@ -77,11 +86,13 @@ function bankParse(raw){
   const mA = s.match(/\ba\s+(?:la cuenta\s+|nombre de\s+)?([A-Za-z0-9ÁÉÍÓÚÑáéíóúñ&'. -]{3,40}?)(?=\s+(?:el|desde|por|a las)\b|[.,]|$)/);
   const mDe = s.match(/\bde\s+([A-Za-z0-9ÁÉÍÓÚÑáéíóúñ&'. -]{3,40}?)(?=\s+(?:el|en|a las)\b|[.,]|$)/);
   if (income && mDe) merchant = mDe[1]; else if (mEn) merchant = mEn[1]; else if (/transfer/.test(n) && mA && !/^la cuenta/.test(mA[1])) merchant = 'Transferencia a ' + mA[1];
+  else if (/\bpag(aste|o)\b/.test(n) && mA) merchant = mA[1];
   if (!merchant && /transfer/.test(n)) merchant = 'transferencia enviada';
   merchant = merchant.replace(/\s+/g, ' ').trim();
   const L = learn(), type = income ? 'ingreso' : 'gasto';
   const g = guess(merchant || s, type, L);
-  const bankAcc = accountIn(s);
+  /* una compra con tarjeta de crédito va a la tarjeta, no al banco que nombra el mensaje */
+  const tc = type === 'gasto' && /tarjeta de credito|\bt ?cred|\btc\b/.test(n) ? S.accounts.filter(a => isCard(a) && !a.hidden) : [], bankAcc = tc.length === 1 ? tc[0].id : accountIn(s);
   return { type, amount:pick.v, date:dateIn(s), note:merchant ? merchant.replace(/\b\w/g, c => c.toUpperCase()).replace(/\B\w+/g, w => w.toLowerCase()) : (income ? 'Ingreso bancario' : 'Movimiento bancario'),
     categoryId:g.cat, accountId:(last4 && S.cardMap && S.cardMap[last4]) || bankAcc || g.acc || lastAccount(), last4, src:'banco' };
 }
@@ -89,7 +100,10 @@ function localParse(text){
   const bank = bankParse(text); if (bank) return [bank];
   const L = learn(), date = dateIn(text);
   const raw = String(text).replace(/\n+/g, ' , ');
-  let parts = raw.split(/\s*(?:,|;|\+|\sy\s|\se\s|\sademas\s|\sademás\s)\s*/i).map(x => x.trim()).filter(Boolean);
+  /* al dictar no hay comas: "almuerzo 25 mil taxi 12 mil" son dos. Se parte después de cada valor claro, o antes si el valor va primero */
+  const partir = t => { const v = amountsIn(t).filter(a => a.unit || a.money || a.v >= 1000); if (v.length < 2) return [t];
+    const antes = !t.slice(0, v[0].i).trim(), c = v.slice(antes ? 1 : 0, antes ? undefined : -1).map(a => antes ? a.i : a.i + a.len); return [0, ...c].map((x, k) => t.slice(x, c[k])); };
+  let parts = raw.split(/\s*(?:,|;|\+|\sy\s|\se\s|\sademas\s|\sademás\s)\s*/i).flatMap(partir).map(x => x.trim()).filter(Boolean);
   const merged = [];
   for (const p of parts) { if (amountsIn(p.replace(/\b\d{1,2}[\/-]\d{1,2}\b/g, ' ')).length || !merged.length) merged.push(p); else merged[merged.length - 1] += ' ' + p; }
   const items = [];
@@ -179,7 +193,7 @@ function smartOpen(mode){
 }
 function drawSmart(msg){
   const thumbs = SM.files.map((f, i) => '<span class="thumb"><img alt="Foto ' + (i + 1) + '" src="' + (f._url || (f._url = URL.createObjectURL(f))) + '"><button data-rmph="' + i + '" aria-label="Quitar foto">✕</button></span>').join('');
-  const h = '<div class="sheet-h"><b id="sheet-title">Registrar con IA</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
+  const h = '<div class="sheet-h"><b id="sheet-title">Anota un gasto</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">' +
     '<div class="smart"><textarea id="sm-text" rows="3" placeholder="Escribe, dicta o pega la notificación del banco">' + esc(SM.text) + '</textarea>' +
     '<div class="smart-tools"><button class="tool' + (REC ? ' rec' : '') + '" id="sm-mic" aria-label="Dictar por voz">' + MIC + '<span>' + (REC ? 'Escuchando…' : 'Voz') + '</span></button>' +
     '<button class="tool" id="sm-clear" aria-label="Borrar texto">Borrar</button></div></div>' +
@@ -187,7 +201,7 @@ function drawSmart(msg){
     '<div class="err" id="sm-err" style="margin-top:0">' + esc(msg || '') + '</div>' +
     '<button class="btn block" id="sm-go"' + (SM.busy ? ' disabled' : '') + '>' + (SM.busy ? 'Leyendo…' : 'Analizar') + '</button>' +
     '<div class="field"><span class="label">Prueba con</span><div class="pills">' + EXAMPLES.map((x, i) => '<button class="pill ex" data-ex="' + i + '">' + esc(x.length > 34 ? 'Notificación de Bancolombia' : x) + '</button>').join('') + '</div></div>' +
-    '<p class="note" style="padding:0">Puedes escribir varios a la vez. Uso tu historial para elegir categoría y cuenta, y la IA cuando hace falta o hay una foto. Siempre revisas antes de guardar.</p></div>';
+    '<p class="note" style="padding:0">Puedes escribir varios a la vez. Uso tu historial para elegir categoría y cuenta' + (aiOn() ? ', y la IA solo si no entiendo algo' : '') + '. Siempre revisas antes de guardar.</p></div>';
   pintarHoja(h); $('#sheet').classList.remove('t-gasto', 't-ingreso', 't-transferencia', 't-ajuste');
 }
 function startVoice(){
@@ -218,7 +232,7 @@ async function smartGo(force){
     try { const r = await aiParse(text, SM.files); if (r.length) { items = r; engine = 'ia'; } }
     catch (e) { SM.busy = false; if (!items.length) return SM.items ? drawReview(aiErr(e)) : drawSmart(aiErr(e)); }
     SM.busy = false;
-  } else if (need && SM.files.length) return drawSmart('Leer fotos necesita la IA, que no está disponible en esta vista.');
+  } else if (need && SM.files.length) return drawSmart('Leer fotos necesita la IA, que está apagada o sin sesión.');
   if (!items.length) return SM.items ? drawReview('No encontré movimientos nuevos.') : drawSmart('No encontré montos. Prueba algo como "almuerzo 25 mil".');
   SM.items = items; SM.engine = engine; drawReview();
 }

@@ -203,12 +203,12 @@ def clave(nav, puerto):
 def intereses(nav, puerto):
     print('Intereses del mes')
     n = Nube(); e = Equipo(nav, n, puerto); e.p.wait_for_function("() => syncState === 'vacio'"); e.js(DATOS); e.listo()
-    ok(e.js('() => [977.82, 33792.66, 96063.79].map(v => Math.round(v * INT_NETO))') == [909, 31418, 89312], 'abono menos retención y su 4x1000')
+    ok(e.js('() => [977.82, 33792.66, 96063.79].map(v => Math.round(v * intNeto()))') == [909, 31418, 89312], 'abono menos retención y su 4x1000')
     e.js("() => { S.settings.rate = 10; S.accounts.push({ id:'bol', name:'Bolsillo', group:'Ahorro', order:50 }); S.transactions = S.transactions.filter(t => t.accountId !== 'bol'); S.transactions.push({ id:'sal', type:'ajuste', amount:1e7, date:'2020-01-01', ts:1, accountId:'bol', note:'' }); sortTx(S); intCatCrear(); save(); }"); e.listo()
-    ok(e.js('() => intFactor().g === INT_NETO'), 'sin meses comparados usa la regla del banco, no el abono completo')
+    ok(e.js('() => intFactor().g === intNeto()'), 'sin meses comparados usa la regla del banco, no el abono completo')
     b = e.js("() => intBruto(...intLapso(intYm())).bol"); ok(abs(e.js('() => intEstimados().bol') - b * (1 - .07 * 1.004)) <= 1, 'lo estimado ya va sin la retención')
     pon = "([q]) => { intPon(r => { r.meses[intYm()] = { e:'ok', x:{}, b:{ bol:100000 }, r:{ bol:q } }; }); return intFactor().g }"
-    ok(e.js(pon, [94400]) == e.js('() => INT_NETO'), 'una diferencia pequeña por el día del movimiento no cambia la regla'); ok(e.js(pon, [85000]) == .85, 'si el banco paga claramente otra cosa, sí aprende')
+    ok(e.js(pon, [94400]) == e.js('() => intNeto()'), 'una diferencia pequeña por el día del movimiento no cambia la regla'); ok(e.js(pon, [85000]) == .85, 'si el banco paga claramente otra cosa, sí aprende')
     e.js("() => { intPon(r => { r.meses = {}; }); intOpen(); }"); x = e.p.locator('#sheet').inner_text(); ok('abono de' in x and 'retención' in x and not e.errores, 'la hoja muestra el abono y lo que queda', (x[:200], e.errores))
 
 
@@ -238,6 +238,27 @@ def cuatropormil(nav, puerto):
     a.listo(); b.traer(); ok(a.estado() == b.estado() and not a.errores + b.errores, 'los dos equipos quedan iguales, sin errores', a.errores + b.errores)
 
 
+def configurar(nav, puerto):
+    """Lo que se configura sin ayuda y el trabajo sin IA (2 ene 2027)."""
+    print('Configurar sin ayuda y sin IA')
+    n, a, b = pareja(nav, puerto)
+    a.js("() => avGuardar(c => { c.sinIA = true; })"); a.listo(); b.traer()
+    ok(not a.js('() => aiOn()') and not b.js('() => aiOn()'), 'apagar la IA vale en los dos equipos')
+    a.js("() => { S.plans = [{ id:'p', name:'Plan', income:900000, start:'2026-01-01', from:S.accounts[0].id, surplus:null, items:[] }]; save(); }")
+    m = a.js('() => alcanzaDatos().margen'); a.js("() => accEditSheet(null)"); a.p.fill('#ae-name', '(Viaje) Banco'); a.p.fill('#ae-bal', '900000'); a.p.click('[data-aeuso=ahorro]'); a.p.click('[data-aego]'); a.listo()
+    ok(a.js('() => alcanzaDatos().margen') == m and any(x['grp'] == 'Ahorro' and 'Viaje' in x['name'] for x in n.t['accounts'].values()), 'un bolsillo marcado como ahorro no es plata para gastar')
+    a.js("() => { S.accounts[0].group = 'Dinero en efectivo'; accEditSheet(S.accounts[0].id); }"); a.p.fill('#ae-name', 'Billetera'); a.p.click('[data-aego]')
+    ok(a.js('() => S.accounts[0].group') == 'Dinero en efectivo', 'editar una cuenta conserva el grupo que traía')
+    a.js("() => { accEditSheet(null); }"); a.p.click('[data-aetipo="1"]'); a.p.fill('#ae-name', 'Tarjeta'); a.p.locator('#sheet [data-aepk]').nth(1).click(); a.p.fill('#ae-bal', '150000'); a.p.click('[data-aego]'); a.listo()
+    ok(a.js("() => balances()[S.accounts.find(x => x.name === 'Tarjeta').id]") == -150000, 'se puede crear una tarjeta con su deuda')
+    s = a.js('() => period(0).s'); a.js('() => catForm(salaryCat())'); a.p.fill('#c-name', 'Mi pago'); a.p.click('#catf [type=submit]'); a.listo(); b.traer()
+    ok(a.js('() => period(0).s') == s and b.js('() => salaryCat().name') == 'Mi pago', 'la categoría del sueldo se puede renombrar')
+    a.js('() => cierreRun()'); ok('Cómo te fue' in a.p.inner_text('#sheet'), 'el cierre sale sin IA')
+    ok(a.js("() => ['Gana hasta $50.000. Aplican TyC', 'Tu compra por $45.900 en D1 fue rechazada', 'Tu código de seguridad es 123456'].every(n => !parseInboxSrc({ kind:'sms', n }).length)"), 'promociones, rechazos y códigos no son gastos')
+    ok(a.js("() => localParse('almuerzo 25 mil taxi 12 mil').length") == 2, 'dos gastos dictados sin coma quedan separados')
+    ok(not a.errores and not b.errores, 'sin errores', a.errores + b.errores)
+
+
 def pantallas(nav, puerto):
     print('Pantallas')
     for ancho, alto in ((390, 844), (1366, 768)):
@@ -253,7 +274,7 @@ def pantallas(nav, puerto):
 def main():
     puerto = servir()
     with sync_playwright() as pw:
-        for f in (movimientos, ajustes, azar, clave, intereses, cuatropormil, pantallas):
+        for f in (movimientos, ajustes, azar, clave, intereses, cuatropormil, configurar, pantallas):
             if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]: continue
             nav = pw.chromium.launch()
             try: f(nav, puerto)

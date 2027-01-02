@@ -98,7 +98,7 @@ const BILL_TYPES = [['Luz','💡','luz energia electricidad enel codensa'],['Agu
   ['Celular','📱','celular telefono movil plan celular'],['Administración','🏢','administracion'],['Televisión','📺','television tv cable'],['Arriendo','🏠','arriendo alquiler']];
 const billType = n => BILL_TYPES.find(x => norm(x[0]) === norm(n));
 const billEmoji = b => { const c = cat(b.categoryId), t = billType(b.name); return (c && c.emoji) || (t && t[1]) || '🧾'; };
-const servicios = () => S.categories.find(c => !c.parentId && c.type === 'gasto' && norm(c.name) === 'servicios');
+const servicios = () => catUsada('servicios', () => S.categories.find(c => !c.parentId && c.type === 'gasto' && norm(c.name) === 'servicios'));
 function billTypeNames(){
   const out = BILL_TYPES.map(x => x[0]), seen = new Set(out.map(norm)), add = n => { if (n && !seen.has(norm(n))) { seen.add(norm(n)); out.push(n); } };
   const sv = servicios(); if (sv) S.categories.filter(c => c.parentId === sv.id && !c.hidden).forEach(c => add(c.name));

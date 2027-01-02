@@ -11,7 +11,10 @@
    S.settings.cierres[fecha].adelanto = id del ingreso (así se sincroniza sin cambiar la base); si ese ingreso se borra
    o cambia de fecha, el adelanto deja de contar. */
 const PAY_LAST = 30;
-const salaryCat = () => S.categories.find(c => c.type === 'ingreso' && !c.parentId && /salari|sueldo|n[oó]mina/i.test(c.name)) || null;
+/* categorías que Caudal usa por dentro (sueldo, intereses, 4x1000, servicios): manda la que él elija en Ajustes › Categorías
+   (S.settings.avisos.usa = { sueldo:id, ... }, sin cambios de base); si no ha elegido, se reconoce por el nombre */
+const catUsada = (k, porNombre) => { const id = (avConf().usa || {})[k]; return (id && S.categories.find(c => c.id === id)) || porNombre() || null; };
+const salaryCat = () => catUsada('sueldo', () => S.categories.find(c => c.type === 'ingreso' && !c.parentId && /salari|sueldo|n[oó]mina/i.test(c.name)));
 const addMonth = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); if (x.getDate() !== d.getDate()) x.setDate(0); return x; };
 const fixedStart = d => { const sd = S.settings.startDay || 1; return d.getDate() >= sd ? new Date(d.getFullYear(), d.getMonth(), sd) : new Date(d.getFullYear(), d.getMonth() - 1, sd); };
 var PCACHE = null;
@@ -36,7 +39,7 @@ function salaryAnchors(){
 }
 /* inicios de periodo (ISO) desde el primer sueldo hasta el periodo actual; null en modo día fijo */
 function periodStarts(){
-  const today = iso(new Date()), key = (S.settings.periodMode || '') + '|' + today + '|' + S.transactions.length + '|' + adelantos().join();
+  const today = iso(new Date()), key = (S.settings.periodMode || '') + '|' + ((salaryCat() || {}).id || '') + '|' + today + '|' + S.transactions.length + '|' + adelantos().join();
   if (PCACHE && PCACHE.key === key && PCACHE.tx === S.transactions) return PCACHE.v;
   let v = null;
   if (S.settings.periodMode === 'sueldo') {

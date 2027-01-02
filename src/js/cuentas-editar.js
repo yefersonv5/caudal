@@ -1,9 +1,10 @@
 /* ---------- Editar cuentas: dónde guardas la plata ----------
    Crear y editar una cuenta en la misma hoja: nombre, si cuenta en el disponible y su lugar en la lista.
    Las tarjetas de crédito no se crean aquí: tienen su propio apartado. Si se abre una tarjeta que ya existe,
-   la hoja deja ajustar de qué cuenta se paga, el día de corte y el de pago. Ocultar, volver a mostrar y
+   la hoja deja ajustar de qué cuenta se paga, el día de corte y el de pago. Una tarjeta nueva se crea desde Ajustes › Cuentas o con
+   el enlace de la hoja de cuenta nueva. Para qué es la cuenta (día a día, ahorro, efectivo o de paso) se elige aquí: es su grupo por dentro. Ocultar, volver a mostrar y
    eliminar (si algo la usa, primero se elige a qué cuenta pasa todo: cuentaPasar). Las cuentas no se agrupan en pantalla: el grupo se
-   asigna solo por dentro (grupoAuto), porque la IA y algunos cálculos reconocen el efectivo y el ahorro por él.
+   propone por el nombre (grupoAuto) y él lo cambia, porque la IA y algunos cálculos reconocen el efectivo y el ahorro por él.
    Una cuenta puede ir dentro de otra como subcuenta (parentAcc): solo un nivel, y nunca una tarjeta.
    Las deudas tienen su propia tarjeta en Cuentas (deudas.js). */
 let AE = null;
@@ -40,12 +41,18 @@ function cuentaPasar(de, a){
   limpiarMovHuerfanos(); return n;
 }
 /* grupo interno según el nombre y el tipo */
+/* para qué es una cuenta: [clave, nombre, grupo que se guarda, qué cambia] */
+const CTA_TIPOS = [['dia', 'Día a día', 'Cuentas', 'De aquí gastas. Cuenta en ¿Me alcanza?'],
+  ['ahorro', 'Ahorro', 'Ahorro', 'Lo que pagas desde aquí no descuenta de tu presupuesto, y no cuenta como plata para gastar.'],
+  ['efectivo', 'Efectivo', 'Efectivo', 'Billetes. No rinde ni cobra 4x1000, y el sobrante del mes se queda contigo.'],
+  ['paso', 'De paso', 'Cuenta de paso', 'Solo apoya traslados: debe quedar vacía el día de pago.']];
+const ctaTipo = g => /efectivo/i.test(g || '') ? 'efectivo' : /ahorro/i.test(g || '') ? 'ahorro' : /de paso/i.test(g || '') ? 'paso' : 'dia';
 const grupoAuto = (nombre, tarjeta) => tarjeta ? 'Tarjetas' : /efectivo|billete/i.test(nombre) ? 'Efectivo' : /ahorro|cdt|bolsillo/i.test(nombre) ? 'Ahorro' : 'Cuentas';
 
 function accEditSheet(id, madre){
   const a = id ? accById(id) : null;
-  AE = a ? { id, name:a.name, apart:!!a.apart, tarjeta:isCard(a), pocket:a.card && a.card.pocket || null, cut:a.card && a.card.cut || '', due:a.card && a.card.due || '', madre:a.parentAcc || null }
-         : { id:null, name:'', apart:false, tarjeta:false, pocket:null, cut:'', due:'', bal:'', madre:madre && accById(madre) ? madre : null };
+  AE = a ? { id, name:a.name, apart:!!a.apart, tarjeta:isCard(a), pocket:a.card && a.card.pocket || null, cut:a.card && a.card.cut || '', due:a.card && a.card.due || '', madre:a.parentAcc || null, tipo:ctaTipo(a.group) }
+         : { id:null, name:'', apart:false, tarjeta:false, pocket:null, cut:'', due:'', bal:'', tipo:'', madre:madre && accById(madre) ? madre : null };
   accEditDraw();
 }
 function accEditDraw(){
@@ -53,12 +60,14 @@ function accEditDraw(){
   const opts = S.accounts.filter(x => !x.hidden && !esDeuda(x) && !isCard(x) && x.id !== AE.id);
   const dia = (k, t) => '<div class="field"><label class="label" for="ae-' + k + '">' + t + '</label><input class="inp num" id="ae-' + k + '" inputmode="numeric" maxlength="2" value="' + esc(String(AE[k] || '')) + '" placeholder="1 a 31"></div>';
   const misSubs = AE.id ? subsDe(AE.id) : [], madres = S.accounts.filter(x => !x.hidden && !esDeuda(x) && !isCard(x) && !x.parentAcc && x.id !== AE.id).sort(ordenCuenta);
-  let h = '<div class="sheet-h"><b id="sheet-title">' + (nuevo ? (AE.madre ? 'Nueva subcuenta' : 'Nueva cuenta') : AE.madre ? 'Editar subcuenta' : 'Editar cuenta') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form aedit">' +
-    '<div class="field"><label class="label" for="ae-name">Nombre</label><input class="inp" id="ae-name" value="' + esc(AE.name) + '" placeholder="' + (AE.madre ? 'Ej. Ahorro, Gastos del mes, Moto' : 'Ej. Nequi, Bancolombia, Efectivo') + '" autocomplete="off"></div>';
+  let h = '<div class="sheet-h"><b id="sheet-title">' + (nuevo ? (AE.tarjeta ? 'Nueva tarjeta de crédito' : AE.madre ? 'Nueva subcuenta' : 'Nueva cuenta') : AE.madre ? 'Editar subcuenta' : 'Editar cuenta') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form aedit">' +
+    '<div class="field"><label class="label" for="ae-name">Nombre</label><input class="inp" id="ae-name" value="' + esc(AE.name) + '" placeholder="' + (AE.tarjeta ? 'Ej. Tarjeta Lulo' : AE.madre ? 'Ej. Ahorro, Gastos del mes, Moto' : 'Ej. Nequi, Bancolombia, Efectivo') + '" autocomplete="off"></div>';
   if (AE.tarjeta) h += '<div class="field"><span class="label">¿Desde qué cuenta la pagas?</span>' + (opts.length ? '<div class="cgrid">' + opts.map(x => '<button type="button" class="ctile sm" data-aepk="' + esc(x.id) + '" aria-pressed="' + (AE.pocket === x.id) + '"><span class="nm">' + esc(accShort(x.id)) + '</span></button>').join('') + '</div>' : '<p class="note" style="padding:0">Primero crea la cuenta desde la que pagas la tarjeta.</p>') + '</div>' +
     '<div class="two">' + dia('cut', 'Día de corte') + dia('due', 'Día de pago') + '</div>' +
     '<p class="note" style="padding:0;margin:0">Lo que compres con la tarjeta queda como deuda en ella, y la app te recuerda pasar la plata a la cuenta desde la que la pagas.</p>';
-  else { h += misSubs.length ? '' : '<div class="field"><span class="label">¿Va dentro de otra cuenta?</span><div class="chips"><button type="button" class="chip" data-aemadre="" aria-pressed="' + !AE.madre + '">No, es una cuenta</button>' +
+  else { const tp = AE.tipo || ctaTipo(grupoAuto(AE.name));
+    h += '<div class="field"><span class="label">¿Para qué es?</span><div class="chips">' + CTA_TIPOS.map(([k, t]) => '<button type="button" class="chip" data-aeuso="' + k + '" aria-pressed="' + (tp === k) + '">' + t + '</button>').join('') + '</div><span class="tile-s" id="ae-usot">' + CTA_TIPOS.find(x => x[0] === tp)[3] + '</span></div>';
+    h += misSubs.length ? '' : '<div class="field"><span class="label">¿Va dentro de otra cuenta?</span><div class="chips"><button type="button" class="chip" data-aemadre="" aria-pressed="' + !AE.madre + '">No, es una cuenta</button>' +
       madres.map(x => '<button type="button" class="chip" data-aemadre="' + esc(x.id) + '" aria-pressed="' + (AE.madre === x.id) + '">Dentro de ' + esc(x.name) + '</button>').join('') + '</div>' +
       '<span class="tile-s">Una subcuenta es un bolsillo de la cuenta: por ejemplo, la parte de ahorro y la parte de gastos de tu banco.</span></div>';
     h += '<button type="button" class="pill" style="align-self:flex-start" data-aeapart aria-pressed="' + !AE.apart + '">' + (AE.apart ? '○ Apartada: no cuenta en tu disponible' : '● Cuenta en tu disponible') + '</button>' +
@@ -67,7 +76,8 @@ function accEditDraw(){
       h += '<div class="field"><span class="label">Subcuentas</span>' + (misSubs.length ? '<div>' + misSubs.map((x, k) => '<div class="set deuda"' + (k ? '' : ' style="border-top:0"') + '><button class="t" data-accedit="' + esc(x.id) + '"><b>' + esc(x.name) + '</b><span>' + (x.apart ? 'Apartada · ' : '') + money(b[x.id] || 0) + '</span></button>' + ordenBtns('data-accmove', x.id, x.name, k, misSubs.length) + '</div>').join('') + '</div>' : '<p class="note" style="padding:0;margin:0">Divide esta cuenta en bolsillos, como ahorro y gastos. El total de la cuenta es la suma de todos.</p>') +
         '<button class="btn block ghost" type="button" data-accedit="" data-madre="' + esc(AE.id) + '">+ Nueva subcuenta</button></div>'; } }
   if (nuevo) h += '<div class="field"><label class="label" for="ae-bal">' + (AE.tarjeta ? 'Lo que debes hoy en la tarjeta' : 'Saldo actual') + '</label><input class="inp num" id="ae-bal" inputmode="numeric" value="' + esc(AE.bal || '') + '" placeholder="0"></div>';
-  h += '<div class="err" id="ae-err"></div><button class="btn accent block" type="button" data-aego>' + (nuevo ? 'Crear cuenta' : 'Guardar cambios') + '</button>';
+  h += '<div class="err" id="ae-err"></div><button class="btn accent block" type="button" data-aego>' + (nuevo ? AE.tarjeta ? 'Crear tarjeta' : 'Crear cuenta' : 'Guardar cambios') + '</button>';
+  if (nuevo && !AE.madre) h += '<button class="btn ghost block" type="button" data-aetipo="' + (AE.tarjeta ? 0 : 1) + '">' + (AE.tarjeta ? 'No, es una cuenta' : 'Es una tarjeta de crédito') + '</button>';
   if (!nuevo) { const uso = cuentaEnUso(AE.id) || (misSubs.length ? plural(misSubs.length, 'subcuenta', 'subcuentas') : ''), l = hermanas(AE.id), i = l.findIndex(x => x.id === AE.id);
     if (l.length > 1 && i >= 0) h += '<div class="field"><span class="label">Lugar en la lista: ' + (i + 1) + ' de ' + l.length + '</span><div class="two">' +
       '<button class="btn ghost" type="button" data-accmove="' + esc(AE.id) + '" data-dir="-1"' + (i ? '' : ' disabled') + '>' + ICO_SUBIR + ' Subir</button><button class="btn ghost" type="button" data-accmove="' + esc(AE.id) + '" data-dir="1"' + (i < l.length - 1 ? '' : ' disabled') + '>' + ICO_BAJAR + ' Bajar</button></div></div>';
@@ -97,8 +107,9 @@ function accEditGuardar(){
     if (AE.cut && !dia(AE.cut)) return err('El día de corte va de 1 a 31.'); if (AE.due && !dia(AE.due)) return err('El día de pago va de 1 a 31.'); }
   let a = AE.id ? accById(AE.id) : null;
   if (!a) { a = { id:uid(), name:'', group:'', order:S.accounts.length + 1, hidden:false }; S.accounts.push(a); }
-  /* el grupo interno solo se recalcula al crear o al cambiar el tipo: así no se pierde lo que ya traía */
-  if (!AE.id || isCard(a) !== AE.tarjeta || !a.group) a.group = grupoAuto(AE.name, AE.tarjeta);
+  /* el grupo solo cambia al crear o si eligió otro tipo: así no se pierde el nombre de grupo que ya traía */
+  const tipo = AE.tipo || ctaTipo(grupoAuto(AE.name));
+  if (AE.tarjeta) { if (!isCard(a)) a.group = 'Tarjetas'; } else if (!AE.id || isCard(a) || !a.group || ctaTipo(a.group) !== tipo) a.group = CTA_TIPOS.find(x => x[0] === tipo)[2];
   a.name = AE.name;
   if (AE.tarjeta) { a.card = { ...(a.card || {}), pocket:AE.pocket, cut:dia(AE.cut), due:dia(AE.due) }; delete a.apart; }
   else { delete a.card; if (AE.apart) a.apart = true; else delete a.apart; }
@@ -109,15 +120,17 @@ function accEditGuardar(){
   if (a.parentAcc) cuentasOrden().forEach((x, k) => { x.order = k + 1; });
   const nuevo = !AE.id, madre = AE.madre; sortTx(S); save(); AE = null;
   if (nuevo && madre) { accEditSheet(madre); render(); return toast('Subcuenta creada'); }
-  closeSheet(); render(); toast(nuevo ? 'Cuenta creada' : 'Cuenta actualizada');
+  closeSheet(); render(); toast(nuevo ? isCard(a) ? 'Tarjeta creada' : 'Cuenta creada' : isCard(a) ? 'Tarjeta actualizada' : 'Cuenta actualizada');
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.accedit !== undefined) { e.stopPropagation(); if (AE && el.closest('.aedit')) aeLeer(); return accEditSheet(d.accedit || null, d.madre); }
+  if (d.newtc !== undefined) { e.stopPropagation(); accEditSheet(null); AE.tarjeta = true; return accEditDraw(); }
   if (d.accmove) { e.stopPropagation(); if (AE) aeLeer(); moverCuenta(d.accmove, +d.dir); if (AE && !$('#sheet').hidden) accEditDraw(); return; }
   if (!AE || !el.closest('.aedit')) return;
   e.stopPropagation(); aeLeer();
   if (d.aetipo) { AE.tarjeta = d.aetipo === '1'; return accEditDraw(); }
+  if (d.aeuso) { AE.tipo = d.aeuso; const y = $('#sheet').scrollTop; accEditDraw(); $('#sheet').scrollTop = y; return; }
   if (d.aepk) { AE.pocket = d.aepk; return accEditDraw(); }
   if (d.aemadre !== undefined) { AE.madre = d.aemadre || null; return accEditDraw(); }
   if (d.aeapart !== undefined) { AE.apart = !AE.apart; return accEditDraw(); }
@@ -130,7 +143,9 @@ document.addEventListener('click', e => {
     S.accounts = S.accounts.filter(x => x.id !== AE.id); if (S.lastAccount === AE.id) delete S.lastAccount;
     save(); AE = null; closeSheet(); render(); return toast(to ? 'Cuenta eliminada: ' + plural(n, 'movimiento pasó', 'movimientos pasaron') + ' a ' + accShort(to.id) : 'Cuenta eliminada', to ? 3500 : 2000); }
 }, true);
-document.addEventListener('input', e => { if (e.target.id === 'ae-bal') pesosCampo(e.target); });
+document.addEventListener('input', e => { if (e.target.id === 'ae-bal') pesosCampo(e.target);
+  /* mientras no elija, el tipo se propone según el nombre */
+  if (e.target.id === 'ae-name' && AE && !AE.id && !AE.tipo && !AE.tarjeta) { const k = ctaTipo(grupoAuto(e.target.value)); document.querySelectorAll('[data-aeuso]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aeuso === k)); const n = $('#ae-usot'); if (n) n.textContent = CTA_TIPOS.find(x => x[0] === k)[3]; } });
 document.addEventListener('change', e => { if (e.target.id !== 'ae-mover' || !AE) return; aeLeer(); AE.mover = e.target.value; AE.del = false; const y = $('#sheet').scrollTop; accEditDraw(); $('#sheet').scrollTop = y; });
 
 /* ----- orden: subir o bajar una cuenta entre sus hermanas (las principales entre sí, las subcuentas dentro de su cuenta) ----- */
@@ -145,11 +160,14 @@ function moverCuenta(id, dir){
 /* ----- Ajustes › Cuentas ----- */
 function cuentasAdminCard(){
   const b = balances(), vis = cuentasOrden().filter(a => !madreDe(a) && !isCard(a)), ocultas = S.accounts.filter(a => a.hidden && !esDeuda(a) && !isCard(a));
-  const fila = (a, k, n, sub) => '<div class="set deuda' + (sub ? ' subacc' : '') + '"' + (k || sub ? '' : ' style="border-top:0"') + '><button class="t" data-accedit="' + esc(a.id) + '"><b>' + esc(accShort(a.id)) + '</b><span>' + (isCard(a) ? 'Tarjeta · se paga desde ' + esc(accShort(a.card.pocket)) : a.apart ? 'Apartada' : 'En tu disponible') + ' · ' + money(b[a.id] || 0) + '</span></button>' +
+  const fila = (a, k, n, sub) => '<div class="set deuda' + (sub ? ' subacc' : '') + '"' + (k || sub ? '' : ' style="border-top:0"') + '><button class="t" data-accedit="' + esc(a.id) + '"><b>' + esc(accShort(a.id)) + '</b><span>' + (isCard(a) ? 'Tarjeta · se paga desde ' + esc(accShort(a.card.pocket)) : CTA_TIPOS.find(x => x[0] === ctaTipo(a.group))[1] + (a.apart ? ' · Apartada' : '')) + ' · ' + money(b[a.id] || 0) + '</span></button>' +
     ordenBtns('data-accmove', a.id, a.name, k, n) + '</div>';
   let h = '<section class="card"><div class="card-h"><h2>Tus cuentas</h2><button class="pill" data-accedit>Nueva cuenta</button></div>' +
     '<p class="insight">Toca una cuenta para cambiarle el nombre o el tipo. Con las flechas cambias el orden en que aparecen.</p>' +
     '<div>' + vis.map((a, k) => fila(a, k, vis.length) + subsDe(a.id).map((x, i, l) => fila(x, i, l.length, true)).join('')).join('') + '</div>';
   if (ocultas.length) h += '<div class="pgroup">Ocultas<span class="num">' + ocultas.length + '</span></div><div>' + ocultas.map((a, k) => fila(a, k, 1)).join('') + '</div>';
-  return h + '<p class="note" style="padding:0">Las tarjetas de crédito y las deudas tienen su propio apartado en Cuentas.</p></section>';
+  const tcs = S.accounts.filter(isCard);
+  return h + '<p class="note" style="padding:0">Las deudas tienen su propio apartado en Cuentas.</p></section>' +
+    '<section class="card"><div class="card-h"><h2>Tarjetas de crédito</h2><button class="pill" data-newtc>Nueva tarjeta</button></div>' +
+    (tcs.length ? '<div>' + tcs.map((a, i) => '<div class="set deuda"' + (i ? '' : ' style="border-top:0"') + '><button class="t" data-accedit="' + esc(a.id) + '"><b>' + esc(accShort(a.id)) + '</b><span>' + (a.hidden ? 'Oculta · ' : '') + 'Se paga desde ' + esc(accShort(a.card.pocket)) + (a.card.cut ? ' · corte el ' + a.card.cut : '') + (a.card.due ? ' · pago el ' + a.card.due : '') + '</span></button></div>').join('') + '</div>' : '<p class="insight">No tienes tarjetas. Si creas una, sus compras quedan como deuda hasta que la pagues.</p>') + '</section>';
 }

@@ -94,7 +94,7 @@ function diaPagoPasos(){
   /* 3. cuadrar bolsillos y efectivo, con la tarjeta ya pagada y antes de repartir */
   const ids = [pl.from, ...S.accounts.filter(a => !a.hidden && !a.apart && esEfectivo(a.id) && (B[a.id] || 0) !== 0).map(a => a.id)];
   const sinCq = ids.filter(id => !cuadradaDesde(id, p)), llenas = S.accounts.filter(a => !a.hidden && esPaso(a) && (B[a.id] || 0) !== 0);
-  const t3 = [{ ok:!sinCq.length, txt:sinCq.length ? 'Sube la captura de tus bolsillos en Lulo y cuenta el efectivo.' : ids.map(accShort).join(', ') + ' coinciden con el banco.',
+  const t3 = [{ ok:!sinCq.length, txt:sinCq.length ? (aiOn() ? 'Sube la captura de tus bolsillos en Lulo y cuenta el efectivo.' : 'Compara cada cuenta con el banco y cuenta el efectivo.') : ids.map(accShort).join(', ') + ' coinciden con el banco.',
     acc:sinCq.length ? (aiOn() ? btn('data-foto', 'Subir captura', true) : '') + sinCq.filter(id => !aiOn() || esEfectivo(id)).map(id => btn('data-dpcq="' + esc(id) + '"', accShort(id) + ' ' + money(B[id] || 0))).join('') : '' }];
   for (const a of llenas) t3.push({ ok:false, txt:accShort(a.id) + ' tiene ' + money(B[a.id]) + ': es cuenta de paso y debe quedar vacía.', acc:btn('data-dpcq="' + esc(a.id) + '"', 'Cuadrar ' + accShort(a.id)) });
   paso('Cuadrar', t3);

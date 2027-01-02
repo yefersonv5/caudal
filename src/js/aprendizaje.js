@@ -1,6 +1,6 @@
 /* Aprendizaje del asistente: conoce tus hábitos sin que tengas que escribirlos.
    1. Hábitos calculados: Caudal los saca de tus movimientos cada vez que la IA trabaja. No gastan créditos.
-   2. Aprendido: lo que la IA detecta al conversar contigo o al hacer el cierre del periodo. Viaja dentro de
+   2. Aprendido: lo que la IA detecta al conversar contigo. Viaja dentro de
       respuestas que ya se iban a pedir (no hay llamadas extra), se guarda en ia_notas (kind 'aprendido')
       y se comparte entre dispositivos. En Ajustes se ve la lista y se puede borrar lo que no sea cierto. */
 const APR_MAX = 15;
@@ -79,26 +79,12 @@ function habitosBlock(){
     (h.length ? '\n## Hábitos que Caudal observa en sus datos (calculado, confiable)\n' + h.map(x => '- ' + x).join('\n') + '\n' : '');
 }
 
-/* ----- aprendizaje inicial: una sola vez, la IA lee sus datos y deja anotados sus hábitos.
-   Después solo suma lo nuevo dentro del chat y del cierre, sin llamadas extra. ----- */
-let APR_INI = false;
-async function aprInicial(hayFila){
-  if (APR_INI || hayFila || APR.length || S.demo || !aiOn() || S.transactions.length < 60 || lsGet('aprIni')) return;
-  APR_INI = true; lsSet('aprIni', iso(new Date()));
-  const prompt = 'Eres el asistente financiero personal de ' + userName() + ', en Bogotá. Vas a conocerlo por primera vez a partir de sus datos.\n' +
-    'Encuentra entre 5 y 8 hábitos o patrones DURADEROS de cómo maneja su plata que no estén ya escritos abajo: cuándo y en qué gasta, qué repite, cómo usa sus cuentas, qué tan disciplinado es con el plan, cómo ahorra. ' +
-    'Cada uno en una frase corta en tercera persona, con cifras cuando ayuden. Nada de consejos: solo cómo es. Español de Colombia, sin la raya larga.\n' +
-    perfilBlock() + '\n' + askContext() + '\n\nResponde SOLO con JSON: {"aprendizajes":[""]}';
-  try { const r = await iaCall(prompt, true, null, 'ask'); aprAdd(r.aprendizajes, 'inicial'); render(); } catch (_) { lsSet('aprIni', ''); }
-  APR_INI = false;
-}
-
 /* ----- en Ajustes: lo que sabe, para revisarlo y borrar lo que no sea cierto ----- */
 function aprAjustes(){
   const h = configLista().concat(habitosLista());
   return '<div class="field"><span class="label">Lo que ha aprendido de ti</span>' +
     (APR.length ? APR.map((x, i) => '<div class="set"><div class="t"><b style="font-weight:400">' + esc(x.t) + '</b><span>' + ({ cierre:'Del cierre', inicial:'De tus datos', chat:'De una conversación' }[x.f] || 'Aprendido') + ' · ' + fmtShort(parseISO(x.d)) + '</span></div><button class="pill" data-aprdel="' + i + '" aria-label="Olvidar">✕</button></div>').join('')
-      : '<p class="note" style="padding:0">' + (APR_INI ? 'Conociéndote: leyendo tus movimientos…' : 'Aún nada. Aprende de tus datos, cuando conversas con el asistente y en cada cierre del periodo.') + '</p>') +
+      : '<p class="note" style="padding:0">Aún nada. Aprende cuando conversas con el asistente.</p>') +
     (h.length ? '<details class="howto"><summary>Lo que sabe de tu configuración y tus datos (' + h.length + ')</summary><div>' + h.map(x => '<p style="margin:0 0 6px">' + esc(x) + '</p>').join('') + '</div></details>' : '') + '</div>';
 }
 document.addEventListener('click', e => {

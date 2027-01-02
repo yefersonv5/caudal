@@ -1,9 +1,10 @@
 /* Vista Asistente (chat con tus gastos y herramientas de la IA) */
 /* ----- vista Asistente: todo lo de la IA en un lugar (resumen del día, revisión y cierre, guardados) y el chat ----- */
+const chatSin = () => cloudAI() ? 'La conversación usa la IA, que está apagada. Enciéndela en Ajustes › Asistente con IA.' : 'La conversación funciona cuando inicias sesión con tu cuenta. Tus datos de ejemplo no se le envían.';
 function vAsistente(){
   const head = '<div class="hello"><h1>Tu <em>asistente</em></h1><p>Lo que pide tu atención hoy y una conversación sobre tu plata</p></div>';
-  /* Para hoy no usa IA: se ve siempre. La conversación y el cierre sí la necesitan */
-  if (!aiOn() || S.demo) return head + paraHoyCard() + '<section class="card"><p class="insight">La conversación funciona cuando inicias sesión con tu cuenta. Tus datos de ejemplo no se le envían.</p></section>';
+  /* Para hoy no usa IA: se ve siempre. El cierre tampoco. La conversación sí la necesita */
+  if (!aiOn() || S.demo) return head + paraHoyCard() + aiCard() + '<section class="card"><p class="insight">' + chatSin() + '</p></section>';
   /* con conversación abierta, Para hoy se pliega en una línea para que el chat no quede apretado */
   return head + paraHoyCard(ASK.msgs.length > 0) + chatCard() + aiCard();
 }
@@ -129,7 +130,7 @@ async function askRegistrar(q){
   let items = localParse(q);
   if (items.some(i => i.type !== 'transferencia' && !i.categoryId)) { try { const r = await aiParse(q, []); if (r.length) items = r; } catch (_) {} }
   items = items.filter(i => i.amount && (i.type === 'transferencia' ? i.toAccountId && i.toAccountId !== i.accountId : i.categoryId));
-  if (!items.length) return { role:'assistant', content:'No pude armar ese registro solo. Ábrelo en Registrar con IA para revisarlo.', ts:Date.now() };
+  if (!items.length) return { role:'assistant', content:'No pude armar ese registro solo. Ábrelo en Anota un gasto para revisarlo.', ts:Date.now() };
   const hechos = guardarItems(items); save();
   const aviso = hechos.map(budgetMsg).filter(Boolean).join(' · ');
   return { role:'reg', ids:hechos.map(t => t.id), aviso, ts:Date.now() };

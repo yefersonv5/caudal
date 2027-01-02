@@ -2,7 +2,7 @@
    (emoji, nombre, dónde va, gasto o ingreso si aún no se usa, subcategorías con su orden, ocultar, eliminar cuando
    no se usan y pasar todo a otra categoría para unirlas),
    con su lugar en el plan: presupuesto opcional al crearla y "Agregar al plan" al editarla.
-   Si se crea sin emoji, la IA le pone uno en segundo plano. */
+   Si se crea sin emoji, se le pone uno según su nombre. Abajo, cuáles usa Caudal por dentro. */
 
 /* movimientos por categoría, contando solo la propia (sin subcategorías) */
 function catUso(){
@@ -13,12 +13,24 @@ function catUso(){
 const catSubs = id => S.categories.filter(c => c.parentId === id);
 const plural = (n, uno, varios) => nf.format(n) + ' ' + (n === 1 ? uno : varios);
 
-/* categorías que Caudal reconoce por su nombre: si se renombran, deben conservar la palabra clave */
-const CAT_CLAVE = [
-  { es:c => c === salaryCat(), ok:n => /salari|sueldo|n[oó]mina/i.test(n), msg:'Caudal arranca el periodo con esta categoría. Si la renombras, conserva Salario, Sueldo o Nómina en el nombre.' },
-  { es:c => c === servicios(), ok:n => norm(n) === 'servicios', msg:'Los recibos se apoyan en esta categoría por su nombre, así que se llama Servicios.' },
+/* categorías que Caudal usa por dentro: cuál es cada una se elige en esta misma sección (catUsada, en periodos.js) */
+const CAT_USOS = [
+  ['sueldo', 'Sueldo', 'ingreso', () => salaryCat(), 'Con ella empieza cada periodo.'],
+  ['rinde', 'Intereses', 'ingreso', () => intCat(), 'Aquí se anotan los rendimientos del banco.'],
+  ['gmf', '4x1000', 'gasto', () => catUsada('gmf', () => null) || S.categories.find(c => c.type === 'gasto' && !c.parentId && !c.hidden && /^otros/i.test(c.name)) || null, 'Aquí se anota lo que cobran por sacar plata. Vale para los cobros nuevos.'],
+  ['servicios', 'Servicios', 'gasto', () => servicios(), 'De ella salen las categorías de tus recibos.'],
 ];
-const catClave = c => CAT_CLAVE.find(k => k.es(c)) || null;
+const catClave = c => c && CAT_USOS.find(u => u[0] !== 'gmf' && u[3]() === c) || null;
+/* deja fija una categoría en su papel, para que cambiarle el nombre no la suelte */
+const catFijar = (k, id) => { const a = JSON.parse(JSON.stringify(avConf())); a.usa = { ...(a.usa || {}), [k]:id }; S.settings.avisos = a; };
+function catUsosCard(){
+  return '<section class="card"><div class="card-h"><h2>Las que usa Caudal</h2></div><p class="insight">Dile a Caudal cuál es cada una. Puedes llamarlas como quieras.</p><div>' + CAT_USOS.map(([k, t, tipo, es, det], i) => { const a = es();
+    const l = S.categories.filter(c => c.type === tipo && ((!c.parentId && !c.hidden) || c === a));
+    return '<div class="set"' + (i ? '' : ' style="border-top:0"') + '><div class="t"><b>' + t + '</b><span>' + det + '</span></div><select data-catusa="' + k + '" aria-label="Categoría de ' + t + '">' + (a ? '' : '<option value="">Elige</option>') +
+      l.map(c => '<option value="' + esc(c.id) + '"' + (c === a ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></div>'; }).join('') + '</div></section>';
+}
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.catusa; if (!k || !cat(e.target.value)) return;
+  catFijar(k, e.target.value); save(); render(); toast('Listo: ' + cat(e.target.value).name); });
 
 /* tarjeta de Ajustes: pestañas Gastos / Ingresos y una fila por categoría principal */
 function catsAdminCard(){
@@ -35,7 +47,7 @@ function catsAdminCard(){
     '<div class="seg sm cattabs" role="group" aria-label="Tipo de categoría">' + tab('gasto', 'Gastos') + tab('ingreso', 'Ingresos') + '</div>' +
     (activas.length ? '<div>' + activas.map((c, k) => fila(c, k, activas.length)).join('') + '</div>' : '<p class="insight">Aún no tienes categorías de ' + (tipo === 'gasto' ? 'gasto' : 'ingreso') + '.</p>') +
     (ocultas.length ? '<details class="fold"><summary>Ocultas<span>' + ocultas.length + '</span></summary><div>' + ocultas.map(c => fila(c, 0, 1)).join('') + '</div></details>' : '') +
-    '<p class="note">Toca una categoría para cambiarle el nombre, el emoji, moverla o unirla con otra. Con las flechas cambias el orden en que salen al registrar. Los cambios se ven en todos tus movimientos.</p></section>';
+    '<p class="note">Toca una categoría para cambiarle el nombre, el emoji, moverla o unirla con otra. Con las flechas cambias el orden en que salen al registrar. Los cambios se ven en todos tus movimientos.</p></section>' + catUsosCard();
 }
 
 /* botones de orden (subir y bajar) para cualquier lista: attr es el data-* que atiende el clic, k la posición y n
@@ -66,6 +78,7 @@ function catUnir(c, dest){
   for (const t of S.transactions) if (t.categoryId === c.id) t.categoryId = dest.id;
   for (const b of S.bills || []) if (b.categoryId === c.id) b.categoryId = dest.id;
   if (semCfg() && semCfg().cat === c.id) semCfg().cat = dest.id;
+  if ((avConf().usa || {}).gmf === c.id) catFijar('gmf', dest.id);
   for (const r of S.recurring || []) if (r.categoryId === c.id) r.categoryId = dest.id;
   for (const p of S.plans || []) for (const i of p.items || []) if ((i.cats || []).includes(c.id)) i.cats = [...new Set(i.cats.map(x => x === c.id ? dest.id : x))];
   if (S.budgets[c.id]) { if (!dest.parentId) S.budgets[dest.id] = (S.budgets[dest.id] || 0) + S.budgets[c.id]; delete S.budgets[c.id]; }
@@ -88,7 +101,7 @@ function catForm(c, par){
     '<form class="form" id="catf" data-id="' + esc(c ? c.id : '') + '" novalidate>' +
     '<div class="two"><div class="field"><label class="label" for="c-emoji">Emoji</label><input class="inp" id="c-emoji" maxlength="4" placeholder="Auto" value="' + esc(c ? c.emoji || '' : '') + '"></div>' +
     '<div class="field"><label class="label" for="c-name">Nombre</label><input class="inp" id="c-name" autocomplete="off" placeholder="Ej. Domicilios" value="' + esc(c ? c.name : '') + '"></div></div>' +
-    (clave ? '<p class="note">' + esc(clave.msg) + '</p>' : '');
+    (clave ? '<p class="note">Caudal la usa como ' + clave[1] + '. Puedes cambiarle el nombre; para usar otra, ve a Ajustes › Categorías.</p>' : '');
 
   if (subs.length) h += '<div class="field"><span class="label">Tipo</span><p class="insight">Categoría principal de ' + c.type + '. Como tiene subcategorías, se queda como principal.</p></div>';
   else h += '<div class="field"><label class="label" for="c-parent">Dentro de</label><select class="inp" id="c-parent">' + dentro + '</select></div>';
@@ -146,25 +159,14 @@ function catUsos(c){
   return out;
 }
 
-/* emoji automático: pend es { id: emoji de relleno }. La IA (Haiku, una sola llamada) elige uno por categoría,
-   evitando los que ya se usan; solo se reemplaza si nadie cambió el relleno mientras tanto. Sin IA queda el relleno. */
-async function catEmojiIA(pend){
-  const ids = Object.keys(pend).filter(id => cat(id)); if (!ids.length || !aiOn()) return;
-  const usados = [...new Set(S.categories.filter(c => !pend[c.id] && c.emoji && c.emoji !== '•').map(c => c.emoji))].join(' ');
-  const lista = ids.map(id => { const c = cat(id); return { id, nombre:c.name, tipo:c.type, dentro_de:c.parentId ? cat(c.parentId).name : null }; });
-  try {
-    const r = await iaCall('Caudal es una app de gastos personales en Colombia. Elige un solo emoji que represente cada categoría, pensando en cómo la ve una persona en su lista de gastos o ingresos. ' +
-      'Si puedes, no repitas estos que ya están en uso: ' + (usados || 'ninguno') + '.\nCategorías: ' + JSON.stringify(lista) + '\nResponde un objeto JSON con el id de cada categoría y su emoji, por ejemplo {"abc":"🏋️"}.', true, null, 'emoji');
-    let n = 0;
-    for (const id of ids) { const c = cat(id), m = String((r || {})[id] || '').match(EMOJI);
-      if (c && m && c.emoji === pend[id]) { c.emoji = m[0]; n++; } }
-    if (!n) return;
-    save(); render();
-    /* si la hoja abierta es de esa categoría o de su principal, y no la estás editando, se redibuja con el emoji nuevo */
-    const f = $('#catf'), abierta = f && cat(f.dataset.id);
-    if (abierta && ids.some(id => id === abierta.id || cat(id).parentId === abierta.id) && $('#c-name').value === abierta.name && [abierta.emoji, pend[abierta.id]].includes($('#c-emoji').value)) catForm(abierta);
-  } catch (_) {}
-}
+/* emoji de una categoría nueva según su nombre, sin IA. Si no reconoce la palabra, queda el relleno */
+const EMOJI_DE = [[/mercado|super|fruver|tienda/, '🛒'], [/restaurante|almuerzo|comida|cena|desayuno/, '🍽'], [/domicilio|hamburg|rapida/, '🍔'], [/cafe|tinto|onces/, '☕'], [/cerveza|trago|licor|bebida|rumba|bar\b/, '🍻'], [/snack|dulce|mecato/, '🥨'],
+  [/gasolina|tanque/, '⛽'], [/moto/, '🛵'], [/parqueadero/, '⛺'], [/taxi|uber|didi|carro|peaje/, '🚕'], [/bus|transmi|transporte|pasaje|sitp/, '🚌'], [/taller|repuesto|mantenimiento|herramienta|arreglo/, '🔧'], [/viaje|vuelo|hotel|paseo/, '✈️'],
+  [/luz|energia/, '💡'], [/agua|acueducto/, '🚿'], [/\bgas\b/, '🔥'], [/internet|wifi/, '🛜'], [/celular|telefono|plan movil/, '📱'], [/netflix|stream|tv\b|suscripcion/, '📺'], [/arriendo|casa|hogar|administracion/, '🏠'], [/aseo|limpieza/, '🧼'], [/servicio|recibo|impuesto|4x1000|banco|comision/, '🧾'],
+  [/gym|gimnasio|deporte/, '💪'], [/futbol|cancha/, '⚽'], [/medic|droga|farmacia|pastilla/, '💊'], [/salud|eps|hospital|cita/, '🏥'], [/odonto|diente/, '🦷'], [/peluquer|corte|barber/, '💇'], [/ropa|camisa|chaqueta/, '👕'], [/zapato|tenis/, '👟'],
+  [/curso|estudio|universidad|educacion|colegio|platzi/, '🎓'], [/libro/, '📚'], [/cine|pelicula|ocio|entreten/, '🍿'], [/juego|videojuego/, '🎮'], [/musica|concierto|spotify/, '🎵'], [/regalo|detalle/, '🎁'], [/cumple/, '🎂'], [/fiesta|evento/, '🎉'], [/navidad/, '🎄'], [/perr|mascota|veterin/, '🐶'], [/gato/, '🐱'], [/bebe|hij/, '👶'],
+  [/computador|tecnolog|software/, '💻'], [/ahorro|inversion|cadena/, '💰'], [/interes|rendimiento/, '📈'], [/sueldo|salario|nomina|trabajo|honorario/, '💼'], [/prima|extra|ingreso|venta/, '💵'], [/prestamo|deuda|donacion/, '🤝'], [/emergencia/, '🚨']];
+const emojiDe = (n, nada = '•') => { const k = norm(n), x = EMOJI_DE.find(([r]) => r.test(k)); return x ? x[1] : nada; };
 
 /* refresca la página y, si la hoja sigue abierta en una categoría, también la hoja */
 const catRefrescar = id => { save(); render(); if (id && cat(id)) catForm(cat(id)); else closeSheet(); };
@@ -209,16 +211,15 @@ document.addEventListener('submit', e => {
   const dup = S.categories.find(x => x !== c && x.type === tipo && (x.parentId || null) === parentId && norm(x.name) === norm(name));
   if (dup) { err.textContent = 'Ya tienes una categoría con ese nombre ahí.'; return; }
   if (!c) {
-    const nueva = { id:uid(), name, emoji: emoji || (parent ? parent.emoji : '•'), type:tipo, parentId, order:999, hidden:false };
-    S.categories.push(nueva); if (!emoji) catEmojiIA({ [nueva.id]:nueva.emoji });
+    const nueva = { id:uid(), name, emoji: emoji || emojiDe(name, parent ? parent.emoji : '•'), type:tipo, parentId, order:999, hidden:false };
+    S.categories.push(nueva);
     if (parent) { catRefrescar(parent.id); return toast('Subcategoría creada'); }
     const monto = tipo === 'gasto' && $('#c-amt') ? leerPesos($('#c-amt').value) : 0, pl = monto && planFor(period(0));
     if (pl) { const cls = ($('[data-ccls][aria-pressed="true"]') || {}).dataset.ccls || 'No esenciales';
       pl.items.push({ id:uid(), name, amount:monto, cls, cats:[nueva.id], acc:pl.from }); }
     save(); closeSheet(); render(); return toast(pl ? 'Categoría creada y agregada a tu plan' : 'Categoría creada');
   }
-  const clave = catClave(c); if (clave && !clave.ok(name)) { err.textContent = clave.msg; return; }
-  c.name = name; c.emoji = emoji || (parent ? parent.emoji : '•'); c.parentId = parentId;
-  if (!emoji) catEmojiIA({ [c.id]:c.emoji });
+  const clave = catClave(c); if (clave && name !== c.name) catFijar(clave[0], c.id);
+  c.name = name; c.emoji = emoji || emojiDe(name, parent ? parent.emoji : '•'); c.parentId = parentId;
   catRefrescar(c.parentId); toast('Cambios guardados');
 });

@@ -101,7 +101,7 @@ function tbCuentas(){
 /* la conversación a la izquierda, suelta en la página como en el celular; a la derecha lo de hoy, siempre a la vista */
 function tbAsistente(){
   const lado = '<aside class="tb-lado">' + paraHoyCard() + aiCard() + '</aside>', con = aiOn() && !S.demo;
-  return tbCab('Asistente') + '<div class="tb-as">' + (con ? chatCard() : '<section class="card"><div class="card-h"><h2>Conversa</h2></div><div class="empty">La conversación funciona cuando inicias sesión con tu cuenta. Tus datos de ejemplo no se le envían.</div></section>') + lado + '</div>';
+  return tbCab('Asistente') + '<div class="tb-as">' + (con ? chatCard() : '<section class="card"><div class="card-h"><h2>Conversa</h2></div><div class="empty">' + chatSin() + '</div></section>') + lado + '</div>';
 }
 /* solo se mueve la página, nunca una tarjeta por dentro (Yeferson lo pidió: en el portátil el panel táctil se quedaba en los
    recuadros). Cada tarjeta muestra las filas completas que le caben; "Ver más" abre toda su fila, y todas siguen parejas */
