@@ -6,7 +6,7 @@
 // de lo que él corrija. Si la IA falla o tarda, el texto se guarda igual y la app lo lee con sus reglas. Si el mismo texto llega dos veces seguidas, se guarda una sola vez.
 // IMPORTANTE: al crearla, desactiva "Verify JWT" / "Enforce JWT verification".
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { type Cuenta, cuentaDe, delComercio, destinoRetiro, elige, enTexto, type Lectura, type Mov, type Recuerdo, recuerdos } from "./memoria.ts";
+import { type Cuenta, cuentaDe, delComercio, destinoRetiro, elige, enTexto, type Lectura, type Mov, type Recuerdo, recuerdos, tipoReal } from "./memoria.ts";
 
 const adminKey = (): string => {
   const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -55,7 +55,8 @@ async function leer(admin: ReturnType<typeof createClient>, uid: string, texto: 
         "Si es un movimiento: un solo item con el monto del movimiento (nunca el saldo disponible ni el cupo), note = comercio o concepto corto, date = fecha del texto o hoy. Una compra con tarjeta de crédito va con accountId de la tarjeta de crédito si está en la lista.\n"
       : "Te llega lo que el usuario DICTÓ por voz. Conviértelo en movimientos. Ojo: el dictado no trae comas; un solo gasto con varias palabras es UN movimiento. Solo separa cuando claramente nombra varios gastos con su propio valor. Un número que no es un valor de dinero (cantidades, horas, días) no crea un movimiento.\n" +
         "Valores: \"25 mil\" = 25000; un número pequeño sin unidad en un contexto de miles se lee en miles. pending=true si el usuario no está seguro del valor (\"como\", \"más o menos\", \"aprox\").\n") +
-    "type: gasto, ingreso o transferencia (entre cuentas de la lista; un retiro en cajero es una transferencia hacia el efectivo).\n" +
+    "type: gasto, ingreso o transferencia. transferencia es SOLO entre dos cuentas suyas de la lista (un retiro en cajero va hacia el efectivo). Si le envía, pasa o transfiere plata a una persona o a un negocio (Bre-B, Nequi, llave, cuenta de otro), es un gasto aunque el texto diga transferencia: casi siempre le paga un servicio o una compra. Si otra persona le envía plata, es un ingreso.\n" +
+    "En un pago a una persona, la categoría es la de para qué fue, si el texto lo dice (\"le pasé 30 mil a Juan para el agua\" va en agua, con note \"Agua, Juan\"); si no, la que usó antes con esa persona; si no hay ninguna pista, categoryId null para que él la elija.\n" +
     "categoryId: SOLO un id de la lista, el más específico. Guíate primero por lo que hizo antes con ese comercio y un valor parecido: un mismo comercio puede ir a categorías distintas según el valor. Hay subcategorías con el mismo nombre en grupos distintos: mira la ruta completa. Si es el pago de uno de sus recibos, usa la categoría de ese recibo.\n" +
     "accountId: id de la lista solo si el texto lo dice (por ejemplo, compra con tarjeta de crédito); si no, null.\n" +
     "comercio: el comercio o la persona exactamente como aparece en el texto, sin el valor. En un dictado, null.\n" +
@@ -78,6 +79,8 @@ async function leer(admin: ReturnType<typeof createClient>, uid: string, texto: 
     const j = JSON.parse(m[0]);
     const items = (j.items ?? []).map((x: Item) => ({ ...x, amount: Math.round(Math.abs(Number(x.amount) || 0)) })).filter((x: Item) => x.amount > 0);
     for (const x of items as Item[]) { // la costumbre clara manda sobre lo que suponga la IA
+      const tipo = tipoReal(x, texto, kind, cuentas);
+      if (tipo !== x.type) { if (tipo === "ingreso") x.accountId = x.toAccountId ?? null; x.type = tipo; x.toAccountId = null; }
       const rs = delComercio(M, x.comercio || x.note || "").filter((r) => r.type === x.type);
       if (x.type === "gasto") { const c = elige(rs, "cat", x.amount, dia); if (c.seguro && byId.has(c.v!)) x.categoryId = c.v; }
       if (x.type !== "transferencia" || !x.accountId) x.accountId = cuentaDe({ type: x.type, ia: x.accountId, texto, kind }, rs, x.amount, dia, cuentas, delPlan, deSiri);
