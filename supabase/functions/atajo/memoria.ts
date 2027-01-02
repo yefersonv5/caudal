@@ -67,3 +67,13 @@ export function cuentaDe(x: { type: string; ia: string | null; texto: string; ki
   if (x.type === "ingreso") return ia?.id ?? h.v ?? delPlan;
   return (x.kind === "texto" ? deSiri : delPlan) ?? ia?.id ?? null;
 }
+
+/** transferencia es solo entre cuentas suyas. Lo que le pasa a otra persona es un gasto y lo que recibe de otra, un ingreso
+    (2 ene 2027, pedido de Yeferson: le pasa plata a alguien para pagar un servicio y salía como transferencia) */
+export function tipoReal(x: { type: string; accountId: string | null; toAccountId?: string | null }, texto: string, kind: string, cuentas: Cuenta[]): string {
+  if (x.type !== "transferencia") return x.type;
+  const n = " " + norm(texto) + " "; if (/ (retiro|retiraste|cajero) /.test(n)) return x.type;
+  const a = cuentas.find((c) => c.id === x.toAccountId && !c.hidden && !c.debt);
+  if (a && a.id !== x.accountId && (kind === "texto" || n.includes(" " + corto(a.name) + " ") || (!!a.card?.pocket && / tarjeta /.test(n)))) return x.type;
+  return / (recibiste|recibida|recibido|recibi|te (envio|transfirio|paso|pago|consigno)|me (envio|transfirio|paso|pago|consigno)) /.test(n) ? "ingreso" : "gasto";
+}

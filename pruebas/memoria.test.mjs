@@ -1,6 +1,6 @@
 // Memoria del lector (supabase/functions/atajo/memoria.ts), con datos inventados. Correr: node --experimental-strip-types pruebas/memoria.test.mjs
 import assert from 'node:assert/strict';
-import { clave, cuentaDe, delComercio, destinoRetiro, elige, recuerdos } from '../supabase/functions/atajo/memoria.ts';
+import { clave, cuentaDe, delComercio, destinoRetiro, elige, recuerdos, tipoReal } from '../supabase/functions/atajo/memoria.ts';
 const mov = (id, date, amount, note, category_id, x = {}) => ({ id, date, type:'gasto', amount, note, category_id, account_id:'mes', to_account_id:null, fund:null, src:'banco', grp:null, ...x });
 const cuentas = [{ id:'mes', name:'(Mes) Banco', grp:'Banco', hidden:false, card:null, debt:null }, { id:'casa', name:'(Casa) Banco', grp:'Banco', hidden:false, card:null, debt:null }, { id:'tc', name:'Tarjeta', grp:'Banco', hidden:false, card:{ pocket:'mes' }, debt:null }, { id:'ef', name:'Billetera', grp:'Efectivo', hidden:false, card:null, debt:null }];
 const hoy = '2026-06-30';
@@ -23,4 +23,8 @@ ok('sin decir la cuenta: la del plan; dictado: la que usa al dictar', () => { as
 ok('si el texto nombra el bolsillo, manda', () => assert.equal(c('casa', 'pagaste desde tu bolsillo Casa'), 'casa'));
 ok('la costumbre clara gana a la del plan', () => { const rs = recuerdos([mov('1', '2026-06-01', 10000, 'Plomeria Rio', 'x', { account_id:'casa' }), mov('2', '2026-06-08', 10000, 'Plomeria Rio', 'x', { account_id:'casa' })], []); assert.equal(c(null, 'pagaste', rs), 'casa'); });
 ok('un retiro va al efectivo', () => assert.equal(destinoRetiro([], cuentas), 'ef'));
+const t = (texto, to = null, kind = 'sms', from = 'mes') => tipoReal({ type:'transferencia', accountId:from, toAccountId:to }, texto, kind, cuentas);
+ok('plata a una persona: gasto', () => { assert.equal(t('Enviaste $50.000 a ANA LUNA con Bre-B'), 'gasto'); assert.equal(t('Transferencia exitosa a ANA LUNA por $50.000', 'ef'), 'gasto'); assert.equal(t('le transferi 30 mil a Ana para el agua', null, 'texto'), 'gasto'); });
+ok('plata de una persona: ingreso', () => { assert.equal(t('Recibiste $23.000 de ANA LUNA'), 'ingreso'); assert.equal(t('Ana me paso 20 mil', null, 'texto'), 'ingreso'); });
+ok('entre cuentas propias, retiro y pago de la tarjeta: transferencia', () => { assert.equal(t('pasa 20 mil a casa', 'casa', 'texto'), 'transferencia'); assert.equal(t('Retiro en cajero por $300.000', 'ef'), 'transferencia'); assert.equal(t('Pago de tu tarjeta de credito por $90.000', 'tc'), 'transferencia'); assert.equal(t('Moviste $10.000 a tu bolsillo Casa', 'casa'), 'transferencia'); });
 console.log(n + ' pruebas bien');
