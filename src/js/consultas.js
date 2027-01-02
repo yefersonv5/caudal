@@ -1,5 +1,7 @@
 /* Consultas y utilidades de análisis: totales, saldos, presupuestos y ritmo de gasto. */
 const cat = id => S.categories.find(c => c.id === id);
+/* en los filtros: si una categoría va con un tipo de movimiento (sin categoría o sin tipo, siempre) */
+const catDeTipo = (id, tipo) => !id || !tipo || (cat(id) || {}).type === tipo;
 const accById = id => S.accounts.find(a => a.id === id);
 /* guarda un movimiento: reemplaza el que tenga el mismo id o lo agrega */
 function ponTx(x){ const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); }

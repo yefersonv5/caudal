@@ -56,17 +56,21 @@ function xCellSheet(key, i){
 
 /* ----- 2. explorador de movimientos ----- */
 function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:50 }; }
-function xExplorer(){
-  const f = ui.xf = ui.xf || xDefaults();
-  const cats = '<option value="">Todas las categorías</option>' + ['gasto','ingreso'].map(ty => S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(p0 =>
+/* solo las categorías del tipo que se está filtrando; las transferencias no llevan */
+function xCats(f){
+  if (f.type === 'transferencia') return '<option value="">No aplica</option>';
+  return '<option value="">Todas las categorías</option>' + ['gasto', 'ingreso'].filter(ty => !f.type || ty === f.type).map(ty => S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(p0 =>
     '<option value="' + esc(p0.id) + '"' + (f.cat === p0.id ? ' selected' : '') + '>' + esc(p0.emoji + ' ' + p0.name) + '</option>' +
     S.categories.filter(c => c.parentId === p0.id && !c.hidden).map(s => '<option value="' + esc(s.id) + '"' + (f.cat === s.id ? ' selected' : '') + '>' + esc('    ' + p0.name + ' › ' + s.name) + '</option>').join('')).join('')).join('');
+}
+function xExplorer(){
+  const f = ui.xf = ui.xf || xDefaults();
   return '<section class="card xwide"><div class="card-h"><h2>Explorador de movimientos</h2><div class="pills"><button class="pill" data-xreset>Limpiar filtros</button><button class="pill solid" data-xcsv>Descargar a Excel</button></div></div>' +
     '<div class="xfil">' +
     '<label>Desde<input type="date" class="inp" data-xf="from" value="' + esc(f.from) + '"></label>' +
     '<label>Hasta<input type="date" class="inp" data-xf="to" value="' + esc(f.to) + '"></label>' +
     '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
-    '<label>Categoría<select class="inp" data-xf="cat">' + cats + '</select></label>' +
+    '<label>Categoría<select class="inp" data-xf="cat"' + (f.type === 'transferencia' ? ' disabled' : '') + '>' + xCats(f) + '</select></label>' +
     '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas las cuentas</option>' + S.accounts.filter(a => !a.hidden).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
     '<label>Monto mínimo<input class="inp num" inputmode="numeric" data-xf="min" value="' + (f.min ? nf.format(f.min) : '') + '" placeholder="0"></label>' +
     '<label class="xq">Buscar en la nota<input class="inp" data-xf="q" value="' + esc(f.q) + '" placeholder="Ej. almuerzo, gasolina, regalo" autocomplete="off"></label>' +
@@ -207,6 +211,8 @@ document.addEventListener('click', e => {
 });
 function xRedraw(){ const el = $('#xtable'); if (el) el.innerHTML = xTable(); }
 let xT = null;
-const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 50; };
+const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 50;
+  /* al cambiar de tipo cambian las categorías, y la elegida se suelta si es de otro */
+  if (k === 'type') { if (!catDeTipo(ui.xf.cat, v)) ui.xf.cat = ''; const s = $('[data-xf="cat"]'); s.innerHTML = xCats(ui.xf); s.disabled = v === 'transferencia'; } };
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); clearTimeout(xT); xT = setTimeout(xRedraw, 220); });
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); xRedraw(); });
