@@ -300,7 +300,7 @@ body.lock>.fab{visibility:hidden;opacity:0}
 /* botones */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding-inline:22px;border-radius:999px;font-size:14px;font-weight:600;background:var(--main);color:var(--on-c)}
 .btn:active{filter:brightness(.9)}
-.btn:disabled{opacity:.45}
+.btn:disabled,select.inp:disabled{opacity:.45}
 .btn.sm{height:36px;padding-inline:16px;font-size:12.5px}
 .btn.block{width:100%}
 .btn.ghost{background:var(--surface-2);color:var(--ink)}

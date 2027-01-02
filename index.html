@@ -325,7 +325,7 @@ body.lock>.fab{visibility:hidden;opacity:0}
 /* botones */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding-inline:22px;border-radius:999px;font-size:14px;font-weight:600;background:var(--main);color:var(--on-c)}
 .btn:active{filter:brightness(.9)}
-.btn:disabled{opacity:.45}
+.btn:disabled,select.inp:disabled{opacity:.45}
 .btn.sm{height:36px;padding-inline:16px;font-size:12.5px}
 .btn.block{width:100%}
 .btn.ghost{background:var(--surface-2);color:var(--ink)}
@@ -1784,7 +1784,7 @@ body.con-recap{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20270102034545';
+const BUILD = '20270102040404';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -2155,6 +2155,8 @@ function periodosLista(){
 
 /* Consultas y utilidades de análisis: totales, saldos, presupuestos y ritmo de gasto. */
 const cat = id => S.categories.find(c => c.id === id);
+/* en los filtros: si una categoría va con un tipo de movimiento (sin categoría o sin tipo, siempre) */
+const catDeTipo = (id, tipo) => !id || !tipo || (cat(id) || {}).type === tipo;
 const accById = id => S.accounts.find(a => a.id === id);
 /* guarda un movimiento: reemplaza el que tenga el mismo id o lo agrega */
 function ponTx(x){ const j = S.transactions.findIndex(y => y.id === x.id); if (j >= 0) S.transactions[j] = x; else S.transactions.push(x); }
@@ -6352,17 +6354,21 @@ function xCellSheet(key, i){
 
 /* ----- 2. explorador de movimientos ----- */
 function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:50 }; }
-function xExplorer(){
-  const f = ui.xf = ui.xf || xDefaults();
-  const cats = '<option value="">Todas las categorías</option>' + ['gasto','ingreso'].map(ty => S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(p0 =>
+/* solo las categorías del tipo que se está filtrando; las transferencias no llevan */
+function xCats(f){
+  if (f.type === 'transferencia') return '<option value="">No aplica</option>';
+  return '<option value="">Todas las categorías</option>' + ['gasto', 'ingreso'].filter(ty => !f.type || ty === f.type).map(ty => S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(p0 =>
     '<option value="' + esc(p0.id) + '"' + (f.cat === p0.id ? ' selected' : '') + '>' + esc(p0.emoji + ' ' + p0.name) + '</option>' +
     S.categories.filter(c => c.parentId === p0.id && !c.hidden).map(s => '<option value="' + esc(s.id) + '"' + (f.cat === s.id ? ' selected' : '') + '>' + esc('    ' + p0.name + ' › ' + s.name) + '</option>').join('')).join('')).join('');
+}
+function xExplorer(){
+  const f = ui.xf = ui.xf || xDefaults();
   return '<section class="card xwide"><div class="card-h"><h2>Explorador de movimientos</h2><div class="pills"><button class="pill" data-xreset>Limpiar filtros</button><button class="pill solid" data-xcsv>Descargar a Excel</button></div></div>' +
     '<div class="xfil">' +
     '<label>Desde<input type="date" class="inp" data-xf="from" value="' + esc(f.from) + '"></label>' +
     '<label>Hasta<input type="date" class="inp" data-xf="to" value="' + esc(f.to) + '"></label>' +
     '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
-    '<label>Categoría<select class="inp" data-xf="cat">' + cats + '</select></label>' +
+    '<label>Categoría<select class="inp" data-xf="cat"' + (f.type === 'transferencia' ? ' disabled' : '') + '>' + xCats(f) + '</select></label>' +
     '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas las cuentas</option>' + S.accounts.filter(a => !a.hidden).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
     '<label>Monto mínimo<input class="inp num" inputmode="numeric" data-xf="min" value="' + (f.min ? nf.format(f.min) : '') + '" placeholder="0"></label>' +
     '<label class="xq">Buscar en la nota<input class="inp" data-xf="q" value="' + esc(f.q) + '" placeholder="Ej. almuerzo, gasolina, regalo" autocomplete="off"></label>' +
@@ -6503,7 +6509,9 @@ document.addEventListener('click', e => {
 });
 function xRedraw(){ const el = $('#xtable'); if (el) el.innerHTML = xTable(); }
 let xT = null;
-const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 50; };
+const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 50;
+  /* al cambiar de tipo cambian las categorías, y la elegida se suelta si es de otro */
+  if (k === 'type') { if (!catDeTipo(ui.xf.cat, v)) ui.xf.cat = ''; const s = $('[data-xf="cat"]'); s.innerHTML = xCats(ui.xf); s.disabled = v === 'transferencia'; } };
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); clearTimeout(xT); xT = setTimeout(xRedraw, 220); });
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); xRedraw(); });
 
@@ -10551,7 +10559,7 @@ function bqResultados(){
 /* al escribir: las categorías y cuentas que se llaman así, para fijarlas con un toque */
 function bqSugerencias(){
   const q = normP(BQ.q); if (q.length < 2) return [];
-  return (BQ.cat ? [] : S.categories.filter(c => !c.hidden && normP(c.name).includes(q)).map(c => ({ k:'cat', v:c.id, txt:c.name })))
+  return (BQ.cat ? [] : S.categories.filter(c => !c.hidden && catDeTipo(c.id, BQ.tipo) && normP(c.name).includes(q)).map(c => ({ k:'cat', v:c.id, txt:c.name })))
     .concat(BQ.cuenta ? [] : S.accounts.filter(a => !a.hidden && !esDeuda(a) && normP(a.name).includes(q)).map(a => ({ k:'cuenta', v:a.id, txt:accShort(a.id) }))).slice(0, 4);
 }
 const bqHayFiltro = () => !!(BQ.q.trim() || BQ.tipo || BQ.per !== '' || BQ.cat || BQ.cuenta);
@@ -10560,21 +10568,31 @@ function buscarSheet(ini){
   openSheet('<div class="sheet-h"><b id="sheet-title">Buscar movimientos</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form bq" id="bq"></div>');
   bqDibujar(); if (!ini) setTimeout(() => { const i = $('#bq-q'); if (i) i.focus(); }, 320);
 }
+const bqOp = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(t) + '</option>';
+/* las categorías para elegir: solo las del tipo que se está filtrando; las transferencias no llevan */
+function bqCats(){
+  if (BQ.tipo === 'transferencia') return bqOp('', 'No aplica', '');
+  const de = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).map(c => bqOp(c.id, c.name, BQ.cat) +
+    S.categories.filter(s => s.parentId === c.id && (!s.hidden || s.id === BQ.cat)).map(s => bqOp(s.id, '   ' + c.name + ' · ' + s.name, BQ.cat)).join('')).join('');
+  return bqOp('', 'Todas', BQ.cat) + (BQ.tipo ? de(BQ.tipo) : '<optgroup label="Gastos">' + de('gasto') + '</optgroup><optgroup label="Ingresos">' + de('ingreso') + '</optgroup>');
+}
+/* al cambiar de tipo, la categoría elegida se suelta si es de otro */
+function bqTipo(k){
+  BQ.tipo = k; BQ.lim = 60; if (!catDeTipo(BQ.cat, k)) BQ.cat = '';
+  $('#bq [data-bqsel="cat"]').innerHTML = bqCats(); bqPintar();
+}
 /* el formulario completo (al abrir, al limpiar y al fijar un filtro); al escribir solo se repinta el resultado, para no perder el teclado */
 function bqDibujar(){
   const box = $('#bq'); if (!box) return;
-  const op = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(t) + '</option>';
   const sel = (id, l, opts) => '<label class="bqf"><span class="label">' + l + '</span><select class="inp" data-bqsel="' + id + '">' + opts + '</select></label>';
   const fecha = (id, l) => '<label class="bqf"><span class="label">' + l + '</span><input class="inp" type="date" data-bqsel="' + id + '" value="' + esc(BQ[id]) + '"></label>';
-  const pers = periodosLista().map(({ o, p }) => op(o, o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p) + (o < -10 ? ' ' + p.start.getFullYear() : ''), BQ.per)).join('');
-  const cats = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).map(c => op(c.id, c.name, BQ.cat) +
-    S.categories.filter(s => s.parentId === c.id && (!s.hidden || s.id === BQ.cat)).map(s => op(s.id, '   ' + c.name + ' · ' + s.name, BQ.cat)).join('')).join('');
+  const pers = periodosLista().map(({ o, p }) => bqOp(o, o === 0 ? 'Este periodo' : o === -1 ? 'El anterior' : pLabel(p) + (o < -10 ? ' ' + p.start.getFullYear() : ''), BQ.per)).join('');
   box.innerHTML = '<input class="inp" id="bq-q" type="search" autocomplete="off" placeholder="Nota, categoría, cuenta o valor" aria-label="Buscar" value="' + esc(BQ.q) + '">' +
     '<div class="pills tipos">' + filtroTipos('data-bqtipo', '', '') + '</div>' +
-    '<div class="bqs">' + sel('per', 'Periodo', op('', 'Todos', BQ.per) + pers + op('fechas', 'Elegir fechas…', BQ.per)) +
-    sel('cat', 'Categoría', op('', 'Todas', BQ.cat) + '<optgroup label="Gastos">' + cats('gasto') + '</optgroup><optgroup label="Ingresos">' + cats('ingreso') + '</optgroup>') +
-    sel('cuenta', 'Cuenta', op('', 'Todas', BQ.cuenta) + cuentasOrden().concat(S.accounts.filter(a => a.hidden && !esDeuda(a))).map(a => op(a.id, accShort(a.id) + (a.hidden ? ' (oculta)' : ''), BQ.cuenta)).join('')) +
-    sel('ver', 'Ver por', BQ_VER.map(([k, n]) => op(k, n, BQ.ver)).join('')) + '</div>' +
+    '<div class="bqs">' + sel('per', 'Periodo', bqOp('', 'Todos', BQ.per) + pers + bqOp('fechas', 'Elegir fechas…', BQ.per)) +
+    sel('cat', 'Categoría', bqCats()) +
+    sel('cuenta', 'Cuenta', bqOp('', 'Todas', BQ.cuenta) + cuentasOrden().concat(S.accounts.filter(a => a.hidden && !esDeuda(a))).map(a => bqOp(a.id, accShort(a.id) + (a.hidden ? ' (oculta)' : ''), BQ.cuenta)).join('')) +
+    sel('ver', 'Ver por', BQ_VER.map(([k, n]) => bqOp(k, n, BQ.ver)).join('')) + '</div>' +
     '<div class="two" id="bq-fechas">' + fecha('desde', 'Desde') + fecha('hasta', 'Hasta') + '</div><div id="bq-res" class="form"></div>';
   bqPintar();
 }
@@ -10599,6 +10617,7 @@ function bqPintar(){
   const box = $('#bq-res'); if (!box || !BQ) return;
   document.querySelectorAll('#bq [data-bqsel]').forEach(s => s.classList.toggle('on', !!s.value && s.dataset.bqsel !== 'ver'));
   document.querySelectorAll('#bq [data-bqtipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bqtipo === BQ.tipo));
+  $('#bq [data-bqsel="cat"]').disabled = BQ.tipo === 'transferencia';
   $('#bq-fechas').hidden = BQ.per !== 'fechas';
   const sug = BQ.sug = bqSugerencias();
   let h = sug.length ? '<div class="chips">' + sug.map((x, i) => '<button type="button" class="chip" data-bqs="' + i + '">Solo ' + esc(x.txt) + '</button>').join('') + '</div>' : '';
@@ -10625,7 +10644,7 @@ document.addEventListener('click', e => {
   if (!BQ) return;
   if (d.bqs !== undefined) { const s = BQ.sug[+d.bqs]; if (!s) return; BQ[s.k] = s.v; BQ.q = ''; return bqDibujar(); }
   if (d.bqx !== undefined) { Object.assign(BQ, BQ_CERO); return bqDibujar(); }
-  if (d.bqtipo !== undefined) { BQ.tipo = d.bqtipo; BQ.lim = 60; return bqPintar(); }
+  if (d.bqtipo !== undefined) return bqTipo(d.bqtipo);
   if (d.bqmas !== undefined) { BQ.lim += 100; return bqPintar(); }
 }, true);
 
