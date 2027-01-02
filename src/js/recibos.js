@@ -143,7 +143,7 @@ function billFields(){
     '<div class="field"><label class="label" for="b-url">Enlace de pago</label><input class="inp" id="b-url" type="url" inputmode="url" value="' + esc(BF.url || '') + '" placeholder="Sitio donde pagas este servicio" autocomplete="off"></div>' +
     '<div class="field"><label class="label" for="b-ref">Número de cuenta o contrato</label><input class="inp" id="b-ref" value="' + esc(BF.ref || '') + '" placeholder="Lo copio al ir a pagar" autocomplete="off"></div>' +
     '<details class="fold" id="b-more"' + (noCat && (BF.name || BF.id) ? ' open' : '') + '><summary>Categoría y cuenta<span id="b-catl">' + esc(noCat ? 'Falta la categoría' : catPath(BF.categoryId)) + '</span></summary><div class="fold-b">' +
-    '<div class="field"><label class="label" for="b-cat">Categoría</label><select class="inp" id="b-cat">' + catOptions('gasto', BF.categoryId) + '<option value="__new"' + (BF.categoryId === '__new' ? ' selected' : '') + '>+ Crear una categoría nueva en ' + esc(servicios() ? 'Servicios' : 'gastos') + '</option></select><span class="tile-s">Cuando registras un gasto en esta categoría, el recibo queda pagado solo.</span></div>' +
+    '<div class="field"><label class="label" for="b-cat-m">Categoría</label>' + catMenu('b-cat', { v:BF.categoryId, tipo:'gasto', nada:'Elige categoría', extra:[['__new', '+ Crear una categoría nueva en ' + (servicios() ? 'Servicios' : 'gastos')]] }) + catSubfila('b-cat') + '<span class="tile-s">Cuando registras un gasto en esta categoría, el recibo queda pagado solo.</span></div>' +
     '<div class="field"><label class="label" for="b-acc">Se paga desde</label><select class="inp" id="b-acc">' + accOptions(BF.accountId) + '</select></div></div></details>';
 }
 function billSheet(b){
@@ -172,7 +172,7 @@ function billLive(){
   if ($('#b-leadf')) $('#b-leadf').hidden = !!c.usual; /* los días antes solo cuentan con fecha fija */
   s.innerHTML = '🔔 Te aviso el <b>' + wk(c.pay) + '</b> a las 9 a. m.' + (c.usual ? ', el día en que sueles pagarlo.' + (c.due > c.pay ? ' Vence el ' + wk(c.due) + '.' : iso(c.due) === iso(c.pay) ? '' : ' Pusiste que vence el ' + tmp.dueDay + ', pero sueles pagarlo después: revísalo en la factura.') : iso(c.pay) !== iso(c.due) ? ' Vence el ' + wk(c.due) + '.' : ', el mismo día que vence.') + ((+tmp.every || 1) > 1 ? ' Después, cada ' + tmp.every + ' meses.' : '') +
     (on ? '' : '<br><span class="muted">Para que llegue al celular, activa los avisos en Ajustes › Avisos.</span>');
-  const cs = $('#b-cat'), nw = cs && cs.querySelector('option[value="__new"]'), nm = billName();
+  const cs = $('#b-cat'), nw = $('#b-cat-m option[value="__new"]'), nm = billName();
   if (nw) nw.textContent = '+ Crear «' + (nm || 'nueva') + '» en ' + (servicios() ? 'Servicios' : 'gastos');
   const cl = $('#b-catl'); if (cl && cs) cl.textContent = !cs.value ? 'Falta la categoría' : cs.value === '__new' ? 'Nueva: ' + (nm || '…') : catPath(cs.value);
 }
@@ -182,7 +182,7 @@ function billPick(){
   if (other) { setTimeout(() => $('#b-name').focus(), 50); }
   const name = billName(); if (!name) return billLive();
   const g = billGuess(name);
-  if (g.categoryId || !BF.id) $('#b-cat').value = g.categoryId || '__new';
+  if (g.categoryId || !BF.id) catPoner('b-cat', g.categoryId || '__new');
   if (g.accountId) $('#b-acc').value = g.accountId;
   if (g.estimate) $('#b-est').value = nf.format(g.estimate);
   if (g.dueDay && !BF.id) $('#b-due').value = g.dueDay;

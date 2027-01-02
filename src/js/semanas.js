@@ -92,7 +92,7 @@ function semanaHoja(k){
 function semAjustes(){
   const c = semCfg(), p = c || semPropuesta();
   openSheet(semCab(c ? 'Ajustar' : 'Cuenta de semanas') + '<div class="form"><div class="field"><label class="label" for="sm-nom">Nombre</label><input class="inp" id="sm-nom" value="' + esc(p.nombre) + '" autocomplete="off"></div>' +
-    '<div class="field"><label class="label" for="sm-cat">Categoría del gasto</label><select class="inp" id="sm-cat">' + catOptions('gasto', p.cat) + '</select><span class="tile-s">Un gasto de aquí cuya nota empiece por "Semana" marca su semana solo.</span></div>' +
+    '<div class="field"><label class="label" for="sm-cat-m">Categoría del gasto</label>' + catMenu('sm-cat', { v:p.cat, tipo:'gasto', nada:'Elige categoría' }) + catSubfila('sm-cat') + '<span class="tile-s">Un gasto de aquí cuya nota empiece por "Semana" marca su semana solo.</span></div>' +
     '<div class="two"><div class="field"><label class="label" for="sm-dia">Toca cada</label><select class="inp" id="sm-dia">' + [1, 2, 3, 4, 5, 6, 0].map(d => '<option value="' + d + '"' + (d === p.dia ? ' selected' : '') + '>' + DIAS_LARGOS[d] + '</option>').join('') + '</select></div>' +
     '<div class="field"><label class="label" for="sm-monto">Valor usual</label><input class="inp num" id="sm-monto" inputmode="numeric" value="' + (p.monto ? nf.format(p.monto) : '') + '" placeholder="Opcional"></div></div>' +
     '<div class="field"><label class="label" for="sm-desde">Contar desde</label><input class="inp" type="date" id="sm-desde" max="' + iso(new Date()) + '" value="' + esc(p.desde) + '"><span class="tile-s">Las semanas sin pago desde esa fecha salen pendientes. Si alguna no hizo falta, la marcas.</span></div>' +

@@ -19,6 +19,7 @@ ORDEN = [
     'elegir-periodo.js',     # lista de periodos al tocar las fechas de la cabecera
     'inicio.js', 'analisis.js', 'cuentas.js', 'ajustes.js',
     'detalles.js', 'tooltips.js',
+    'menu-categoria.js',     # elegir categoría en los menús: las principales y, debajo, sus subcategorías
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',
     'semanas.js',            # la cuenta de un pago semanal: pendientes, dadas y no necesarias
     'fechas.js',             # la fecha de pago de cada recibo, aprendida de los pagos anteriores

@@ -49,7 +49,7 @@ function recForm(r){
     '<div class="seg" role="group" aria-label="Tipo"><button type="button" data-rt="gasto" aria-pressed="' + (RF.type === 'gasto') + '">Gasto</button><button type="button" data-rt="ingreso" aria-pressed="' + (RF.type === 'ingreso') + '">Ingreso</button></div>' +
     '<div class="field"><label class="label" for="r-name">Nombre</label><input class="inp" id="r-name" value="' + esc(RF.name) + '" placeholder="Ej. Spotify, Arriendo, Nómina" autocomplete="off"></div>' +
     '<div class="two"><div class="field"><label class="label" for="r-amt">Valor</label><input class="inp num" id="r-amt" inputmode="numeric" value="' + (RF.amount ? nf.format(RF.amount) : '') + '" placeholder="0"></div><div class="field"><label class="label" for="r-day">Día del mes</label><select class="inp" id="r-day">' + days + '</select></div></div>' +
-    '<div class="field"><label class="label" for="r-cat">Categoría</label><select class="inp" id="r-cat">' + catOptions(RF.type, RF.categoryId) + '</select></div>' +
+    '<div class="field"><label class="label" for="r-cat-m">Categoría</label>' + catMenu('r-cat', { v:RF.categoryId, tipo:RF.type, nada:'Elige categoría' }) + catSubfila('r-cat') + '</div>' +
     '<div class="field"><label class="label" for="r-acc">Cuenta</label><select class="inp" id="r-acc">' + accOptions(RF.accountId) + '</select></div><div class="err" id="r-err"></div>' +
     '<button class="btn block" type="submit">' + (RF.id ? 'Guardar' : 'Programar') + '</button>' + (RF.id ? '<button class="btn ghost block" type="button" id="r-del">Eliminar pago programado</button>' : '') +
     '<p class="note" style="padding:0">Se registra solo cada mes en ese día, la próxima vez que abras la app.</p></form>');
@@ -61,7 +61,8 @@ function recSave(){
   S.recurring = S.recurring || [];
   if (RF.id) { const r = S.recurring.find(x => x.id === RF.id); Object.assign(r, { name, amount, day, categoryId, accountId, type:RF.type }); if (r.day !== RF.day) r.next = nextOn(day); }
   else S.recurring.push({ id:uid(), name, amount, day, categoryId, accountId, type:RF.type, active:true, next:nextOn(day) });
-  save(); closeSheet(); runRecurring(); render(); toast(RF.id ? 'Pago actualizado' : 'Pago programado');
+  const nuevo = !RF.id; /* al cerrar la hoja, RF se borra */
+  save(); closeSheet(); runRecurring(); render(); toast(nuevo ? 'Pago programado' : 'Pago actualizado');
 }
 function upcomingCard(){
   const lim = iso(new Date(Date.now() + 7 * 864e5)), rs = (S.recurring || []).filter(r => r.active && r.next <= lim).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3);

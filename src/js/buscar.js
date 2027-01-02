@@ -39,17 +39,10 @@ function buscarSheet(ini){
   bqDibujar(); if (!ini) setTimeout(() => { const i = $('#bq-q'); if (i) i.focus(); }, 320);
 }
 const bqOp = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(t) + '</option>';
-/* las categorías para elegir: solo las del tipo que se está filtrando; las transferencias no llevan */
-function bqCats(){
-  if (BQ.tipo === 'transferencia') return bqOp('', 'No aplica', '');
-  const de = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).map(c => bqOp(c.id, c.name, BQ.cat) +
-    S.categories.filter(s => s.parentId === c.id && (!s.hidden || s.id === BQ.cat)).map(s => bqOp(s.id, '   ' + c.name + ' · ' + s.name, BQ.cat)).join('')).join('');
-  return bqOp('', 'Todas', BQ.cat) + (BQ.tipo ? de(BQ.tipo) : '<optgroup label="Gastos">' + de('gasto') + '</optgroup><optgroup label="Ingresos">' + de('ingreso') + '</optgroup>');
-}
 /* al cambiar de tipo, la categoría elegida se suelta si es de otro */
 function bqTipo(k){
   BQ.tipo = k; BQ.lim = 60; if (!catDeTipo(BQ.cat, k)) BQ.cat = '';
-  $('#bq [data-bqsel="cat"]').innerHTML = bqCats(); bqPintar();
+  catPoner('bq-cat', BQ.cat, k); bqPintar();
 }
 /* el formulario completo (al abrir, al limpiar y al fijar un filtro); al escribir solo se repinta el resultado, para no perder el teclado */
 function bqDibujar(){
@@ -60,7 +53,7 @@ function bqDibujar(){
   box.innerHTML = '<input class="inp" id="bq-q" type="search" autocomplete="off" placeholder="Nota, categoría, cuenta o valor" aria-label="Buscar" value="' + esc(BQ.q) + '">' +
     '<div class="pills tipos">' + filtroTipos('data-bqtipo', '', '') + '</div>' +
     '<div class="bqs">' + sel('per', 'Periodo', bqOp('', 'Todos', BQ.per) + pers + bqOp('fechas', 'Elegir fechas…', BQ.per)) +
-    sel('cat', 'Categoría', bqCats()) +
+    '<label class="bqf"><span class="label">Categoría</span>' + catMenu('bq-cat', { v:BQ.cat, tipo:BQ.tipo, nada:'Todas', todo:'Todo' }, 'data-bqsel="cat"') + '</label>' + catSubfila('bq-cat') +
     sel('cuenta', 'Cuenta', bqOp('', 'Todas', BQ.cuenta) + cuentasOrden().concat(S.accounts.filter(a => a.hidden && !esDeuda(a))).map(a => bqOp(a.id, accShort(a.id) + (a.hidden ? ' (oculta)' : ''), BQ.cuenta)).join('')) +
     sel('ver', 'Ver por', BQ_VER.map(([k, n]) => bqOp(k, n, BQ.ver)).join('')) + '</div>' +
     '<div class="two" id="bq-fechas">' + fecha('desde', 'Desde') + fecha('hasta', 'Hasta') + '</div><div id="bq-res" class="form"></div>';
@@ -87,7 +80,7 @@ function bqPintar(){
   const box = $('#bq-res'); if (!box || !BQ) return;
   document.querySelectorAll('#bq [data-bqsel]').forEach(s => s.classList.toggle('on', !!s.value && s.dataset.bqsel !== 'ver'));
   document.querySelectorAll('#bq [data-bqtipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bqtipo === BQ.tipo));
-  $('#bq [data-bqsel="cat"]').disabled = BQ.tipo === 'transferencia';
+  $('#bq-cat-m').classList.toggle('on', !!BQ.cat);
   $('#bq-fechas').hidden = BQ.per !== 'fechas';
   const sug = BQ.sug = bqSugerencias();
   let h = sug.length ? '<div class="chips">' + sug.map((x, i) => '<button type="button" class="chip" data-bqs="' + i + '">Solo ' + esc(x.txt) + '</button>').join('') + '</div>' : '';
