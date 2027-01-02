@@ -222,14 +222,6 @@ async function smartGo(force){
   if (!items.length) return SM.items ? drawReview('No encontré movimientos nuevos.') : drawSmart('No encontré montos. Prueba algo como "almuerzo 25 mil".');
   SM.items = items; SM.engine = engine; drawReview();
 }
-function catOptions(type, sel){
-  let o = '<option value="">Elige categoría</option>';
-  for (const p of S.categories.filter(c => !c.parentId && c.type === type && (!c.hidden || c.id === sel))) {
-    o += '<option value="' + esc(p.id) + '"' + (sel === p.id ? ' selected' : '') + '>' + esc(p.emoji + ' ' + p.name) + '</option>';
-    for (const s of S.categories.filter(c => c.parentId === p.id && (!c.hidden || c.id === sel))) o += '<option value="' + esc(s.id) + '"' + (sel === s.id ? ' selected' : '') + '>' + esc('    ' + p.name + ' · ' + s.name) + '</option>';
-  }
-  return o;
-}
 const accOptions = (sel, empty) => (empty ? '<option value="">' + empty + '</option>' : '') + S.accounts.filter(a => (!a.hidden && !esDeuda(a)) || a.id === sel).map(a => '<option value="' + esc(a.id) + '"' + (sel === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('');
 function isDup(it){
   const d = parseISO(it.date);

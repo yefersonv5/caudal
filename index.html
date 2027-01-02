@@ -868,9 +868,16 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .xtog{padding:2px 0;font-size:12.5px;color:var(--muted)}
 .xtog[aria-pressed="true"]{color:var(--tint)}
 .fnote{display:block;width:100%;min-height:48px;resize:none;overflow:hidden;font-family:inherit;line-height:1.4;padding-block:12px}
-.nsug{margin-top:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.nsug:empty{display:none}
+.nsug{margin-top:8px}
+.nsug,.catf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nsug:empty,.catf:empty{display:none}
 .nsug .chip{flex:none;height:32px;font-size:13px;border-style:dashed;border-color:var(--line-2);color:var(--tint)}
+/* subcategorías de la categoría elegida en un menú */
+.catf .chip{flex:none}
+.catf .chip[aria-pressed="true"]{background:var(--main);color:var(--on-c);font-weight:600}
+.bqs .catf,.xfil .catf{grid-column:1/-1}
+.bqs .catf{margin-right:-18px;padding-right:18px} /* llega al borde de la hoja: se nota que se desliza */
+.fold .catf .chip:not([aria-pressed="true"]){background:var(--surface)}
 /* Más opciones del registro y aviso de saldo */
 .howto .masop-in{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:inherit}
 .masop-in>.field{width:100%}
@@ -1137,6 +1144,7 @@ html.pinon,html.pinon body{overflow:hidden}
 .xfil label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px;color:var(--muted)}
 .xfil .inp{height:40px;font-size:13px}
 .xfil .xq{grid-column:1/-1}
+.xfil .catf{flex-wrap:wrap} /* en computador no se desliza de lado */
 .xsum{display:flex;flex-wrap:wrap;gap:8px 22px;padding:6px 0;font-size:13px;color:var(--muted)}
 .xsum b{color:var(--ink);font-weight:600}
 .xsum b.gas{color:var(--out)}
@@ -1784,7 +1792,7 @@ body.con-recap{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20270102040404';
+const BUILD = '20270102041328';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -3334,6 +3342,44 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pmod
   save(); ui.offset = 0; render(); toast(on ? 'Ahora el periodo empieza con tu sueldo' : 'Periodo por día fijo'); });
 document.addEventListener('change', e => { if (e.target.id === 'uname') { S.settings.name = e.target.value.trim() || 'Yeferson'; save(); toast('Nombre guardado'); } });
 
+/* Elegir categoría en los menús (buscar, recibos, pagos programados, semanas): el menú trae solo las principales y, si la
+   elegida tiene subcategorías, salen debajo en una fila. Lo elegido queda en un campo oculto con el id y los atributos que
+   lea cada formulario, que avisa con 'change' como cualquier campo.
+   CATM[id] = { v, tipo:''|'gasto'|'ingreso'|'transferencia', nada: texto sin categoría, todo: nombre de la principal completa, extra: opciones propias } */
+const CATM = {};
+/* las que se pueden elegir: las visibles y, si está oculta, la que ya estaba elegida */
+const catmVisibles = (o, pid, tipo) => { const c = cat(o.v), sel = c ? [c.id, c.parentId] : []; return S.categories.filter(x => (x.parentId || null) === pid && (!tipo || x.type === tipo) && (!x.hidden || sel.includes(x.id))); };
+function catmOpciones(o){
+  const c = parentOf(cat(o.v)), v = c ? c.id : o.v, op = (k, t) => '<option value="' + esc(k) + '"' + (k === v ? ' selected' : '') + '>' + esc(t) + '</option>';
+  if (o.tipo === 'transferencia') return op('', 'No aplica');
+  const de = t => catmVisibles(o, null, t).map(x => op(x.id, x.name)).join('');
+  return op('', o.nada) + (o.tipo ? de(o.tipo) : '<optgroup label="Gastos">' + de('gasto') + '</optgroup><optgroup label="Ingresos">' + de('ingreso') + '</optgroup>') + (o.extra || []).map(([k, t]) => op(k, t)).join('');
+}
+function catmSubs(o){
+  const p = parentOf(cat(o.v)), subs = p ? catmVisibles(o, p.id) : []; if (!subs.length) return '';
+  const chip = (c, t) => '<button type="button" class="chip" data-catsub="' + esc(c.id) + '" aria-pressed="' + (c.id === o.v) + '">' + esc(t) + '</button>';
+  return chip(p, o.todo || 'Solo ' + p.name) + subs.map(s => chip(s, s.name)).join('');
+}
+/* el menú y la fila van aparte porque en los filtros la fila ocupa todo el ancho */
+function catMenu(id, o, attr){
+  CATM[id] = { ...o, v:o.v || '' }; requestAnimationFrame(() => catmVer(id));
+  return '<select class="inp" id="' + id + '-m" data-catm="' + id + '"' + (o.tipo === 'transferencia' ? ' disabled' : '') + '>' + catmOpciones(CATM[id]) + '</select><input type="hidden" id="' + id + '" ' + (attr || '') + ' value="' + esc(CATM[id].v) + '">';
+}
+const catSubfila = id => '<div class="chips catf" id="' + id + '-s" role="group" aria-label="Subcategorías" data-catf="' + id + '">' + catmSubs(CATM[id]) + '</div>';
+/* que la subcategoría elegida quede a la vista en la fila */
+function catmVer(id){ const f = $('#' + id + '-s'), b = f && f.querySelector('[aria-pressed="true"]'); if (b) f.scrollLeft = Math.max(0, b.offsetLeft - f.offsetLeft - 40); }
+/* cambia la categoría (y el tipo) desde el código, sin avisar */
+function catPoner(id, v, tipo){
+  const o = CATM[id], m = $('#' + id + '-m'); o.v = v || ''; if (tipo !== undefined) o.tipo = tipo;
+  m.innerHTML = catmOpciones(o); m.disabled = o.tipo === 'transferencia'; $('#' + id).value = o.v; $('#' + id + '-s').innerHTML = catmSubs(o); catmVer(id);
+}
+const catmAvisar = (id, v) => { const i = $('#' + id); CATM[id].v = i.value = v; i.dispatchEvent(new Event('change', { bubbles:true })); };
+document.addEventListener('change', e => { const id = e.target.dataset && e.target.dataset.catm; if (!id) return;
+  CATM[id].v = e.target.value; const f = $('#' + id + '-s'); f.innerHTML = catmSubs(CATM[id]); f.scrollLeft = 0; catmAvisar(id, e.target.value); });
+/* al tocar una subcategoría la fila no se vuelve a dibujar, para que no se mueva */
+document.addEventListener('click', e => { const b = e.target.closest('[data-catsub]'); if (!b) return;
+  const f = b.parentNode; f.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); catmAvisar(f.dataset.catf, b.dataset.catsub); });
+
 /* Registro inteligente: texto, voz, foto y notificaciones del banco; revisión antes de guardar y alertas de presupuesto. */
 /* Motor local (tu historial) primero; la IA (función "ia" de Supabase) solo cuando hace falta. */
 const STOP = new Set(['de','la','el','en','y','a','con','para','por','los','las','del','un','una','mi','me','que','al','se','lo','le','su','fue','fueron','hoy','ayer','gaste','gasté','pague','pagué','compre','compré','costo','costó','valor','pesos','plata','pagaron','recibi','consignaron','salio','compre','pague']);
@@ -3558,14 +3604,6 @@ async function smartGo(force){
   if (!items.length) return SM.items ? drawReview('No encontré movimientos nuevos.') : drawSmart('No encontré montos. Prueba algo como "almuerzo 25 mil".');
   SM.items = items; SM.engine = engine; drawReview();
 }
-function catOptions(type, sel){
-  let o = '<option value="">Elige categoría</option>';
-  for (const p of S.categories.filter(c => !c.parentId && c.type === type && (!c.hidden || c.id === sel))) {
-    o += '<option value="' + esc(p.id) + '"' + (sel === p.id ? ' selected' : '') + '>' + esc(p.emoji + ' ' + p.name) + '</option>';
-    for (const s of S.categories.filter(c => c.parentId === p.id && (!c.hidden || c.id === sel))) o += '<option value="' + esc(s.id) + '"' + (sel === s.id ? ' selected' : '') + '>' + esc('    ' + p.name + ' · ' + s.name) + '</option>';
-  }
-  return o;
-}
 const accOptions = (sel, empty) => (empty ? '<option value="">' + empty + '</option>' : '') + S.accounts.filter(a => (!a.hidden && !esDeuda(a)) || a.id === sel).map(a => '<option value="' + esc(a.id) + '"' + (sel === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>').join('');
 function isDup(it){
   const d = parseISO(it.date);
@@ -3747,7 +3785,7 @@ function recForm(r){
     '<div class="seg" role="group" aria-label="Tipo"><button type="button" data-rt="gasto" aria-pressed="' + (RF.type === 'gasto') + '">Gasto</button><button type="button" data-rt="ingreso" aria-pressed="' + (RF.type === 'ingreso') + '">Ingreso</button></div>' +
     '<div class="field"><label class="label" for="r-name">Nombre</label><input class="inp" id="r-name" value="' + esc(RF.name) + '" placeholder="Ej. Spotify, Arriendo, Nómina" autocomplete="off"></div>' +
     '<div class="two"><div class="field"><label class="label" for="r-amt">Valor</label><input class="inp num" id="r-amt" inputmode="numeric" value="' + (RF.amount ? nf.format(RF.amount) : '') + '" placeholder="0"></div><div class="field"><label class="label" for="r-day">Día del mes</label><select class="inp" id="r-day">' + days + '</select></div></div>' +
-    '<div class="field"><label class="label" for="r-cat">Categoría</label><select class="inp" id="r-cat">' + catOptions(RF.type, RF.categoryId) + '</select></div>' +
+    '<div class="field"><label class="label" for="r-cat-m">Categoría</label>' + catMenu('r-cat', { v:RF.categoryId, tipo:RF.type, nada:'Elige categoría' }) + catSubfila('r-cat') + '</div>' +
     '<div class="field"><label class="label" for="r-acc">Cuenta</label><select class="inp" id="r-acc">' + accOptions(RF.accountId) + '</select></div><div class="err" id="r-err"></div>' +
     '<button class="btn block" type="submit">' + (RF.id ? 'Guardar' : 'Programar') + '</button>' + (RF.id ? '<button class="btn ghost block" type="button" id="r-del">Eliminar pago programado</button>' : '') +
     '<p class="note" style="padding:0">Se registra solo cada mes en ese día, la próxima vez que abras la app.</p></form>');
@@ -3759,7 +3797,8 @@ function recSave(){
   S.recurring = S.recurring || [];
   if (RF.id) { const r = S.recurring.find(x => x.id === RF.id); Object.assign(r, { name, amount, day, categoryId, accountId, type:RF.type }); if (r.day !== RF.day) r.next = nextOn(day); }
   else S.recurring.push({ id:uid(), name, amount, day, categoryId, accountId, type:RF.type, active:true, next:nextOn(day) });
-  save(); closeSheet(); runRecurring(); render(); toast(RF.id ? 'Pago actualizado' : 'Pago programado');
+  const nuevo = !RF.id; /* al cerrar la hoja, RF se borra */
+  save(); closeSheet(); runRecurring(); render(); toast(nuevo ? 'Pago programado' : 'Pago actualizado');
 }
 function upcomingCard(){
   const lim = iso(new Date(Date.now() + 7 * 864e5)), rs = (S.recurring || []).filter(r => r.active && r.next <= lim).sort((a, b) => a.next.localeCompare(b.next)).slice(0, 3);
@@ -4192,7 +4231,7 @@ function semanaHoja(k){
 function semAjustes(){
   const c = semCfg(), p = c || semPropuesta();
   openSheet(semCab(c ? 'Ajustar' : 'Cuenta de semanas') + '<div class="form"><div class="field"><label class="label" for="sm-nom">Nombre</label><input class="inp" id="sm-nom" value="' + esc(p.nombre) + '" autocomplete="off"></div>' +
-    '<div class="field"><label class="label" for="sm-cat">Categoría del gasto</label><select class="inp" id="sm-cat">' + catOptions('gasto', p.cat) + '</select><span class="tile-s">Un gasto de aquí cuya nota empiece por "Semana" marca su semana solo.</span></div>' +
+    '<div class="field"><label class="label" for="sm-cat-m">Categoría del gasto</label>' + catMenu('sm-cat', { v:p.cat, tipo:'gasto', nada:'Elige categoría' }) + catSubfila('sm-cat') + '<span class="tile-s">Un gasto de aquí cuya nota empiece por "Semana" marca su semana solo.</span></div>' +
     '<div class="two"><div class="field"><label class="label" for="sm-dia">Toca cada</label><select class="inp" id="sm-dia">' + [1, 2, 3, 4, 5, 6, 0].map(d => '<option value="' + d + '"' + (d === p.dia ? ' selected' : '') + '>' + DIAS_LARGOS[d] + '</option>').join('') + '</select></div>' +
     '<div class="field"><label class="label" for="sm-monto">Valor usual</label><input class="inp num" id="sm-monto" inputmode="numeric" value="' + (p.monto ? nf.format(p.monto) : '') + '" placeholder="Opcional"></div></div>' +
     '<div class="field"><label class="label" for="sm-desde">Contar desde</label><input class="inp" type="date" id="sm-desde" max="' + iso(new Date()) + '" value="' + esc(p.desde) + '"><span class="tile-s">Las semanas sin pago desde esa fecha salen pendientes. Si alguna no hizo falta, la marcas.</span></div>' +
@@ -4474,7 +4513,7 @@ function billFields(){
     '<div class="field"><label class="label" for="b-url">Enlace de pago</label><input class="inp" id="b-url" type="url" inputmode="url" value="' + esc(BF.url || '') + '" placeholder="Sitio donde pagas este servicio" autocomplete="off"></div>' +
     '<div class="field"><label class="label" for="b-ref">Número de cuenta o contrato</label><input class="inp" id="b-ref" value="' + esc(BF.ref || '') + '" placeholder="Lo copio al ir a pagar" autocomplete="off"></div>' +
     '<details class="fold" id="b-more"' + (noCat && (BF.name || BF.id) ? ' open' : '') + '><summary>Categoría y cuenta<span id="b-catl">' + esc(noCat ? 'Falta la categoría' : catPath(BF.categoryId)) + '</span></summary><div class="fold-b">' +
-    '<div class="field"><label class="label" for="b-cat">Categoría</label><select class="inp" id="b-cat">' + catOptions('gasto', BF.categoryId) + '<option value="__new"' + (BF.categoryId === '__new' ? ' selected' : '') + '>+ Crear una categoría nueva en ' + esc(servicios() ? 'Servicios' : 'gastos') + '</option></select><span class="tile-s">Cuando registras un gasto en esta categoría, el recibo queda pagado solo.</span></div>' +
+    '<div class="field"><label class="label" for="b-cat-m">Categoría</label>' + catMenu('b-cat', { v:BF.categoryId, tipo:'gasto', nada:'Elige categoría', extra:[['__new', '+ Crear una categoría nueva en ' + (servicios() ? 'Servicios' : 'gastos')]] }) + catSubfila('b-cat') + '<span class="tile-s">Cuando registras un gasto en esta categoría, el recibo queda pagado solo.</span></div>' +
     '<div class="field"><label class="label" for="b-acc">Se paga desde</label><select class="inp" id="b-acc">' + accOptions(BF.accountId) + '</select></div></div></details>';
 }
 function billSheet(b){
@@ -4503,7 +4542,7 @@ function billLive(){
   if ($('#b-leadf')) $('#b-leadf').hidden = !!c.usual; /* los días antes solo cuentan con fecha fija */
   s.innerHTML = '🔔 Te aviso el <b>' + wk(c.pay) + '</b> a las 9 a. m.' + (c.usual ? ', el día en que sueles pagarlo.' + (c.due > c.pay ? ' Vence el ' + wk(c.due) + '.' : iso(c.due) === iso(c.pay) ? '' : ' Pusiste que vence el ' + tmp.dueDay + ', pero sueles pagarlo después: revísalo en la factura.') : iso(c.pay) !== iso(c.due) ? ' Vence el ' + wk(c.due) + '.' : ', el mismo día que vence.') + ((+tmp.every || 1) > 1 ? ' Después, cada ' + tmp.every + ' meses.' : '') +
     (on ? '' : '<br><span class="muted">Para que llegue al celular, activa los avisos en Ajustes › Avisos.</span>');
-  const cs = $('#b-cat'), nw = cs && cs.querySelector('option[value="__new"]'), nm = billName();
+  const cs = $('#b-cat'), nw = $('#b-cat-m option[value="__new"]'), nm = billName();
   if (nw) nw.textContent = '+ Crear «' + (nm || 'nueva') + '» en ' + (servicios() ? 'Servicios' : 'gastos');
   const cl = $('#b-catl'); if (cl && cs) cl.textContent = !cs.value ? 'Falta la categoría' : cs.value === '__new' ? 'Nueva: ' + (nm || '…') : catPath(cs.value);
 }
@@ -4513,7 +4552,7 @@ function billPick(){
   if (other) { setTimeout(() => $('#b-name').focus(), 50); }
   const name = billName(); if (!name) return billLive();
   const g = billGuess(name);
-  if (g.categoryId || !BF.id) $('#b-cat').value = g.categoryId || '__new';
+  if (g.categoryId || !BF.id) catPoner('b-cat', g.categoryId || '__new');
   if (g.accountId) $('#b-acc').value = g.accountId;
   if (g.estimate) $('#b-est').value = nf.format(g.estimate);
   if (g.dueDay && !BF.id) $('#b-due').value = g.dueDay;
@@ -6354,13 +6393,6 @@ function xCellSheet(key, i){
 
 /* ----- 2. explorador de movimientos ----- */
 function xDefaults(){ return { from:iso(new Date(Date.now() - 90 * 864e5)), to:iso(new Date()), type:'', cat:'', acc:'', min:'', q:'', sort:'date', dir:-1, limit:50 }; }
-/* solo las categorías del tipo que se está filtrando; las transferencias no llevan */
-function xCats(f){
-  if (f.type === 'transferencia') return '<option value="">No aplica</option>';
-  return '<option value="">Todas las categorías</option>' + ['gasto', 'ingreso'].filter(ty => !f.type || ty === f.type).map(ty => S.categories.filter(c => !c.parentId && c.type === ty && !c.hidden).map(p0 =>
-    '<option value="' + esc(p0.id) + '"' + (f.cat === p0.id ? ' selected' : '') + '>' + esc(p0.emoji + ' ' + p0.name) + '</option>' +
-    S.categories.filter(c => c.parentId === p0.id && !c.hidden).map(s => '<option value="' + esc(s.id) + '"' + (f.cat === s.id ? ' selected' : '') + '>' + esc('    ' + p0.name + ' › ' + s.name) + '</option>').join('')).join('')).join('');
-}
 function xExplorer(){
   const f = ui.xf = ui.xf || xDefaults();
   return '<section class="card xwide"><div class="card-h"><h2>Explorador de movimientos</h2><div class="pills"><button class="pill" data-xreset>Limpiar filtros</button><button class="pill solid" data-xcsv>Descargar a Excel</button></div></div>' +
@@ -6368,10 +6400,10 @@ function xExplorer(){
     '<label>Desde<input type="date" class="inp" data-xf="from" value="' + esc(f.from) + '"></label>' +
     '<label>Hasta<input type="date" class="inp" data-xf="to" value="' + esc(f.to) + '"></label>' +
     '<label>Tipo<select class="inp" data-xf="type">' + [['','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k, l]) => '<option value="' + k + '"' + (f.type === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>' +
-    '<label>Categoría<select class="inp" data-xf="cat"' + (f.type === 'transferencia' ? ' disabled' : '') + '>' + xCats(f) + '</select></label>' +
+    '<label>Categoría' + catMenu('x-cat', { v:f.cat, tipo:f.type, nada:'Todas', todo:'Todo' }, 'data-xf="cat"') + '</label>' +
     '<label>Cuenta<select class="inp" data-xf="acc"><option value="">Todas las cuentas</option>' + S.accounts.filter(a => !a.hidden).map(a => '<option value="' + esc(a.id) + '"' + (f.acc === a.id ? ' selected' : '') + '>' + esc(accShort(a.id)) + '</option>').join('') + '</select></label>' +
     '<label>Monto mínimo<input class="inp num" inputmode="numeric" data-xf="min" value="' + (f.min ? nf.format(f.min) : '') + '" placeholder="0"></label>' +
-    '<label class="xq">Buscar en la nota<input class="inp" data-xf="q" value="' + esc(f.q) + '" placeholder="Ej. almuerzo, gasolina, regalo" autocomplete="off"></label>' +
+    catSubfila('x-cat') + '<label class="xq">Buscar en la nota<input class="inp" data-xf="q" value="' + esc(f.q) + '" placeholder="Ej. almuerzo, gasolina, regalo" autocomplete="off"></label>' +
     '</div><div id="xtable">' + xTable() + '</div></section>';
 }
 function xFiltered(){
@@ -6511,7 +6543,7 @@ function xRedraw(){ const el = $('#xtable'); if (el) el.innerHTML = xTable(); }
 let xT = null;
 const xUpd = el => { const k = el.dataset.xf; let v = el.value; if (k === 'min') { const n = leerPesos(v); v = n; if (el.value) el.value = n ? nf.format(n) : ''; } ui.xf[k] = v; ui.xf.limit = 50;
   /* al cambiar de tipo cambian las categorías, y la elegida se suelta si es de otro */
-  if (k === 'type') { if (!catDeTipo(ui.xf.cat, v)) ui.xf.cat = ''; const s = $('[data-xf="cat"]'); s.innerHTML = xCats(ui.xf); s.disabled = v === 'transferencia'; } };
+  if (k === 'type') { if (!catDeTipo(ui.xf.cat, v)) ui.xf.cat = ''; catPoner('x-cat', ui.xf.cat, v); } };
 document.addEventListener('input', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); clearTimeout(xT); xT = setTimeout(xRedraw, 220); });
 document.addEventListener('change', e => { const el = e.target; if (!el.dataset || el.dataset.xf === undefined) return; xUpd(el); xRedraw(); });
 
@@ -10569,17 +10601,10 @@ function buscarSheet(ini){
   bqDibujar(); if (!ini) setTimeout(() => { const i = $('#bq-q'); if (i) i.focus(); }, 320);
 }
 const bqOp = (v, t, sel) => '<option value="' + esc(v) + '"' + (String(v) === String(sel) ? ' selected' : '') + '>' + esc(t) + '</option>';
-/* las categorías para elegir: solo las del tipo que se está filtrando; las transferencias no llevan */
-function bqCats(){
-  if (BQ.tipo === 'transferencia') return bqOp('', 'No aplica', '');
-  const de = k => S.categories.filter(c => c.type === k && !c.parentId && (!c.hidden || c.id === BQ.cat)).map(c => bqOp(c.id, c.name, BQ.cat) +
-    S.categories.filter(s => s.parentId === c.id && (!s.hidden || s.id === BQ.cat)).map(s => bqOp(s.id, '   ' + c.name + ' · ' + s.name, BQ.cat)).join('')).join('');
-  return bqOp('', 'Todas', BQ.cat) + (BQ.tipo ? de(BQ.tipo) : '<optgroup label="Gastos">' + de('gasto') + '</optgroup><optgroup label="Ingresos">' + de('ingreso') + '</optgroup>');
-}
 /* al cambiar de tipo, la categoría elegida se suelta si es de otro */
 function bqTipo(k){
   BQ.tipo = k; BQ.lim = 60; if (!catDeTipo(BQ.cat, k)) BQ.cat = '';
-  $('#bq [data-bqsel="cat"]').innerHTML = bqCats(); bqPintar();
+  catPoner('bq-cat', BQ.cat, k); bqPintar();
 }
 /* el formulario completo (al abrir, al limpiar y al fijar un filtro); al escribir solo se repinta el resultado, para no perder el teclado */
 function bqDibujar(){
@@ -10590,7 +10615,7 @@ function bqDibujar(){
   box.innerHTML = '<input class="inp" id="bq-q" type="search" autocomplete="off" placeholder="Nota, categoría, cuenta o valor" aria-label="Buscar" value="' + esc(BQ.q) + '">' +
     '<div class="pills tipos">' + filtroTipos('data-bqtipo', '', '') + '</div>' +
     '<div class="bqs">' + sel('per', 'Periodo', bqOp('', 'Todos', BQ.per) + pers + bqOp('fechas', 'Elegir fechas…', BQ.per)) +
-    sel('cat', 'Categoría', bqCats()) +
+    '<label class="bqf"><span class="label">Categoría</span>' + catMenu('bq-cat', { v:BQ.cat, tipo:BQ.tipo, nada:'Todas', todo:'Todo' }, 'data-bqsel="cat"') + '</label>' + catSubfila('bq-cat') +
     sel('cuenta', 'Cuenta', bqOp('', 'Todas', BQ.cuenta) + cuentasOrden().concat(S.accounts.filter(a => a.hidden && !esDeuda(a))).map(a => bqOp(a.id, accShort(a.id) + (a.hidden ? ' (oculta)' : ''), BQ.cuenta)).join('')) +
     sel('ver', 'Ver por', BQ_VER.map(([k, n]) => bqOp(k, n, BQ.ver)).join('')) + '</div>' +
     '<div class="two" id="bq-fechas">' + fecha('desde', 'Desde') + fecha('hasta', 'Hasta') + '</div><div id="bq-res" class="form"></div>';
@@ -10617,7 +10642,7 @@ function bqPintar(){
   const box = $('#bq-res'); if (!box || !BQ) return;
   document.querySelectorAll('#bq [data-bqsel]').forEach(s => s.classList.toggle('on', !!s.value && s.dataset.bqsel !== 'ver'));
   document.querySelectorAll('#bq [data-bqtipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bqtipo === BQ.tipo));
-  $('#bq [data-bqsel="cat"]').disabled = BQ.tipo === 'transferencia';
+  $('#bq-cat-m').classList.toggle('on', !!BQ.cat);
   $('#bq-fechas').hidden = BQ.per !== 'fechas';
   const sug = BQ.sug = bqSugerencias();
   let h = sug.length ? '<div class="chips">' + sug.map((x, i) => '<button type="button" class="chip" data-bqs="' + i + '">Solo ' + esc(x.txt) + '</button>').join('') + '</div>' : '';
