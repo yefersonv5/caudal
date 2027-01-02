@@ -13,7 +13,7 @@ const SET_SECS = [
   { id:'avisos', t:'Avisos', k:'notificaciones push recordatorio hora repaso tarjeta celular alertas',
     i:SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>'),
     s:() => AV.on ? 'Activados en este celular' : 'Desactivados' },
-  { id:'rendimientos', t:'Rendimientos', k:'intereses interes rendimiento tasa efectiva anual ea porcentaje lulo banco ahorro retencion',
+  { id:'rendimientos', t:'Rendimientos y 4x1000', k:'4x1000 cuatro por mil gmf impuesto intereses interes rendimiento tasa efectiva anual ea porcentaje lulo banco ahorro retencion',
     i:SI('<path d="M4 17l6-6 4 4 6-8"/><path d="M15 7h5v5"/>'),
     s:() => S.settings.rate ? tasaTxt(S.settings.rate) + ' anual · llegan el ' + intDia() : 'Los intereses que te paga tu banco' },
   { id:'categorias', t:'Categorías', k:'categorias subcategorias gastos ingresos editar renombrar nombre emoji nueva crear ocultar eliminar borrar orden unir juntar mover tipo',
@@ -59,7 +59,7 @@ function setSecBody(id){
     const bRow = (c, i) => '<div class="set"' + (i === 0 ? ' style="border-top:0"' : '') + '><div class="t"><b>' + esc(c.emoji + ' ' + c.name) + '</b></div><input inputmode="numeric" class="num" data-bud="' + esc(c.id) + '" value="' + (S.budgets[c.id] ? nf.format(S.budgets[c.id]) : '') + '" placeholder="Sin límite" aria-label="Presupuesto ' + esc(c.name) + '"></div>';
     return '<section class="card"><div class="card-h"><h2>Presupuesto mensual</h2><span class="aside num">' + money(expenseBudgetTotal()) + '</span></div><div>' + exp.map(bRow).join('') + '</div></section>' +
       '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>'; }
-  if (id === 'rendimientos') return rindeCard();
+  if (id === 'rendimientos') return rindeCard() + gmfCard();
   if (id === 'categorias') return catsAdminCard();
   if (id === 'asistente') return iaCard();
   if (id === 'atajos') return shortcutsCard();

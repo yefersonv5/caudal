@@ -8,7 +8,7 @@ const notaClave = s => normP(s).replace(/[^\p{L}\p{N} ]/gu, '').trim();
 function notasUsadas(filtro){
   const m = new Map();
   for (const t of S.transactions) {
-    const n = (t.note || '').trim(); if (!n || n.length > 60 || (filtro && !filtro(t))) continue;
+    const n = (t.note || '').trim(); if (!n || t.src === 'gmf' || n.length > 60 || (filtro && !filtro(t))) continue;
     const k = notaClave(n); if (!k) continue;
     const x = m.get(k) || { formas:new Map(), n:0, ult:'' }; x.n++; x.formas.set(n, (x.formas.get(n) || 0) + 1); if (t.date > x.ult) x.ult = t.date; m.set(k, x);
   }

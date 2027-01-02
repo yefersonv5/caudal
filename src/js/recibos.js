@@ -229,7 +229,7 @@ function billsAutoMatch(){
     if (b.active === false || !b.categoryId) continue;
     const c = billCycle(b); if (c.cy.paid) continue;
     const from = iso(new Date(c.due.getTime() - 26 * 864e5)), to = iso(new Date());
-    const t = S.transactions.find(x => x.type === 'gasto' && !x.pending && x.categoryId === b.categoryId && x.date >= from && x.date <= to && !used.has(x.id));
+    const t = S.transactions.find(x => x.type === 'gasto' && x.src !== 'gmf' && !x.pending && x.categoryId === b.categoryId && x.date >= from && x.date <= to && !used.has(x.id));
     if (!t) continue;
     b.cycles = b.cycles || {}; const cy = b.cycles[c.key] = b.cycles[c.key] || {};
     Object.assign(cy, { amount:t.amount, paid:true, paidOn:t.date, txId:t.id, arrived:cy.arrived || null, auto:true }); used.add(t.id); n++;

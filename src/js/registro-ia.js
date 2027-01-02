@@ -8,7 +8,7 @@ const aiOn = () => cloudAI();
 function learn(){
   const tok = {}, notes = {};
   for (const t of S.transactions) {
-    if ((t.type !== 'gasto' && t.type !== 'ingreso') || !t.categoryId || !t.note) continue;
+    if ((t.type !== 'gasto' && t.type !== 'ingreso') || !t.categoryId || !t.note || t.src === 'gmf') continue;
     const n = norm(t.note); if (!n) continue;
     const k = notes[n] = notes[n] || { n:0, cats:{}, accs:{}, amts:[], note:t.note };
     k.n++; k.cats[t.categoryId] = (k.cats[t.categoryId] || 0) + 1; k.accs[t.accountId] = (k.accs[t.accountId] || 0) + 1; k.amts.push(t.amount);

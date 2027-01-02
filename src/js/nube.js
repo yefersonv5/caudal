@@ -167,7 +167,7 @@ async function pull(){
     if (S.demo && !remote) setSync('vacio');
     else if (!remote || !snapIgual(snapshot(S), rsnap)) { ponerPend(true); if (rescatados) offlineHubo = true; await pushNow(true); }
     else { ponerPend(false); baseGuardar(rsnap); syncedAt = Date.now(); setSync('ok'); }
-    if (billsAutoMatch() + intAuto()) save(); /* recibos pagados e intereses del mes, ya con los datos de la nube */
+    if (billsAutoMatch() + intAuto() + gmfSync()) save(); /* recibos pagados e intereses del mes, ya con los datos de la nube */
     if (!visto || diaPintado !== iso(new Date()) || S.settings.backupAt !== respaldo || !snapIgual(snapshot(S), visto)) {
       const y = scrollY; render(); if (scrollY !== y) scrollTo(0, y); /* la página se queda donde va en este momento, no donde iba al empezar a bajar */
     }

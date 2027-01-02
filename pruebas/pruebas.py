@@ -212,6 +212,32 @@ def intereses(nav, puerto):
     e.js("() => { intPon(r => { r.meses = {}; }); intOpen(); }"); x = e.p.locator('#sheet').inner_text(); ok('abono de' in x and 'retención' in x and not e.errores, 'la hoja muestra el abono y lo que queda', (x[:200], e.errores))
 
 
+def cuatropormil(nav, puerto):
+    print('4x1000')
+    n, a, b = pareja(nav, puerto)
+    a.cambia("S.accounts.push({ id:'l1', name:'(Uno) Lulo Bank', group:'Bancos', order:70 }, { id:'l2', name:'(Dos) Lulo Bank', group:'Bancos', order:71 }, { id:'ef', name:'Billetera', group:'Efectivo', order:72 }, { id:'tcx', name:'TC prueba', group:'Tarjetas', order:73, card:{ pocket:'l1' } }, { id:'pc', name:'Por cobrar', group:'Deudas', order:74, debt:'cobrar' })"); a.listo()
+    mov = "S.transactions.push({ id:'%s', type:'%s', amount:%d, date:iso(new Date()), ts:Date.now(), accountId:'%s', toAccountId:%s, categoryId:%s, note:'%s' })"
+    G = "S.categories.find(x => x.type === 'gasto').id"; lee = "() => Object.fromEntries(S.transactions.filter(t => t.src === 'gmf').map(t => [t.auto, t.amount]))"
+    a.cambia(mov % ('antes', 'gasto', 50000, 'l1', 'null', G, 'Antes')); ok(a.js(lee) == {}, 'apagado no anota nada')
+    a.p.wait_for_timeout(20); a.cambia("gmfPon(c => { c.on = true; c.ts = Date.now(); })"); ok(a.js(lee) == {}, 'al encenderlo no toca lo anterior')
+    a.p.wait_for_timeout(20); a.cambia('; '.join([mov % ('m1', 'gasto', 49000, 'l1', 'null', G, 'Internet'), mov % ('m2', 'transferencia', 1000000, 'l1', "'ef'", 'null', ''), mov % ('m3', 'transferencia', 5000000, 'l1', "'l2'", 'null', ''),
+        mov % ('m4', 'gasto', 80000, 'tcx', 'null', G, 'Con tarjeta'), mov % ('m5', 'transferencia', 1387558, 'l2', "'tcx'", 'null', 'Pago tarjeta'), mov % ('m6', 'gasto', 9000, 'ef', 'null', G, 'Efectivo'), mov % ('m7', 'ingreso', 70000, 'l1', 'null', 'null', 'Llegó')]))
+    ok(a.js(lee) == {'m1': 196, 'm2': 4000, 'm5': 5550}, 'cobra pagos, retiros y pago de tarjeta; no entre bolsillos, con tarjeta, en efectivo ni ingresos', a.js(lee))
+    a.cambia("for (const [i, m, s] of [['d1', 60000, null], ['d2', 15500, null], ['d3', 40000, 'ajena']]) S.transactions.push({ id:i, type:s ? 'transferencia' : 'gasto', amount:m, date:iso(new Date()), ts:Date.now(), accountId:'l1', ...(s ? { toAccountId:'pc', src:s } : { categoryId:" + G + " }), grp:'gg', note:'Almuerzo' })")
+    ok(a.js(lee).get('d1') == 462 and 'd2' not in a.js(lee) and 'd3' not in a.js(lee), 'gasto dividido y compartido: un solo cobro por el total', a.js(lee))
+    a.listo(); b.traer(); ok(b.js(lee) == a.js(lee) and a.estado() == b.estado(), 'llega igual al otro equipo')
+    cruce(a, b, EDITA % ('m1', 'amount', 100000), "S.transactions = S.transactions.filter(t => t.id !== 'm2')")
+    a.traer(); b.cambia('0'); b.listo(); a.traer(); x = a.js(lee)
+    ok(x == b.js(lee) and x.get('m1') == 400 and 'm2' not in x and len([1 for f in n.t['transactions'].values() if f.get('src') == 'gmf']) == len(x), 'si cambia o se borra el movimiento, su cobro lo sigue, sin duplicarse', x)
+    # por la hoja de registro
+    a.js("() => { txForm(S.transactions.find(t => t.id === 'm1')); }"); ok('4x1000: $\u00a0400' in a.p.locator('#f-gmf').inner_text(), 'la hoja muestra cuánto es', a.p.locator('#f-gmf').inner_text())
+    a.js("() => { document.querySelector('[data-gmfno]').click(); submitForm(); }"); ok('m1' not in a.js(lee), 'Quitar lo saca de ese movimiento')
+    a.js("() => { txForm(S.transactions.find(t => t.id === 'm1')); document.querySelector('[data-gmfno]').click(); submitForm(); }"); ok(a.js(lee).get('m1') == 400, 'y Ponerlo lo regresa')
+    a.js("() => movVer(S.transactions.find(t => t.src === 'gmf' && t.auto === 'm1'))"); ok('Cambiar o quitar' in a.p.locator('#sheet').inner_text(), 'su detalle lleva al movimiento que lo causó'); a.js('() => closeSheet()')
+    a.cambia("gmfPon(c => { c.on = false; })"); a.cambia("S.transactions = S.transactions.filter(t => t.id !== 'm5')"); ok(a.js(lee).get('m1') == 400 and 'm5' not in a.js(lee), 'apagado conserva lo ya cobrado')
+    a.listo(); b.traer(); ok(a.estado() == b.estado() and not a.errores + b.errores, 'los dos equipos quedan iguales, sin errores', a.errores + b.errores)
+
+
 def pantallas(nav, puerto):
     print('Pantallas')
     for ancho, alto in ((390, 844), (1366, 768)):
@@ -227,7 +253,7 @@ def pantallas(nav, puerto):
 def main():
     puerto = servir()
     with sync_playwright() as pw:
-        for f in (movimientos, ajustes, azar, clave, intereses, pantallas):
+        for f in (movimientos, ajustes, azar, clave, intereses, cuatropormil, pantallas):
             if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]: continue
             nav = pw.chromium.launch()
             try: f(nav, puerto)
