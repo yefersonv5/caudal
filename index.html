@@ -1792,7 +1792,7 @@ body.con-recap{overflow:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20270102041328';
+const BUILD = '20270102045751';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -9259,9 +9259,10 @@ const fetchTope = (u, o) => fetch(u, String(u && u.url || u).includes('/rest/v1/
 try { if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth:{ persistSession:true, autoRefreshToken:true, storageKey:'caudal.auth' }, global:{ fetch:fetchTope } }); } catch (_) { sb = null; }
 function cloudAI(){ return !!(sb && session); }
 
-/* filas ↔ estado */
+/* filas ↔ estado. La nube devuelve los campos compuestos con las llaves en otro orden: se ordenan, para que lo igual se vea igual */
+const ordenado = v => Array.isArray(v) ? v.map(ordenado) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, ordenado(v[k])])) : v;
 function snapshot(st){
-  const m = {}, put = (t, k, row) => { (m[t] = m[t] || new Map()).set(k, JSON.stringify(row)); };
+  const m = {}, put = (t, k, row) => { for (const c in row) if (row[c] && typeof row[c] === 'object') row[c] = ordenado(row[c]); (m[t] = m[t] || new Map()).set(k, JSON.stringify(row)); };
   ['settings','accounts','categories','transactions','budgets','bills','recurring','inbox','plans'].forEach(t => m[t] = new Map());
   put('settings', 'me', { name:st.settings.name || null, start_day:st.settings.startDay || 1, period_mode:st.settings.periodMode || null, pay_last:st.settings.payLast || null, rate:st.settings.rate || 0, last_account:st.lastAccount || null, card_map:st.cardMap || {}, perfil:st.settings.perfil || null, ia_saldo:st.settings.iaSaldo || null, metas:(st.settings.metas || []).length ? st.settings.metas : null, ...(st.settings.exc ? { exc:st.settings.exc } : {}), ...(st.settings.cierres ? { cierres:st.settings.cierres } : {}), pin:st.settings.pin || null, avisos:st.settings.avisos || null });
   for (const a of st.accounts) put('accounts', a.id, { id:a.id, name:a.name, grp:a.group || 'Otros', sort:Math.round(a.order || 0), hidden:!!a.hidden, card:a.card || null, apart:!!a.apart, debt:a.debt || null, parent_id:a.parentAcc || null });
@@ -9274,10 +9275,15 @@ function snapshot(st){
   const seen = new Set(); for (const x of st.inbox || []) { const rid = x.rowId || x.id; if (seen.has(rid)) continue; seen.add(rid); put('inbox', rid, { id:rid, raw:x.raw || null, item:x.src || x.item }); }
   return m;
 }
+/* la fila de ajustes de la nube, como la usa la app */
+function ponerAjustes(st, s){
+  st.settings = { startDay:s.start_day || 1, ...(s.period_mode ? { periodMode:s.period_mode } : {}), ...(s.pay_last ? { payLast:s.pay_last } : {}), name:s.name || undefined, rate:+s.rate || 0, ...(s.perfil ? { perfil:s.perfil } : {}), ...(s.ia_saldo ? { iaSaldo:s.ia_saldo } : {}), ...(Array.isArray(s.metas) ? { metas:s.metas } : {}), ...(s.backup_at ? { backupAt:s.backup_at } : {}), ...(s.exc ? { exc:s.exc } : {}), ...(s.cierres ? { cierres:s.cierres } : {}), ...(s.pin ? { pin:s.pin } : {}), ...(s.avisos ? { avisos:s.avisos } : {}) };
+  st.lastAccount = s.last_account || undefined; st.cardMap = s.card_map || {};
+}
 function fromRows(R){
   const st = { version:1, source:'cloud', settings:{ startDay:1 }, accounts:[], categories:[], transactions:[], budgets:{}, bills:[], recurring:[], inbox:[], cardMap:{}, plans:[] };
   const s = R.settings[0];
-  if (s) { st.settings = { startDay:s.start_day || 1, ...(s.period_mode ? { periodMode:s.period_mode } : {}), ...(s.pay_last ? { payLast:s.pay_last } : {}), name:s.name || undefined, rate:+s.rate || 0, ...(s.perfil ? { perfil:s.perfil } : {}), ...(s.ia_saldo ? { iaSaldo:s.ia_saldo } : {}), ...(Array.isArray(s.metas) ? { metas:s.metas } : {}), ...(s.backup_at ? { backupAt:s.backup_at } : {}), ...(s.exc ? { exc:s.exc } : {}), ...(s.cierres ? { cierres:s.cierres } : {}), ...(s.pin ? { pin:s.pin } : {}), ...(s.avisos ? { avisos:s.avisos } : {}) }; st.lastAccount = s.last_account || undefined; st.cardMap = s.card_map || {}; }
+  if (s) ponerAjustes(st, s);
   st.accounts = R.accounts.map(r => ({ id:r.id, name:r.name, group:r.grp, order:r.sort, hidden:r.hidden, ...(r.card ? { card:r.card } : {}), ...(r.apart ? { apart:true } : {}), ...(r.debt ? { debt:r.debt } : {}), ...(r.parent_id ? { parentAcc:r.parent_id } : {}) })).sort((a, b) => a.order - b.order);
   st.categories = R.categories.map(r => ({ id:r.id, name:r.name, emoji:r.emoji || '', type:r.type, parentId:r.parent_id || null, order:r.sort, hidden:r.hidden })).sort((a, b) => a.order - b.order);
   st.transactions = R.transactions.map(r => { const t = { id:r.id, type:r.type, amount:+r.amount, date:r.date, ts:+r.ts || 0, accountId:r.account_id, note:r.note || '' };
@@ -9307,6 +9313,9 @@ async function fetchAll(table){
    - está en un solo lado y sí estaba en la base: el otro lado la borró. Se borra solo si no cambió desde la base;
      si cambió, se conserva (es preferible que reaparezca algo a perder un movimiento).
    Sin base se suma todo.
+   Los ajustes son una sola fila con muchas cosas (semanas, rendimientos, recap, cierres…), y registrar un gasto también la cambia (la última
+   cuenta usada). Por eso no gana una fila completa: se mezclan dato por dato (mezclarAjustes) contra lo último sincronizado, que la base
+   guarda entero en 'aj', y a la nube solo suben los que cambiaron (pushNow).
    Con dos pestañas abiertas en el mismo navegador, las dos comparten lo guardado en él. Por eso la base y el "hay cambios sin
    subir" de cada pestaña viven en su memoria (baseMem, pendMem) y lo del navegador solo se lee al abrir: con la base de otra
    pestaña, lo borrado volvía a aparecer y lo nuevo se podía borrar (28 dic 2026). Los datos y su base se guardan siempre juntos. */
@@ -9324,7 +9333,8 @@ function guardarAqui(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } ca
 const huella = v => { let h = 5381; for (let i = 0; i < v.length; i++) h = (h * 33 ^ v.charCodeAt(i)) >>> 0; return h.toString(36); };
 const baseLeer = uid => baseMem && baseMem.u === uid ? baseMem.t : null;
 function baseGuardar(snap){ if (!session) return; const t = {}; for (const k of Object.keys(snap)) { t[k] = {}; for (const [id, v] of snap[k]) t[k][id] = huella(v); }
-  baseMem = { u:session.user.id, t }; guardarAqui(); }
+  const me = snap.settings && snap.settings.get('me');
+  baseMem = { u:session.user.id, t, ...(me ? { aj:JSON.parse(me) } : {}) }; guardarAqui(); }
 const llaveFila = (t, x) => t === 'inbox' ? (x.rowId || x.id) : x.id;
 function copiarFilas(dst, src, t, keys){
   const ks = new Set(keys);
@@ -9336,9 +9346,31 @@ function quitarFilas(dst, t, keys){
   if (t === 'budgets') { for (const k of ks) if (dst.budgets) delete dst.budgets[k]; return; }
   dst[t] = (dst[t] || []).filter(x => !ks.has(llaveFila(t, x)));
 }
+/* tres versiones de un dato: la última sincronizada (b), la de aquí (l) y la de la nube (r). Vale la que cambió; si cambiaron las dos,
+   se baja un nivel y, al llegar a un dato suelto, queda la de aquí, que es la que falta por subir */
+const esObj = v => !!v && typeof v === 'object' && !Array.isArray(v), igualV = (a, b) => enOrden(a) === enOrden(b);
+const conId = v => Array.isArray(v) && v.length > 0 && v.every(x => esObj(x) && x.id);
+function mezclar3(b, l, r){
+  if (igualV(l, r) || igualV(r, b)) return l; if (igualV(l, b)) return r;
+  if (esObj(l) && esObj(r)) { const o = {}, B = esObj(b) ? b : {}; for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) { const v = mezclar3(B[k], l[k], r[k]); if (v !== undefined) o[k] = v; } return o; }
+  if (conId(l) && conId(r)) { const por = v => Object.fromEntries((Array.isArray(v) ? v : []).map(x => [x.id, x])), m = mezclar3(por(b), por(l), por(r)); return [...new Set([...l, ...r].map(x => x.id))].filter(i => m[i]).map(i => m[i]); }
+  return l;
+}
+/* lo que se mezcla por dentro; lo demás va entero (la clave, por ejemplo, son dos valores que solo sirven juntos) */
+const AJ_DENTRO = ['avisos', 'cierres', 'card_map', 'metas'];
+/* deja en los ajustes de aquí lo que cambió el otro dispositivo */
+function mezclarAjustes(local, remote, lsnap, rsnap, aj){
+  if (remote.settings.backupAt) local.settings.backupAt = remote.settings.backupAt;
+  if (!aj) return false; const l = JSON.parse(lsnap.settings.get('me')), r = JSON.parse(rsnap.settings.get('me')), x = {};
+  for (const c of new Set([...Object.keys(l), ...Object.keys(r)])) x[c] = AJ_DENTRO.includes(c) ? mezclar3(aj[c], l[c], r[c]) : igualV(l[c], aj[c]) ? r[c] : l[c];
+  if (igualV(x, l)) return false; const de = {}; ponerAjustes(de, x);
+  if (local.settings.backupAt) de.settings.backupAt = local.settings.backupAt;
+  Object.assign(local, de); return true;
+}
 /* pendiente: manda el celular. Sin pendiente: manda la nube. n = movimientos que solo estaban en el celular y se rescataron */
-function mezclar(local, remote, base, pending){
+function mezclar(local, remote, base, pending, aj){
   const lsnap = snapshot(local), rsnap = snapshot(remote);
+  if (pending) mezclarAjustes(local, remote, lsnap, rsnap, aj);
   const dst = pending ? local : remote, src = pending ? remote : local, dsnap = pending ? lsnap : rsnap, ssnap = pending ? rsnap : lsnap;
   let n = 0;
   for (const t of TABLAS) { if (t === 'settings') continue;
@@ -9373,7 +9405,7 @@ async function pull(){
     /* llegan tus datos y reemplazan los de ejemplo: se guardan de una vez en el celular para que la próxima apertura no espere a la nube */
     if (remote && S.demo) { S = remote; guardarAqui(); }
     else if (remote) {
-      const antes = JSON.stringify(S), m = mezclar(S, remote, baseLeer(session.user.id), pending);
+      const antes = JSON.stringify(S), m = mezclar(S, remote, baseLeer(session.user.id), pending, baseMem && baseMem.u === session.user.id ? baseMem.aj : null);
       rescatados = m.n;
       if (JSON.stringify(m.st) !== antes) copiaPrevia(); /* lo de antes queda en Ajustes › Datos › Copias en este celular */
       S = m.st; guardarAqui();
@@ -9394,6 +9426,18 @@ async function pull(){
 }
 function emptySnap(){ const m = {}; ['settings','accounts','categories','transactions','budgets','bills','recurring','inbox','plans'].forEach(t => m[t] = new Map()); return m; }
 const PK = { settings:null, budgets:'category_id' };
+/* antes de subir un ajuste que lleva varias cosas dentro (avisos, cierres…) se mira cómo está en la nube en ese momento y se mezcla: otro
+   dispositivo pudo cambiar otra de ellas hace un instante y aún no llega el aviso. false: no se pudo mirar, y los ajustes esperan */
+async function ajustesAlDia(){
+  const old = lastSnap.settings && lastSnap.settings.get('me'); if (!old) return true;
+  const aj = JSON.parse(old), l = JSON.parse(snapshot(S).settings.get('me'));
+  if (AJ_DENTRO.every(c => igualV(l[c], aj[c]))) return true;
+  const { data, error } = await sb.from('settings').select('*').limit(1); if (error) return false; if (!data || !data.length) return true;
+  const R = {}; for (const t of TABLAS) R[t] = []; R.settings = data; const remote = fromRows(R), rsnap = snapshot(remote);
+  const cambio = mezclarAjustes(S, remote, snapshot(S), rsnap, aj);
+  lastSnap = { ...lastSnap, settings:rsnap.settings }; if (cambio && !ocupado()) render();
+  return true;
+}
 async function pushNow(desdePull){
   if (!sb || S.demo) return;
   if (!session) { reintentarSesion(); return; }
@@ -9403,14 +9447,18 @@ async function pushNow(desdePull){
   if (syncing) { scheduleSync(400); return; }
   syncing = true; setSync('subiendo');
   try { const { data } = await sb.auth.getSession(); if (data && data.session) session = data.session; } catch (_) {}
+  let alDia = false; try { alDia = await ajustesAlDia(); } catch (_) {}
   const snap = snapshot(S), uidv = session.user.id;
   try {
     /* cada tabla se sube por separado: si una falla, las demás igual quedan en la nube (antes una cuenta mala frenaba los movimientos).
        Si un bloque falla, se reintenta fila por fila para que solo quede pendiente la fila con problema. */
     const hecho = { ...lastSnap }, fallas = [];
     for (const t of Object.keys(snap)) {
+      if (t === 'settings' && !alDia) { fallas.push(new Error('ajustes')); continue; }
       const cur = snap[t], old = lastSnap[t] || new Map(), up = [], del = [];
       for (const [k, v] of cur) if (old.get(k) !== v) up.push({ ...JSON.parse(v), user_id:uidv });
+      /* de los ajustes sube solo lo que cambió aquí: la fila completa devolvería lo que otro dispositivo acaba de cambiar */
+      if (t === 'settings' && up.length && old.has('me')) { const o = JSON.parse(old.get('me')); for (const c of Object.keys(up[0])) if (c !== 'user_id' && igualV(up[0][c], o[c])) delete up[0][c]; }
       for (const k of old.keys()) if (!cur.has(k)) del.push(k);
       for (const [k, v] of cur) if (old.get(k) !== v) propios.set(t + '|' + k, v);
       for (const k of del) propios.set(t + '|' + k, null);
