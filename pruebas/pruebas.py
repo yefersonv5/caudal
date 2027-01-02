@@ -200,6 +200,18 @@ def clave(nav, puerto):
     e.js("async () => { for (const k of '1234') await pinTecla(k); }"); e.p.wait_for_timeout(600); e.listo(); ok(e.js('() => PIN.abierto') and not e.errores, 'con la clave correcta entra', e.errores)
 
 
+def intereses(nav, puerto):
+    print('Intereses del mes')
+    n = Nube(); e = Equipo(nav, n, puerto); e.p.wait_for_function("() => syncState === 'vacio'"); e.js(DATOS); e.listo()
+    ok(e.js('() => [977.82, 33792.66, 96063.79].map(v => Math.round(v * INT_NETO))') == [909, 31418, 89312], 'abono menos retención y su 4x1000')
+    e.js("() => { S.settings.rate = 10; S.accounts.push({ id:'bol', name:'Bolsillo', group:'Ahorro', order:50 }); S.transactions = S.transactions.filter(t => t.accountId !== 'bol'); S.transactions.push({ id:'sal', type:'ajuste', amount:1e7, date:'2020-01-01', ts:1, accountId:'bol', note:'' }); sortTx(S); intCatCrear(); save(); }"); e.listo()
+    ok(e.js('() => intFactor().g === INT_NETO'), 'sin meses comparados usa la regla del banco, no el abono completo')
+    b = e.js("() => intBruto(...intLapso(intYm())).bol"); ok(abs(e.js('() => intEstimados().bol') - b * (1 - .07 * 1.004)) <= 1, 'lo estimado ya va sin la retención')
+    pon = "([q]) => { intPon(r => { r.meses[intYm()] = { e:'ok', x:{}, b:{ bol:100000 }, r:{ bol:q } }; }); return intFactor().g }"
+    ok(e.js(pon, [94400]) == e.js('() => INT_NETO'), 'una diferencia pequeña por el día del movimiento no cambia la regla'); ok(e.js(pon, [85000]) == .85, 'si el banco paga claramente otra cosa, sí aprende')
+    e.js("() => { intPon(r => { r.meses = {}; }); intOpen(); }"); x = e.p.locator('#sheet').inner_text(); ok('abono de' in x and 'retención' in x and not e.errores, 'la hoja muestra el abono y lo que queda', (x[:200], e.errores))
+
+
 def pantallas(nav, puerto):
     print('Pantallas')
     for ancho, alto in ((390, 844), (1366, 768)):
@@ -215,7 +227,7 @@ def pantallas(nav, puerto):
 def main():
     puerto = servir()
     with sync_playwright() as pw:
-        for f in (movimientos, ajustes, azar, clave, pantallas):
+        for f in (movimientos, ajustes, azar, clave, intereses, pantallas):
             if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]: continue
             nav = pw.chromium.launch()
             try: f(nav, puerto)
