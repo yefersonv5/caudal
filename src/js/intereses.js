@@ -1,9 +1,10 @@
 /* ---------- Rendimientos: los intereses que paga el banco cada mes ----------
    Reescrito el 1 ene 2027 (pedido de Yeferson: que los calcule bien, los registre solos, avise para contrastar y aprenda).
    Cálculo: por cada bolsillo, el saldo de cada día del mes anterior por la tasa diaria que equivale a la efectiva anual
-   (S.settings.rate). Eso da el interés bruto. Lo que llega es menos (retención en la fuente, tasa distinta en la cuenta...),
-   así que se multiplica por lo que el banco ha pagado de verdad en los meses que él confirmó (intFactor): eso es lo que aprende.
-   Contra sus datos, los intereses de noviembre de 2026 llegaron al 93 % del bruto en casi todos los bolsillos.
+   (S.settings.rate). Eso da el interés bruto: el "Abono intereses mes anterior" de Lulo. Ese mismo día, horas después, salen la
+   retención en la fuente (7 % del abono) y el 4x1000 de esa retención: lo que queda es INT_NETO del bruto, exacto al centavo en sus
+   capturas del 2 ene 2027. Lo aprendido de los meses confirmados (intFactor) solo reemplaza esa regla si se aparta de verdad (otra
+   tasa, otro banco): una diferencia pequeña viene del día en que se movió la plata, no de lo que cobra el banco.
    Ciclo: el día de pago, al abrir la app y después de sincronizar, intAuto() registra un ingreso de Rendimientos por bolsillo y
    queda "por comparar"; él lo contrasta a mano o con una captura, y lo confirmado alimenta el cálculo del mes siguiente.
    Configuración en S.settings.avisos.rinde (sin cambios de base, se sincroniza):
@@ -17,6 +18,7 @@ const intSuma = m => Object.values(m).reduce((a, v) => a + v, 0);
 const tasaTxt = v => String(+(+v).toFixed(2)).replace('.', ',') + ' %';
 /* cambia la configuración sin repintar ni guardar (quien la llama guarda) */
 function intPon(fn){ const c = JSON.parse(JSON.stringify(avConf())); c.rinde = c.rinde || {}; c.rinde.meses = c.rinde.meses || {}; fn(c.rinde); S.settings.avisos = c; }
+const INT_RET = .07, INT_NETO = 1 - INT_RET * 1.004;
 let INT = null;
 const intCat = () => S.categories.find(c => c.type === 'ingreso' && !c.parentId && /rendim|inter[eé]s/i.test(c.name)) || null;
 function intCatCrear(){
@@ -69,7 +71,7 @@ function intFactor(antes){
   const H = intHistoria(antes), L = [], C = {};
   H.forEach((m, i) => { for (const [id, r] of Object.entries(m.real)) { const b = m.bruto[id] || 0; if (b < 500) continue; const q = r / b;
     (C[id] = C[id] || []).push(q); if (q > .5 && q < 1.4) L.push([q, b * Math.pow(.5, i / 2)]); } });
-  const g = L.length ? medianaPeso(L) : 1, por = {};
+  const m = L.length ? medianaPeso(L) : INT_NETO, g = Math.abs(m - INT_NETO) < .03 ? INT_NETO : m, por = {};
   for (const id in C) { const [u, v] = C[id]; if (u === 0) por[id] = 0; else if (v !== undefined && Math.abs(u - v) < .04 && Math.abs((u + v) / 2 - g) > .03 && u < 1.6) por[id] = (u + v) / 2; }
   return { g, por, meses:H.length, aprendio:L.length > 0 };
 }
@@ -124,7 +126,7 @@ function interesesBanner(){
 const intCuadre = (acc, t) => S.transactions.filter(x => x.type === 'ajuste' && x.src === 'cuadre' && x.accountId === acc && (x.ts || 0) > (t.ts || 0) && x.date >= t.date).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
 function intOpen(){
   const ym = intYm(), M = intMes(ym), reg = intRegistrados(ym), x = M.x || intEstimados(ym), b = M.b || intBruto(...intLapso(ym));
-  INT = { ym, x, y:M.y || [], amt:{} };
+  INT = { ym, x, b, y:M.y || [], amt:{} };
   for (const a of S.accounts) if (reg[a.id] || (intPuede(a) && ((x[a.id] || 0) > 0 || b[a.id] >= 500))) INT.amt[a.id] = (M.y || []).includes(a.id) ? 0 : reg[a.id] || x[a.id] || 0;
   if (!Object.keys(INT.amt).length) for (const a of intCuentas()) INT.amt[a.id] = 0;
   INT.ini = JSON.stringify(INT.amt); intDraw();
@@ -133,10 +135,10 @@ const intBoton = () => { const t = intSuma(INT.amt); return intMes(INT.ym).e ===
 function intDraw(){
   const auto = !!intMes(INT.ym).e;
   let h = '<div class="sheet-h"><b id="sheet-title">Intereses del mes</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form int">' +
-    '<p class="insight" style="margin:0">' + (auto ? 'Esto fue lo que calculé y registré. Si tu banco pagó otra cosa, escribe el valor real: con eso afino el cálculo del próximo mes. Si un bolsillo no recibió nada, déjalo en blanco.'
-      : 'Escribe lo que pagó cada bolsillo.' + (S.settings.rate ? ' Viene sugerido con lo calculado.' : '')) + '</p>' +
+    '<p class="insight" style="margin:0">' + (auto ? 'Esto fue lo que calculé y registré. Si tu banco pagó otra cosa, escribe lo que quedó: el abono menos la retención en la fuente y su 4x1000, que salen el mismo día más tarde. Si un bolsillo no recibió nada, déjalo en blanco.'
+      : 'Escribe lo que le quedó a cada bolsillo: el abono menos la retención en la fuente y su 4x1000.' + (S.settings.rate ? ' Viene sugerido con lo calculado.' : '')) + '</p>' +
     (aiOn() ? '<button class="btn ghost block" type="button" data-intfoto>Comparar con una captura</button>' : '') + '<div>';
-  h += Object.keys(INT.amt).map(id => '<div class="set"><div class="t"><b>' + esc(accShort(id)) + '</b><span>' + (INT.y.includes(id) ? 'Ya la habías cuadrado: no registré nada' : INT.x[id] ? 'Calculé ' + money(INT.x[id]) : 'Sin cálculo') + '</span></div><input inputmode="numeric" class="num" data-intacc="' + esc(id) + '" value="' + (INT.amt[id] ? nf.format(INT.amt[id]) : '') + '" placeholder="0" aria-label="Interés de ' + esc(accShort(id)) + '"></div>').join('');
+  h += Object.keys(INT.amt).map(id => '<div class="set"><div class="t"><b>' + esc(accShort(id)) + '</b><span>' + (INT.y.includes(id) ? 'Ya la habías cuadrado: no registré nada' : INT.x[id] ? 'Calculé ' + money(INT.x[id]) + (INT.b[id] ? ' · abono de ' + money(Math.round(INT.b[id])) : '') : 'Sin cálculo') + '</span></div><input inputmode="numeric" class="num" data-intacc="' + esc(id) + '" value="' + (INT.amt[id] ? nf.format(INT.amt[id]) : '') + '" placeholder="0" aria-label="Interés de ' + esc(accShort(id)) + '"></div>').join('');
   h += '</div><button class="btn accent block" data-intgo>' + intBoton() + '</button></div>';
   pintarHoja(h);
 }
@@ -180,8 +182,8 @@ function rindeCard(){
   if (!v) return h;
   /* lo aprendido: qué tanto de la tasa llega de verdad y cómo le ha ido mes a mes */
   const pct = Math.round(F.g * 1000) / 10, H = intHistoria(), ef = (Math.pow(1 + (Math.pow(1 + v / 100, 1 / 365) - 1) * F.g, 365) - 1) * 100;
-  h += '<section class="card"><div class="card-h"><h2>Lo que he aprendido</h2></div>' + (!F.aprendio ? '<p class="insight">Aún no he comparado ningún mes. Cuando confirmes los próximos, ajusto el cálculo a lo que tu banco paga de verdad.</p>'
-    : '<p class="insight">Te llega el <b>' + tasaTxt(pct) + '</b> de lo que da la tasa: en la práctica, un <b>' + tasaTxt(ef.toFixed(1)) + '</b> anual.' + (F.g > .92 && F.g < .94 ? ' Coincide con la retención en la fuente del 7 %.' : '') + '</p>' +
+  h += '<section class="card"><div class="card-h"><h2>Lo que he aprendido</h2></div>' + (!F.aprendio ? '<p class="insight">Aún no he comparado ningún mes. Descuento la retención en la fuente, el 7 %, y su 4x1000.</p>'
+    : '<p class="insight">Te llega el <b>' + tasaTxt(pct) + '</b> de lo que da la tasa: en la práctica, un <b>' + tasaTxt(ef.toFixed(1)) + '</b> anual.' + (F.g === INT_NETO ? ' Lo demás es la retención en la fuente, el 7 %, y su 4x1000.' : '') + '</p>' +
       Object.entries(F.por).filter(([id]) => accById(id)).map(([id, q]) => '<p class="note" style="padding:0">' + esc(accShort(id)) + (q ? ' va aparte: le llega el ' + tasaTxt((q * 100).toFixed(1)) + '.' : ' no recibió nada la última vez, así que no le calculo.') + '</p>').join('') +
       '<div>' + H.slice(0, 6).map((m, i) => { const x = m.x || intAplica(m.bruto, intFactor(m.ym)), ks = Object.keys(m.real).filter(k => x[k]), e = ks.reduce((a, k) => a + x[k], 0), R = ks.reduce((a, k) => a + m.real[k], 0), [, hasta] = intLapso(m.ym), d = e ? (R - e) / e * 100 : 0;
         return set('Lo de ' + MESL[parseISO(hasta).getMonth()], 'Calculado ' + money(e) + (Math.abs(d) < .5 ? ' · coincidió' : ' · llegó ' + tasaTxt(Math.abs(d).toFixed(1)) + (d > 0 ? ' más' : ' menos')), '<b class="num">' + money(R) + '</b>', i); }).join('') + '</div>') + '</section>';
