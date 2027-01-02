@@ -21,6 +21,7 @@ ORDEN = [
     'detalles.js', 'tooltips.js',
     'registro-ia.js', 'pagos.js', 'bandeja.js', 'respaldo.js', 'chat.js', 'eventos-secundarios.js',
     'semanas.js',            # la cuenta de un pago semanal: pendientes, dadas y no necesarias
+    'fechas.js',             # la fecha de pago de cada recibo, aprendida de los pagos anteriores
     'recibos.js', 'categorias.js', 'teclado.js',
     'plan.js',               # el plan del mes: cálculos y la sección Plan
     'planes.js',             # Mis planes, editar planes y rubros

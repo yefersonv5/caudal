@@ -41,7 +41,7 @@ function load(){
   return s;
 }
 function save(){
-  PCACHE = null;
+  PCACHE = null; FCACHE = null;
   billsAutoMatch();
   try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; }
   catch(e){ storageOk = false; }

@@ -80,8 +80,8 @@ function avItems(){
     const c = billCycle(b); if (c.cy.paid) continue;
     const R = avCfg('recibos');
     if (R.antes) { const pre = new Date(c.pay); pre.setDate(pre.getDate() - R.antes); add('recibos', atK(pre, 'recibos'), 'En ' + plural(R.antes, 'día', 'días') + ' toca pagar ' + b.name, (c.amount ? 'Cerca de ' + money(c.amount) + '. ' : '') + 'Ve separando la plata.'); }
-    add('recibos', atK(c.pay, 'recibos'), 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + money(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
-    if (iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
+    add('recibos', atK(c.pay, 'recibos'), 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + money(c.amount) + '. ' : '') + (c.usual ? 'Es el día en que sueles pagarlo.' : '') + (!c.usual || c.due > c.pay ? (c.usual ? ' ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.' : ''));
+    if (c.usual ? c.due > c.pay : iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
   }
   if (avOn('tarjeta')) for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const B = balances(), debt = Math.max(0, -(B[a.id] || 0)), pk = cardPocket(a), have = B[pk] || 0, due = nextDay(a.card.due);
@@ -99,8 +99,9 @@ function avItems(){
     if (pend.length) add('mover', atK(day(1), 'mover'), (pend.length === 1 ? 'Un valor' : pend.length + ' valores') + ' por confirmar', 'Corrígelos con lo que dice el banco para que tus cuentas cuadren.');
   }
   if (avOn('cierre')) { const p1 = period(1), C = avCfg('cierre'); add('cierre', atK(p1.start, 'cierre'), C.titulo || 'Cerró tu periodo', C.texto || 'Mira cómo te fue y qué ajustar del plan.'); }
-  if (avOn('intereses') && S.settings.rate) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
-    add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + m, INT_DIA), 'intereses'), 'Llegaron los intereses', 'Regístralos en Caudal con una captura de tus bolsillos.'); }
+  if (avOn('intereses') && S.settings.rate) { const d = new Date(), e = intMes(intYm()).e, esta = d.getDate() <= intDia() && e !== 'ok' && (e || !intHechos().length); /* este mes o, si ya quedó comparado o pasó, el otro */
+    const v = !esta ? intProyeccion().cierre : e ? intSuma(intRegistrados()) : intSuma(intEstimados());
+    add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + (esta ? 0 : 1), intDia()), 'intereses'), 'Hoy llegan los intereses', (v ? 'Calculé unos ' + money(Math.round(v / 1000) * 1000) + '. ' : '') + 'Abre Caudal y compáralos con tu banco.'); }
   if (avOn('semana')) semAvisos(add, d => atK(d, 'semana'));
   /* recordatorios propios: una vez en su fecha; diarios y semanales en los próximos 14 días; mensuales, el próximo */
   for (const R of avPropios().filter(x => x.on !== false)) {
@@ -136,13 +137,13 @@ setTimeout(() => avState().then(() => avSchedule()), 4000);
 /* resumen de cada tipo, con su configuración */
 function avResumen(k){
   const c = avCfg(k), h = horaTxt(c.h);
-  if (k === 'recibos') return (c.antes ? plural(c.antes, 'día', 'días') + ' antes y el' : 'El') + ' día que toca pagar y el que vencen, ' + h;
+  if (k === 'recibos') return (c.antes ? plural(c.antes, 'día', 'días') + ' antes y el' : 'El') + ' día que sueles pagarlos y el que vencen, ' + h;
   if (k === 'tarjeta') return plural(c.antes || 2, 'día', 'días') + ' antes y el día del pago, ' + h;
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
   if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';
   if (k === 'cierre') return 'El primer día del periodo nuevo, ' + h;
   if (k === 'semana') return 'El ' + DIAS_LARGOS[semCfg().dia] + ' y al día siguiente si sigue pendiente, ' + h;
-  return 'El día ' + INT_DIA + ' de cada mes, ' + h;
+  return 'El día ' + intDia() + ' de cada mes, ' + h;
 }
 const repTxt = R => { const t = R.rep === 'una' ? (R.fecha ? fmtShort(parseISO(R.fecha)) : 'Sin fecha') : R.rep === 'mes' ? 'El ' + (R.dia || 1) + ' de cada mes' : R.rep === 'diario' ? 'Todos los días' : diasTxt(R.dias); return t[0].toUpperCase() + t.slice(1); };
 function pushCard(){

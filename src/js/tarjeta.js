@@ -76,17 +76,17 @@ function fsDraw(msg){
   const thumbs = FS.files.map((f, i) => '<span class="thumb"><img alt="Captura ' + (i + 1) + '" src="' + (f._url || (f._url = URL.createObjectURL(f))) + '"><button data-fsrm="' + i + '" aria-label="Quitar">✕</button></span>').join('');
   const int = FS.modo === 'int'; /* intereses del mes: la diferencia de cada bolsillo es su interés (intereses.js) */
   let h = '<div class="sheet-h"><b id="sheet-title">' + (int ? 'Intereses con una captura' : 'Cuadrar con una captura') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form fs">';
-  if (!FS.res) h += '<p class="insight" style="margin-top:-6px">' + (int ? 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos. Lo que cada uno tenga de más frente a Caudal es su interés del mes.' : 'Sube la captura de Lulo donde se ven tus bolsillos. Si también quieres cuadrar la tarjeta de crédito, agrega la de la tarjeta. Caudal lee los saldos y te dice cuáles cuadran.') + '</p>' +
+  if (!FS.res) h += '<p class="insight" style="margin-top:-6px">' + (int ? 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos. Con eso sé cuánto interés recibió cada uno y lo comparo con lo que calculé.' : 'Sube la captura de Lulo donde se ven tus bolsillos. Si también quieres cuadrar la tarjeta de crédito, agrega la de la tarjeta. Caudal lee los saldos y te dice cuáles cuadran.') + '</p>' +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="two"><label class="btn ghost" style="cursor:pointer">' + (FS.files.length ? 'Agregar otra' : 'Subir capturas') + '<input type="file" id="fs-files" accept="image/*" multiple hidden></label>' +
     '<button class="btn accent" type="button" data-fsgo' + (FS.busy || !FS.files.length ? ' disabled' : '') + '>' + (FS.busy ? 'Leyendo…' : 'Comparar') + '</button></div>';
   h += '<div class="err">' + esc(msg || '') + '</div>';
   if (FS.res && int) {
-    const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff)), tot = si.reduce((a, r) => a + r.diff, 0);
-    h += '<section class="card" style="padding:12px 16px">' + FS.res.map((r, i) => '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>Caudal ' + money(r.cau) + ' · banco ' + money(r.real) + '</span></div>' +
-      (r.done ? '<span class="pos">Listo ✓</span>' : !r.diff ? '<span class="tile-s">Sin cambio</span>' : intCreible(r.cau, r.diff) ? '<b class="num pos">' + money(r.diff, true) + '</b>' :
+    const si = FS.res.filter(r => !r.done && intFila(r).ok), tot = si.reduce((a, r) => a + intFila(r).real, 0);
+    h += '<section class="card" style="padding:12px 16px">' + FS.res.map((r, i) => '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>' + (intFila(r).est ? 'Calculé ' + money(intFila(r).est) : 'Caudal ' + money(r.cau) + ' · banco ' + money(r.real)) + '</span></div>' +
+      (r.done ? '<span class="pos">Listo ✓</span>' : intFila(r).ok ? (intFila(r).real ? '<b class="num pos">' + money(intFila(r).real, true) + '</b>' : '<span class="tile-s">Sin intereses</span>') :
         '<span style="display:flex;gap:6px;align-items:center"><b class="num">' + money(r.diff, true) + '</b><button class="btn sm" type="button" data-fsver="' + i + '">Revisar</button></span>') + '</div>').join('') + '</section>' +
-      '<p class="note" style="padding:0">Lo que se sale de un interés normal' + (S.settings.rate ? ' (más del doble de lo que da tu ' + S.settings.rate + '% anual)' : '') + ' no se registra como interés: revísalo, casi siempre es un movimiento sin anotar.</p>' +
+      '<p class="note" style="padding:0">Lo que se sale de un interés normal' + ' no se registra como interés: revísalo, casi siempre es un movimiento sin anotar.</p>' +
       (si.length ? '<button class="btn accent block" type="button" data-fsint>Registrar ' + money(tot) + ' en intereses</button>' : '');
   } else if (FS.res) {
     const rows = FS.res, ok = rows.filter(r => !r.diff && !r.done), bad = rows.filter(r => r.diff && !r.done);
@@ -146,9 +146,9 @@ document.addEventListener('click', e => {
   if (d.fsrm) { FS.files.splice(+d.fsrm, 1); return fsDraw(); }
   if (d.fsgo !== undefined) return fsRun();
   if (d.fsadj) { fsMark(FS.res[+d.fsadj]); lsSet('foto', iso(new Date())); sortTx(S); save(); render(); return fsDraw(); }
-  if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff));
-    intRegistrar(Object.fromEntries(si.map(r => [r.a.id, r.diff])));
-    FS.res.filter(r => !r.done && (!r.diff || si.includes(r))).forEach(r => { r.diff = 0; fsMark(r); }); /* quedan cuadrados */
+  if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intFila(r).ok);
+    intGuardar(Object.fromEntries(si.map(r => [r.a.id, intFila(r).real])), intYm(), true);
+    si.forEach(r => { r.diff = 0; fsMark(r); }); /* quedan cuadrados */
     sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsver) { const r = FS.res[+d.fsver]; FS = null; return accSheet(r.a.id, r.real); } /* el cuadre de esa cuenta trae las pistas */
   if (d.fsall !== undefined) { const pend = FS.res.filter(r => !r.done && fsGrande(r)).length; FS.res.filter(r => !r.done && !fsGrande(r)).forEach(fsMark); lsSet('foto', iso(new Date())); sortTx(S); save(); FS = null; closeSheet(); render(); toast(pend ? 'Cuadradas. Quedan ' + pend + ' por revisar' : 'Cuentas cuadradas'); return dpVolver(); }

@@ -1700,7 +1700,7 @@ body.cargando .nav,body.cargando>.fab,body.cargando #pnav{visibility:hidden}
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
-const BUILD = '20261231234304';
+const BUILD = '20270102020831';
 const SEED = {"settings": {"startDay": 25}, "accounts": [{"id": "efe", "name": "Wallet", "group": "Dinero en efectivo", "order": 1, "groupOrder": 100, "hidden": false}, {"id": "banco", "name": "(GTC) Cuenta principal", "group": "Cuenta bancaria", "order": 2, "groupOrder": 103, "hidden": false}, {"id": "ahorro", "name": "(Ahorro general) Ahorro", "group": "Ahorro", "order": 3, "groupOrder": 104, "hidden": false}], "categories": [{"id": "sal", "name": "Salario", "emoji": "💰", "type": "ingreso", "parentId": null, "order": 1, "hidden": false}, {"id": "extra", "name": "Dinero extra", "emoji": "💵", "type": "ingreso", "parentId": null, "order": 2, "hidden": false}, {"id": "casa", "name": "Mercado y casa", "emoji": "🏠", "type": "gasto", "parentId": null, "order": 3, "hidden": false}, {"id": "mercado", "name": "Mercado", "emoji": "🛒", "type": "gasto", "parentId": "casa", "order": 4, "hidden": false}, {"id": "carne", "name": "Carne", "emoji": "🥩", "type": "gasto", "parentId": "casa", "order": 5, "hidden": false}, {"id": "ocio", "name": "Ocio", "emoji": "🏔️", "type": "gasto", "parentId": null, "order": 6, "hidden": false}, {"id": "comida", "name": "Comida", "emoji": "🍿", "type": "gasto", "parentId": "ocio", "order": 7, "hidden": false}, {"id": "snacks", "name": "Snacks", "emoji": "🥨", "type": "gasto", "parentId": "ocio", "order": 8, "hidden": false}, {"id": "bebida", "name": "Bebida", "emoji": "🍻", "type": "gasto", "parentId": "ocio", "order": 9, "hidden": false}, {"id": "subs", "name": "Suscripciones", "emoji": "🎧", "type": "gasto", "parentId": "ocio", "order": 10, "hidden": false}, {"id": "uber", "name": "Uber, taxi etc", "emoji": "🚖", "type": "gasto", "parentId": "ocio", "order": 11, "hidden": false}, {"id": "trans", "name": "Transporte", "emoji": "🛵", "type": "gasto", "parentId": null, "order": 12, "hidden": false}, {"id": "gaso", "name": "Gasolina", "emoji": "⛽️", "type": "gasto", "parentId": "trans", "order": 13, "hidden": false}, {"id": "serv", "name": "Servicios", "emoji": "💡", "type": "gasto", "parentId": null, "order": 14, "hidden": false}, {"id": "luz", "name": "Luz", "emoji": "💡", "type": "gasto", "parentId": "serv", "order": 15, "hidden": false}, {"id": "agua", "name": "Agua", "emoji": "🚿", "type": "gasto", "parentId": "serv", "order": 16, "hidden": false}, {"id": "gas", "name": "Gas", "emoji": "⏲️", "type": "gasto", "parentId": "serv", "order": 17, "hidden": false}, {"id": "net", "name": "Internet", "emoji": "🛜", "type": "gasto", "parentId": "serv", "order": 18, "hidden": false}, {"id": "edu", "name": "Educación", "emoji": "📚", "type": "gasto", "parentId": null, "order": 19, "hidden": false}, {"id": "otros", "name": "Otros", "emoji": "🔄", "type": "gasto", "parentId": null, "order": 20, "hidden": false}]};
 /* ---------- paleta y tema (oscuro o claro) ----------
    Las gráficas SVG y las leyendas no pueden leer las variables de styles.css
@@ -1909,7 +1909,7 @@ function load(){
   return s;
 }
 function save(){
-  PCACHE = null;
+  PCACHE = null; FCACHE = null;
   billsAutoMatch();
   try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; }
   catch(e){ storageOk = false; }
@@ -2942,6 +2942,9 @@ const SET_SECS = [
   { id:'avisos', t:'Avisos', k:'notificaciones push recordatorio hora repaso tarjeta celular alertas',
     i:SI('<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>'),
     s:() => AV.on ? 'Activados en este celular' : 'Desactivados' },
+  { id:'rendimientos', t:'Rendimientos', k:'intereses interes rendimiento tasa efectiva anual ea porcentaje lulo banco ahorro retencion',
+    i:SI('<path d="M4 17l6-6 4 4 6-8"/><path d="M15 7h5v5"/>'),
+    s:() => S.settings.rate ? tasaTxt(S.settings.rate) + ' anual · llegan el ' + intDia() : 'Los intereses que te paga tu banco' },
   { id:'categorias', t:'Categorías', k:'categorias subcategorias gastos ingresos editar renombrar nombre emoji nueva crear ocultar eliminar borrar orden unir juntar mover tipo',
     i:SI('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),
     s:() => { const n = t => S.categories.filter(c => !c.parentId && !c.hidden && c.type === t).length; return n('gasto') + ' de gasto · ' + n('ingreso') + ' de ingreso'; } },
@@ -2964,7 +2967,7 @@ const SET_SECS = [
 /* lo que se cambia en otra pestaña: el buscador de Ajustes lo encuentra y lleva allá */
 const SET_FUERA = [
   { t:'Recibos y pagos fijos', sub:'En Plan: vencimientos, avisos, enlaces de pago y pagos programados', ir:['plan', 'recibos'],
-    k:'recibos servicios luz agua gas internet vencimiento vence recordatorio rendimiento pagos programados arriendo suscripciones nomina',
+    k:'recibos servicios luz agua gas internet vencimiento vence recordatorio pagos programados arriendo suscripciones nomina',
     i:SI('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>') },
   { t:'Presupuestos', sub:'En Plan: cuánto va a cada rubro y tu ingreso', ir:['plan', ''], k:'presupuesto limite meta ingresos plan rubros',
     i:SI('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'), show:() => (S.plans || []).length > 0 },
@@ -2985,6 +2988,7 @@ function setSecBody(id){
     const bRow = (c, i) => '<div class="set"' + (i === 0 ? ' style="border-top:0"' : '') + '><div class="t"><b>' + esc(c.emoji + ' ' + c.name) + '</b></div><input inputmode="numeric" class="num" data-bud="' + esc(c.id) + '" value="' + (S.budgets[c.id] ? nf.format(S.budgets[c.id]) : '') + '" placeholder="Sin límite" aria-label="Presupuesto ' + esc(c.name) + '"></div>';
     return '<section class="card"><div class="card-h"><h2>Presupuesto mensual</h2><span class="aside num">' + money(expenseBudgetTotal()) + '</span></div><div>' + exp.map(bRow).join('') + '</div></section>' +
       '<section class="card"><div class="card-h"><h2>Meta de ingresos</h2></div><div>' + inc.map(bRow).join('') + '</div></section>'; }
+  if (id === 'rendimientos') return rindeCard();
   if (id === 'categorias') return catsAdminCard();
   if (id === 'asistente') return iaCard();
   if (id === 'atajos') return shortcutsCard();
@@ -4176,6 +4180,67 @@ document.addEventListener('click', e => {
     avGuardar(c => { const m = c.semana.sem = c.semana.sem || {}; delete m[de]; m[a] = { e:'ok', tx:w.tx.id }; }); return toast('Ese pago quedó en la semana ' + semTxt(a)); }
 });
 
+/* ---------- Fecha de pago de cada recibo, aprendida de los pagos anteriores ----------
+   Yeferson paga cada recibo casi siempre el mismo día, así que la fecha del mes siguiente sale de ahí y no de un día fijo
+   (1 ene 2027). No es un promedio simple:
+   1. Los días se miran en círculo: el 29 y el 2 están a 3 días, no a 27.
+   2. Lo reciente pesa más: cada 3 pagos hacia atrás, la mitad.
+   3. Se busca el día del centro (mediana) y lo que se sale de lo normal no cuenta: un mes que pagó tarde no mueve la fecha.
+   4. Con lo que queda se promedia.
+   Comparado con sus 2026 falla 2,6 días en promedio; el promedio simple, 3,3. Si cambias el cálculo, vuelve a compararlo.
+   Sin cambios de base: se calcula al vuelo y solo se guarda si él prefiere una fecha fija (settings.avisos.fechaFija). */
+const MES_MEDIO = 30.4, FECHA_MIN = 3, FECHA_MAX = 12;
+/* valor del centro de una lista [valor, peso]; también la usa intereses.js */
+function medianaPeso(v){
+  const l = v.slice().sort((a, b) => a[0] - b[0]), T = l.reduce((a, x) => a + x[1], 0); let c = 0;
+  for (let i = 0; i < l.length; i++) { c += l[i][1]; if (Math.abs(c - T / 2) < 1e-9 && l[i + 1]) return (l[i][0] + l[i + 1][0]) / 2; if (c > T / 2) return l[i][0]; }
+  return l.length ? l[l.length - 1][0] : 0;
+}
+/* fechas 'AAAA-MM-DD' de la más vieja a la más nueva → { dia (1 a 30,4), margen en días, fuera: las que no contaron } */
+function diaUsual(fechas){
+  const n = fechas.length; if (n < FECHA_MIN) return null;
+  const dias = fechas.map(f => +f.slice(8)), w = dias.map((_, i) => Math.pow(.5, (n - 1 - i) / 3)), giro = 2 * Math.PI / MES_MEDIO;
+  const x = dias.reduce((a, d, i) => a + w[i] * Math.cos(d * giro), 0), y = dias.reduce((a, d, i) => a + w[i] * Math.sin(d * giro), 0), c = Math.atan2(y, x) / giro;
+  const dif = d => ((d - c + MES_MEDIO / 2) % MES_MEDIO + MES_MEDIO) % MES_MEDIO - MES_MEDIO / 2; /* a cuántos días del centro, por el lado más corto */
+  const o = dias.map((d, i) => [dif(d), w[i]]), m = medianaPeso(o), mad = medianaPeso(o.map(([v, p]) => [Math.abs(v - m), p])), tope = Math.max(4, 3 * 1.4826 * mad);
+  const ok = o.filter(([v]) => Math.abs(v - m) <= tope), P = ok.reduce((a, q) => a + q[1], 0), prom = ok.reduce((a, [v, p]) => a + v * p, 0) / P;
+  const margen = Math.sqrt(ok.reduce((a, [v, p]) => a + p * (v - prom) ** 2, 0) / P);
+  const dia = ((c + prom - .5) % MES_MEDIO + MES_MEDIO) % MES_MEDIO + .5;
+  return { dia, margen, fuera:fechas.filter((_, i) => Math.abs(o[i][0] - m) > tope) };
+}
+/* fechas en que se ha pagado un recibo: los gastos de su categoría, también los de antes de crearlo. Varios en la misma
+   semana son un solo pago. Si en esa categoría hay muchos más gastos que recibos, solo cuentan los que lo dejaron pagado */
+function pagosDe(b){
+  const junta = l => { const r = []; for (const t of l.sort((a, c) => a.date < c.date ? -1 : 1)) { const u = r[r.length - 1]; if (u && parseISO(t.date) - parseISO(u.date) < 8 * 864e5) { if (t.amount > u.amount) r[r.length - 1] = t; } else r.push(t); } return r; };
+  const cy = Object.values(b.cycles || {}).filter(c => c.paid && c.paidOn), ids = new Set(cy.map(c => c.txId).filter(Boolean));
+  let l = b.categoryId ? junta(S.transactions.filter(t => t.type === 'gasto' && !t.pending && t.categoryId === b.categoryId)) : [];
+  if (l.length > 1) { const meses = (parseISO(l[l.length - 1].date) - parseISO(l[0].date)) / 864e5 / 30.4 / (+b.every || 1) + 1; if (l.length > meses * 1.5) l = junta(S.transactions.filter(t => ids.has(t.id))); }
+  if (!l.length) l = junta(cy.map(c => ({ date:c.paidOn, amount:c.amount || 0 })));
+  return l.map(t => t.date).slice(-FECHA_MAX);
+}
+const fechaFija = b => b._fija !== undefined ? b._fija : !!(avConf().fechaFija || {})[b.id];
+/* se guarda mientras no cambien los movimientos (save() la borra) porque cada recibo se consulta varias veces por pantalla */
+var FCACHE = null;
+function fechaUsual(b){
+  if (!FCACHE || FCACHE.tx !== S.transactions || FCACHE.n !== S.transactions.length) FCACHE = { tx:S.transactions, n:S.transactions.length, m:{} };
+  const k = (b.id || 'nuevo') + '|' + (b.categoryId || '') + '|' + (b.every || 1); if (k in FCACHE.m) return FCACHE.m[k];
+  const pagos = pagosDe(b), u = diaUsual(pagos); return FCACHE.m[k] = u && { ...u, pagos };
+}
+/* el día de pago del ciclo que vence en due: el día usual más cercano a ese vencimiento, corrido lo que él suele adelantarse o atrasarse */
+function fechaDePago(b, due){
+  if (fechaFija(b)) return null; const u = fechaUsual(b); if (!u) return null;
+  const corr = Object.entries(b.cycles || {}).filter(([, c]) => c.paid && c.paidOn).map(([k, c]) => { const [y, m] = k.split('-').map(Number); return [(parseISO(c.paidOn) - dueIn(y, m - 1, b.dueDay)) / 864e5, 1]; });
+  const meta = due.getTime() + (corr.length > 1 ? medianaPeso(corr) : 0) * 864e5, d = Math.max(1, Math.round(u.dia));
+  const op = [-1, 0, 1].map(j => dueIn(due.getFullYear(), due.getMonth() + j, d)).sort((a, c) => Math.abs(a - meta) - Math.abs(c - meta));
+  return { pay:op[0], margen:Math.min(5, Math.max(2, Math.ceil(u.margen))), ...{ pagos:u.pagos, fuera:u.fuera } };
+}
+/* en palabras: de dónde salió la fecha */
+function fechaExplica(b){
+  const u = fechaUsual(b); if (!u) return 'Con ' + FECHA_MIN + ' pagos registrados empiezo a calcular la fecha sola.';
+  const f = l => l.map(x => diaMes(parseISO(x))).join(', ');
+  return 'La calculo con tus últimos ' + u.pagos.length + ' pagos: los recientes pesan más y los que se salen de lo normal no cuentan. Los últimos fueron ' + f(u.pagos.slice(-4)) + '.' + (u.fuera.length ? ' No conté ' + f(u.fuera) + '.' : '');
+}
+
 /* Recibos: pagar unos días antes del vencimiento y ver cuánto rinde la plata mientras tanto. */
 /*
    Cada recibo tiene día de vencimiento y cuántos días antes lo pagas. El dinero se queda
@@ -4193,14 +4258,22 @@ function billCycle(b){
   const prev = (b.cycles || {})[ymKey(prevDue)];
   if (prev && !prev.paid && prev.amount) due = prevDue;
   else if ((b.cycles || {})[ymKey(due)] && b.cycles[ymKey(due)].paid) due = billAt(b, k + e);
-  const pay = new Date(due); pay.setDate(pay.getDate() - (b.lead || 0));
+  const usual = fechaDePago(b, due); /* el día en que suele pagarlo (fechas.js); con fecha fija o pocos pagos, los días antes del vencimiento */
+  const pay = usual ? usual.pay : new Date(due); if (!usual) pay.setDate(pay.getDate() - (b.lead || 0));
   const key = ymKey(due), cy = (b.cycles || {})[key] || {};
   const dPay = Math.round((pay - t) / 864e5), dDue = Math.round((due - t) / 864e5);
   let state = 'espera', label;
-  if (dDue < 0) { state = 'vencida'; label = 'Venció hace ' + (-dDue) + (dDue === -1 ? ' día' : ' días'); }
+  if (usual) {
+    /* se da por vencido solo cuando ya pasaron el vencimiento y su fecha de siempre con el margen normal */
+    if (dDue < 0 && dPay < -usual.margen) { state = 'vencida'; label = 'Se pasó hace ' + plural(-dPay, 'día', 'días'); }
+    else if (dPay <= 0) { state = 'hoy'; label = dPay === 0 ? 'Págala hoy' : 'Págala ya'; }
+    else label = 'Págala en ' + plural(dPay, 'día', 'días');
+  } else if (dDue < 0) { state = 'vencida'; label = 'Venció hace ' + (-dDue) + (dDue === -1 ? ' día' : ' días'); }
   else if (dPay <= 0) { state = 'hoy'; label = dPay === 0 ? 'Págala hoy' : 'Págala ya · vence ' + (dDue === 0 ? 'hoy' : 'en ' + dDue + (dDue === 1 ? ' día' : ' días')); }
   else label = 'Págala en ' + dPay + (dPay === 1 ? ' día' : ' días');
-  return { due, pay, key, cy, dPay, dDue, state, label, amount:cy.amount || b.estimate || 0, real:!!cy.amount };
+  /* fecha: lo que se muestra junto al estado: con fecha calculada, el día en que suele pagarlo */
+  const fecha = usual ? (dPay ? (dPay < 0 ? ' · era el ' : ' · el ') + diaMes(pay) : '') : ' · vence el ' + diaMes(due);
+  return { due, pay, key, cy, dPay, dDue, state, label, usual, fecha, amount:cy.amount || b.estimate || 0, real:!!cy.amount };
 }
 const rate = () => +(S.settings.rate || 0);
 function yieldOn(amount, days){ const r = rate() / 100; return r > 0 && days > 0 ? amount * (Math.pow(1 + r, days / 365) - 1) : 0; }
@@ -4229,10 +4302,10 @@ const billDone = (b, c) => !c.cy.paid && c.dPay > 5 ? billLastPaid(b) : null;
    full agrega el número de cuenta (Plan › Recibos y pagos fijos). */
 function billRow(b, c, full){
   const ref = full && b.ref ? '<small class="bref">Cuenta ' + esc(b.ref) + '</small>' : '', p = billDone(b, c);
-  if (p) return '<div class="bill pagado"><button class="bill-main" data-bill="' + esc(b.id) + '"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>Pagado el ' + diaMes(parseISO(p.paidOn)) + ' · el próximo vence el ' + diaMes(c.due) + '</span>' + ref +
+  if (p) return '<div class="bill pagado"><button class="bill-main" data-bill="' + esc(b.id) + '"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>Pagado el ' + diaMes(parseISO(p.paidOn)) + ' · el próximo, el ' + diaMes(c.usual ? c.pay : c.due) + '</span>' + ref +
     '</div><div class="ramt num"><span>' + money(p.amount || 0) + '</span></div></button><span class="pill sello">✓ Pagado</span></div>';
   const st = c.cy.paid ? '' : b.url ? '<button class="pill solid" data-billgo="' + esc(b.id) + '">Pagar ↗</button>' : c.state !== 'espera' ? '<button class="pill solid" data-billpay="' + esc(b.id) + '">Pagar</button>' : '';
-  return '<div class="bill ' + c.state + '"><button class="bill-main" data-bill="' + esc(b.id) + '"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>' + c.label + ' · vence el ' + diaMes(c.due) + '</span>' + ref +
+  return '<div class="bill ' + c.state + '"><button class="bill-main" data-bill="' + esc(b.id) + '"><div class="ico">' + esc(billEmoji(b)) + '</div><div class="rmain"><b>' + esc(b.name) + '</b><span>' + c.label + c.fecha + '</span>' + ref +
     '</div><div class="ramt num"><span>' + (c.real ? '' : '≈ ') + money(c.amount) + '</span>' + (c.real ? '' : '<small>sin recibo</small>') + '</div></button>' + st + '</div>';
 }
 const billList = todos => (S.bills || []).filter(b => todos || b.active !== false).map(b => ({ b, c:billCycle(b) })).sort((x, y) => x.c.pay - y.c.pay);
@@ -4305,8 +4378,9 @@ function billFields(){
     '<div class="field" id="b-namef"' + (isOther ? '' : ' hidden') + '><label class="label" for="b-name">Nombre del recibo nuevo</label><input class="inp" id="b-name" value="' + esc(isOther ? BF.name : '') + '" placeholder="Ej. Gimnasio, Seguro, Colegio" autocomplete="off"></div>' +
     '<div class="field"><span class="label">¿Cada cuánto llega?</span><div class="pills">' + [1, 2].map(e => '<button type="button" class="pill" data-bevery="' + e + '" aria-pressed="' + ((+BF.every || 1) === e) + '">' + billEvTxt(e) + '</button>').join('') + '</div></div>' +
     '<div class="field" id="b-anchf"' + ((+BF.every || 1) > 1 ? '' : ' hidden') + '><span class="label">El próximo vence en</span><div class="pills">' + [m0, m1].map(k => '<button type="button" class="pill" data-banchor="' + k + '" aria-pressed="' + (anc === k) + '">' + MESL[+k.slice(5) - 1].replace(/^./, c => c.toUpperCase()) + '</button>').join('') + '</div></div>' +
+    '<div class="field"><span class="label">Fecha de pago</span><div class="pills">' + [[false, 'Según mis pagos'], [true, 'Fija']].map(([v, t]) => '<button type="button" class="pill" data-bfija="' + (v ? 1 : 0) + '" aria-pressed="' + (fechaFija(BF) === v) + '">' + t + '</button>').join('') + '</div><span class="tile-s" id="b-fexp"></span></div>' +
     '<div class="two"><div class="field"><label class="label" for="b-due">Vence el día</label><select class="inp" id="b-due">' + Array.from({ length:31 }, (_, i) => i + 1).map(d => '<option' + (d === BF.dueDay ? ' selected' : '') + '>' + d + '</option>').join('') + '</select></div>' +
-    '<div class="field"><label class="label" for="b-lead">Avisarme</label><select class="inp" id="b-lead">' + [0, 1, 2, 3, 4, 5, 7].map(d => '<option value="' + d + '"' + (d === BF.lead ? ' selected' : '') + '>' + leadTxt(d) + '</option>').join('') + '</select></div></div>' +
+    '<div class="field" id="b-leadf"><label class="label" for="b-lead">Avisarme</label><select class="inp" id="b-lead">' + [0, 1, 2, 3, 4, 5, 7].map(d => '<option value="' + d + '"' + (d === BF.lead ? ' selected' : '') + '>' + leadTxt(d) + '</option>').join('') + '</select></div></div>' +
     '<p class="bsum" id="b-sum"></p>' +
     '<div class="field"><label class="label" for="b-est">Valor aproximado</label><input class="inp num" id="b-est" inputmode="numeric" value="' + (BF.estimate ? nf.format(BF.estimate) : '') + '" placeholder="Opcional, lo que suele llegar"></div>' +
     '<div class="field"><label class="label" for="b-url">Enlace de pago</label><input class="inp" id="b-url" type="url" inputmode="url" value="' + esc(BF.url || '') + '" placeholder="Sitio donde pagas este servicio" autocomplete="off"></div>' +
@@ -4321,12 +4395,12 @@ function billSheet(b){
   const y = c ? billYield(BF, c) : 0;
   BF._key = c ? c.key : null; /* el mes que muestra la ficha: es el que se paga */
   let h = '<div class="sheet-h"><b id="sheet-title">' + (BF.id ? esc(billEmoji(BF) + ' ' + BF.name) : 'Nuevo recibo') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><form class="form" id="billf" novalidate>';
-  if (c) h += '<section class="card glow" style="padding:16px"><span class="label">' + (c.cy.paid ? 'Pagado' : 'Próximo') + ' · vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '</span><div class="tile-v">' + (c.cy.paid ? 'Pagado ✓' : c.label) + '</div>' +
+  if (c) h += '<section class="card glow" style="padding:16px"><span class="label">' + (c.cy.paid ? 'Pagado' : 'Próximo') + ' · ' + (c.usual ? 'sueles pagarlo el ' + c.pay.getDate() + ' de ' + MESL[c.pay.getMonth()] : 'vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()]) + '</span><div class="tile-v">' + (c.cy.paid ? 'Pagado ✓' : c.label) + '</div>' +
     '<span class="tile-s">' + (c.cy.paid ? 'Pagaste ' + money(c.cy.amount || 0) + (c.cy.paidOn ? ' el ' + fmtShort(parseISO(c.cy.paidOn)) : '') + (c.cy.auto ? ', lo vi en tus movimientos' : '') : 'Te aviso el ' + DIAL[c.pay.getDay()].toLowerCase() + ' ' + c.pay.getDate() + ' de ' + MESL[c.pay.getMonth()] + (y >= 1 ? ' · tu dinero rinde ≈ ' + money(y) + ' mientras tanto' : '')) + '</span></section>' +
     (c.cy.paid ? '' : '<div class="field"><label class="label" for="b-amt">¿Ya llegó? Valor de este recibo</label><div class="amount" style="padding:10px 16px"><span>$</span><input id="b-amt" inputmode="numeric" class="num" value="' + (c.cy.amount ? nf.format(c.cy.amount) : '') + '" placeholder="' + (BF.estimate ? nf.format(BF.estimate) + ' aprox.' : 'Cuando llegue') + '" style="font-size:28px"></div></div>' +
     (BF.url ? '<button class="btn block" type="button" id="b-go">Ir a pagar ↗' + (BF.ref ? ' · copio la cuenta' : '') + '</button>' : '') +
     '<button class="btn ' + (BF.url ? 'ghost ' : '') + 'block" type="button" id="b-pay">Ya lo pagué: registrar el gasto</button><p class="note" style="padding:0;margin-top:-6px">Si lo pagas con el atajo del banco o lo anotas tú, se marca solo.</p>');
-  h += BF.id ? '<details class="fold"><summary>Ajustar recibo<span>' + esc(billEvTxt(+BF.every || 1) + ' · vence el ' + BF.dueDay) + '</span></summary><div class="fold-b">' + billFields() + '</div></details>' : billFields();
+  h += BF.id ? '<details class="fold"><summary>Ajustar recibo<span>' + esc(billEvTxt(+BF.every || 1) + (c.usual ? ' · fecha según tus pagos' : ' · vence el ' + BF.dueDay)) + '</span></summary><div class="fold-b">' + billFields() + '</div></details>' : billFields();
   h += '<div class="err" id="b-err"></div><button class="btn ' + (BF.id ? 'ghost' : '') + ' block" type="submit">' + (BF.id ? 'Guardar cambios' : 'Crear recibo') + '</button>';
   if (BF.id) h += '<button class="btn ghost block" type="button" id="b-ics">Agregar al calendario del celular</button><button class="btn ghost block" type="button" id="b-del">Eliminar recibo</button>';
   h += '</form>';
@@ -4335,10 +4409,11 @@ function billSheet(b){
 /* frase de resumen y campos que dependen de lo elegido */
 function billLive(){
   if (!BF || !$('#b-due')) return;
-  const tmp = { ...BF, dueDay:+$('#b-due').value, lead:+$('#b-lead').value, cycles:{} }, s = $('#b-sum'); if (!s) return;
+  const tmp = { ...BF, categoryId:$('#b-cat') ? $('#b-cat').value : BF.categoryId, dueDay:+$('#b-due').value, lead:+$('#b-lead').value, cycles:{} }, s = $('#b-sum'); if (!s) return;
   const c = billCycle(tmp), wk = d => iso(d) === iso(new Date()) ? 'hoy' : DIAL[d.getDay()].toLowerCase() + ' ' + d.getDate() + ' de ' + MESL[d.getMonth()];
-  const on = AV.on;
-  s.innerHTML = '🔔 Te aviso el <b>' + wk(c.pay) + '</b> a las 9 a. m.' + (iso(c.pay) !== iso(c.due) ? ' Vence el ' + wk(c.due) + '.' : ', el mismo día que vence.') + ((+tmp.every || 1) > 1 ? ' Después, cada ' + tmp.every + ' meses.' : '') +
+  const on = AV.on, ex = $('#b-fexp'); if (ex) ex.textContent = fechaFija(tmp) ? 'Te aviso según el día de vencimiento que pongas.' : fechaExplica(tmp);
+  if ($('#b-leadf')) $('#b-leadf').hidden = !!c.usual; /* los días antes solo cuentan con fecha fija */
+  s.innerHTML = '🔔 Te aviso el <b>' + wk(c.pay) + '</b> a las 9 a. m.' + (c.usual ? ', el día en que sueles pagarlo.' + (c.due > c.pay ? ' Vence el ' + wk(c.due) + '.' : iso(c.due) === iso(c.pay) ? '' : ' Pusiste que vence el ' + tmp.dueDay + ', pero sueles pagarlo después: revísalo en la factura.') : iso(c.pay) !== iso(c.due) ? ' Vence el ' + wk(c.due) + '.' : ', el mismo día que vence.') + ((+tmp.every || 1) > 1 ? ' Después, cada ' + tmp.every + ' meses.' : '') +
     (on ? '' : '<br><span class="muted">Para que llegue al celular, activa los avisos en Ajustes › Avisos.</span>');
   const cs = $('#b-cat'), nw = cs && cs.querySelector('option[value="__new"]'), nm = billName();
   if (nw) nw.textContent = '+ Crear «' + (nm || 'nueva') + '» en ' + (servicios() ? 'Servicios' : 'gastos');
@@ -4380,8 +4455,10 @@ function readBill(){
 function storeBill(){
   if (BF.categoryId === '__new') { const sv = servicios(), t = billType(BF.name), c = { id:uid(), name:BF.name, emoji:(t && t[1]) || (sv ? sv.emoji : '🧾'), type:'gasto', parentId:sv ? sv.id : null, order:999, hidden:false };
     S.categories.push(c); BF.categoryId = c.id; }
-  delete BF._other; delete BF._arm; delete BF._key; BF.every = +BF.every || 1; if (BF.every <= 1) BF.anchor = null;
-  S.bills = S.bills || []; if (!BF.id) { BF.id = uid(); S.bills.push(BF); } else S.bills[S.bills.findIndex(x => x.id === BF.id)] = BF; save();
+  const fija = BF._fija; delete BF._fija; delete BF._other; delete BF._arm; delete BF._key; BF.every = +BF.every || 1; if (BF.every <= 1) BF.anchor = null;
+  S.bills = S.bills || []; if (!BF.id) { BF.id = uid(); S.bills.push(BF); } else S.bills[S.bills.findIndex(x => x.id === BF.id)] = BF;
+  if (fija !== undefined) { const c = JSON.parse(JSON.stringify(avConf())), m = c.fechaFija = c.fechaFija || {}; if (fija) m[BF.id] = true; else delete m[BF.id]; S.settings.avisos = c; }
+  save();
 }
 /* un recibo queda pagado solo cuando aparece un gasto en su categoría cerca de la fecha de pago
    (por ejemplo, el que registra el atajo del banco), sin tener que tocar Pagar */
@@ -4421,11 +4498,11 @@ function payBill(b, key){
 }
 function icsFor(b){
   const c = billCycle(b), f = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
-  const payDay = b.dueDay - (b.lead || 0);
+  const payDay = c.usual ? c.pay.getDate() : b.dueDay - (b.lead || 0);
   const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Caudal//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT',
     'UID:' + b.id + '@caudal', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
     'DTSTART;VALUE=DATE:' + f(c.pay), 'DTEND;VALUE=DATE:' + f(new Date(c.pay.getTime() + 864e5)),
-    (payDay >= 1 && b.dueDay <= 28 ? 'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + payDay : 'RRULE:FREQ=MONTHLY') + ((+b.every || 1) > 1 ? ';INTERVAL=' + b.every : ''),
+    (payDay >= 1 && (c.usual ? payDay : b.dueDay) <= 28 ? 'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + payDay : 'RRULE:FREQ=MONTHLY') + ((+b.every || 1) > 1 ? ';INTERVAL=' + b.every : ''),
     'SUMMARY:Pagar ' + b.name + ' (vence el ' + b.dueDay + ')',
     'DESCRIPTION:Paga hoy ' + b.name + (b.estimate ? ' (≈ ' + money(b.estimate) + ')' : '') + '. Vence el día ' + b.dueDay + '. Regístralo en Caudal.',
     'BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY','DESCRIPTION:Pagar ' + b.name,'END:VALARM','END:VEVENT','END:VCALENDAR'];
@@ -4469,7 +4546,7 @@ function billsAdminCard(){
   if (BSUG.length) h += '<div class="field"><span class="label">Agregar rápido desde tus servicios</span><div class="pills">' + BSUG.map((s, i) => '<button class="pill" data-bsug="' + i + '">+ ' + esc(s.name) + (s.estimate ? ' · ' + short(s.estimate) : '') + '</button>').join('') + '</div></div>';
   h += '<button class="btn block' + (n ? ' ghost' : '') + '" data-newbill>Agregar recibo</button>';
   h += '<div><div class="set"><div class="t"><b>' + (sem ? 'Semanas de ' + esc(sem.nombre) : 'Pago semanal') + '</b><span>' + (sem ? 'Cuáles diste, cuáles faltan y cuáles no hicieron falta.' : 'Lleva la cuenta de algo que das cada semana.') + '</span></div><button class="pill" type="button" data-semver>' + (sem ? 'Ver' : 'Activar') + '</button></div>' +
-    '<div class="set"><div class="t"><b>Rendimiento de tu cuenta</b><span>% efectivo anual, para calcular lo que ganas pagando el día justo.</span></div><input inputmode="decimal" id="b-rate" value="' + (S.settings.rate || '') + '" placeholder="Ej. 9" aria-label="Rendimiento anual" style="width:90px"></div></div>';
+    '<div class="set"><div class="t"><b>Rendimiento de tu cuenta</b><span>' + (S.settings.rate ? tasaTxt(S.settings.rate) + ' efectivo anual.' : 'Sin configurar.') + ' Tasa, día de pago e historial.</span></div><button class="pill" type="button" data-go="ajustes" data-sec="rendimientos">Ver</button></div></div>';
   return h + '</section>';
 }
 document.addEventListener('click', e => {
@@ -4481,6 +4558,7 @@ document.addEventListener('click', e => {
   if (d.billgo) { const b = (S.bills || []).find(x => x.id === d.billgo); if (b) billGo(b); return; }
   if (d.bsug) { const s = BSUG[+d.bsug]; if (!s) return; const g = billGuess(s.name); return billSheet({ id:null, dueDay:g.dueDay || 20, lead:2, cycles:{}, active:true, every:g.every || 1, anchor:g.anchor || null, ...s }); }
   if (!BF) return;
+  if (d.bfija) { BF._fija = d.bfija === '1'; document.querySelectorAll('[data-bfija]').forEach(x => x.setAttribute('aria-pressed', String(x === el))); return billLive(); }
   if (d.bevery) { billEvery(+d.bevery); return billLive(); }
   if (d.banchor) { BF.anchor = d.banchor; document.querySelectorAll('[data-banchor]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); return billLive(); }
   if (el.id === 'b-pay') { const err = readBill(); if (err) { $('#b-err').textContent = err; return; } const key = BF._key; storeBill(); return payBill(S.bills.find(x => x.id === BF.id), key); }
@@ -4496,7 +4574,6 @@ document.addEventListener('submit', e => {
   const isNew = !BF.id; storeBill(); closeSheet(); render(); toast(isNew ? 'Recibo creado' : 'Recibo guardado');
 }, true);
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'b-amt' || t.id === 'b-est') { pesosCampo(t); } });
-document.addEventListener('change', e => { if (e.target.id === 'b-rate') { const v = parseFloat(String(e.target.value).replace(',', '.')); S.settings.rate = v > 0 && v < 100 ? v : 0; save(); toast('Rendimiento guardado'); } });
 S.bills = S.bills || [];
 
 /* Categorías: lista para consultarlas en Ajustes › Categorías (con flechas de orden) y hoja para crearlas o editarlas
@@ -6107,7 +6184,7 @@ function askContext(){
 
   /* 5. recibos */
   const bs = (S.bills || []).filter(b => b.active !== false);
-  if (bs.length) { L.push('\n## Recibos'); bs.forEach(b => { const c = billCycle(b); L.push('- ' + b.name + ': vence el día ' + b.dueDay + ', ' + (c.cy.paid ? 'pagado este mes' : 'pendiente') + ', valor ' + COP(c.amount)); }); }
+  if (bs.length) { L.push('\n## Recibos'); bs.forEach(b => { const c = billCycle(b); L.push('- ' + b.name + ': ' + (c.usual ? 'suele pagarlo hacia el ' + iso(c.pay) + ', ' : '') + 'vence el día ' + b.dueDay + ', ' + (c.cy.paid ? 'pagado este mes' : 'pendiente') + ', valor ' + COP(c.amount)); }); }
 
   /* 6. lo más repetido en notas (últimos 3 periodos) */
   const since = period(-2).s, notes = {};
@@ -6721,8 +6798,8 @@ function hoyPuntos(){
       if (g > b) P.push({ k:'plan:' + i.id + ':' + p.s + ':pasado', t:'alerta', txt:'<b>' + esc(i.name) + '</b>: te pasaste ' + money(g - b) + ' del tope (' + money(g) + ' de ' + money(b) + ').', rub:i.id, n:i.name, go:'plan', sub:'Te pasaste ' + money(g - b), val:Math.round(g / b * 100) + '%' });
       else if (el >= .2 && g && pr[i.id] > b * 1.05) P.push({ k:'plan:' + i.id + ':' + p.s, t:'aviso', txt:'<b>' + esc(i.name) + '</b> podría pasarse: llevas ' + money(g) + ' de ' + money(b) + ' y con lo que sueles gastar cerrarías en unos ' + money(redondo(pr[i.id])) + '.', rub:i.id, n:i.name, go:'plan', sub:'Podría pasarse: cerraría en unos ' + money(redondo(pr[i.id])), val:Math.round(g / b * 100) + '%' }); }
   }
-  for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5)
-    P.push({ sub:'Recibo · ' + (c.state === 'vencida' ? 'venció el ' : 'vence el ') + diaMes(c.due), val:(c.real ? '' : '≈ ') + money(c.amount), cat:b.categoryId, k:'bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : ''), bill:b.id, n:b.name, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + (c.state === 'vencida' ? ', venció el ' : ', vence el ') + diaMes(c.due) + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] });
+  for (const { b, c } of billList()) if (!c.cy.paid && c.dPay <= 5) { const fe = c.usual ? (c.state === 'vencida' ? 'sueles pagarlo el ' + diaMes(c.pay) + ' y ya se pasó' : 'sueles pagarlo el ' + diaMes(c.pay)) : (c.state === 'vencida' ? 'venció el ' : 'vence el ') + diaMes(c.due);
+    P.push({ sub:'Recibo · ' + fe, val:(c.real ? '' : '≈ ') + money(c.amount), cat:b.categoryId, k:'bill:' + b.id + ':' + c.key + (c.state === 'vencida' ? ':vencida' : ''), bill:b.id, n:b.name, url:!!b.url, t:c.state === 'vencida' ? 'alerta' : 'aviso', txt:'<b>' + esc(b.name) + '</b>: ' + (c.real ? '' : '≈ ') + money(c.amount) + ', ' + fe + '.', btn:b.url ? ['data-billgo', b.id, 'Pagar ↗'] : ['data-billpay', b.id, 'Pagar'] }); }
   const B = balances();
   for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const debt = Math.max(0, -(B[a.id] || 0)), due = nextDay(a.card.due), dias = Math.round((due - new Date()) / 864e5); if (!debt || dias > 6) continue;
@@ -7011,14 +7088,14 @@ function atenderRegresa(v, y){
   ATEN_REG = true; setTimeout(() => { ATEN_REG = false; });
   const d = y - sh.getBoundingClientRect().top; if (d > 2) resorte(sh, d, 0); /* si es más alta que lo que se cierra, crece desde ahí */
 }
-/* lo que no tiene una hoja propia: un traslado por mover, los intereses del mes, una meta o los próximos pagos */
+/* lo que no tiene una hoja propia: un traslado por mover, una meta o los próximos pagos */
 function atenderVer(k){
   const t = S.transactions.find(x => x.id === k), cab = n => '<div class="sheet-h" id="atver"><b id="sheet-title">' + n + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form">';
   if (k === 'prox') return openSheet(cab('Próximos pagos') + upcomingCard() + '</div>');
   const m = k.startsWith('meta:') && metasList().find(m => k.startsWith('meta:' + m.name + ':'));
   if (m) { const x = metaState(m); return openSheet(cab(esc(m.name)) + '<section class="card glow"><span class="label">Te faltan</span><div class="tile-v num">' + money(x.falta) + '</div><span class="tile-s">Llevas ' + money(x.saldo) + ' de ' + money(m.monto) + '</span></section>' +
     '<div class="datos">' + [['Necesitas por mes', x.porMes], ['Vienes aportando', x.aporte]].map(([n, v]) => '<div class="dato"><span>' + n + '</span><b class="num">' + money(v) + '</b></div>').join('') + '</div><button class="btn block" type="button" data-metaed="' + esc(m.id) + '">Editar meta</button></div>'); }
-  if (!t) return openSheet(cab('Intereses del mes') + '<section class="card">' + interesesBanner() + '</section></div>');
+  if (!t) return intOpen();
   openSheet(cab('Por mover') + '<section class="card glow"><span class="label">De ' + esc(accShort(t.accountId)) + ' a ' + esc(accShort(t.toAccountId)) + '</span><div class="tile-v num">' + money(t.amount) + '</div><span class="tile-s">' + esc((t.note || '').replace(/^Para la tarjeta: /, '')) + ' · ' + fmtShort(parseISO(t.date)) + '</span></section>' +
     '<p class="note" style="padding:0">Haz el traslado en el banco y toca Listo. Si no aplica, Omitir lo quita sin mover plata.</p>' +
     '<div class="two"><button class="btn" type="button" data-movedone="' + esc(k) + '">Listo</button><button class="btn ghost" type="button" data-movomit="' + esc(k) + '">Omitir</button></div></div>');
@@ -7180,17 +7257,17 @@ function fsDraw(msg){
   const thumbs = FS.files.map((f, i) => '<span class="thumb"><img alt="Captura ' + (i + 1) + '" src="' + (f._url || (f._url = URL.createObjectURL(f))) + '"><button data-fsrm="' + i + '" aria-label="Quitar">✕</button></span>').join('');
   const int = FS.modo === 'int'; /* intereses del mes: la diferencia de cada bolsillo es su interés (intereses.js) */
   let h = '<div class="sheet-h"><b id="sheet-title">' + (int ? 'Intereses con una captura' : 'Cuadrar con una captura') + '</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form fs">';
-  if (!FS.res) h += '<p class="insight" style="margin-top:-6px">' + (int ? 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos. Lo que cada uno tenga de más frente a Caudal es su interés del mes.' : 'Sube la captura de Lulo donde se ven tus bolsillos. Si también quieres cuadrar la tarjeta de crédito, agrega la de la tarjeta. Caudal lee los saldos y te dice cuáles cuadran.') + '</p>' +
+  if (!FS.res) h += '<p class="insight" style="margin-top:-6px">' + (int ? 'Toma captura de la pantalla de Lulo donde se ven tus bolsillos. Con eso sé cuánto interés recibió cada uno y lo comparo con lo que calculé.' : 'Sube la captura de Lulo donde se ven tus bolsillos. Si también quieres cuadrar la tarjeta de crédito, agrega la de la tarjeta. Caudal lee los saldos y te dice cuáles cuadran.') + '</p>' +
     (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') +
     '<div class="two"><label class="btn ghost" style="cursor:pointer">' + (FS.files.length ? 'Agregar otra' : 'Subir capturas') + '<input type="file" id="fs-files" accept="image/*" multiple hidden></label>' +
     '<button class="btn accent" type="button" data-fsgo' + (FS.busy || !FS.files.length ? ' disabled' : '') + '>' + (FS.busy ? 'Leyendo…' : 'Comparar') + '</button></div>';
   h += '<div class="err">' + esc(msg || '') + '</div>';
   if (FS.res && int) {
-    const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff)), tot = si.reduce((a, r) => a + r.diff, 0);
-    h += '<section class="card" style="padding:12px 16px">' + FS.res.map((r, i) => '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>Caudal ' + money(r.cau) + ' · banco ' + money(r.real) + '</span></div>' +
-      (r.done ? '<span class="pos">Listo ✓</span>' : !r.diff ? '<span class="tile-s">Sin cambio</span>' : intCreible(r.cau, r.diff) ? '<b class="num pos">' + money(r.diff, true) + '</b>' :
+    const si = FS.res.filter(r => !r.done && intFila(r).ok), tot = si.reduce((a, r) => a + intFila(r).real, 0);
+    h += '<section class="card" style="padding:12px 16px">' + FS.res.map((r, i) => '<div class="set"><div class="t"><b>' + esc(r.a.name) + '</b><span>' + (intFila(r).est ? 'Calculé ' + money(intFila(r).est) : 'Caudal ' + money(r.cau) + ' · banco ' + money(r.real)) + '</span></div>' +
+      (r.done ? '<span class="pos">Listo ✓</span>' : intFila(r).ok ? (intFila(r).real ? '<b class="num pos">' + money(intFila(r).real, true) + '</b>' : '<span class="tile-s">Sin intereses</span>') :
         '<span style="display:flex;gap:6px;align-items:center"><b class="num">' + money(r.diff, true) + '</b><button class="btn sm" type="button" data-fsver="' + i + '">Revisar</button></span>') + '</div>').join('') + '</section>' +
-      '<p class="note" style="padding:0">Lo que se sale de un interés normal' + (S.settings.rate ? ' (más del doble de lo que da tu ' + S.settings.rate + '% anual)' : '') + ' no se registra como interés: revísalo, casi siempre es un movimiento sin anotar.</p>' +
+      '<p class="note" style="padding:0">Lo que se sale de un interés normal' + ' no se registra como interés: revísalo, casi siempre es un movimiento sin anotar.</p>' +
       (si.length ? '<button class="btn accent block" type="button" data-fsint>Registrar ' + money(tot) + ' en intereses</button>' : '');
   } else if (FS.res) {
     const rows = FS.res, ok = rows.filter(r => !r.diff && !r.done), bad = rows.filter(r => r.diff && !r.done);
@@ -7250,9 +7327,9 @@ document.addEventListener('click', e => {
   if (d.fsrm) { FS.files.splice(+d.fsrm, 1); return fsDraw(); }
   if (d.fsgo !== undefined) return fsRun();
   if (d.fsadj) { fsMark(FS.res[+d.fsadj]); lsSet('foto', iso(new Date())); sortTx(S); save(); render(); return fsDraw(); }
-  if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intCreible(r.cau, r.diff));
-    intRegistrar(Object.fromEntries(si.map(r => [r.a.id, r.diff])));
-    FS.res.filter(r => !r.done && (!r.diff || si.includes(r))).forEach(r => { r.diff = 0; fsMark(r); }); /* quedan cuadrados */
+  if (d.fsint !== undefined) { const si = FS.res.filter(r => !r.done && intFila(r).ok);
+    intGuardar(Object.fromEntries(si.map(r => [r.a.id, intFila(r).real])), intYm(), true);
+    si.forEach(r => { r.diff = 0; fsMark(r); }); /* quedan cuadrados */
     sortTx(S); save(); render(); return fsDraw(); }
   if (d.fsver) { const r = FS.res[+d.fsver]; FS = null; return accSheet(r.a.id, r.real); } /* el cuadre de esa cuenta trae las pistas */
   if (d.fsall !== undefined) { const pend = FS.res.filter(r => !r.done && fsGrande(r)).length; FS.res.filter(r => !r.done && !fsGrande(r)).forEach(fsMark); lsSet('foto', iso(new Date())); sortTx(S); save(); FS = null; closeSheet(); render(); toast(pend ? 'Cuadradas. Quedan ' + pend + ' por revisar' : 'Cuentas cuadradas'); return dpVolver(); }
@@ -8278,13 +8355,25 @@ function alcanzaHoja(){
 
 document.addEventListener('click', e => { if (e.target.closest('[data-alcanza]')) alcanzaHoja(); });
 
-/* ---------- Intereses del mes ----------
-   El banco paga el rendimiento de los bolsillos el día 3 de cada mes (INT_DIA). Del 3 al 12, Inicio lo recuerda
-   hasta que haya un ingreso de Rendimientos desde ese día, y el día 3 llega un aviso push.
-   Se registran con una captura (cada bolsillo contra Caudal: la diferencia es el interés) o a mano, con un
-   estimado según la tasa de Ajustes (S.settings.rate, % efectivo anual). Una diferencia muy por encima de lo
-   esperado no se toma como interés: casi siempre es un movimiento sin registrar, y se revisa con el cuadre. */
-const INT_DIA = 3;
+/* ---------- Rendimientos: los intereses que paga el banco cada mes ----------
+   Reescrito el 1 ene 2027 (pedido de Yeferson: que los calcule bien, los registre solos, avise para contrastar y aprenda).
+   Cálculo: por cada bolsillo, el saldo de cada día del mes anterior por la tasa diaria que equivale a la efectiva anual
+   (S.settings.rate). Eso da el interés bruto. Lo que llega es menos (retención en la fuente, tasa distinta en la cuenta...),
+   así que se multiplica por lo que el banco ha pagado de verdad en los meses que él confirmó (intFactor): eso es lo que aprende.
+   Contra sus datos, los intereses de noviembre de 2026 llegaron al 93 % del bruto en casi todos los bolsillos.
+   Ciclo: el día de pago, al abrir la app y después de sincronizar, intAuto() registra un ingreso de Rendimientos por bolsillo y
+   queda "por comparar"; él lo contrasta a mano o con una captura, y lo confirmado alimenta el cálculo del mes siguiente.
+   Configuración en S.settings.avisos.rinde (sin cambios de base, se sincroniza):
+   { dia, solo:false si no quiere que se registren solos, no:[cuentas que no rinden], tasas:[{ desde, v }],
+     meses:{ 'AAAA-MM':{ e:'auto' | 'ok', b:{cuenta:bruto}, x:{cuenta:estimado}, r:{cuenta:lo que llegó}, y:[cuentas ya cuadradas] } } } */
+const intCfg = () => avConf().rinde || {};
+const intDia = () => +intCfg().dia || 2;
+const intYm = (d = new Date()) => ymKey(d);
+const intMes = ym => (intCfg().meses || {})[ym] || {};
+const intSuma = m => Object.values(m).reduce((a, v) => a + v, 0);
+const tasaTxt = v => String(+(+v).toFixed(2)).replace('.', ',') + ' %';
+/* cambia la configuración sin repintar ni guardar (quien la llama guarda) */
+function intPon(fn){ const c = JSON.parse(JSON.stringify(avConf())); c.rinde = c.rinde || {}; c.rinde.meses = c.rinde.meses || {}; fn(c.rinde); S.settings.avisos = c; }
 let INT = null;
 const intCat = () => S.categories.find(c => c.type === 'ingreso' && !c.parentId && /rendim|inter[eé]s/i.test(c.name)) || null;
 function intCatCrear(){
@@ -8292,55 +8381,187 @@ function intCatCrear(){
   if (!c) { c = { id:uid(), name:'Rendimientos', emoji:'📈', type:'ingreso', parentId:null, order:999, hidden:false }; S.categories.push(c); }
   return c;
 }
-/* bolsillos que rinden: cuentas con saldo que no son tarjeta, deuda, efectivo ni de paso */
-const intCuentas = () => { const B = balances(); return S.accounts.filter(a => !a.hidden && !isCard(a) && !esDeuda(a) && !esEfectivo(a.id) && !esPaso(a) && (B[a.id] || 0) > 0); };
-const intEstimado = bal => S.settings.rate ? Math.round(bal * (Math.pow(1 + S.settings.rate / 100, 1 / 12) - 1)) : 0;
-/* parece interés si no pasa del doble de lo esperado (o de $20.000 si no hay tasa) */
-const intCreible = (bal, v) => v > 0 && v <= Math.max(intEstimado(bal) * 2, S.settings.rate ? 1000 : 20000);
-const intDesde = () => { const d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth(), INT_DIA)); };
-const intHechos = () => { const c = intCat(), desde = intDesde(); return c ? S.transactions.filter(t => t.type === 'ingreso' && t.categoryId === c.id && t.date >= desde) : []; };
+/* cuentas que pueden rendir: ni tarjeta, ni deuda, ni efectivo */
+const intPuede = a => !a.hidden && !isCard(a) && !esDeuda(a) && !esEfectivo(a.id);
+const intCuentas = () => S.accounts.filter(a => intPuede(a) && !(intCfg().no || []).includes(a.id));
+/* la tasa que regía ese día: al cambiarla, lo de antes se sigue calculando con la anterior */
+function tasaEn(f){ let v = +S.settings.rate || 0; const l = intCfg().tasas || []; if (l.length) { v = l[0].v; for (const t of l) if (t.desde <= f) v = t.v; } return v; }
+function tasaPoner(v){
+  const antes = +S.settings.rate || 0; if (v === antes) return;
+  if (antes) intPon(c => { const hoy = iso(new Date()), l = (c.tasas && c.tasas.length ? c.tasas : [{ desde:'', v:antes }]).filter(t => t.desde !== hoy); l.push({ desde:hoy, v }); c.tasas = l; });
+  S.settings.rate = v;
+}
+/* interés bruto de cada cuenta entre dos fechas (las dos incluidas), día por día con su saldo al cierre */
+function intBruto(desde, hasta){
+  const ids = new Set(intCuentas().map(a => a.id)), out = {}, B = {}, D = {};
+  for (const t of S.transactions) { if (t.pending && t.type === 'transferencia') continue;
+    for (const [id, v] of t.type === 'transferencia' ? [[t.accountId, -t.amount], [t.toAccountId, t.amount]] : [[t.accountId, t.type === 'gasto' ? -t.amount : t.amount]]) {
+      if (!ids.has(id) || t.date > hasta) continue;
+      if (t.date < desde) B[id] = (B[id] || 0) + v; else (D[t.date] = D[t.date] || []).push([id, v]); } }
+  for (const d = parseISO(desde); iso(d) <= hasta; d.setDate(d.getDate() + 1)) {
+    const f = iso(d); for (const [id, v] of D[f] || []) B[id] = (B[id] || 0) + v;
+    const q = Math.pow(1 + tasaEn(f) / 100, 1 / 365) - 1; for (const id in B) if (B[id] > 0) out[id] = (out[id] || 0) + B[id] * q; }
+  return out;
+}
+/* lo que se paga en el mes ym es lo que rindió el mes anterior completo */
+const intLapso = ym => { const [y, m] = ym.split('-').map(Number); return [iso(new Date(y, m - 2, 1)), iso(new Date(y, m - 1, 0))]; };
+/* ingresos de Rendimientos registrados en un mes, por cuenta */
+function intTx(ym){ const c = intCat(); return c ? S.transactions.filter(t => t.type === 'ingreso' && t.categoryId === c.id && t.date.startsWith(ym)) : []; }
+const intHechos = () => intTx(intYm());
+function intRegistrados(ym = intYm()){ const r = {}; for (const t of intTx(ym)) r[t.accountId] = (r[t.accountId] || 0) + t.amount; return r; }
 
+/* meses que enseñan algo: los confirmados y los que registró él mismo antes de esto. Lo registrado solo y sin comparar no
+   cuenta: sería aprender de sí mismo */
+function intHistoria(antes){
+  const out = [], cat = intCat(), h = new Date();
+  if (!cat) return out;
+  for (let i = 0; i < 12; i++) { const ym = ymKey(new Date(h.getFullYear(), h.getMonth() - i, 1)), M = intMes(ym); if ((antes && ym >= antes) || M.e === 'auto') continue;
+    const real = M.r || intRegistrados(ym); if (!Object.keys(real).length) continue;
+    out.push({ ym, real, bruto:M.b || intBruto(...intLapso(ym)), x:M.x }); }
+  return out;
+}
+/* qué parte del bruto llega de verdad. general: el centro de lo visto en todos los bolsillos, con más peso a lo reciente y a los
+   saldos grandes. por cuenta: solo si una se aparta siempre igual de las demás (por ejemplo, la principal con otra tasa) o no rinde */
+function intFactor(antes){
+  const H = intHistoria(antes), L = [], C = {};
+  H.forEach((m, i) => { for (const [id, r] of Object.entries(m.real)) { const b = m.bruto[id] || 0; if (b < 500) continue; const q = r / b;
+    (C[id] = C[id] || []).push(q); if (q > .5 && q < 1.4) L.push([q, b * Math.pow(.5, i / 2)]); } });
+  const g = L.length ? medianaPeso(L) : 1, por = {};
+  for (const id in C) { const [u, v] = C[id]; if (u === 0) por[id] = 0; else if (v !== undefined && Math.abs(u - v) < .04 && Math.abs((u + v) / 2 - g) > .03 && u < 1.6) por[id] = (u + v) / 2; }
+  return { g, por, meses:H.length, aprendio:L.length > 0 };
+}
+function intAplica(bruto, F){ const o = {}; for (const id in bruto) { const v = Math.round(bruto[id] * (id in F.por ? F.por[id] : F.g)); if (v > 0) o[id] = v; } return o; }
+const intEstimados = (ym = intYm()) => S.settings.rate ? intAplica(intBruto(...intLapso(ym)), intFactor(ym)) : {};
+/* lo que va rindiendo este mes y cuánto sería al cierre si los saldos siguen como hoy */
+function intProyeccion(){
+  if (!S.settings.rate) return { va:0, cierre:0 };
+  const h = new Date(), F = intFactor(), va = intSuma(intAplica(intBruto(iso(new Date(h.getFullYear(), h.getMonth(), 1)), iso(h)), F));
+  const hoy = intSuma(intAplica(Object.fromEntries(Object.entries(intBruto(iso(h), iso(h))).map(([k, v]) => [k, v * 1000])), F)) / 1000;
+  return { va, cierre:va + hoy * (daysInMonth(h.getFullYear(), h.getMonth()) - h.getDate()) };
+}
+/* ¿esta diferencia parece interés? Hasta el doble de lo calculado (o $20.000 si no hay tasa) */
+const intCreible = (v, est) => v > 0 && v <= (S.settings.rate ? Math.max(1000, est * 2) : 20000);
+
+/* ----- registro automático ----- */
+/* Devuelve si cambió algo; quien la llama guarda. Corre después de traer la nube (nube.js) y, sin cuenta, al abrir.
+   No duplica: los ids son fijos (int-mes-cuenta), así dos dispositivos crean la misma fila; si ya registró los del mes, no hace
+   nada; y si cuadró una cuenta con el banco, el interés ya está en su saldo y esa no se toca */
+function intAuto(){
+  try {
+    const ym = intYm(), h = new Date(), M = intMes(ym);
+    if (S.demo || !S.settings.rate || intCfg().solo === false || M.e || h.getDate() < intDia() || intHechos().length) return false;
+    const x = intEstimados(ym); if (!Object.keys(x).length) return false;
+    const dia = ym + '-' + pad(intDia()), c = intCatCrear(), ya = []; let n = 0;
+    for (const [id, v] of Object.entries(x)) {
+      const q = S.transactions.filter(t => t.type === 'ajuste' && t.src === 'cuadre' && t.accountId === id && t.date >= ym + '-01' && t.date <= ym + '-31'), dif = q.reduce((a, t) => a + t.amount, 0);
+      if (q.length && ((dif > v * .5 && dif < v * 1.5) || q.some(t => t.date > dia))) { ya.push(id); continue; }
+      S.transactions.push({ id:'int-' + ym + '-' + id, type:'ingreso', amount:v, date:dia, ts:Date.now() + n, accountId:id, categoryId:c.id, note:'Intereses del mes', src:'intereses' }); n++;
+    }
+    const b = intBruto(...intLapso(ym));
+    intPon(r => { r.meses[ym] = { e:'auto', x, b:Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Math.round(v)])), ...(ya.length ? { y:ya } : {}) };
+      for (const k of Object.keys(r.meses).sort().slice(0, -24)) delete r.meses[k]; });
+    FCACHE = null; sortTx(S); return true;
+  } catch (e) { console.warn('intereses', e); return false; } /* si algo falla aquí, la app abre igual */
+}
+
+/* ----- aviso para comparar ----- */
 function interesesBanner(){
-  const hoy = new Date().getDate();
-  if (S.demo || hoy < INT_DIA || hoy > 12 || intHechos().length || lsGet('int.luego') === iso(new Date()) || !intCuentas().length) return '';
-  return '<div class="banner"><span><b>Llegaron los intereses del mes.</b> Regístralos para que tus bolsillos sigan cuadrados.</span><span style="display:flex;gap:6px;flex-wrap:wrap">' +
-    '<button class="btn sm ghost" data-intluego>Aún no</button>' + (aiOn() ? '<button class="btn sm" data-intfoto>Con captura</button>' : '') + '<button class="btn sm' + (aiOn() ? ' ghost' : '') + '" data-intmano>A mano</button></span></div>';
+  const h = new Date(), ym = intYm(), M = intMes(ym), luego = lsGet('int.luego') === iso(h);
+  if (S.demo || luego) return '';
+  const bot = '<button class="btn sm ghost" data-intluego>Aún no</button><button class="btn sm" data-intmano>';
+  const caja = (t, s, b) => '<div class="banner"><span><b>' + t + '</b> ' + s + '</span><span style="display:flex;gap:6px;flex-wrap:wrap">' + bot + b + '</button></span></div>';
+  if (M.e === 'auto') return caja('Llegaron los intereses del mes.', 'Registré ' + money(intSuma(intRegistrados(ym))) + '. Compáralos con tu banco.', 'Comparar');
+  if (M.e || h.getDate() < intDia() || h.getDate() > 12 || intHechos().length || !intCuentas().length) return '';
+  return caja('Llegaron los intereses del mes.', 'Regístralos para que tus bolsillos sigan cuadrados.', 'Registrar');
 }
 
-/* registro a mano: un campo por bolsillo, sugerido con el estimado */
+/* ----- comparar con el banco: un campo por bolsillo ----- */
+/* último cuadre de la cuenta hecho después del registro: si cambia el interés, ese cuadre absorbe la diferencia y el saldo,
+   que ya era el del banco, no se mueve */
+const intCuadre = (acc, t) => S.transactions.filter(x => x.type === 'ajuste' && x.src === 'cuadre' && x.accountId === acc && (x.ts || 0) > (t.ts || 0) && x.date >= t.date).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
 function intOpen(){
-  const B = balances();
-  INT = { amt:{} }; for (const a of intCuentas()) INT.amt[a.id] = intEstimado(B[a.id] || 0);
-  intDraw();
+  const ym = intYm(), M = intMes(ym), reg = intRegistrados(ym), x = M.x || intEstimados(ym), b = M.b || intBruto(...intLapso(ym));
+  INT = { ym, x, y:M.y || [], amt:{} };
+  for (const a of S.accounts) if (reg[a.id] || (intPuede(a) && ((x[a.id] || 0) > 0 || b[a.id] >= 500))) INT.amt[a.id] = (M.y || []).includes(a.id) ? 0 : reg[a.id] || x[a.id] || 0;
+  if (!Object.keys(INT.amt).length) for (const a of intCuentas()) INT.amt[a.id] = 0;
+  INT.ini = JSON.stringify(INT.amt); intDraw();
 }
+const intBoton = () => { const t = intSuma(INT.amt); return intMes(INT.ym).e === 'auto' && JSON.stringify(INT.amt) === INT.ini ? 'Todo coincide' : 'Guardar ' + money(t); };
 function intDraw(){
-  const B = balances(), tot = Object.values(INT.amt).reduce((a, v) => a + v, 0);
+  const auto = !!intMes(INT.ym).e;
   let h = '<div class="sheet-h"><b id="sheet-title">Intereses del mes</b><button class="x" data-close aria-label="Cerrar">✕</button></div><div class="form int">' +
-    '<p class="insight" style="margin:0">Escribe lo que pagó cada bolsillo.' + (S.settings.rate ? ' Viene sugerido con tu tasa del ' + S.settings.rate + '% anual; cámbialo por lo que dice el banco.' : '') + '</p>';
-  h += intCuentas().map(a => '<div class="set"><div class="t"><b>' + esc(accShort(a.id)) + '</b><span>Tiene ' + money(B[a.id] || 0) + '</span></div><div class="rv-amt" style="max-width:150px"><span>$</span><input inputmode="numeric" class="num" data-intacc="' + esc(a.id) + '" value="' + (INT.amt[a.id] ? nf.format(INT.amt[a.id]) : '') + '" placeholder="0"></div></div>').join('');
-  h += '<button class="btn accent block" data-intgo' + (tot ? '' : ' disabled') + '>Registrar ' + money(tot) + '</button></div>';
+    '<p class="insight" style="margin:0">' + (auto ? 'Esto fue lo que calculé y registré. Si tu banco pagó otra cosa, escribe el valor real: con eso afino el cálculo del próximo mes. Si un bolsillo no recibió nada, déjalo en blanco.'
+      : 'Escribe lo que pagó cada bolsillo.' + (S.settings.rate ? ' Viene sugerido con lo calculado.' : '')) + '</p>' +
+    (aiOn() ? '<button class="btn ghost block" type="button" data-intfoto>Comparar con una captura</button>' : '') + '<div>';
+  h += Object.keys(INT.amt).map(id => '<div class="set"><div class="t"><b>' + esc(accShort(id)) + '</b><span>' + (INT.y.includes(id) ? 'Ya la habías cuadrado: no registré nada' : INT.x[id] ? 'Calculé ' + money(INT.x[id]) : 'Sin cálculo') + '</span></div><input inputmode="numeric" class="num" data-intacc="' + esc(id) + '" value="' + (INT.amt[id] ? nf.format(INT.amt[id]) : '') + '" placeholder="0" aria-label="Interés de ' + esc(accShort(id)) + '"></div>').join('');
+  h += '</div><button class="btn accent block" data-intgo>' + intBoton() + '</button></div>';
   pintarHoja(h);
 }
-/* deja cada interés como un ingreso de Rendimientos en su bolsillo */
-function intRegistrar(montos){
-  const c = intCatCrear(); let n = 0;
-  for (const [acc, v] of Object.entries(montos)) if (v > 0) { S.transactions.push({ id:uid(), type:'ingreso', amount:Math.round(v), date:iso(new Date()), ts:Date.now() + n, accountId:acc, categoryId:c.id, note:'Intereses del mes', src:'intereses' }); n++; }
-  if (n) { sortTx(S); save(); render(); toast(n === 1 ? 'Interés registrado' : n + ' intereses registrados'); }
-  return n;
+/* deja el interés real de cada cuenta. foto: viene de la captura, los saldos sí deben moverse hasta lo que dice el banco */
+function intGuardar(montos, ym, foto){
+  const c = intCatCrear(), M = intMes(ym), dia = ym + '-' + pad(intDia()), hoy = iso(new Date()), F = intFactor(ym), b = M.b || intBruto(...intLapso(ym)), x = M.x || (S.settings.rate ? intAplica(b, F) : {}), r = { ...(M.r || {}) };
+  for (const [id, v0] of Object.entries(montos)) {
+    const v = Math.max(0, Math.round(v0)), txs = intTx(ym).filter(t => t.accountId === id), t = txs[0], antes = txs.reduce((a, q) => a + q.amount, 0);
+    if (v !== antes) {
+      const cq = foto ? null : t ? intCuadre(id, t) : (M.y || []).includes(id) ? intCuadre(id, { date:ym + '-01', ts:0 }) : null;
+      if (t) { t.amount += v - antes; if (t.amount <= 0) S.transactions = S.transactions.filter(q => q !== t); }
+      else S.transactions.push({ id:'int-' + ym + '-' + id, type:'ingreso', amount:v, date:dia < hoy ? dia : hoy, ts:Date.now(), accountId:id, categoryId:c.id, note:'Intereses del mes', src:'intereses' });
+      if (cq) cq.amount -= v - antes;
+    }
+    if (v || !(M.y || []).includes(id)) r[id] = v; /* de una ya cuadrada sin valor no se sabe cuánto fue: no enseña */
+  }
+  intPon(q => { q.meses[ym] = { e:'ok', x, b:Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Math.round(v)])), r }; });
+  sortTx(S); save(); render();
+  const E = Object.keys(r).filter(k => x[k]), e = E.reduce((a, k) => a + x[k], 0), R = E.reduce((a, k) => a + r[k], 0);
+  toast(!e ? 'Intereses registrados' : Math.abs(R - e) < Math.max(50, e * .005) ? 'Listo: el cálculo coincidió' : 'Listo: llegó ' + tasaTxt((Math.abs(R - e) / e * 100).toFixed(1)) + (R > e ? ' más' : ' menos') + ' de lo calculado. Lo tengo en cuenta', 3600);
+}
+/* fila de la captura (tarjeta.js): r.diff es lo que el banco tiene de más o de menos frente a Caudal, que ya incluye lo registrado */
+function intFila(r){
+  const reg = intRegistrados()[r.a.id] || 0, est = (FS.intX = FS.intX || intMes(intYm()).x || intEstimados())[r.a.id] || 0, real = reg + r.diff;
+  return { reg, est, real, ok:reg ? real >= 0 && Math.abs(r.diff) <= Math.max(1000, reg * .5) : r.diff === 0 || intCreible(r.diff, est) };
+}
+
+/* ----- Ajustes › Rendimientos ----- */
+function rindeCard(){
+  const v = +S.settings.rate || 0, c = intCfg(), no = c.no || [], solo = c.solo !== false, F = intFactor(), P = intProyeccion(), prox = nextDay(intDia());
+  const set = (t, s, x, i) => '<div class="set"' + (i ? '' : ' style="border-top:0"') + '><div class="t"><b>' + t + '</b><span>' + s + '</span></div>' + x + '</div>';
+  let h = '';
+  if (v) h += '<section class="card"><div class="card-h"><h2>Este mes</h2></div><div><span class="label">Llevas en intereses</span><div class="tile-v num">≈ ' + money(P.va) + '</div></div>' +
+    '<p class="insight">Si tus saldos siguen como hoy, serían unos <b>' + money(P.cierre) + '</b>, que llegan el ' + intDia() + ' de ' + MESL[(new Date().getMonth() + 1) % 12] + '.</p></section>';
+  h += '<section class="card"><div class="card-h"><h2>Tu cuenta</h2></div><div>' +
+    set('Tasa', '% efectivo anual que ofrece tu banco. Si cambia, lo nuevo cuenta desde ese día.', '<input inputmode="decimal" id="r-tasa" value="' + (v ? String(v).replace('.', ',') : '') + '" placeholder="Ej. 10" aria-label="Tasa efectiva anual" style="width:84px">', 0) +
+    set('Día en que llegan', 'El día del mes en que tu banco los paga.', '<select id="r-dia" aria-label="Día de pago de intereses">' + Array.from({ length:10 }, (_, i) => '<option' + (i + 1 === intDia() ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select>', 1) +
+    set('Registrarlos solos', solo ? 'Ese día los anoto en cada bolsillo y te aviso para compararlos.' : 'Ese día solo te aviso, sin anotar nada.', '<button class="pill" data-rsolo aria-pressed="' + solo + '">' + (solo ? 'Sí' : 'No') + '</button>', 1) +
+    '</div><details class="fold"' + (ui.rinde ? ' open' : '') + '><summary>Cuentas que rinden<span>' + intCuentas().length + ' de ' + S.accounts.filter(intPuede).length + '</span></summary><div class="fold-b"><div class="chips">' +
+    S.accounts.filter(intPuede).map(a => '<button type="button" class="chip" data-rcta="' + esc(a.id) + '" aria-pressed="' + !no.includes(a.id) + '">' + esc(accShort(a.id)) + '</button>').join('') + '</div></div></details></section>';
+  if (!v) return h;
+  /* lo aprendido: qué tanto de la tasa llega de verdad y cómo le ha ido mes a mes */
+  const pct = Math.round(F.g * 1000) / 10, H = intHistoria(), ef = (Math.pow(1 + (Math.pow(1 + v / 100, 1 / 365) - 1) * F.g, 365) - 1) * 100;
+  h += '<section class="card"><div class="card-h"><h2>Lo que he aprendido</h2></div>' + (!F.aprendio ? '<p class="insight">Aún no he comparado ningún mes. Cuando confirmes los próximos, ajusto el cálculo a lo que tu banco paga de verdad.</p>'
+    : '<p class="insight">Te llega el <b>' + tasaTxt(pct) + '</b> de lo que da la tasa: en la práctica, un <b>' + tasaTxt(ef.toFixed(1)) + '</b> anual.' + (F.g > .92 && F.g < .94 ? ' Coincide con la retención en la fuente del 7 %.' : '') + '</p>' +
+      Object.entries(F.por).filter(([id]) => accById(id)).map(([id, q]) => '<p class="note" style="padding:0">' + esc(accShort(id)) + (q ? ' va aparte: le llega el ' + tasaTxt((q * 100).toFixed(1)) + '.' : ' no recibió nada la última vez, así que no le calculo.') + '</p>').join('') +
+      '<div>' + H.slice(0, 6).map((m, i) => { const x = m.x || intAplica(m.bruto, intFactor(m.ym)), ks = Object.keys(m.real).filter(k => x[k]), e = ks.reduce((a, k) => a + x[k], 0), R = ks.reduce((a, k) => a + m.real[k], 0), [, hasta] = intLapso(m.ym), d = e ? (R - e) / e * 100 : 0;
+        return set('Lo de ' + MESL[parseISO(hasta).getMonth()], 'Calculado ' + money(e) + (Math.abs(d) < .5 ? ' · coincidió' : ' · llegó ' + tasaTxt(Math.abs(d).toFixed(1)) + (d > 0 ? ' más' : ' menos')), '<b class="num">' + money(R) + '</b>', i); }).join('') + '</div>') + '</section>';
+  return h;
 }
 
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.intacc; if (!k || !INT) return;
-  const v = leerPesos(e.target.value); INT.amt[k] = v; e.target.value = v ? nf.format(v) : '';
-  const tot = Object.values(INT.amt).reduce((a, x) => a + x, 0), b = document.querySelector('[data-intgo]');
-  if (b) { b.disabled = !tot; b.textContent = 'Registrar ' + money(tot); }
+  INT.amt[k] = pesosCampo(e.target);
+  const b = document.querySelector('[data-intgo]'); if (b) b.textContent = intBoton();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'r-tasa') { const v = parseFloat(String(e.target.value).replace(',', '.')); tasaPoner(v > 0 && v < 100 ? v : 0); save(); render(); toast('Tasa guardada'); }
+  if (e.target.id === 'r-dia') { const v = +e.target.value; intPon(c => { c.dia = v; }); save(); render(); toast('Día guardado'); }
 });
 document.addEventListener('click', e => {
   const el = e.target.closest('button'); if (!el) return; const d = el.dataset;
   if (d.intluego !== undefined) { e.stopPropagation(); lsSet('int.luego', iso(new Date())); return render(); }
   if (d.intmano !== undefined) { e.stopPropagation(); return intOpen(); }
-  if (d.intfoto !== undefined) { e.stopPropagation(); FS = { files:[], res:null, busy:false, modo:'int' }; return fsDraw(); }
-  if (d.intgo !== undefined && INT) { e.stopPropagation(); const m = INT.amt; INT = null; closeSheet(); intRegistrar(m); }
+  if (d.intfoto !== undefined) { e.stopPropagation(); INT = null; FS = { files:[], res:null, busy:false, modo:'int' }; return fsDraw(); }
+  if (d.intgo !== undefined && INT) { e.stopPropagation(); const { amt, ym } = INT; INT = null; closeSheet(); return intGuardar(amt, ym); }
+  if (d.rsolo !== undefined) { e.stopPropagation(); intPon(c => { c.solo = c.solo === false; }); save(); return render(); }
+  if (d.rcta) { e.stopPropagation(); ui.rinde = true; intPon(c => { const l = c.no || []; c.no = l.includes(d.rcta) ? l.filter(x => x !== d.rcta) : l.concat(d.rcta); }); save(); return render(); }
 }, true);
 
 /* Aprendizaje del asistente: conoce tus hábitos sin que tengas que escribirlos.
@@ -8533,8 +8754,8 @@ function avItems(){
     const c = billCycle(b); if (c.cy.paid) continue;
     const R = avCfg('recibos');
     if (R.antes) { const pre = new Date(c.pay); pre.setDate(pre.getDate() - R.antes); add('recibos', atK(pre, 'recibos'), 'En ' + plural(R.antes, 'día', 'días') + ' toca pagar ' + b.name, (c.amount ? 'Cerca de ' + money(c.amount) + '. ' : '') + 'Ve separando la plata.'); }
-    add('recibos', atK(c.pay, 'recibos'), 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + money(c.amount) + '. ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.');
-    if (iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
+    add('recibos', atK(c.pay, 'recibos'), 'Hoy toca pagar ' + b.name, (c.amount ? 'Cerca de ' + money(c.amount) + '. ' : '') + (c.usual ? 'Es el día en que sueles pagarlo.' : '') + (!c.usual || c.due > c.pay ? (c.usual ? ' ' : '') + 'Vence el ' + c.due.getDate() + ' de ' + MESL[c.due.getMonth()] + '.' : ''));
+    if (c.usual ? c.due > c.pay : iso(c.due) !== iso(c.pay)) add('recibos', atK(c.due, 'recibos'), 'Vence hoy: ' + b.name, 'Si ya lo pagaste, márcalo en Caudal.');
   }
   if (avOn('tarjeta')) for (const a of S.accounts.filter(a => isCard(a) && !a.hidden && a.card.due)) {
     const B = balances(), debt = Math.max(0, -(B[a.id] || 0)), pk = cardPocket(a), have = B[pk] || 0, due = nextDay(a.card.due);
@@ -8552,8 +8773,9 @@ function avItems(){
     if (pend.length) add('mover', atK(day(1), 'mover'), (pend.length === 1 ? 'Un valor' : pend.length + ' valores') + ' por confirmar', 'Corrígelos con lo que dice el banco para que tus cuentas cuadren.');
   }
   if (avOn('cierre')) { const p1 = period(1), C = avCfg('cierre'); add('cierre', atK(p1.start, 'cierre'), C.titulo || 'Cerró tu periodo', C.texto || 'Mira cómo te fue y qué ajustar del plan.'); }
-  if (avOn('intereses') && S.settings.rate) { const d = new Date(), m = d.getDate() > INT_DIA || intHechos().length ? 1 : 0;
-    add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + m, INT_DIA), 'intereses'), 'Llegaron los intereses', 'Regístralos en Caudal con una captura de tus bolsillos.'); }
+  if (avOn('intereses') && S.settings.rate) { const d = new Date(), e = intMes(intYm()).e, esta = d.getDate() <= intDia() && e !== 'ok' && (e || !intHechos().length); /* este mes o, si ya quedó comparado o pasó, el otro */
+    const v = !esta ? intProyeccion().cierre : e ? intSuma(intRegistrados()) : intSuma(intEstimados());
+    add('intereses', atK(new Date(d.getFullYear(), d.getMonth() + (esta ? 0 : 1), intDia()), 'intereses'), 'Hoy llegan los intereses', (v ? 'Calculé unos ' + money(Math.round(v / 1000) * 1000) + '. ' : '') + 'Abre Caudal y compáralos con tu banco.'); }
   if (avOn('semana')) semAvisos(add, d => atK(d, 'semana'));
   /* recordatorios propios: una vez en su fecha; diarios y semanales en los próximos 14 días; mensuales, el próximo */
   for (const R of avPropios().filter(x => x.on !== false)) {
@@ -8589,13 +8811,13 @@ setTimeout(() => avState().then(() => avSchedule()), 4000);
 /* resumen de cada tipo, con su configuración */
 function avResumen(k){
   const c = avCfg(k), h = horaTxt(c.h);
-  if (k === 'recibos') return (c.antes ? plural(c.antes, 'día', 'días') + ' antes y el' : 'El') + ' día que toca pagar y el que vencen, ' + h;
+  if (k === 'recibos') return (c.antes ? plural(c.antes, 'día', 'días') + ' antes y el' : 'El') + ' día que sueles pagarlos y el que vencen, ' + h;
   if (k === 'tarjeta') return plural(c.antes || 2, 'día', 'días') + ' antes y el día del pago, ' + h;
   if (k === 'diario') { const t = diasTxt(c.dias); return t[0].toUpperCase() + t.slice(1) + ', ' + h + ': lo que registraste ese día'; }
   if (k === 'mover') return 'Al día siguiente, ' + h + ', si quedó algo pendiente';
   if (k === 'cierre') return 'El primer día del periodo nuevo, ' + h;
   if (k === 'semana') return 'El ' + DIAS_LARGOS[semCfg().dia] + ' y al día siguiente si sigue pendiente, ' + h;
-  return 'El día ' + INT_DIA + ' de cada mes, ' + h;
+  return 'El día ' + intDia() + ' de cada mes, ' + h;
 }
 const repTxt = R => { const t = R.rep === 'una' ? (R.fecha ? fmtShort(parseISO(R.fecha)) : 'Sin fecha') : R.rep === 'mes' ? 'El ' + (R.dia || 1) + ' de cada mes' : R.rep === 'diario' ? 'Todos los días' : diasTxt(R.dias); return t[0].toUpperCase() + t.slice(1); };
 function pushCard(){
@@ -8832,7 +9054,7 @@ async function pull(){
     if (S.demo && !remote) setSync('vacio');
     else if (!remote || !snapIgual(snapshot(S), rsnap)) { ponerPend(true); if (rescatados) offlineHubo = true; await pushNow(true); }
     else { ponerPend(false); baseGuardar(rsnap); syncedAt = Date.now(); setSync('ok'); }
-    if (billsAutoMatch()) save();
+    if (billsAutoMatch() + intAuto()) save(); /* recibos pagados e intereses del mes, ya con los datos de la nube */
     if (!visto || diaPintado !== iso(new Date()) || S.settings.backupAt !== respaldo || !snapIgual(snapshot(S), visto)) {
       const y = scrollY; render(); if (scrollY !== y) scrollTo(0, y); /* la página se queda donde va en este momento, no donde iba al empezar a bajar */
     }
@@ -10311,6 +10533,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'txf') return submitForm();
 });
 
+if (!cuentaGuardada() && intAuto()) save(); /* sin cuenta no hay nube que esperar */
 render();
 window.caudalListo = true; /* abrió bien: head.html no ofrece la página de rescate */
 
